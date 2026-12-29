@@ -519,6 +519,7 @@
         events: {
           onReady: () => {
             adapter = youtubeAdapter();
+            window.__ytPlayer = yt; /* lets the site (and its tests) drive the player */
             try { yt.getIframe().classList.add('player__yt'); } catch (e) {}
             const skel = document.getElementById('ytSkel');
             if (skel) skel.remove();
