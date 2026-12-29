@@ -188,7 +188,7 @@
 
   seek.addEventListener('pointerdown', (e) => {
     seeking = true;
-    seek.setPointerCapture(e.pointerId);
+    try { seek.setPointerCapture(e.pointerId); } catch (err) { /* synthetic or already released */ }
     seekToFraction(pointerFraction(e));
   });
   seek.addEventListener('pointermove', (e) => { if (seeking) seekToFraction(pointerFraction(e)); });
