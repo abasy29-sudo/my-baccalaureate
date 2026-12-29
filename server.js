@@ -1111,10 +1111,11 @@ post('/api/nexora/image', async (ctx) => {
     return H.json(ctx.res, 429, { error: V.L(ctx.lang, `وصلت لحد ٤٠ طلب في الساعة. جرّب تاني بعد ${waitMins} دقيقة.`, `You hit the 40-requests-an-hour limit. Try again in ${waitMins} minutes.`) });
   }
   try {
-    const out = await IMG.generate(prompt);
+    const english = await AI.imagePrompt(prompt);
+    const out = await IMG.generate(english);
     AI.remember(ctx.user.id, 'user', `اعمل صورة: ${prompt}`);
     AI.remember(ctx.user.id, 'assistant', `الصورة: ${prompt}`, out.url);
-    H.json(ctx.res, 200, { url: out.url, prompt, cached: Boolean(out.cached) });
+    H.json(ctx.res, 200, { url: out.url, prompt, english, cached: Boolean(out.cached) });
   } catch (err) {
     console.error('nexora image failed', err && err.status, err && err.message);
     const busy = err && (err.status === 429 || err.status === 503 || err.status === 402);

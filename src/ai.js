@@ -242,4 +242,25 @@ async function liveSession() {
   };
 }
 
-module.exports = { callGemini, systemPrompt, curriculumContext, history, remember, clearHistory, ask, checkAnswer, models, baseUrl, liveSession, LIVE_MODEL, isConfigured: () => Boolean(config.aiApiKey) };
+
+/* The image models only understand English, so an Arabic request is turned into a clean English prompt first. */
+async function imagePrompt(arabicText) {
+  const text = String(arabicText || '').trim();
+  if (!/[\u0600-\u06FF]/.test(text)) return text;
+  try {
+    const { text: out } = await callGemini({
+      system: 'You turn a request into ONE short English image prompt for an educational illustration. '
+        + 'No people unless the request asks for a person, no text in the image, clean, school-appropriate, safe for work. '
+        + 'Answer with the English prompt only, at most 40 words, no quotes, no explanation.',
+      messages: [{ role: 'user', content: text }],
+      maxTokens: 120,
+      temperature: 0.3,
+    });
+    const clean = out.replace(/^["'\s]+|["'\s]+$/g, '').split('\n')[0].slice(0, 300);
+    return clean || text;
+  } catch (e) {
+    return text;
+  }
+}
+
+module.exports = { callGemini, systemPrompt, curriculumContext, history, remember, clearHistory, ask, checkAnswer, models, baseUrl, liveSession, LIVE_MODEL, imagePrompt, isConfigured: () => Boolean(config.aiApiKey) };

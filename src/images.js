@@ -24,7 +24,7 @@ function fail(message, status) {
 
 async function pollinations(prompt) {
   const seed = Math.floor(Math.random() * 1e6);
-  const url = `https://image.pollinations.ai/prompt/${encodeURIComponent(prompt)}?width=768&height=768&seed=${seed}&nologo=false&model=flux`;
+  const url = `https://image.pollinations.ai/prompt/${encodeURIComponent(prompt)}?width=768&height=768&seed=${seed}&nologo=false&model=flux&safe=true`;
   const res = await fetch(url, { signal: AbortSignal.timeout(60000) });
   if (res.status === 402 || res.status === 429) throw fail('busy', 429);
   if (res.status === 503) throw fail('busy', 503);
