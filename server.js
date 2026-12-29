@@ -463,121 +463,73 @@ get('/auth/google/callback', async (ctx) => {
 });
 
 
-/* ── notebook: pages of typed text plus ink, autosaved ────────────── */
-function cleanNotebookHtml(html) {
-  return String(html || '')
-    .replace(/<\s*(script|style|iframe|object|embed)[\s\S]*?<\s*\/\s*\1\s*>/gi, '')
-    .replace(/<\s*(script|style|iframe|object|embed)[^>]*>/gi, '')
-    .replace(/\son\w+\s*=\s*("[^"]*"|'[^']*'|[^\s>]+)/gi, '')
-    .replace(/javascript:/gi, '')
-    .slice(0, 200000);
+/* ── notebook: a simple list of notes by subject ──────────────────── */
+function subjectList() {
+  return db.prepare('SELECT * FROM subjects ORDER BY sort, id').all();
 }
 
 get('/notebook', (ctx) => {
   if (!needUser(ctx)) return;
-  const notebooks = db.prepare(`
-    SELECT n.*, (SELECT COUNT(*) FROM notebook_pages p WHERE p.notebook_id = n.id) AS page_count
-    FROM notebooks n WHERE n.user_id = ? ORDER BY n.updated_at DESC`).all(ctx.user.id);
-  H.html(ctx.res, 200, nbPages.notebooksPage(ctx, {
-    notebooks,
-    subjects: db.prepare('SELECT * FROM subjects ORDER BY sort, id').all(),
-    error: ctx.query.error ? String(ctx.query.error) : '',
+  const subjectId = Number(ctx.query.subject) || 0;
+  const q = String(ctx.query.q || '').trim().slice(0, 80);
+  let sql = 'SELECT * FROM notes WHERE user_id = ?';
+  const params = [ctx.user.id];
+  if (subjectId) { sql += ' AND subject_id = ?'; params.push(subjectId); }
+  if (q) { sql += ' AND (title LIKE ? OR body LIKE ?)'; params.push(`%${q}%`, `%${q}%`); }
+  sql += ' ORDER BY updated_at DESC LIMIT 200';
+  const notes = db.prepare(sql).all(...params);
+  const counts = {};
+  db.prepare('SELECT subject_id, COUNT(*) AS c FROM notes WHERE user_id = ? GROUP BY subject_id').all(ctx.user.id)
+    .forEach((r) => { counts[r.subject_id || 0] = r.c; });
+  H.html(ctx.res, 200, nbPages.notesPage(ctx, {
+    notes, subjects: subjectList(), subjectId, q, counts,
   }));
 });
 
 post('/notebook', (ctx) => {
   if (!needUser(ctx)) return;
-  const title = String(ctx.body.title || '').trim().slice(0, 80);
-  if (!title) return H.redirect(ctx.res, '/notebook?error=' + encodeURIComponent(ctx.lang === 'en' ? 'Give the notebook a name.' : 'اكتب اسم الكشكول.'));
+  const title = String(ctx.body.title || '').trim().slice(0, 120);
+  if (!title) return H.redirect(ctx.res, '/notebook?err=' + encodeURIComponent(ctx.lang === 'en' ? 'Give the note a topic.' : 'اكتب موضوع الملاحظة.'));
   const subjectId = Number(ctx.body.subject_id) || null;
-  const res = db.prepare('INSERT INTO notebooks(user_id, subject_id, title, created_at, updated_at) VALUES(?,?,?,?,?)')
-    .run(ctx.user.id, subjectId, title, now(), now());
-  const id = Number(res.lastInsertRowid);
-  db.prepare('INSERT INTO notebook_pages(notebook_id, position, paper, updated_at) VALUES(?,?,?,?)').run(id, 0, 'ruled', now());
-  A.audit(ctx.user, 'notebook.create', title);
-  H.redirect(ctx.res, `/notebook/${id}`);
+  const body = String(ctx.body.body || '').slice(0, 20000);
+  const res = db.prepare('INSERT INTO notes(user_id, subject_id, title, body, created_at, updated_at) VALUES(?,?,?,?,?,?)')
+    .run(ctx.user.id, subjectId, title, body, now(), now());
+  A.audit(ctx.user, 'note.create', title);
+  H.redirect(ctx.res, `/notebook/n/${Number(res.lastInsertRowid)}`);
 });
 
-get('/notebook/:id', (ctx) => {
+get('/notebook/n/:id', (ctx) => {
   if (!needUser(ctx)) return;
-  const nb = db.prepare('SELECT * FROM notebooks WHERE id = ? AND user_id = ?').get(Number(ctx.params.id), ctx.user.id);
-  if (!nb) return H.html(ctx.res, 404, authPages.errorPage(ctx, 404, ctx.lang === 'en' ? 'Notebook not found.' : 'الكشكول مش موجود.'));
-  let pages = db.prepare('SELECT * FROM notebook_pages WHERE notebook_id = ? ORDER BY position, id').all(nb.id);
-  if (!pages.length) {
-    db.prepare('INSERT INTO notebook_pages(notebook_id, position, paper, updated_at) VALUES(?,?,?,?)').run(nb.id, 0, 'ruled', now());
-    pages = db.prepare('SELECT * FROM notebook_pages WHERE notebook_id = ? ORDER BY position, id').all(nb.id);
-  }
-  H.html(ctx.res, 200, nbPages.notebookEditorPage(ctx, {
-    notebook: nb,
-    pages,
+  const note = db.prepare('SELECT * FROM notes WHERE id = ? AND user_id = ?').get(Number(ctx.params.id), ctx.user.id);
+  if (!note) return H.html(ctx.res, 404, authPages.errorPage(ctx, 404, ctx.lang === 'en' ? 'Note not found.' : 'الملاحظة مش موجودة.'));
+  H.html(ctx.res, 200, nbPages.notePage(ctx, {
+    note, subjects: subjectList(),
     scripts: '<script src="/static/js/notebook.js?v=' + config.assetVersion + '" defer></script>',
   }));
 });
 
-post('/notebook/:id/delete', (ctx) => {
+post('/notebook/n/:id/delete', (ctx) => {
   if (!needUser(ctx)) return;
   const id = Number(ctx.params.id);
-  const nb = db.prepare('SELECT * FROM notebooks WHERE id = ? AND user_id = ?').get(id, ctx.user.id);
-  if (nb) {
-    db.prepare('DELETE FROM notebooks WHERE id = ?').run(id);
-    A.audit(ctx.user, 'notebook.delete', nb.title);
+  const note = db.prepare('SELECT * FROM notes WHERE id = ? AND user_id = ?').get(id, ctx.user.id);
+  if (note) {
+    db.prepare('DELETE FROM notes WHERE id = ?').run(id);
+    A.audit(ctx.user, 'note.delete', note.title);
   }
   H.redirect(ctx.res, '/notebook');
 });
 
-get('/whiteboard', (ctx) => {
-  if (!needUser(ctx)) return;
-  H.html(ctx.res, 200, nbPages.whiteboardPage(ctx, {}), {
-    'X-Content-Type-Options': 'nosniff',
-  });
-});
-
-post('/api/notebook/page', (ctx) => {
+post('/api/notes/save', (ctx) => {
   if (!ctx.user) return H.json(ctx.res, 401, { error: 'auth' });
   const id = Number(ctx.body.id);
-  const page = db.prepare(`SELECT p.* FROM notebook_pages p JOIN notebooks n ON n.id = p.notebook_id WHERE p.id = ? AND n.user_id = ?`).get(id, ctx.user.id);
-  if (!page) return H.json(ctx.res, 404, { error: 'not found' });
-  const html = cleanNotebookHtml(ctx.body.html);
-  const ink = String(ctx.body.ink || '').slice(0, 400000);
-  const paper = ['ruled', 'grid', 'dotted', 'plain'].indexOf(String(ctx.body.paper)) !== -1 ? String(ctx.body.paper) : page.paper;
-  db.prepare('UPDATE notebook_pages SET html = ?, ink = ?, paper = ?, updated_at = ? WHERE id = ?').run(html, ink, paper, now(), id);
-  db.prepare('UPDATE notebooks SET updated_at = ? WHERE id = ?').run(now(), page.notebook_id);
-  H.json(ctx.res, 200, { ok: true, at: now() });
+  const note = db.prepare('SELECT * FROM notes WHERE id = ? AND user_id = ?').get(id, ctx.user.id);
+  if (!note) return H.json(ctx.res, 404, { error: 'not found' });
+  const title = String(ctx.body.title || '').trim().slice(0, 120) || note.title;
+  const body = String(ctx.body.body || '').slice(0, 20000);
+  const at = now();
+  db.prepare('UPDATE notes SET title = ?, body = ?, updated_at = ? WHERE id = ?').run(title, body, at, id);
+  H.json(ctx.res, 200, { ok: true, at });
 });
-
-post('/api/notebook/page/add', (ctx) => {
-  if (!ctx.user) return H.json(ctx.res, 401, { error: 'auth' });
-  const notebookId = Number(ctx.body.notebook);
-  const nb = db.prepare('SELECT * FROM notebooks WHERE id = ? AND user_id = ?').get(notebookId, ctx.user.id);
-  if (!nb) return H.json(ctx.res, 404, { error: 'not found' });
-  const count = db.prepare('SELECT COUNT(*) AS c FROM notebook_pages WHERE notebook_id = ?').get(notebookId).c;
-  const res = db.prepare('INSERT INTO notebook_pages(notebook_id, position, paper, updated_at) VALUES(?,?,?,?)').run(notebookId, count, 'ruled', now());
-  H.json(ctx.res, 200, { id: Number(res.lastInsertRowid) });
-});
-
-post('/api/notebook/page/delete', (ctx) => {
-  if (!ctx.user) return H.json(ctx.res, 401, { error: 'auth' });
-  const id = Number(ctx.body.id);
-  const page = db.prepare(`SELECT p.* FROM notebook_pages p JOIN notebooks n ON n.id = p.notebook_id WHERE p.id = ? AND n.user_id = ?`).get(id, ctx.user.id);
-  if (!page) return H.json(ctx.res, 404, { error: 'not found' });
-  db.prepare('DELETE FROM notebook_pages WHERE id = ?').run(id);
-  H.json(ctx.res, 200, { ok: true });
-});
-
-post('/api/notebook/image', (ctx) => {
-  if (!ctx.user) return H.json(ctx.res, 401, { error: 'auth' });
-  const file = (ctx.files || []).find((f) => f.field === 'image');
-  if (!file || !file.data || !file.data.length) return H.json(ctx.res, 400, { error: 'no file' });
-  if (!/^image\//.test(file.mime)) return H.json(ctx.res, 400, { error: 'not an image' });
-  if (file.data.length > 8 * 1024 * 1024) return H.json(ctx.res, 413, { error: 'too large' });
-  const ext = (path.extname(file.filename || '').toLowerCase() || '').slice(0, 6) || '.png';
-  const dir = path.join(config.uploadsDir, 'images');
-  fs.mkdirSync(dir, { recursive: true });
-  const name = `${Date.now().toString(36)}-${crypto.randomBytes(6).toString('hex')}${ext}`;
-  fs.writeFileSync(path.join(dir, name), file.data);
-  H.json(ctx.res, 200, { url: `/uploads/images/${name}` });
-});
-
 
 /* ── question bank, answers and mistakes ──────────────────────────── */
 function questionRows(where, params) {
