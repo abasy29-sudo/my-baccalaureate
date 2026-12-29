@@ -51,6 +51,41 @@ function systemPrompt() {
   ].join('\n');
 }
 
+
+/* ── Groq as the second provider: same prompt, same shape, used when Gemini is out of quota ── */
+const GROQ_BASE = (process.env.GROQ_BASE_URL || 'https://api.groq.com/openai/v1').replace(/\/+$/, '');
+const GROQ_MODEL = (process.env.GROQ_MODEL || 'openai/gpt-oss-120b').trim();
+function groqKey() { return String(process.env.GROQ_API_KEY || '').trim(); }
+
+async function callGroq({ system, messages, maxTokens = 900, jsonMode = false, temperature = 0.6 }) {
+  const key = groqKey();
+  if (!key) throw Object.assign(new Error('no groq key'), { status: 501, provider: 'groq' });
+  const body = {
+    model: GROQ_MODEL,
+    messages: [
+      ...(system ? [{ role: 'system', content: system }] : []),
+      ...messages.map((m) => ({ role: m.role === 'assistant' || m.role === 'model' ? 'assistant' : 'user', content: String(m.content || '') })),
+    ],
+    temperature,
+    max_tokens: maxTokens,
+    ...(jsonMode ? { response_format: { type: 'json_object' } } : {}),
+  };
+  const res = await fetch(`${GROQ_BASE}/chat/completions`, {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json', Authorization: `Bearer ${key}` },
+    body: JSON.stringify(body),
+    signal: AbortSignal.timeout(45000),
+  });
+  const data = await res.json().catch(() => null);
+  if (!res.ok) {
+    const msg = (data && data.error && data.error.message) || `HTTP ${res.status}`;
+    throw Object.assign(new Error(msg), { status: res.status, provider: 'groq' });
+  }
+  const text = String((data && data.choices && data.choices[0] && data.choices[0].message && data.choices[0].message.content) || '').trim();
+  if (!text) throw Object.assign(new Error('empty reply'), { status: 502, provider: 'groq' });
+  return { text, model: GROQ_MODEL, provider: 'groq' };
+}
+
 /* ── the model call ───────────────────────────────────────────────── */
 const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
 
@@ -120,6 +155,15 @@ async function callGemini({ system, messages, maxTokens = 900, jsonMode = false,
         if (err && (RETRYABLE(err.status) || err.status === 404)) break;
         throw err;
       }
+    }
+  }
+  /* Gemini said no (quota, busy or missing) — answer through Groq instead, same prompt, same shape */
+  if (groqKey()) {
+    try {
+      return await callGroq({ system, messages, maxTokens, jsonMode, temperature });
+    } catch (groqErr) {
+      console.error('groq fallback failed', groqErr && groqErr.status, groqErr && groqErr.message);
+      if (groqErr && groqErr.status === 429) quotaErr = groqErr;
     }
   }
   if (quotaErr) throw quotaErr;
@@ -292,4 +336,4 @@ async function imagePrompt(arabicText) {
   }
 }
 
-module.exports = { callGemini, systemPrompt, curriculumContext, history, remember, clearHistory, ask, checkAnswer, models, baseUrl, liveSession, LIVE_MODEL, imagePrompt, isConfigured: () => Boolean(config.aiApiKey) };
+module.exports = { callGemini, callGroq, GROQ_MODEL, systemPrompt, curriculumContext, history, remember, clearHistory, ask, checkAnswer, models, baseUrl, liveSession, LIVE_MODEL, imagePrompt, isConfigured: () => Boolean(config.aiApiKey || groqKey()), hasGroq: () => Boolean(groqKey()) };
