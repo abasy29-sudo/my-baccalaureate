@@ -457,6 +457,27 @@
     }
   }
 
+  /* brightness: a vertical drag on the left half, uploaded videos only */
+  if (kind === 'file' && video && stage) {
+    let bStart = null;
+    let bValue = 1;
+    stage.addEventListener('pointerdown', (ev) => {
+      const rect = stage.getBoundingClientRect();
+      const fromLeft = (ev.clientX - rect.left) / rect.width;
+      if (fromLeft > 0.5) return;
+      bStart = ev.clientY;
+      bValue = Number(video.dataset.bright || 1);
+      try { stage.setPointerCapture(ev.pointerId); } catch (e) {}
+    });
+    stage.addEventListener('pointermove', (ev) => {
+      if (bStart === null) return;
+      const next = Math.max(0.35, Math.min(1.6, bValue + (bStart - ev.clientY) / 220));
+      video.style.filter = `brightness(${next.toFixed(2)})`;
+      video.dataset.bright = String(next);
+    });
+    stage.addEventListener('pointerup', () => { bStart = null; });
+  }
+
   if (kind === 'file' && video) {
     video.src = root.dataset.src;
     adapter = html5Adapter();
@@ -547,6 +568,7 @@
             killCaptions();
             fillQuality();
             afterReady();
+            if (pendingPlay) { pendingPlay = false; try { adapter.play(); } catch (e) {} }
             if (resumeBtn) {
               const dur = adapter.length() || duration || 0;
               if (startAt > 30 && (!dur || startAt < dur - 20)) resumeBtn.hidden = false;
@@ -556,6 +578,7 @@
           onStateChange: (ev) => {
             paint();
             if (ev.data === 1) {
+              if (playWatchdog) { clearTimeout(playWatchdog); playWatchdog = null; }
               if (overlay) overlay.hidden = true;
               if (resumeBtn) resumeBtn.hidden = true;
               if (spinner) spinner.hidden = true;
@@ -570,6 +593,9 @@
         },
       });
     }
+
+    let pendingPlay = false;
+    let playWatchdog = null;
 
     function boot() {
       if (booted) return;
@@ -587,6 +613,16 @@
       }
     }
 
+    const retryBtn = document.getElementById('ytRetry');
+    if (retryBtn) {
+      retryBtn.addEventListener('click', () => {
+        const box = document.getElementById('ytFail');
+        if (box) box.hidden = true;
+        booted = false;
+        boot();
+      });
+    }
+
     if (resumeBtn) {
       resumeBtn.addEventListener('click', () => {
         if (adapter) { adapter.seek(startAt); adapter.play(); }
@@ -597,7 +633,16 @@
     /* the frame never takes the touch: our own interface does */
     if (stage) {
       stage.addEventListener('click', (ev) => {
-        if (!adapter) { ev.preventDefault(); return boot(); }
+        if (!adapter) {
+          ev.preventDefault();
+          pendingPlay = true;
+          boot();
+          if (playWatchdog) clearTimeout(playWatchdog);
+          playWatchdog = setTimeout(() => {
+            if (adapter && !adapter.playing()) showFallback(0);
+          }, 8000);
+          return;
+        }
         if (ev.target.closest && (ev.target.closest('button') || ev.target.closest('input') || ev.target.closest('.player__controls') || ev.target.closest('.player__popup'))) return;
         togglePlay();
       });

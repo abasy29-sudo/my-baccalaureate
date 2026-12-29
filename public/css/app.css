@@ -1632,3 +1632,7 @@ body.no-scroll { overflow: hidden; }
 @keyframes pspin { to { transform: rotate(360deg); } }
 .player__resume { position: absolute; inset-block-end: 72px; inset-inline-start: 14px; z-index: 4; display: inline-flex; align-items: center; gap: 6px; padding: 7px 12px; border-radius: 999px; border: 1px solid rgba(120, 170, 255, .5); background: rgba(10, 18, 34, .9); color: #eaf1ff; font-size: 12.5px; cursor: pointer; }
 .player__resume .ic { width: 15px; height: 15px; }
+
+.player__fail-actions { display: flex; gap: 8px; flex-wrap: wrap; justify-content: center; }
+.yt-poster { position: relative; z-index: 1; }
+.yt-skel { z-index: 0; }
