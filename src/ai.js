@@ -220,7 +220,7 @@ async function liveSession() {
       },
     },
   };
-  const res = await fetch(`${liveBase()}/authTokens`, {
+  const res = await fetch(`${liveBase()}/auth_tokens?key=${encodeURIComponent(config.aiApiKey)}`, {
     method: 'POST',
     headers: { 'Content-Type': 'application/json', 'x-goog-api-key': config.aiApiKey },
     body: JSON.stringify(body),
