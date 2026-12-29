@@ -213,12 +213,9 @@ async function liveSession() {
     uses: 1,
     expireTime: new Date(now + 30 * 60 * 1000).toISOString(),
     newSessionExpireTime: new Date(now + 3 * 60 * 1000).toISOString(),
-    liveConnectConstraints: {
+    bidiGenerateContentSetup: {
       model: `models/${LIVE_MODEL}`,
-      config: {
-        responseModalities: ['AUDIO'],
-        systemInstruction: { parts: [{ text: systemPrompt() }] },
-      },
+      generationConfig: { responseModalities: ['AUDIO'] },
     },
   };
   const res = await fetch(`${liveBase()}/auth_tokens?key=${encodeURIComponent(config.aiApiKey)}`, {
