@@ -4,7 +4,6 @@
 
 const RECITERS = [
   { id: 'minshawi', nameAr: 'محمد صديق المنشاوي', nameEn: 'Muhammad Siddiq al-Minshawi', server: 'https://cdn.mp3quran.net/audio/muhammad-minshawi/r1/', styleAr: 'مرتل', styleEn: 'Murattal' },
-  { id: 'abdulbasit', nameAr: 'عبد الباسط عبد الصمد', nameEn: 'Abdulbasit Abdussamad', server: 'https://cdn.mp3quran.net/audio/abdulbasit-abdulsamad/r1/', styleAr: 'مجوّد', styleEn: 'Mujawwad' },
   { id: 'maqly', nameAr: 'ماهر المعيقلي', nameEn: 'Maher al-Muaiqly', server: 'https://cdn.mp3quran.net/audio/maher-muaiqly/r1/', styleAr: 'مرتل', styleEn: 'Murattal' },
   { id: 'afasy', nameAr: 'مشاري العفاسي', nameEn: 'Mishary al-Afasy', server: 'https://cdn.mp3quran.net/audio/mishary-alafasy/r1/', styleAr: 'مرتل', styleEn: 'Murattal' },
   { id: 'yasser', nameAr: 'ياسر الدوسري', nameEn: 'Yasser al-Dosari', server: 'https://cdn.mp3quran.net/audio/yasser-dosari/r1/', styleAr: 'مرتل', styleEn: 'Murattal' },
@@ -127,6 +126,19 @@ const SURAHS = [
   'الناس', // 114
 ];
 
+
+/* Nasheeds: no licensed audio stream exists for these, so they play in YouTube's
+   own official player from the artist's channel. Nothing is downloaded or re-hosted. */
+const NASHEEDS = [
+  { id: '3afer', titleAr: 'عافر', titleEn: '3afer', artistAr: 'أنس البرقي (كلمات: جمعة السيد)', artistEn: 'Anas Elbarky (lyrics: Gom3a El-Sayed)', yt: 'CL_jga9rg-w' },
+  { id: 'mothaber', titleAr: 'أنت المثابر', titleEn: 'Anta al-Muthaber', artistAr: 'فارس حميدة', artistEn: 'Fares Hemeada', yt: 'Urt74p9rIl8' },
+  { id: 'ya-abn-adam', titleAr: 'يا ابن آدم', titleEn: 'Ya Abn Adam', artistAr: 'فارس حميدة', artistEn: 'Fares Hemeada', yt: 'WCJymM1OO74' },
+  { id: 'al-alil', titleAr: 'العليل', titleEn: 'Al-Alil', artistAr: 'فارس حميدة', artistEn: 'Fares Hemeada', yt: 'up9shHCur44' },
+  { id: 'mothaber-bassthalk', titleAr: 'أنت المثابر (إهداء الثانوية)', titleEn: 'Anta al-Muthaber (Thanaweya dedication)', artistAr: 'محمد صلاح — بسطتهالك', artistEn: 'Mohamed Salah — Bassthalk', yt: 'EkTT4lcFspg' },
+  { id: 'khatamna', titleAr: 'ختمنا الطريق', titleEn: 'Khatamna al-Tareeq', artistAr: 'محمد صلاح — بسطتهالك', artistEn: 'Mohamed Salah — Bassthalk', yt: 'hHPCis9GV0o' },
+  { id: 'kon-fareed', titleAr: 'كن فريدًا', titleEn: 'Kon Fareedan', artistAr: 'محمد صلاح — بسطتهالك', artistEn: 'Mohamed Salah — Bassthalk', yt: 'RmGMvAHNQVI' },
+];
+
 function reciterById(id) { return RECITERS.find((r) => r.id === id) || RECITERS[0]; }
 function surahName(n) { return SURAHS[n - 1] || String(n); }
 function surahUrl(reciter, surah) {
@@ -134,4 +146,4 @@ function surahUrl(reciter, surah) {
   return reciter.server + String(n).padStart(3, '0') + '.mp3';
 }
 
-module.exports = { RECITERS, SURAHS, reciterById, surahName, surahUrl };
+module.exports = { RECITERS, SURAHS, NASHEEDS, reciterById, surahName, surahUrl };

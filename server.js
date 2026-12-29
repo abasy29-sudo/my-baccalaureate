@@ -15,6 +15,8 @@ const lib = require('./src/pages/library');
 const lec = require('./src/pages/lectures');
 const misc = require('./src/pages/misc');
 const audioPages = require('./src/pages/audio');
+const hallPages = require('./src/pages/hall');
+const hall = require('./src/hall');
 const adminPages = require('./src/admin/pages');
 const adminActions = require('./src/admin/actions');
 
@@ -573,6 +575,39 @@ get('/search', (ctx) => {
       WHERE le.published = 1 AND le.title LIKE ? LIMIT 20`).all(like);
   }
   H.html(ctx.res, 200, misc.searchPage(ctx, q, results));
+});
+
+get('/hall', (ctx) => {
+  if (!needUser(ctx)) return;
+  const subjects = db.prepare('SELECT id, name_ar, name_en FROM subjects ORDER BY sort, id').all();
+  H.html(ctx.res, 200, hallPages.hallPage(ctx, hall.snapshot(ctx.user.id, ctx.lang), subjects));
+});
+
+get('/api/hall', (ctx) => {
+  if (!ctx.user) return H.json(ctx.res, 401, { error: 'auth' });
+  H.json(ctx.res, 200, hall.snapshot(ctx.user.id, ctx.lang));
+});
+
+post('/api/hall/join', (ctx) => {
+  if (!ctx.user) return H.json(ctx.res, 401, { error: 'auth' });
+  const subjectId = Number(ctx.body.subject) || 0;
+  const subject = subjectId ? db.prepare('SELECT id, name_ar, name_en FROM subjects WHERE id = ?').get(subjectId) : null;
+  const result = hall.join(ctx.user, subject, ctx.body.minutes);
+  if (!result.ok) return H.json(ctx.res, 409, { ok: false, error: result.error });
+  H.json(ctx.res, 200, { ok: true, desk: result.session.desk, endsAt: result.session.endsAt });
+});
+
+post('/api/hall/break', (ctx) => {
+  if (!ctx.user) return H.json(ctx.res, 401, { error: 'auth' });
+  const session = hall.setBreak(ctx.user.id, Boolean(ctx.body.on));
+  if (!session) return H.json(ctx.res, 404, { ok: false, error: 'no session' });
+  H.json(ctx.res, 200, { ok: true, onBreak: Boolean(session.breakStartedAt), endsAt: session.endsAt });
+});
+
+post('/api/hall/leave', (ctx) => {
+  if (!ctx.user) return H.json(ctx.res, 401, { error: 'auth' });
+  hall.leave(ctx.user.id);
+  H.json(ctx.res, 200, { ok: true });
 });
 
 get('/audio', (ctx) => {

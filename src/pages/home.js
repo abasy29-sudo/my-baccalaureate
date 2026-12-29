@@ -119,7 +119,7 @@ function homePage(ctx, data) {
       </div>
       <div class="callout">
         <strong>${L(lang, 'المراحل الجاية', 'Later phases')}</strong>
-        <p>${L(lang, 'قارئ PDF، كشكول الملاحظات، Nexora AI، الامتحانات، ركن المذاكرة والمجتمع — كلها متخططة ولسه مش مبنية. تقدر تشوف حالة كل قسم من', 'PDF reader, notebook, Nexora AI, exams, study room and community are planned but not built yet. See the state of every section in')} <a href="/status">${L(lang, 'صفحة الحالة', 'the status page')}</a>.</p>
+        <p>${L(lang, 'قارئ PDF، كشكول الملاحظات، Nexora AI، الامتحانات والمجتمع — كلها متخططة ولسه مش مبنية. تقدر تشوف حالة كل قسم من', 'PDF reader, notebook, Nexora AI, exams and community are planned but not built yet. See the state of every section in')} <a href="/status">${L(lang, 'صفحة الحالة', 'the status page')}</a>.</p>
       </div>
     </section>
   </div>`;

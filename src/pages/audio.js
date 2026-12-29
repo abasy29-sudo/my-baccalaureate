@@ -1,6 +1,6 @@
 'use strict';
 const { config } = require('../config');
-const { RECITERS, SURAHS, reciterById, surahUrl } = require('../audio');
+const { RECITERS, SURAHS, NASHEEDS, reciterById, surahUrl } = require('../audio');
 const { esc, L, icon, layout, pageHead, badge } = require('../views');
 
 const FOCUS = [
@@ -42,6 +42,7 @@ function audioPage(ctx, opts) {
 
   <div class="audio-tabs" role="tablist">
     <button class="audio-tab is-active" type="button" data-tab="quran" role="tab">${icon('audio')} ${L(lang, 'القرآن الكريم', 'Quran')}</button>
+    <button class="audio-tab" type="button" data-tab="nasheed" role="tab">${icon('star')} ${L(lang, 'أناشيد', 'Nasheeds')}</button>
     <button class="audio-tab" type="button" data-tab="focus" role="tab">${icon('spark')} ${L(lang, 'أصوات التركيز', 'Focus sounds')}</button>
   </div>
 
@@ -50,7 +51,7 @@ function audioPage(ctx, opts) {
       <div class="card__head"><h3>${L(lang, 'القرّاء', 'Reciters')}</h3><span class="badge badge--muted">${RECITERS.length}</span></div>
       <div class="chips">${chips}</div>
       <p class="hint">${L(lang, 'التلاوات من MP3Quran وتُبَث من سيرفراتهم مباشرة، مش من سيرفر الموقع.', 'Recitations come from MP3Quran and stream from their servers, not from this site.')}</p>
-      <p class="hint">${L(lang, 'عبد الرحمن مسعد مش موجود في مكتبات التلاوات المرخّصة اللي بنبث منها، فمش مضاف هنا بدل ما نضيف رابط مش مضمون الحقوق.', 'Abdulrahman Mossad is not in the licensed recitation libraries we stream from, so he is not listed here rather than linking to a source we cannot vouch for.')}</p>
+      <p class="hint">${L(lang, 'عبد الرحمن مسعد دوّرنا عليه في مكتبات التلاوات اللي بنبث منها (MP3Quran و Quran.com و QuranicAudio) ومفيش عندهم تلاوات مرخّصة ليه، فمش مضاف هنا بدل ما نحط رابط مش مضمون الحقوق.', 'Abdulrahman Mossad is not in the recitation libraries we stream from (MP3Quran, Quran.com, QuranicAudio) with a licence we can point to, so he is not listed rather than linking to a source we cannot vouch for.')}</p>
     </div>
 
     <div class="card">
@@ -60,6 +61,25 @@ function audioPage(ctx, opts) {
       </div>
       <div class="surah-grid" id="surahGrid" data-reciter="${esc(reciter.id)}" data-server="${esc(reciter.server)}" data-reciter-name="${esc(L(lang, reciter.nameAr, reciter.nameEn))}">${surahs}</div>
       <p class="hint" id="surahEmpty" hidden>${L(lang, 'مفيش سورة بالاسم ده.', 'No surah matches that name.')}</p>
+    </div>
+  </section>
+
+
+  <section class="audio-panel" id="panel-nasheed" hidden>
+    <div class="card">
+      <div class="card__head"><h3>${L(lang, 'أناشيد للمذاكرة', 'Nasheeds for studying')}</h3><span class="badge badge--muted">${NASHEEDS.length}</span></div>
+      <p class="page-sub">${L(lang, 'مفيش مصدر صوتي مرخّص للتلاوات دي، فبتتذاع من مشغل يوتيوب الرسمي بتاع صاحبها — مفيش أي ملف محفوظ عندنا، والحقوق لأصحابها.', 'There is no licensed audio stream for these, so they play in the artist official YouTube player — nothing is stored on this site and the rights stay with the artists.')}</p>
+      <div class="nasheed-grid">
+        ${NASHEEDS.map((n) => `
+        <article class="nasheed" data-yt="${esc(n.yt)}" data-title="${esc(L(lang, n.titleAr, n.titleEn))}">
+          <div class="nasheed__body">
+            <strong>${esc(L(lang, n.titleAr, n.titleEn))}</strong>
+            <small>${esc(L(lang, n.artistAr, n.artistEn))}</small>
+          </div>
+          <button class="btn btn--ghost btn--sm nasheed__play" type="button">${icon('play')} ${L(lang, 'تشغيل', 'Play')}</button>
+          <a class="nasheed__link" href="https://www.youtube.com/watch?v=${esc(n.yt)}" target="_blank" rel="noopener">${L(lang, 'افتحه على يوتيوب', 'Open on YouTube')}</a>
+        </article>`).join('')}
+      </div>
     </div>
   </section>
 

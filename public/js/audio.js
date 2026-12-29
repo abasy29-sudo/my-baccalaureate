@@ -459,3 +459,25 @@
     }
   }
 })();
+
+/* Nasheeds play in YouTube's own player, loaded only when someone taps play. */
+(function () {
+  'use strict';
+  var cards = document.querySelectorAll('.nasheed');
+  Array.prototype.forEach.call(cards, function (card) {
+    var btn = card.querySelector('.nasheed__play');
+    if (!btn) return;
+    btn.addEventListener('click', function () {
+      var id = card.getAttribute('data-yt');
+      if (!id) return;
+      var frame = document.createElement('iframe');
+      frame.className = 'nasheed__frame';
+      frame.src = 'https://www.youtube-nocookie.com/embed/' + encodeURIComponent(id) + '?autoplay=1&rel=0';
+      frame.title = card.getAttribute('data-title') || 'nasheed';
+      frame.allow = 'accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture';
+      frame.setAttribute('allowfullscreen', '');
+      card.innerHTML = '';
+      card.appendChild(frame);
+    });
+  });
+})();

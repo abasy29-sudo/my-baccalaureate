@@ -107,7 +107,7 @@ const NAV = [
   { key: 'library', href: '/library', ar: 'مكتبة البكالوريا', en: 'Baccalaureate Library', icon: 'library' },
   { key: 'lectures', href: '/lectures', ar: 'المحاضرات', en: 'Lectures', icon: 'play' },
   { key: 'audio', href: '/audio', ar: 'المكتبة الصوتية', en: 'Audio Library', icon: 'audio' },
-  { key: 'study', href: '/soon/study', ar: 'ركن المذاكرة', en: 'Study Room', icon: 'room', phase: 4 },
+  { key: 'study', href: '/hall', ar: 'ركن المذاكرة', en: 'Study Room', icon: 'room' },
   { key: 'nexora', href: '/soon/nexora', ar: 'Nexora AI', en: 'Nexora AI', icon: 'spark', phase: 3 },
   { key: 'notebook', href: '/soon/notebook', ar: 'كشكول الملاحظات', en: 'Notebook', icon: 'pen', phase: 2 },
   { key: 'qbank', href: '/soon/qbank', ar: 'بنك الأسئلة', en: 'Question Bank', icon: 'bank', phase: 3 },
