@@ -1,0 +1,114 @@
+'use strict';
+const { config } = require('../config');
+const { RECITERS, SURAHS, reciterById, surahUrl } = require('../audio');
+const { esc, L, icon, layout, pageHead, badge } = require('../views');
+
+const FOCUS = [
+  { id: 'rain', ar: 'مطر', en: 'Rain' },
+  { id: 'sea', ar: 'بحر وأمواج', en: 'Sea' },
+  { id: 'fire', ar: 'نار', en: 'Fire' },
+  { id: 'wind', ar: 'ريح', en: 'Wind' },
+  { id: 'forest', ar: 'غابة', en: 'Forest' },
+  { id: 'birds', ar: 'عصافير', en: 'Birds' },
+  { id: 'white', ar: 'ضوضاء بيضاء', en: 'White noise' },
+];
+
+function audioPage(ctx, opts) {
+  const { lang } = ctx;
+  const active = opts.reciter || 'minshawi';
+  const reciter = reciterById(active);
+
+  const chips = RECITERS.map((r) => `
+    <a class="chip ${r.id === active ? 'is-active' : ''}" href="/audio/${r.id}">
+      <span class="chip__dot"></span>${esc(L(lang, r.nameAr, r.nameEn))}
+      <small>${esc(L(lang, r.styleAr, r.styleEn))}</small>
+    </a>`).join('');
+
+  const surahs = SURAHS.map((name, i) => {
+    const n = i + 1;
+    return `<button class="surah" type="button" data-surah="${n}" data-name="${esc(name)}">
+      <span class="surah__n">${n}</span><span class="surah__name">${esc(name)}</span></button>`;
+  }).join('');
+
+  const focus = FOCUS.map((f) => `
+    <button class="focus" type="button" data-focus="${f.id}">
+      <span class="focus__ic">${icon('audio')}</span>
+      <span class="focus__label">${esc(L(lang, f.ar, f.en))}</span>
+      <span class="focus__state" data-state="${f.id}"></span>
+    </button>`).join('');
+
+  const body = `
+  ${pageHead(ctx, L(lang, 'المكتبة الصوتية', 'Audio library'), L(lang, 'تلاوات تتذاع من سيرفراتها الأصلية، وأصوات تركيز بتتولّد في المتصفح نفسه — مفيش أي ملف صوتي محفوظ على سيرفر الموقع.', 'Recitations streamed from their original servers, and focus sounds generated in your own browser — no audio files are stored on this server.'))}
+
+  <div class="audio-tabs" role="tablist">
+    <button class="audio-tab is-active" type="button" data-tab="quran" role="tab">${icon('audio')} ${L(lang, 'القرآن الكريم', 'Quran')}</button>
+    <button class="audio-tab" type="button" data-tab="focus" role="tab">${icon('spark')} ${L(lang, 'أصوات التركيز', 'Focus sounds')}</button>
+  </div>
+
+  <section class="audio-panel is-active" id="panel-quran">
+    <div class="card">
+      <div class="card__head"><h3>${L(lang, 'القرّاء', 'Reciters')}</h3><span class="badge badge--muted">${RECITERS.length}</span></div>
+      <div class="chips">${chips}</div>
+      <p class="hint">${L(lang, 'التلاوات من MP3Quran وتُبَث من سيرفراتهم مباشرة، مش من سيرفر الموقع.', 'Recitations come from MP3Quran and stream from their servers, not from this site.')}</p>
+      <p class="hint">${L(lang, 'عبد الرحمن مسعد مش موجود في مكتبات التلاوات المرخّصة اللي بنبث منها، فمش مضاف هنا بدل ما نضيف رابط مش مضمون الحقوق.', 'Abdulrahman Mossad is not in the licensed recitation libraries we stream from, so he is not listed here rather than linking to a source we cannot vouch for.')}</p>
+    </div>
+
+    <div class="card">
+      <div class="card__head">
+        <h3>${L(lang, 'السور', 'Surahs')} — ${esc(L(lang, reciter.nameAr, reciter.nameEn))}</h3>
+        <input class="input input--search" id="surahSearch" type="search" placeholder="${L(lang, 'دوّر على سورة…', 'Find a surah…')}" aria-label="${L(lang, 'بحث في السور', 'Search surahs')}">
+      </div>
+      <div class="surah-grid" id="surahGrid" data-reciter="${esc(reciter.id)}" data-server="${esc(reciter.server)}" data-reciter-name="${esc(L(lang, reciter.nameAr, reciter.nameEn))}">${surahs}</div>
+      <p class="hint" id="surahEmpty" hidden>${L(lang, 'مفيش سورة بالاسم ده.', 'No surah matches that name.')}</p>
+    </div>
+  </section>
+
+  <section class="audio-panel" id="panel-focus" hidden>
+    <div class="card">
+      <div class="card__head"><h3>${L(lang, 'أصوات التركيز', 'Focus sounds')}</h3></div>
+      <p class="page-sub">${L(lang, 'أصوات بتتولّد في المتصفح لحظيًا — بتفضل شغالة وانت بتتنقل في الموقع، ومعاها مؤقت نوم.', 'Sounds generated live in your browser — they keep playing as you move around the site, with a sleep timer.')}</p>
+      <div class="focus-grid">${focus}</div>
+      <div class="focus-controls">
+        <label class="field field--inline"><span>${L(lang, 'الصوت', 'Volume')}</span>
+          <input class="input" id="focusVol" type="range" min="0" max="1" step="0.01" value="0.5"></label>
+        <label class="field field--inline"><span>${L(lang, 'مؤقت النوم', 'Sleep timer')}</span>
+          <select class="input" id="sleepSel">
+            <option value="0">${L(lang, 'بدون', 'Off')}</option>
+            <option value="15">15 ${L(lang, 'دقيقة', 'min')}</option>
+            <option value="30">30 ${L(lang, 'دقيقة', 'min')}</option>
+            <option value="45">45 ${L(lang, 'دقيقة', 'min')}</option>
+            <option value="60">60 ${L(lang, 'دقيقة', 'min')}</option>
+          </select></label>
+        <span class="sleep-left" id="sleepLeft"></span>
+      </div>
+    </div>
+  </section>
+
+  <div class="player-bar" id="playerBar" hidden>
+    <div class="player-bar__now">
+      <span class="player-bar__kicker" id="pbKicker">${L(lang, 'بيتذاع دلوقتي', 'Now playing')}</span>
+      <strong id="pbTitle">—</strong>
+    </div>
+    <div class="player-bar__ctrls">
+      <button class="iconbtn" type="button" id="pbPrev" aria-label="${L(lang, 'السابق', 'Previous')}">${icon('back')}</button>
+      <button class="pbtn pbtn--main" type="button" id="pbPlay" aria-label="${L(lang, 'تشغيل', 'Play')}">${icon('play')}</button>
+      <button class="iconbtn" type="button" id="pbNext" aria-label="${L(lang, 'التالي', 'Next')}">${icon('next')}</button>
+      <span class="player-bar__time" id="pbTime">0:00</span>
+      <input class="player-bar__seek" id="pbSeek" type="range" min="0" max="1000" value="0" aria-label="${L(lang, 'موضع التشغيل', 'Seek')}">
+      <select class="input input--tiny" id="pbSpeed" aria-label="${L(lang, 'السرعة', 'Speed')}">
+        <option value="0.75">0.75×</option><option value="1" selected>1×</option><option value="1.25">1.25×</option><option value="1.5">1.5×</option>
+      </select>
+      <button class="iconbtn" type="button" id="pbClose" aria-label="${L(lang, 'إغلاق المشغل', 'Close player')}">${icon('close')}</button>
+    </div>
+    <audio id="pbAudio" preload="none" crossorigin="anonymous"></audio>
+  </div>`;
+
+  return layout(ctx, {
+    title: L(lang, 'المكتبة الصوتية', 'Audio library'),
+    active: 'audio',
+    body,
+    scripts: `<script src="/static/js/audio.js?v=${config.siteVersion}" defer></script>`,
+  });
+}
+
+module.exports = { audioPage, FOCUS };

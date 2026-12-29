@@ -14,6 +14,7 @@ const { homePage } = require('./src/pages/home');
 const lib = require('./src/pages/library');
 const lec = require('./src/pages/lectures');
 const misc = require('./src/pages/misc');
+const audioPages = require('./src/pages/audio');
 const adminPages = require('./src/admin/pages');
 const adminActions = require('./src/admin/actions');
 
@@ -572,6 +573,16 @@ get('/search', (ctx) => {
       WHERE le.published = 1 AND le.title LIKE ? LIMIT 20`).all(like);
   }
   H.html(ctx.res, 200, misc.searchPage(ctx, q, results));
+});
+
+get('/audio', (ctx) => {
+  if (!needUser(ctx)) return;
+  H.html(ctx.res, 200, audioPages.audioPage(ctx, { reciter: ctx.query.r }));
+});
+
+get('/audio/:reciter', (ctx) => {
+  if (!needUser(ctx)) return;
+  H.html(ctx.res, 200, audioPages.audioPage(ctx, { reciter: ctx.params.reciter }));
 });
 
 get('/soon/:key', (ctx) => {

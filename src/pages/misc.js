@@ -116,7 +116,7 @@ function statusPage(ctx, info) {
   const row = (label, ok, okText, noText) => `<tr><td>${esc(label)}</td><td>${ok ? badge(okText, 'ok') : badge(noText, 'warn')}</td></tr>`;
   const phases = [
     { n: 1, ar: 'الهوية، الرئيسية، الحسابات، لوحة المشرف، المكتبة، رفع الملفات، مشغل المحاضرات', en: 'Identity, home, accounts, admin panel, library, uploads, lecture player', done: true },
-    { n: 2, ar: 'متابعة قنوات يوتيوب، ربط الملازم، المكتبة الصوتية، قارئ PDF، الكشكول', en: 'YouTube channel tracking, booklet linking, audio library, PDF reader, notebook', done: false },
+    { n: 2, ar: 'المكتبة الصوتية (خلصت)، متابعة قنوات يوتيوب، ربط الملازم، قارئ PDF، الكشكول', en: 'Audio library (done), YouTube channel tracking, booklet linking, PDF reader, notebook', done: false },
     { n: 3, ar: 'Nexora AI، تقسيم المحاضرات، اختبر نفسك، بنك الأسئلة، الامتحانات، أخطائي، البطاقات', en: 'Nexora AI, lecture segmentation, self-test, question bank, exams, mistakes, flashcards', done: false },
     { n: 4, ar: 'ركن المذاكرة والقاعات، جدول المذاكرة، الإحصائيات، الإنجازات', en: 'Study room and halls, schedule, statistics, achievements', done: false },
     { n: 5, ar: 'المجتمع، المسابقات، الإشعارات، تحسين الأداء والأمان', en: 'Community, competitions, notifications, performance and security hardening', done: false },
