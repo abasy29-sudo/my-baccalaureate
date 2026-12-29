@@ -263,11 +263,14 @@ async function imagePrompt(arabicText) {
       temperature: 0.2,
     });
     const clean = out.replace(/^["'\s]+|["'\s]+$/g, '').split('\n')[0].trim().slice(0, 320);
-    if (/^UNCLEAR\b/i.test(clean) || !clean) return '';
+    if (/^UNCLEAR\b/i.test(clean) || !clean) { const e = new Error('unclear'); e.raw = clean || '(empty)'; throw e; }
     return clean;
   } catch (e) {
     if (e && (e.status === 429 || e.status === 503)) throw e;
-    return '';
+    if (e && e.raw) throw e;
+    const err = new Error('translate failed: ' + (e && e.message));
+    err.raw = 'error: ' + (e && e.message);
+    throw err;
   }
 }
 
