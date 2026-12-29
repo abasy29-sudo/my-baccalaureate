@@ -631,6 +631,16 @@
       }
     }
 
+    /* the cover's play button: queue the play and boot, with a watchdog */
+    bootHook = function () {
+      pendingPlay = true;
+      boot();
+      if (playWatchdog) clearTimeout(playWatchdog);
+      playWatchdog = setTimeout(() => {
+        if (adapter && !adapter.playing()) showFallback(0);
+      }, 8000);
+    };
+
     const retryBtn = document.getElementById('ytRetry');
     if (retryBtn) {
       retryBtn.addEventListener('click', () => {
