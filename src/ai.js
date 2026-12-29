@@ -212,13 +212,6 @@ async function liveSession() {
     uses: 1,
     expireTime: new Date(now + 30 * 60 * 1000).toISOString(),
     newSessionExpireTime: new Date(now + 3 * 60 * 1000).toISOString(),
-    liveConnectConstraints: {
-      model: `models/${LIVE_MODEL}`,
-      config: {
-        responseModalities: ['AUDIO'],
-        systemInstruction: { parts: [{ text: systemPrompt() }] },
-      },
-    },
   };
   const res = await fetch(`${liveBase()}/auth_tokens?key=${encodeURIComponent(config.aiApiKey)}`, {
     method: 'POST',
