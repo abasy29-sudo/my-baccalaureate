@@ -155,6 +155,21 @@ function countdownCard(ctx, opts) {
   </section>`;
 }
 
+/* Today's date in Egypt, in Arabic: the server renders it, the script keeps it live. */
+function todayAr(full) {
+  try {
+    return new Intl.DateTimeFormat('ar-EG', Object.assign({
+      timeZone: 'Africa/Cairo', weekday: 'long', day: 'numeric', month: 'long',
+    }, full ? { year: 'numeric' } : {})).format(new Date());
+  } catch (e) { return ''; }
+}
+
+function todayCompact() {
+  try {
+    return new Intl.DateTimeFormat('ar-EG', { timeZone: 'Africa/Cairo', day: 'numeric', month: 'long' }).format(new Date());
+  } catch (e) { return ''; }
+}
+
 function avatar(user, size) {
   const color = (user && user.avatar_color) || '#2f6bff';
   const initial = ((user && user.name) || '?').trim().charAt(0).toUpperCase();
@@ -230,6 +245,11 @@ function layout(ctx, opts) {
     ${icon('search')}
     <input type="search" name="q" placeholder="${L(lang, 'ابحث عن درس أو ملزمة أو محاضرة…', 'Search lessons, files, lectures…')}" value="${esc(ctx.query && ctx.query.q ? ctx.query.q : '')}" aria-label="${L(lang, 'بحث', 'Search')}">
   </form>
+  <span class="topbar__date" data-today aria-hidden="true">
+    <span data-today-full>${esc(todayAr(true))}</span>
+    <span data-today-short>${esc(todayAr(false))}</span>
+    <span data-today-compact>${esc(todayCompact())}</span>
+  </span>
   <div class="topbar__actions">
     <a class="iconbtn" href="/notifications" title="${L(lang, 'الإشعارات', 'Notifications')}" aria-label="${L(lang, 'الإشعارات', 'Notifications')}">${icon('bell')}${unread ? `<span class="dot-badge">${unread > 9 ? '9+' : unread}</span>` : ''}</a>
     <button class="iconbtn" data-theme-toggle title="${L(lang, 'تبديل الوضع', 'Toggle theme')}" aria-label="${L(lang, 'تبديل الوضع', 'Toggle theme')}">${theme === 'dark' ? icon('sun') : icon('moon')}</button>
@@ -254,6 +274,7 @@ function layout(ctx, opts) {
 <script src="/static/js/app.js?v=${config.assetVersion}" defer></script>
 <script src="/static/js/countdown.js?v=${config.assetVersion}" defer></script>
 <script src="/static/js/notify.js?v=${config.assetVersion}" defer></script>
+<script src="/static/js/today.js?v=${config.assetVersion}" defer></script>
 ${opts.scripts || ''}
 </body></html>`;
 }
