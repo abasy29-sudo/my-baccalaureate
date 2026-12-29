@@ -1,5 +1,6 @@
 'use strict';
 const motivPages = require('../pages/motivations');
+const inquiryPages = require('../pages/inquiries');
 const { config } = require('../config');
 const { esc, L, icon, layout, pageHead, badge, fmtDate, fmtRelative, fmtSize, fmtDuration, kindLabel, subjectName, FILE_KINDS } = require('../views');
 
@@ -15,12 +16,13 @@ function adminNav(ctx, active) {
     { k: 'questions', href: '/admin/questions', ar: 'بنك الأسئلة', en: 'Question bank', ic: 'bank' },
     { k: 'mindmaps', href: '/admin/mindmaps', ar: 'الخرائط الذهنية', en: 'Mind maps', ic: 'map' },
     { k: 'motivations', href: '/admin/motivations', ar: 'الصور التحفيزية', en: 'Motivational pictures', ic: 'star' },
+    { k: 'inquiries', href: '/admin/inquiries', ar: 'الاستفسارات', en: 'Inquiries', ic: 'chat', count: ctx.__newInquiries },
     { k: 'community', href: '/admin/community', ar: 'المجتمع', en: 'Community', ic: 'chat' },
     { k: 'students', href: '/admin/students', ar: 'الطلاب', en: 'Students', ic: 'user' },
     { k: 'settings', href: '/admin/settings', ar: 'إعدادات الموقع', en: 'Site settings', ic: 'gear' },
     { k: 'audit', href: '/admin/audit', ar: 'سجل العمليات', en: 'Audit log', ic: 'eye' },
   ];
-  return `<div class="admin-tabs">${items.map((i) => `<a class="admin-tab ${active === i.k ? 'is-active' : ''}" href="${i.href}">${icon(i.ic)}<span>${L(lang, i.ar, i.en)}</span></a>`).join('')}</div>`;
+  return `<div class="admin-tabs">${items.map((i) => `<a class="admin-tab ${active === i.k ? 'is-active' : ''}" href="${i.href}">${icon(i.ic)}<span>${L(lang, i.ar, i.en)}</span>${i.count ? `<b class="admin-tab__n">${i.count}</b>` : ''}</a>`).join('')}</div>`;
 }
 
 function adminShell(ctx, active, body) {
@@ -301,6 +303,28 @@ function lecturesPage(ctx, data) {
     </table></div>
   </section>`);
   return layout(ctx, { title: L(lang, 'المحاضرات', 'Lectures'), active: 'admin', body });
+}
+
+/* ── inquiries / complaints ───────────────────────────────────────── */
+function inquiriesPage(ctx, data) {
+  const { lang } = ctx;
+  const chip = (key, label, count) => `<a class="chip ${data.filter === key ? 'is-active' : ''}" href="/admin/inquiries${key === 'all' ? '' : '?status=' + key}">${esc(label)} <span class="chip__n">${count}</span></a>`;
+  const counts = data.counts || { all: 0, new: 0, replied: 0, closed: 0 };
+  const list = data.items.length
+    ? data.items.map((q) => inquiryPages.inquiryItem(ctx, q, { admin: true })).join('')
+    : `<div class="card"><div class="empty">${icon('chat')}<p>${L(lang, 'مفيش استفسارات في القسم ده.', 'No inquiries in this filter.')}</p></div></div>`;
+  const body = adminShell(ctx, 'inquiries', `
+  <div class="chips">
+    ${chip('all', L(lang, 'الكل', 'All'), counts.all)}
+    ${chip('new', L(lang, 'جديد', 'New'), counts.new)}
+    ${chip('replied', L(lang, 'تم الرد', 'Replied'), counts.replied)}
+    ${chip('closed', L(lang, 'مقفول', 'Closed'), counts.closed)}
+  </div>
+  <section class="card">
+    <div class="card__head"><h3>${L(lang, 'استفسارات الطلاب', 'Student inquiries')}</h3><span class="tiny">${data.items.length}</span></div>
+    <div class="inquiry-list">${list}</div>
+  </section>`);
+  return layout(ctx, { title: L(lang, 'الاستفسارات', 'Inquiries'), active: 'admin', body });
 }
 
 /* ── teachers ─────────────────────────────────────────────────────── */
@@ -634,4 +658,4 @@ function motivSrc(p) {
   return v.charAt(0) === '/' ? v : '/' + v;
 }
 
-module.exports = { dashboard, libraryPage, filesPage, lecturesPage, teachersPage, audioPage, communityPage, studentsPage, settingsPage, auditPage, mindmapsPage, motivationsPage };
+module.exports = { dashboard, libraryPage, filesPage, lecturesPage, inquiriesPage, teachersPage, audioPage, communityPage, studentsPage, settingsPage, auditPage, mindmapsPage, motivationsPage };

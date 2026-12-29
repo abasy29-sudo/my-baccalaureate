@@ -88,7 +88,9 @@ function chapterCard(ctx, l, num) {
         <button class="iconbtn iconbtn--danger" title="${L(lang, 'حذف المحاضرة', 'Delete lecture')}">${icon('trash')}</button>
       </form>`
     : '';
-  return `<div class="lec-wrap"><a class="lecture-card" href="/lectures/${l.id}" data-search="${esc(`${l.title} ${l.teacher_name || ''} ${l.chapter_ar || ''} ${l.subject_name || ''}`.toLowerCase())}">
+  let star = '';
+  try { star = require('./favorites').favButton(ctx, { kind: 'lecture', itemId: l.id, title: l.title, href: '/lectures/' + l.id, back: '/lectures' }); } catch (e) { star = ''; }
+  return `<div class="lec-wrap">${star}<a class="lecture-card" href="/lectures/${l.id}" data-search="${esc(`${l.title} ${l.teacher_name || ''} ${l.chapter_ar || ''} ${l.subject_name || ''}`.toLowerCase())}">
     <div class="thumb">
       ${thumb}
       <span class="lec-num">${num}</span>
@@ -208,6 +210,7 @@ function lecturesIndex(ctx, data) {
   ${tools}
   ${chapterChips}
   ${sections || empty}
+  ${require('./inquiries').inquiryForm(ctx, { subjectId: data.subject ? data.subject.id : '', page: '/lectures' })}
   ${data.teachers && data.teachers.length ? `
   <section class="card">
     <div class="card__head"><h3>${L(lang, 'المدرسون وقنواتهم', 'Teachers and their channels')}</h3><span class="badge badge--muted">${data.teachers.length}</span></div>
@@ -316,6 +319,7 @@ function lecturePage(ctx, data) {
         </div>
         ${lecture.youtube_id ? `<p class="orig-link"><a href="https://www.youtube.com/watch?v=${esc(lecture.youtube_id)}" target="_blank" rel="noopener">${L(lang, 'الفيديو الأصلي على يوتيوب', 'The original video on YouTube')}${icon('external')}</a></p>` : ''}
         ${lecture.description ? `<div class="watch__desc">${esc(lecture.description).replace(/\n/g, '<br>')}</div>` : ''}
+        ${require('./inquiries').inquiryForm(ctx, { lectureId: lecture.id, subjectId: lecture.subject_id || '', page: '/lectures/' + lecture.id })}
         ${files.length ? `<div class="watch__files">
           <h3>${L(lang, 'ملزمة المحاضرة', 'Lecture booklet')}</h3>
           ${files.map((f) => `<a class="file-chip" href="/library/f/${f.id}" target="_blank" rel="noopener">${icon(kindIcon(f.kind))}<span>${esc(lang === 'en' ? (f.title_en || f.title_ar) : f.title_ar)}</span>${icon('external')}</a>`).join('')}

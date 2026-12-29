@@ -94,9 +94,15 @@ function placementCard(ctx, active) {
   const m = rows[dayIndex(todayKey(ctx && ctx.user && ctx.user.tz)) % rows.length];
   const src = imageSrc(m.image_path);
   const line = captionOf(m, ctx && ctx.lang);
+  let star = '';
+  try {
+    const fav = require('./favorites');
+    star = fav.favButton(ctx, { kind: 'motivation', itemId: m.id, title: line, href: '/#motivation-' + m.id, back: opts.page || '' });
+  } catch (e) { star = ''; }
   return `<figure class="motiv-inline">
     <img src="${esc(src)}" alt="${esc(line)}" width="240" height="240" loading="lazy" decoding="async">
     <figcaption>${esc(line)}</figcaption>
+    ${star}
   </figure>`;
 }
 

@@ -13,6 +13,8 @@ const authPages = require('./src/pages/auth');
 const { homePage } = require('./src/pages/home');
 const lib = require('./src/pages/library');
 const lec = require('./src/pages/lectures');
+const inquiryPages = require('./src/pages/inquiries');
+const favPages = require('./src/pages/favorites');
 const misc = require('./src/pages/misc');
 const audioPages = require('./src/pages/audio');
 const hallPages = require('./src/pages/hall');
@@ -1507,6 +1509,106 @@ get('/lectures', (ctx) => {
   }));
 });
 
+/* ── inquiries / complaints ───────────────────────────────────────── */
+post('/inquiries', (ctx) => {
+  if (!needUser(ctx)) return;
+  const body = String(ctx.body.body || '').trim().slice(0, 1500);
+  const kind = ['question', 'video', 'site', 'idea'].includes(String(ctx.body.kind)) ? String(ctx.body.kind) : 'question';
+  const back = String(ctx.body.page || '').slice(0, 200) || '/lectures';
+  if (!body) return H.redirect(ctx.res, back + (back.includes('?') ? '&' : '?') + 'sent=0');
+  const lectureId = Number(ctx.body.lecture_id) || null;
+  const subjectId = Number(ctx.body.subject_id) || null;
+  db.prepare('INSERT INTO inquiries(user_id, kind, body, lecture_id, subject_id, page, status, created_at) VALUES(?,?,?,?,?,?,?,?)')
+    .run(ctx.user.id, kind, body, lectureId, subjectId, back, 'new', now());
+  H.redirect(ctx.res, back + (back.includes('?') ? '&' : '?') + 'sent=1');
+});
+
+get('/inquiries', (ctx) => {
+  if (!needUser(ctx)) return;
+  const items = db.prepare(`
+    SELECT q.*, u.name AS user_name, le.title AS lecture_title
+    FROM inquiries q
+    JOIN users u ON u.id = q.user_id
+    LEFT JOIN lectures le ON le.id = q.lecture_id
+    WHERE q.user_id = ?
+    ORDER BY q.created_at DESC`).all(ctx.user.id);
+  H.html(ctx.res, 200, inquiryPages.inquiriesPage(ctx, { items }));
+});
+
+post('/inquiries/:id/close', (ctx) => {
+  if (!needUser(ctx)) return;
+  const id = Number(ctx.params.id);
+  const row = db.prepare('SELECT * FROM inquiries WHERE id = ? AND user_id = ?').get(id, ctx.user.id);
+  if (row && row.reply) db.prepare("UPDATE inquiries SET status = 'closed' WHERE id = ?").run(id);
+  H.redirect(ctx.res, '/inquiries');
+});
+
+get('/admin/inquiries', adminPage((ctx) => {
+  const filter = ['new', 'replied', 'closed'].includes(String(ctx.query.status)) ? String(ctx.query.status) : 'all';
+  const counts = { all: 0, new: 0, replied: 0, closed: 0 };
+  db.prepare('SELECT status, COUNT(*) AS c FROM inquiries GROUP BY status').all().forEach((r) => { counts[r.status] = r.c; counts.all += r.c; });
+  const items = db.prepare(`
+    SELECT q.*, u.name AS user_name, le.title AS lecture_title
+    FROM inquiries q
+    JOIN users u ON u.id = q.user_id
+    LEFT JOIN lectures le ON le.id = q.lecture_id
+    ${filter === 'all' ? '' : 'WHERE q.status = ?'}
+    ORDER BY CASE q.status WHEN 'new' THEN 0 WHEN 'replied' THEN 1 ELSE 2 END, q.created_at DESC`).all(...(filter === 'all' ? [] : [filter]));
+  H.html(ctx.res, 200, adminPages.inquiriesPage(ctx, { items, filter, counts }));
+}));
+
+post('/admin/inquiries', adminPage((ctx) => {
+  const id = Number(ctx.body.id);
+  const row = db.prepare('SELECT * FROM inquiries WHERE id = ?').get(id);
+  if (!row) return H.redirect(ctx.res, '/admin/inquiries');
+  if (String(ctx.body.action) === 'reply') {
+    const reply = String(ctx.body.reply || '').trim().slice(0, 1500);
+    if (reply) {
+      db.prepare("UPDATE inquiries SET reply = ?, status = 'replied', replied_by = ?, replied_at = ? WHERE id = ?")
+        .run(reply, ctx.user.id, now(), id);
+      db.prepare('INSERT INTO notifications(user_id, title, body, href, created_at) VALUES(?,?,?,?,?)')
+        .run(row.user_id, ctx.lang === 'en' ? 'Reply to your inquiry' : 'رد على استفسارك', reply.slice(0, 140), '/inquiries', now());
+    }
+  } else if (String(ctx.body.action) === 'close') {
+    db.prepare("UPDATE inquiries SET status = 'closed' WHERE id = ?").run(id);
+  }
+  H.redirect(ctx.res, '/admin/inquiries');
+}));
+
+/* ── favourites ───────────────────────────────────────────────────── */
+post('/favorites', (ctx) => {
+  if (!needUser(ctx)) return;
+  const kind = ['lecture', 'card', 'motivation', 'note'].includes(String(ctx.body.kind)) ? String(ctx.body.kind) : 'lecture';
+  const itemId = Number(ctx.body.item_id) || 0;
+  const back = String(ctx.body.back || '').slice(0, 200) || '/favorites';
+  if (itemId) {
+    const existing = db.prepare('SELECT 1 FROM favorites WHERE user_id = ? AND kind = ? AND item_id = ?').get(ctx.user.id, kind, itemId);
+    if (existing) {
+      db.prepare('DELETE FROM favorites WHERE user_id = ? AND kind = ? AND item_id = ?').run(ctx.user.id, kind, itemId);
+    } else {
+      db.prepare('INSERT OR IGNORE INTO favorites(user_id, kind, item_id, title, href, created_at) VALUES(?,?,?,?,?,?)')
+        .run(ctx.user.id, kind, itemId, String(ctx.body.title || '').slice(0, 200), String(ctx.body.href || '').slice(0, 300), now());
+    }
+  }
+  H.redirect(ctx.res, back);
+});
+
+get('/favorites', (ctx) => {
+  if (!needUser(ctx)) return;
+  const items = db.prepare('SELECT * FROM favorites WHERE user_id = ? ORDER BY created_at DESC').all(ctx.user.id);
+  const starred = db.prepare(`
+    SELECT le.id, le.title, p.updated_at
+    FROM lecture_progress p JOIN lectures le ON le.id = p.lecture_id
+    WHERE p.user_id = ? AND p.favorite = 1`).all(ctx.user.id);
+  starred.forEach((r) => {
+    if (!items.some((i) => i.kind === 'lecture' && Number(i.item_id) === r.id)) {
+      items.push({ kind: 'lecture', item_id: r.id, title: r.title, href: '/lectures/' + r.id, created_at: r.updated_at });
+    }
+  });
+  items.sort((a, b) => String(b.created_at || '').localeCompare(String(a.created_at || '')));
+  H.html(ctx.res, 200, favPages.favoritesPage(ctx, { items }));
+});
+
 /* the service worker must live at the root, and it must never be served from a cache */
 get('/sw.js', (ctx) => {
   const file = path.join(config.publicDir, 'sw.js');
@@ -1838,6 +1940,7 @@ post('/api/prefs', (ctx) => {
 function adminPage(render) {
   return (ctx) => {
     if (!needAdmin(ctx)) return;
+    try { ctx.__newInquiries = db.prepare("SELECT COUNT(*) AS c FROM inquiries WHERE status = 'new'").get().c; } catch (e) { ctx.__newInquiries = 0; }
     H.html(ctx.res, 200, render(ctx));
   };
 }

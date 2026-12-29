@@ -468,6 +468,31 @@ CREATE TABLE IF NOT EXISTS audit_log (
   created_at TEXT NOT NULL
 );
 
+CREATE TABLE IF NOT EXISTS inquiries (
+  id INTEGER PRIMARY KEY AUTOINCREMENT,
+  user_id INTEGER NOT NULL REFERENCES users(id) ON DELETE CASCADE,
+  kind TEXT NOT NULL DEFAULT 'question',
+  body TEXT NOT NULL,
+  lecture_id INTEGER REFERENCES lectures(id) ON DELETE SET NULL,
+  subject_id INTEGER REFERENCES subjects(id) ON DELETE SET NULL,
+  page TEXT NOT NULL DEFAULT '',
+  status TEXT NOT NULL DEFAULT 'new',
+  reply TEXT NOT NULL DEFAULT '',
+  replied_by INTEGER REFERENCES users(id) ON DELETE SET NULL,
+  replied_at TEXT,
+  created_at TEXT NOT NULL
+);
+
+CREATE TABLE IF NOT EXISTS favorites (
+  user_id INTEGER NOT NULL REFERENCES users(id) ON DELETE CASCADE,
+  kind TEXT NOT NULL,
+  item_id INTEGER NOT NULL,
+  title TEXT NOT NULL DEFAULT '',
+  href TEXT NOT NULL DEFAULT '',
+  created_at TEXT NOT NULL,
+  PRIMARY KEY (user_id, kind, item_id)
+);
+
 CREATE INDEX IF NOT EXISTS idx_terms_subject ON terms(subject_id);
 CREATE INDEX IF NOT EXISTS idx_units_term ON units(term_id);
 CREATE INDEX IF NOT EXISTS idx_lessons_unit ON lessons(unit_id);
