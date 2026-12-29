@@ -27,6 +27,11 @@ function nexoraPage(ctx, { messages, ready, model }) {
           <p>${L(lang, 'ابدا بسؤال زي: «اشرح لي الحركة الدائرية في ٥ سطور».', 'Start with something like: “explain circular motion in five lines”.')}</p>
         </div>`}
       </div>
+      <div class="nx__live" id="nxLive">
+        <button type="button" class="btn btn--ghost nx__mic" id="nxMic" ${ready ? '' : 'disabled'}>${icon('audio')} ${L(lang, 'اتكلم معايا', 'Talk to me')}</button>
+        <span class="nx__live-status" id="nxLiveStatus" hidden></span>
+        <button type="button" class="btn btn--ghost btn--sm nx__live-stop" id="nxStop" hidden>${L(lang, 'اقفل المكالمة', 'End')}</button>
+      </div>
       <div class="nx__quick">
         <button type="button" class="chip nx-quick" data-fill="اشرح لي درس الحركة الدائرية ببساطة">${L(lang, 'اشرح درس', 'Explain a lesson')}</button>
         <button type="button" class="chip nx-quick" data-fill="حل المسألة دي خطوة بخطوة: ">${L(lang, 'حل مسألة', 'Solve a problem')}</button>
@@ -37,8 +42,9 @@ function nexoraPage(ctx, { messages, ready, model }) {
         <button class="btn btn--primary nx__send" type="submit" ${ready ? '' : 'disabled'}>${icon('arrow')}<span>${L(lang, 'ابعت', 'Send')}</span></button>
       </form>
       <p class="nx__hint">${ready
-        ? L(lang, `الموديل: ${model} — الردود ممكن تغلط، راجعها.`, `Model: ${model} — answers can be wrong, check them.`)
-        : L(lang, 'المساعد محتاج مفتاح Gemini في إعدادات السيرفر عشان يشتغل.', 'The assistant needs a Gemini key on the server to work.')}</p>
+        ? L(lang, "الموديل: " + model + " — الردود ممكن تغلط، راجعها. المكالمة الصوتية بتفتح المايك وتسيبك تتكلم وتسمع الرد صوت.",
+          "Model: " + model + " — answers can be wrong, check them. A voice call opens your mic so you can talk and hear the answer.")
+        : L(lang, "المساعد محتاج مفتاح Gemini في إعدادات السيرفر عشان يشتغل.", "The assistant needs a Gemini key on the server to work.")}</p>
     </section>
 
     <aside class="card nx__check ${ready ? '' : 'is-disabled'}" id="nxCheck">

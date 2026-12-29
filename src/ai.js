@@ -192,4 +192,54 @@ async function checkAnswer(userId, { question, answer, correct }) {
   return { correct: verdict.correct, correct_answer: correctAnswer, explanation, saved: !verdict.correct };
 }
 
-module.exports = { callGemini, systemPrompt, curriculumContext, history, remember, clearHistory, ask, checkAnswer, models, baseUrl, isConfigured: () => Boolean(config.aiApiKey) };
+
+/* ── live voice: the browser gets a short-lived token, never the real key ── */
+const LIVE_MODEL = process.env.LIVE_MODEL || 'gemini-live-1';
+
+function liveBase() {
+  const b = baseUrl();
+  return /\/v1(beta|alpha)$/.test(b) ? b.replace(/\/v1(beta|alpha)$/, '/v1alpha') : b;
+}
+
+async function liveSession() {
+  if (!config.aiApiKey) {
+    const err = new Error('no key');
+    err.code = 'NO_KEY';
+    throw err;
+  }
+  const now = Date.now();
+  const body = {
+    uses: 1,
+    expireTime: new Date(now + 30 * 60 * 1000).toISOString(),
+    newSessionExpireTime: new Date(now + 3 * 60 * 1000).toISOString(),
+    liveConnectConstraints: {
+      model: `models/${LIVE_MODEL}`,
+      config: {
+        responseModalities: ['AUDIO'],
+        systemInstruction: { parts: [{ text: systemPrompt() }] },
+      },
+    },
+  };
+  const res = await fetch(`${liveBase()}/authTokens`, {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json', 'x-goog-api-key': config.aiApiKey },
+    body: JSON.stringify(body),
+    signal: AbortSignal.timeout(20000),
+  });
+  const data = await res.json().catch(() => null);
+  if (!res.ok) {
+    const msg = (data && data.error && data.error.message) || `HTTP ${res.status}`;
+    throw Object.assign(new Error(msg), { status: res.status });
+  }
+  const name = String((data && (data.name || data.token)) || '');
+  if (!name) throw Object.assign(new Error('no token'), { status: 502 });
+  const token = name.replace(/^authTokens\//, '');
+  return {
+    token,
+    model: LIVE_MODEL,
+    expiresAt: body.expireTime,
+    wsUrl: `wss://generativelanguage.googleapis.com/ws/google.ai.generativelanguage.v1alpha.GenerativeService.BidiGenerateContent?access_token=${encodeURIComponent(token)}`,
+  };
+}
+
+module.exports = { callGemini, systemPrompt, curriculumContext, history, remember, clearHistory, ask, checkAnswer, models, baseUrl, liveSession, LIVE_MODEL, isConfigured: () => Boolean(config.aiApiKey) };

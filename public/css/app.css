@@ -1751,3 +1751,8 @@ body.no-scroll { overflow: hidden; }
   .nx__log { max-height: none; min-height: 45vh; }
   .nx-msg__body { max-width: 88%; }
 }
+.nx__live { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; margin-block-start: 6px; }
+.nx__mic { display: inline-flex; align-items: center; gap: 6px; }
+.nx__live-status { font-size: 12px; padding: 4px 10px; border-radius: 999px; border: 1px solid var(--stroke); color: var(--muted); }
+.nx__live-status.is-live { color: #86efac; border-color: color-mix(in srgb, var(--ok) 45%, transparent); }
+.nx__live-status.is-bad { color: #ffb3b3; border-color: color-mix(in srgb, var(--danger) 45%, transparent); }

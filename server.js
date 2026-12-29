@@ -1086,6 +1086,21 @@ post('/api/nexora', async (ctx) => {
   }
 });
 
+post('/api/nexora/live', async (ctx) => {
+  if (!ctx.user) return H.json(ctx.res, 401, { error: 'auth' });
+  const waitMins = aiLimited(ctx.user.id);
+  if (waitMins) {
+    return H.json(ctx.res, 429, { error: V.L(ctx.lang, `وصلت لحد ٤٠ رسالة في الساعة. جرّب تاني بعد ${waitMins} دقيقة.`, `You hit the 40-messages-an-hour limit. Try again in ${waitMins} minutes.`) });
+  }
+  try {
+    const session = await AI.liveSession();
+    H.json(ctx.res, 200, session);
+  } catch (err) {
+    console.error('nexora live token failed', err && err.status, err && err.message);
+    H.json(ctx.res, 502, { error: aiError(ctx, err) });
+  }
+});
+
 post('/api/nexora/check', async (ctx) => {
   if (!ctx.user) return H.json(ctx.res, 401, { error: 'auth' });
   const question = String(ctx.body.question || '').trim().slice(0, 1200);
