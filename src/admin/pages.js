@@ -12,6 +12,7 @@ function adminNav(ctx, active) {
     { k: 'teachers', href: '/admin/teachers', ar: 'المدرسون', en: 'Teachers', ic: 'user' },
     { k: 'audio', href: '/admin/audio', ar: 'المكتبة الصوتية', en: 'Audio library', ic: 'audio' },
     { k: 'questions', href: '/admin/questions', ar: 'بنك الأسئلة', en: 'Question bank', ic: 'bank' },
+    { k: 'community', href: '/admin/community', ar: 'المجتمع', en: 'Community', ic: 'chat' },
     { k: 'students', href: '/admin/students', ar: 'الطلاب', en: 'Students', ic: 'user' },
     { k: 'settings', href: '/admin/settings', ar: 'إعدادات الموقع', en: 'Site settings', ic: 'gear' },
     { k: 'audit', href: '/admin/audit', ar: 'سجل العمليات', en: 'Audit log', ic: 'eye' },
@@ -454,4 +455,48 @@ function audioPage(ctx, data) {
   return layout(ctx, { title: L(lang, 'المكتبة الصوتية', 'Audio library'), active: 'admin', body });
 }
 
-module.exports = { dashboard, libraryPage, filesPage, lecturesPage, teachersPage, audioPage, studentsPage, settingsPage, auditPage };
+
+/* ── community moderation ─────────────────────────────────────────── */
+function communityPage(ctx, data) {
+  const { lang } = ctx;
+  const reportRows = data.reports.map((r) => `<tr>
+    <td>#${r.post_id || '—'}</td>
+    <td>${esc((r.post_body || '').slice(0, 80))}</td>
+    <td>${esc(r.reporter || '—')}</td>
+    <td class="t-actions"><form method="post" action="/admin/community"><input type="hidden" name="action" value="report.resolve"><input type="hidden" name="id" value="${r.id}"><button class="btn btn--ghost btn--sm">${L(lang, 'تم', 'Done')}</button></form></td>
+  </tr>`).join('');
+  const postRows = data.posts.map((p) => `<tr>
+    <td><strong>${esc(p.author_name)}</strong><small>${esc(p.created_at.slice(0, 16).replace('T', ' '))}</small></td>
+    <td>${esc((p.body || '').slice(0, 140))}</td>
+    <td>${p.hidden ? badge(L(lang, 'مخفي', 'Hidden'), 'muted') : badge(L(lang, 'ظاهر', 'Live'), 'brand')}</td>
+    <td class="t-actions">
+      <form method="post" action="/admin/community"><input type="hidden" name="action" value="post.hide"><input type="hidden" name="id" value="${p.id}"><input type="hidden" name="hidden" value="${p.hidden ? '0' : '1'}"><button class="iconbtn">${icon(p.hidden ? 'check' : 'close')}</button></form>
+      <form method="post" action="/admin/community" onsubmit="return confirm('${L(lang, 'حذف البوست؟', 'Delete this post?')}')"><input type="hidden" name="action" value="post.delete"><input type="hidden" name="id" value="${p.id}"><button class="iconbtn iconbtn--danger">${icon('trash')}</button></form>
+    </td>
+  </tr>`).join('');
+  const commentRows = data.comments.map((c) => `<tr>
+    <td>${esc(c.author_name)}</td>
+    <td>${esc((c.body || '').slice(0, 140))}</td>
+    <td class="t-actions">
+      <form method="post" action="/admin/community"><input type="hidden" name="action" value="comment.hide"><input type="hidden" name="id" value="${c.id}"><input type="hidden" name="hidden" value="${c.hidden ? '0' : '1'}"><button class="iconbtn">${icon(c.hidden ? 'check' : 'close')}</button></form>
+      <form method="post" action="/admin/community" onsubmit="return confirm('${L(lang, 'حذف التعليق؟', 'Delete this comment?')}')"><input type="hidden" name="action" value="comment.delete"><input type="hidden" name="id" value="${c.id}"><button class="iconbtn iconbtn--danger">${icon('trash')}</button></form>
+    </td>
+  </tr>`).join('');
+  const body = adminShell(ctx, 'community', `
+  <section class="card">
+    <div class="card__head"><h3>${L(lang, 'البلاغات', 'Reports')}</h3><span class="tiny">${data.reports.length}</span></div>
+    <div class="table-wrap"><table class="table"><thead><tr><th>${L(lang, 'البوست', 'Post')}</th><th>${L(lang, 'المحتوى', 'Content')}</th><th>${L(lang, 'المُبلِّغ', 'Reported by')}</th><th></th></tr></thead>
+    <tbody>${reportRows || `<tr><td colspan="4"><p class="empty-inline">${L(lang, 'مفيش بلاغات.', 'No reports.')}</p></td></tr>`}</tbody></table></div>
+  </section>
+  <section class="card">
+    <div class="card__head"><h3>${L(lang, 'البوستات', 'Posts')}</h3><span class="tiny">${data.posts.length}</span></div>
+    <div class="table-wrap"><table class="table"><thead><tr><th>${L(lang, 'الكاتب', 'Author')}</th><th>${L(lang, 'المحتوى', 'Content')}</th><th>${L(lang, 'الحالة', 'State')}</th><th></th></tr></thead><tbody>${postRows || `<tr><td colspan="4"><p class="empty-inline">${L(lang, 'مفيش بوستات.', 'No posts.')}</p></td></tr>`}</tbody></table></div>
+  </section>
+  <section class="card">
+    <div class="card__head"><h3>${L(lang, 'التعليقات', 'Comments')}</h3><span class="tiny">${data.comments.length}</span></div>
+    <div class="table-wrap"><table class="table"><thead><tr><th>${L(lang, 'الكاتب', 'Author')}</th><th>${L(lang, 'التعليق', 'Comment')}</th><th></th></tr></thead><tbody>${commentRows || `<tr><td colspan="3"><p class="empty-inline">${L(lang, 'مفيش تعليقات.', 'No comments.')}</p></td></tr>`}</tbody></table></div>
+  </section>`);
+  return layout(ctx, { title: L(lang, 'المجتمع', 'Community'), active: 'admin', body });
+}
+
+module.exports = { dashboard, libraryPage, filesPage, lecturesPage, teachersPage, audioPage, communityPage, studentsPage, settingsPage, auditPage };

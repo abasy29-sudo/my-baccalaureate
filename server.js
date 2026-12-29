@@ -18,6 +18,12 @@ const audioPages = require('./src/pages/audio');
 const hallPages = require('./src/pages/hall');
 const nbPages = require('./src/pages/notebook');
 const qPages = require('./src/pages/questions');
+const examPages = require('./src/pages/exams');
+const cardPages = require('./src/pages/cards');
+const schPages = require('./src/pages/schedule');
+const commPages = require('./src/pages/community');
+const statsPages = require('./src/pages/stats');
+const G = require('./src/grading');
 const hall = require('./src/hall');
 const adminPages = require('./src/admin/pages');
 const adminActions = require('./src/admin/actions');
@@ -531,6 +537,501 @@ post('/api/notes/save', (ctx) => {
   H.json(ctx.res, 200, { ok: true, at });
 });
 
+
+
+
+/* ── study schedule ───────────────────────────────────────────────── */
+function parseDay(value) {
+  const v = String(value || '');
+  return /^\d{4}-\d{2}-\d{2}$/.test(v) ? v : new Date().toISOString().slice(0, 10);
+}
+
+get('/schedule', (ctx) => {
+  if (!needUser(ctx)) return;
+  const view = ctx.query.view === 'month' ? 'month' : 'week';
+  const anchor = parseDay(ctx.query.date);
+  const today = new Date().toISOString().slice(0, 10);
+  const base = new Date(anchor + 'T00:00:00Z');
+  const weekStart = schPages.startOfWeek(base);
+  const subjects = db.prepare('SELECT * FROM subjects ORDER BY sort, id').all();
+  let tasks = [];
+  let monthGrid = [];
+  if (view === 'month') {
+    const first = new Date(Date.UTC(base.getUTCFullYear(), base.getUTCMonth(), 1));
+    const startPad = first.getUTCDay();
+    const daysInMonth = new Date(Date.UTC(base.getUTCFullYear(), base.getUTCMonth() + 1, 0)).getUTCDate();
+    const from = new Date(first.getTime() - startPad * 86400000);
+    const to = new Date(first.getTime() + (daysInMonth + 7) * 86400000);
+    tasks = db.prepare('SELECT * FROM schedule_tasks WHERE user_id = ? AND day >= ? AND day <= ? ORDER BY day, start_min')
+      .all(ctx.user.id, schPages.dayKey(from), schPages.dayKey(to));
+    const total = Math.ceil((startPad + daysInMonth) / 7) * 7;
+    for (let i = 0; i < total; i += 1) {
+      const d = new Date(from.getTime() + i * 86400000);
+      const key = schPages.dayKey(d);
+      monthGrid.push({ key, tasks: tasks.filter((t) => t.day === key) });
+    }
+  } else {
+    const from = schPages.dayKey(weekStart);
+    const to = schPages.dayKey(new Date(weekStart.getTime() + 6 * 86400000));
+    tasks = db.prepare('SELECT * FROM schedule_tasks WHERE user_id = ? AND day >= ? AND day <= ? ORDER BY day, start_min')
+      .all(ctx.user.id, from, to);
+    // tasks that were left behind still matter: show the count through the page footer button
+    const late = db.prepare('SELECT * FROM schedule_tasks WHERE user_id = ? AND done = 0 AND day < ?').all(ctx.user.id, today);
+    tasks = tasks.concat(late.filter((t) => !tasks.some((x) => x.id === t.id)));
+  }
+  H.html(ctx.res, 200, schPages.schedulePage(ctx, { tasks, subjects, view, anchor, weekStart, monthGrid, today }));
+});
+
+post('/schedule', (ctx) => {
+  if (!needUser(ctx)) return;
+  const day = parseDay(ctx.body.day);
+  const time = /^\d{2}:\d{2}$/.test(String(ctx.body.time || '')) ? String(ctx.body.time) : '16:00';
+  const [h, m] = time.split(':').map(Number);
+  const duration = Math.max(10, Math.min(480, Number(ctx.body.duration) || 60));
+  const title = String(ctx.body.title || '').trim().slice(0, 120);
+  if (!title) return H.redirect(ctx.res, `/schedule?date=${day}`);
+  db.prepare('INSERT INTO schedule_tasks(user_id, day, start_min, duration_min, subject_id, title, priority, created_at) VALUES(?,?,?,?,?,?,?,?)')
+    .run(ctx.user.id, day, h * 60 + m, duration, Number(ctx.body.subject_id) || null, title,
+      ['high', 'normal', 'low'].indexOf(String(ctx.body.priority)) !== -1 ? String(ctx.body.priority) : 'normal', now());
+  H.redirect(ctx.res, `/schedule?date=${day}`);
+});
+
+post('/schedule/toggle', (ctx) => {
+  if (!needUser(ctx)) return;
+  const task = db.prepare('SELECT * FROM schedule_tasks WHERE id = ? AND user_id = ?').get(Number(ctx.body.id), ctx.user.id);
+  if (task) {
+    db.prepare('UPDATE schedule_tasks SET done = ? WHERE id = ?').run(task.done ? 0 : 1, task.id);
+    if (!task.done) awardXp(ctx.user.id, 'task', 5);
+  }
+  H.redirect(ctx.res, `/schedule?view=${ctx.body.view === 'month' ? 'month' : 'week'}&date=${parseDay(task ? task.day : ctx.body.day)}`);
+});
+
+post('/schedule/delete', (ctx) => {
+  if (!needUser(ctx)) return;
+  db.prepare('DELETE FROM schedule_tasks WHERE id = ? AND user_id = ?').run(Number(ctx.body.id), ctx.user.id);
+  H.redirect(ctx.res, '/schedule');
+});
+
+post('/schedule/move-unfinished', (ctx) => {
+  if (!needUser(ctx)) return;
+  const today = new Date().toISOString().slice(0, 10);
+  const late = db.prepare('SELECT * FROM schedule_tasks WHERE user_id = ? AND done = 0 AND day < ?').all(ctx.user.id, today);
+  const upd = db.prepare('UPDATE schedule_tasks SET day = ?, moved_from = day WHERE id = ?');
+  late.forEach((t) => upd.run(today, t.id));
+  A.audit(ctx.user, 'schedule.move', `${late.length} tasks`);
+  H.redirect(ctx.res, `/schedule?date=${today}`);
+});
+
+/* ── community ────────────────────────────────────────────────────── */
+function postList(ctx, { subjectId, savedOnly, mineOnly }) {
+  let sql = `SELECT p.*, u.name AS author_name, u.avatar_color
+    FROM posts p JOIN users u ON u.id = p.user_id
+    WHERE p.hidden = 0`;
+  const params = [];
+  if (subjectId) { sql += ' AND p.subject_id = ?'; params.push(subjectId); }
+  if (savedOnly) { sql += ' AND p.id IN (SELECT post_id FROM post_saves WHERE user_id = ?)'; params.push(ctx.user.id); }
+  if (mineOnly) { sql += ' AND p.user_id = ?'; params.push(ctx.user.id); }
+  sql += ' ORDER BY p.id DESC LIMIT 60';
+  const posts = db.prepare(sql).all(...params);
+  const likeStmt = db.prepare('SELECT COUNT(*) AS c FROM post_likes WHERE post_id = ?');
+  const likedStmt = db.prepare('SELECT 1 FROM post_likes WHERE post_id = ? AND user_id = ?');
+  const savedStmt = db.prepare('SELECT 1 FROM post_saves WHERE post_id = ? AND user_id = ?');
+  const commentStmt = db.prepare(`SELECT c.*, u.name AS author_name, u.avatar_color FROM post_comments c
+    JOIN users u ON u.id = c.user_id WHERE c.post_id = ? AND c.hidden = 0 ORDER BY c.id LIMIT 50`);
+  return posts.map((p) => ({
+    ...p,
+    likes: likeStmt.get(p.id).c,
+    liked: Boolean(likedStmt.get(p.id, ctx.user.id)),
+    saved: Boolean(savedStmt.get(p.id, ctx.user.id)),
+    comments: commentStmt.all(p.id),
+  }));
+}
+
+get('/community', (ctx) => {
+  if (!needUser(ctx)) return;
+  const subjectId = Number(ctx.query.subject) || 0;
+  const savedOnly = ctx.query.saved === '1';
+  const mineOnly = ctx.query.mine === '1';
+  H.html(ctx.res, 200, commPages.communityPage(ctx, {
+    posts: postList(ctx, { subjectId, savedOnly, mineOnly }),
+    subjects: db.prepare('SELECT * FROM subjects ORDER BY sort, id').all(),
+    subjectId, savedOnly, mineOnly,
+  }));
+});
+
+function saveUpload(file) {
+  if (!file || !file.data || !file.data.length) return null;
+  if (!/^image\//.test(file.mime) || file.data.length > 8 * 1024 * 1024) return null;
+  const dir = path.join(config.uploadsDir, 'images');
+  fs.mkdirSync(dir, { recursive: true });
+  const ext = (path.extname(file.filename || '').toLowerCase() || '.png').slice(0, 6);
+  const name = `${Date.now().toString(36)}-${crypto.randomBytes(6).toString('hex')}${ext}`;
+  fs.writeFileSync(path.join(dir, name), file.data);
+  return `/uploads/images/${name}`;
+}
+
+post('/community/post', (ctx) => {
+  if (!needUser(ctx)) return;
+  const body = String(ctx.body.body || '').trim().slice(0, 4000);
+  if (!body) return H.redirect(ctx.res, '/community?err=' + encodeURIComponent(ctx.lang === 'en' ? 'Write something first.' : 'اكتب حاجة الأول.'));
+  const image = saveUpload((ctx.files || []).find((f) => f.field === 'image'));
+  db.prepare('INSERT INTO posts(user_id, subject_id, body, image_url, created_at) VALUES(?,?,?,?,?)')
+    .run(ctx.user.id, Number(ctx.body.subject_id) || null, body, image, now());
+  awardXp(ctx.user.id, 'post', 3);
+  H.redirect(ctx.res, '/community');
+});
+
+post('/community/comment', (ctx) => {
+  if (!needUser(ctx)) return;
+  const postId = Number(ctx.body.id);
+  const body = String(ctx.body.body || '').trim().slice(0, 1000);
+  const post = db.prepare('SELECT * FROM posts WHERE id = ? AND hidden = 0').get(postId);
+  if (post && body) {
+    db.prepare('INSERT INTO post_comments(post_id, user_id, body, created_at) VALUES(?,?,?,?)').run(postId, ctx.user.id, body, now());
+    awardXp(ctx.user.id, 'comment', 1);
+  }
+  H.redirect(ctx.res, '/community');
+});
+
+post('/community/like', (ctx) => {
+  if (!needUser(ctx)) return;
+  const postId = Number(ctx.body.id);
+  const existing = db.prepare('SELECT 1 FROM post_likes WHERE post_id = ? AND user_id = ?').get(postId, ctx.user.id);
+  if (existing) db.prepare('DELETE FROM post_likes WHERE post_id = ? AND user_id = ?').run(postId, ctx.user.id);
+  else db.prepare('INSERT INTO post_likes(post_id, user_id, created_at) VALUES(?,?,?)').run(postId, ctx.user.id, now());
+  H.redirect(ctx.res, '/community');
+});
+
+post('/community/save', (ctx) => {
+  if (!needUser(ctx)) return;
+  const postId = Number(ctx.body.id);
+  const existing = db.prepare('SELECT 1 FROM post_saves WHERE post_id = ? AND user_id = ?').get(postId, ctx.user.id);
+  if (existing) db.prepare('DELETE FROM post_saves WHERE post_id = ? AND user_id = ?').run(postId, ctx.user.id);
+  else db.prepare('INSERT INTO post_saves(post_id, user_id, created_at) VALUES(?,?,?)').run(postId, ctx.user.id, now());
+  H.redirect(ctx.res, '/community');
+});
+
+post('/community/report', (ctx) => {
+  if (!needUser(ctx)) return;
+  const postId = Number(ctx.body.id);
+  const already = db.prepare('SELECT 1 FROM post_reports WHERE post_id = ? AND user_id = ? AND resolved = 0').get(postId, ctx.user.id);
+  if (!already) db.prepare('INSERT INTO post_reports(post_id, user_id, reason, created_at) VALUES(?,?,?,?)')
+    .run(postId, ctx.user.id, String(ctx.body.reason || '').slice(0, 300), now());
+  H.redirect(ctx.res, '/community');
+});
+
+post('/community/delete', (ctx) => {
+  if (!needUser(ctx)) return;
+  const post = db.prepare('SELECT * FROM posts WHERE id = ?').get(Number(ctx.body.id));
+  if (post && (post.user_id === ctx.user.id || ctx.user.role === 'admin')) {
+    db.prepare('DELETE FROM posts WHERE id = ?').run(post.id);
+    A.audit(ctx.user, 'post.delete', `#${post.id}`);
+  }
+  H.redirect(ctx.res, '/community');
+});
+
+get('/admin/community', adminPage((ctx) => adminPages.communityPage(ctx, {
+  posts: db.prepare(`SELECT p.*, u.name AS author_name, u.email AS author_email FROM posts p JOIN users u ON u.id = p.user_id ORDER BY p.id DESC LIMIT 100`).all(),
+  comments: db.prepare(`SELECT c.*, u.name AS author_name FROM post_comments c JOIN users u ON u.id = c.user_id ORDER BY c.id DESC LIMIT 100`).all(),
+  reports: db.prepare(`SELECT r.*, p.body AS post_body, u.name AS reporter FROM post_reports r
+    LEFT JOIN posts p ON p.id = r.post_id LEFT JOIN users u ON u.id = r.user_id
+    WHERE r.resolved = 0 ORDER BY r.id DESC LIMIT 100`).all(),
+})));
+
+post('/admin/community', (ctx) => {
+  if (!needAdmin(ctx)) return;
+  const b = ctx.body;
+  const id = Number(b.id);
+  if (b.action === 'post.hide') db.prepare('UPDATE posts SET hidden = ? WHERE id = ?').run(b.hidden === '1' ? 1 : 0, id);
+  else if (b.action === 'post.delete') db.prepare('DELETE FROM posts WHERE id = ?').run(id);
+  else if (b.action === 'comment.hide') db.prepare('UPDATE post_comments SET hidden = ? WHERE id = ?').run(b.hidden === '1' ? 1 : 0, id);
+  else if (b.action === 'comment.delete') db.prepare('DELETE FROM post_comments WHERE id = ?').run(id);
+  else if (b.action === 'report.resolve') db.prepare('UPDATE post_reports SET resolved = 1 WHERE id = ?').run(id);
+  A.audit(ctx.user, 'community.moderation', `${b.action} #${id}`);
+  H.redirect(ctx.res, '/admin/community');
+});
+
+/* ── statistics ───────────────────────────────────────────────────── */
+get('/stats', (ctx) => {
+  if (!needUser(ctx)) return;
+  const uid = ctx.user.id;
+  const watchedSec = db.prepare('SELECT COALESCE(SUM(position_sec),0) AS s FROM lecture_progress WHERE user_id = ?').get(uid).s;
+  const taskMin = db.prepare('SELECT COALESCE(SUM(duration_min),0) AS s FROM schedule_tasks WHERE user_id = ? AND done = 1').get(uid).s;
+  const hours = (watchedSec / 3600) + (taskMin / 60);
+  const lecturesDone = db.prepare('SELECT COUNT(*) AS c FROM lecture_progress WHERE user_id = ? AND completed = 1').get(uid).c;
+  const booklets = db.prepare('SELECT COUNT(DISTINCT file_id) AS c FROM file_opens WHERE user_id = ?').get(uid).c;
+  const attempts = db.prepare("SELECT * FROM exam_attempts WHERE user_id = ? AND status = 'done'").all(uid);
+  const avg = attempts.length
+    ? Math.round(attempts.reduce((a, x) => a + (x.score / Math.max(1, x.total)) * 100, 0) / attempts.length)
+    : 0;
+  const answers = db.prepare(`SELECT a.is_correct FROM exam_answers a JOIN exam_attempts t ON t.id = a.attempt_id WHERE t.user_id = ?`).all(uid);
+  const right = answers.filter((a) => a.is_correct).length;
+  const wrong = answers.length - right;
+  const bySubject = db.prepare(`
+    SELECT s.id, s.name_ar, s.name_en,
+      COALESCE((SELECT SUM(p.position_sec)/3600.0 FROM lecture_progress p JOIN lectures le ON le.id = p.lecture_id
+        WHERE p.user_id = ? AND le.subject_id = s.id), 0) AS hours,
+      COALESCE((SELECT COUNT(*) FROM exam_answers a JOIN questions q ON q.id = a.question_id
+        JOIN exam_attempts t ON t.id = a.attempt_id WHERE t.user_id = ? AND q.subject_id = s.id AND a.is_correct = 1), 0) AS right,
+      COALESCE((SELECT COUNT(*) FROM exam_answers a JOIN questions q ON q.id = a.question_id
+        JOIN exam_attempts t ON t.id = a.attempt_id WHERE t.user_id = ? AND q.subject_id = s.id AND a.is_correct = 0), 0) AS wrong
+    FROM subjects s ORDER BY s.sort, s.id`).all(uid, uid, uid);
+
+  const weekLabels = [];
+  const weekValues = [];
+  for (let i = 6; i >= 0; i -= 1) {
+    const d = new Date(Date.now() - i * 86400000);
+    const key = d.toISOString().slice(0, 10);
+    weekLabels.push(['أحد', 'تنين', 'تلات', 'أربع', 'خميس', 'جمعة', 'سبت'][d.getDay()]);
+    const c1 = db.prepare('SELECT COUNT(*) AS c FROM exam_attempts WHERE user_id = ? AND substr(started_at,1,10) = ?').get(uid, key).c;
+    const c2 = db.prepare('SELECT COUNT(*) AS c FROM cards WHERE user_id = ? AND substr(last_at,1,10) = ?').get(uid, key).c;
+    const c3 = db.prepare('SELECT COUNT(*) AS c FROM schedule_tasks WHERE user_id = ? AND done = 1 AND day = ?').get(uid, key).c;
+    const c4 = db.prepare('SELECT COUNT(*) AS c FROM lecture_progress WHERE user_id = ? AND substr(updated_at,1,10) = ?').get(uid, key).c;
+    weekValues.push(c1 + c2 + c3 + c4);
+  }
+
+  const xp = db.prepare('SELECT COALESCE(SUM(points),0) AS x FROM xp_events WHERE user_id = ?').get(uid).x;
+  const cardsReviewed = db.prepare('SELECT COALESCE(SUM(reps),0) AS c FROM cards WHERE user_id = ?').get(uid).c;
+  const badges = [
+    { ar: 'أول امتحان', en: 'First exam', on: attempts.length > 0 },
+    { ar: '١٠ محاضرات', en: '10 lectures', on: lecturesDone >= 10 },
+    { ar: '٥٠ بطاقة', en: '50 reviews', on: cardsReviewed >= 50 },
+    { ar: 'أسبوع كامل', en: 'Full week', on: weekValues.every((v) => v > 0) },
+    { ar: 'مستوى ٥', en: 'Level 5', on: Math.floor(Math.sqrt(xp / 50)) + 1 >= 5 },
+    { ar: '١٠٠٠ نقطة', en: '1000 XP', on: xp >= 1000 },
+  ];
+  const withData = bySubject.filter((r) => r.right + r.wrong >= 3);
+  const strong = withData.filter((r) => r.right / (r.right + r.wrong) >= 0.75).map((r) => (ctx.lang === 'en' ? r.name_en : r.name_ar));
+  const weak = withData.filter((r) => r.right / (r.right + r.wrong) <= 0.5).map((r) => (ctx.lang === 'en' ? r.name_en : r.name_ar));
+
+  H.html(ctx.res, 200, statsPages.statsPage(ctx, {
+    hours, lecturesDone, booklets, exams: attempts.length, avg, right, wrong,
+    bySubject, weekLabels, weekValues, xp, badges, strong, weak,
+  }));
+});
+
+/* ── flashcards with spaced repetition ───────────────────────────── */
+const CARD_DAYS = [1, 3, 7, 16, 35];
+function cardStats(userId) {
+  const total = db.prepare('SELECT COUNT(*) AS c FROM cards WHERE user_id = ?').get(userId).c;
+  const due = db.prepare('SELECT COUNT(*) AS c FROM cards WHERE user_id = ? AND due_at <= ?').get(userId, now()).c;
+  const mastered = db.prepare('SELECT COUNT(*) AS c FROM cards WHERE user_id = ? AND box >= 4').get(userId).c;
+  const reviews = db.prepare('SELECT COALESCE(SUM(reps),0) AS c FROM cards WHERE user_id = ?').get(userId).c;
+  return { total, due, mastered, reviews };
+}
+
+get('/cards', (ctx) => {
+  if (!needUser(ctx)) return;
+  const cards = db.prepare('SELECT * FROM cards WHERE user_id = ? ORDER BY due_at, id DESC LIMIT 300').all(ctx.user.id);
+  H.html(ctx.res, 200, cardPages.cardsPage(ctx, {
+    cards,
+    subjects: db.prepare('SELECT * FROM subjects ORDER BY sort, id').all(),
+    stats: cardStats(ctx.user.id),
+    dueCount: cards.filter((c) => c.due_at <= now()).length,
+  }));
+});
+
+post('/cards', (ctx) => {
+  if (!needUser(ctx)) return;
+  const front = String(ctx.body.front || '').trim().slice(0, 500);
+  if (!front) return H.redirect(ctx.res, '/cards?err=' + encodeURIComponent(ctx.lang === 'en' ? 'The front of the card is required.' : 'وجه البطاقة مطلوب.'));
+  let imageUrl = null;
+  const file = (ctx.files || []).find((f) => f.field === 'image');
+  if (file && file.data && file.data.length && /^image\//.test(file.mime) && file.data.length < 8 * 1024 * 1024) {
+    const dir = path.join(config.uploadsDir, 'images');
+    fs.mkdirSync(dir, { recursive: true });
+    const ext = (path.extname(file.filename || '').toLowerCase() || '.png').slice(0, 6);
+    const name = `${Date.now().toString(36)}-${crypto.randomBytes(6).toString('hex')}${ext}`;
+    fs.writeFileSync(path.join(dir, name), file.data);
+    imageUrl = `/uploads/images/${name}`;
+  }
+  db.prepare('INSERT INTO cards(user_id, subject_id, front, back, image_url, box, due_at, created_at) VALUES(?,?,?,?,?,1,?,?)')
+    .run(ctx.user.id, Number(ctx.body.subject_id) || null, front, String(ctx.body.back || '').slice(0, 2000), imageUrl, now(), now());
+  A.audit(ctx.user, 'card.create', front.slice(0, 60));
+  H.redirect(ctx.res, '/cards');
+});
+
+post('/cards/delete', (ctx) => {
+  if (!needUser(ctx)) return;
+  db.prepare('DELETE FROM cards WHERE id = ? AND user_id = ?').run(Number(ctx.body.id), ctx.user.id);
+  H.redirect(ctx.res, '/cards');
+});
+
+post('/cards/from-mistakes', (ctx) => {
+  if (!needUser(ctx)) return;
+  const rows = db.prepare('SELECT * FROM mistakes WHERE user_id = ? ORDER BY last_at DESC LIMIT 100').all(ctx.user.id);
+  let made = 0;
+  rows.forEach((m) => {
+    const exists = db.prepare('SELECT 1 FROM cards WHERE user_id = ? AND front = ?').get(ctx.user.id, m.prompt);
+    if (exists) return;
+    const back = `${m.correct}${m.explanation ? '\n' + m.explanation : ''}`;
+    db.prepare('INSERT INTO cards(user_id, subject_id, front, back, box, due_at, created_at) VALUES(?,?,?,?,1,?,?)')
+      .run(ctx.user.id, m.subject_id || null, m.prompt, back, now(), now());
+    made += 1;
+  });
+  A.audit(ctx.user, 'card.from_mistakes', `${made} cards`);
+  H.redirect(ctx.res, '/cards');
+});
+
+get('/cards/review', (ctx) => {
+  if (!needUser(ctx)) return;
+  const card = db.prepare('SELECT * FROM cards WHERE user_id = ? AND due_at <= ? ORDER BY due_at LIMIT 1').get(ctx.user.id, now());
+  if (!card) return H.redirect(ctx.res, '/cards');
+  const remaining = db.prepare('SELECT COUNT(*) AS c FROM cards WHERE user_id = ? AND due_at <= ?').get(ctx.user.id, now()).c;
+  H.html(ctx.res, 200, cardPages.reviewPage(ctx, {
+    card, remaining,
+    subjects: db.prepare('SELECT * FROM subjects ORDER BY sort, id').all(),
+    scripts: '<script src="/static/js/cards.js?v=1" defer></script>',
+  }));
+});
+
+post('/api/cards/review', (ctx) => {
+  if (!ctx.user) return H.json(ctx.res, 401, { error: 'auth' });
+  const card = db.prepare('SELECT * FROM cards WHERE id = ? AND user_id = ?').get(Number(ctx.body.id), ctx.user.id);
+  if (!card) return H.json(ctx.res, 404, { error: 'not found' });
+  const known = Boolean(ctx.body.known);
+  const box = known ? Math.min(5, (card.box || 1) + 1) : 1;
+  const days = CARD_DAYS[Math.max(0, Math.min(CARD_DAYS.length - 1, box - 1))];
+  const due = new Date(Date.now() + days * 86400000).toISOString();
+  db.prepare('UPDATE cards SET box = ?, due_at = ?, reps = reps + 1, lapses = lapses + ?, last_at = ? WHERE id = ?')
+    .run(box, due, known ? 0 : 1, now(), card.id);
+  awardXp(ctx.user.id, 'card', known ? 2 : 1);
+  H.json(ctx.res, 200, { ok: true, box, due_at: due });
+});
+
+/* ── exams ────────────────────────────────────────────────────────── */
+function awardXp(userId, kind, points) {
+  if (!userId || !points) return;
+  db.prepare('INSERT INTO xp_events(user_id, kind, points, created_at) VALUES(?,?,?,?)').run(userId, kind, points, now());
+}
+
+function examTitle(source, subjectId, lessonId, lang) {
+  const subject = subjectId ? db.prepare('SELECT * FROM subjects WHERE id = ?').get(subjectId) : null;
+  const lesson = lessonId ? db.prepare('SELECT * FROM lessons WHERE id = ?').get(lessonId) : null;
+  const bits = {
+    subject: lang === 'en' ? 'Exam' : 'امتحان',
+    lesson: lang === 'en' ? 'Lesson exam' : 'امتحان درس',
+    mistakes: lang === 'en' ? 'Exam from my mistakes' : 'امتحان من أخطائي',
+    weak: lang === 'en' ? 'Exam on my weak points' : 'امتحان على نقاط ضعفي',
+  }[source] || 'Exam';
+  const name = lesson ? (lang === 'en' ? (lesson.name_en || lesson.name_ar) : lesson.name_ar)
+    : subject ? (lang === 'en' ? subject.name_en : subject.name_ar) : '';
+  return name ? `${bits} — ${name}` : bits;
+}
+
+get('/exams', (ctx) => {
+  if (!needUser(ctx)) return;
+  const attempts = db.prepare(`
+    SELECT a.*, e.title FROM exam_attempts a JOIN exams e ON e.id = a.exam_id
+    WHERE a.user_id = ? ORDER BY a.id DESC LIMIT 50`).all(ctx.user.id);
+  H.html(ctx.res, 200, examPages.examsPage(ctx, {
+    attempts,
+    subjects: db.prepare('SELECT * FROM subjects ORDER BY sort, id').all(),
+    lessons: db.prepare(`
+      SELECT l.id, l.name_ar, l.name_en FROM lessons l
+      JOIN units u ON u.id = l.unit_id JOIN terms t ON t.id = u.term_id ORDER BY t.subject_id, l.id`).all(),
+    counts: { total: db.prepare('SELECT COUNT(*) AS c FROM questions WHERE hidden = 0').get().c },
+  }));
+});
+
+post('/exams/start', (ctx) => {
+  if (!needUser(ctx)) return;
+  const b = ctx.body;
+  const source = ['subject', 'lesson', 'mistakes', 'weak'].indexOf(String(b.source)) !== -1 ? String(b.source) : 'subject';
+  const count = Math.max(3, Math.min(40, Number(b.count) || 10));
+  const minutes = Math.max(3, Math.min(180, Number(b.minutes) || 20));
+  const subjectId = Number(b.subject_id) || null;
+  const lessonId = Number(b.lesson_id) || null;
+  let questions = [];
+  if (source === 'mistakes' || source === 'weak') {
+    const ids = new Set();
+    db.prepare(`SELECT q.*, m.times AS miss FROM mistakes m JOIN questions q ON q.id = m.question_id
+      WHERE m.user_id = ? AND q.hidden = 0 ORDER BY m.times DESC`).all(ctx.user.id)
+      .forEach((q) => { if (ids.size < count) { ids.add(q.id); questions.push(q); } });
+    if (source === 'weak' && questions.length < count) {
+      const extra = db.prepare(`SELECT q.*, COUNT(*) AS miss FROM exam_answers a
+        JOIN questions q ON q.id = a.question_id
+        WHERE a.is_correct = 0 AND a.attempt_id IN (SELECT id FROM exam_attempts WHERE user_id = ?) AND q.hidden = 0
+        GROUP BY q.id ORDER BY miss DESC`).all(ctx.user.id);
+      extra.forEach((q) => { if (questions.length < count && !ids.has(q.id)) { ids.add(q.id); questions.push(q); } });
+    }
+  } else {
+    let sql = 'SELECT * FROM questions WHERE hidden = 0';
+    const params = [];
+    if (source === 'lesson' && lessonId) { sql += ' AND lesson_id = ?'; params.push(lessonId); }
+    else if (subjectId) { sql += ' AND subject_id = ?'; params.push(subjectId); }
+    sql += ' ORDER BY RANDOM() LIMIT ?';
+    params.push(count);
+    questions = db.prepare(sql).all(...params);
+  }
+  if (!questions.length) {
+    return H.redirect(ctx.res, '/exams?err=' + encodeURIComponent(ctx.lang === 'en'
+      ? 'No questions to build this exam from yet.'
+      : 'مفيش أسئلة تتكوّن منها حاجة زي كده لسه.'));
+  }
+  const title = examTitle(source, subjectId, lessonId, ctx.lang);
+  const examRes = db.prepare('INSERT INTO exams(user_id, subject_id, lesson_id, source, title, duration_min, created_at) VALUES(?,?,?,?,?,?,?)')
+    .run(ctx.user.id, subjectId, lessonId, source, title, minutes, now());
+  const examId = Number(examRes.lastInsertRowid);
+  const insQ = db.prepare('INSERT INTO exam_questions(exam_id, question_id, position) VALUES(?,?,?)');
+  questions.forEach((q, i) => insQ.run(examId, q.id, i));
+  const attemptRes = db.prepare('INSERT INTO exam_attempts(exam_id, user_id, started_at, total, status) VALUES(?,?,?,?,?)')
+    .run(examId, ctx.user.id, now(), questions.length, 'open');
+  H.redirect(ctx.res, `/exam/${Number(attemptRes.lastInsertRowid)}`);
+});
+
+get('/exam/:id', (ctx) => {
+  if (!needUser(ctx)) return;
+  const attempt = db.prepare('SELECT * FROM exam_attempts WHERE id = ? AND user_id = ?').get(Number(ctx.params.id), ctx.user.id);
+  if (!attempt) return H.html(ctx.res, 404, authPages.errorPage(ctx, 404, ctx.lang === 'en' ? 'Exam not found.' : 'الامتحان مش موجود.'));
+  if (attempt.status === 'done') return H.redirect(ctx.res, `/exam/${attempt.id}/result`);
+  const exam = db.prepare('SELECT * FROM exams WHERE id = ?').get(attempt.exam_id);
+  const questions = db.prepare(`
+    SELECT q.* FROM exam_questions eq JOIN questions q ON q.id = eq.question_id
+    WHERE eq.exam_id = ? ORDER BY eq.position`).all(attempt.exam_id);
+  const started = new Date(attempt.started_at).getTime();
+  const endsAt = new Date(started + (exam.duration_min || 20) * 60000).toISOString();
+  H.html(ctx.res, 200, examPages.examPage(ctx, { attempt, exam, questions, endsAt }));
+});
+
+post('/exam/:id/submit', (ctx) => {
+  if (!needUser(ctx)) return;
+  const attempt = db.prepare('SELECT * FROM exam_attempts WHERE id = ? AND user_id = ?').get(Number(ctx.params.id), ctx.user.id);
+  if (!attempt) return H.redirect(ctx.res, '/exams');
+  if (attempt.status === 'done') return H.redirect(ctx.res, `/exam/${attempt.id}/result`);
+  const questions = db.prepare(`
+    SELECT q.* FROM exam_questions eq JOIN questions q ON q.id = eq.question_id
+    WHERE eq.exam_id = ? ORDER BY eq.position`).all(attempt.exam_id);
+  let score = 0;
+  const ins = db.prepare('INSERT INTO exam_answers(attempt_id, question_id, given, is_correct, score, feedback) VALUES(?,?,?,?,?,?)');
+  questions.forEach((q) => {
+    const given = String(ctx.body['q' + q.id] || '').trim().slice(0, 4000);
+    const g = G.gradeQuestion(q, given);
+    score += g.score;
+    ins.run(attempt.id, q.id, given, g.correct, g.score, g.feedback);
+    if (!g.correct && q.type !== 'essay') G.saveMistake(ctx.user.id, q, given);
+    if (!g.correct && q.type === 'essay' && given) G.saveMistake(ctx.user.id, q, given);
+  });
+  db.prepare('UPDATE exam_attempts SET submitted_at = ?, score = ?, total = ?, status = ? WHERE id = ?')
+    .run(now(), score, questions.length, 'done', attempt.id);
+  awardXp(ctx.user.id, 'exam', 20 + Math.round(score * 5));
+  A.audit(ctx.user, 'exam.submit', `#${attempt.id} ${Math.round(score)}/${questions.length}`);
+  H.redirect(ctx.res, `/exam/${attempt.id}/result`);
+});
+
+get('/exam/:id/result', (ctx) => {
+  if (!needUser(ctx)) return;
+  const attempt = db.prepare('SELECT a.*, e.title FROM exam_attempts a JOIN exams e ON e.id = a.exam_id WHERE a.id = ? AND a.user_id = ?')
+    .get(Number(ctx.params.id), ctx.user.id);
+  if (!attempt) return H.html(ctx.res, 404, authPages.errorPage(ctx, 404, ctx.lang === 'en' ? 'Exam not found.' : 'الامتحان مش موجود.'));
+  if (attempt.status !== 'done') return H.redirect(ctx.res, `/exam/${attempt.id}`);
+  const rows = db.prepare(`
+    SELECT q.prompt, q.type, q.answer, q.explanation, a.given, a.is_correct, a.score, a.feedback
+    FROM exam_answers a JOIN questions q ON q.id = a.question_id
+    WHERE a.attempt_id = ? ORDER BY a.question_id`).all(attempt.id);
+  H.html(ctx.res, 200, examPages.examResultPage(ctx, { attempt, rows }));
+});
+
 /* ── question bank, answers and mistakes ──────────────────────────── */
 function questionRows(where, params) {
   return db.prepare(`
@@ -541,21 +1042,7 @@ function questionRows(where, params) {
     WHERE q.hidden = 0 ${where} ORDER BY q.id DESC LIMIT 200`).all(...params);
 }
 
-function saveMistake(userId, q, given) {
-  const existing = db.prepare('SELECT * FROM mistakes WHERE user_id = ? AND question_id = ?').get(userId, q.id);
-  if (existing) {
-    db.prepare('UPDATE mistakes SET given = ?, correct = ?, explanation = ?, times = times + 1, last_at = ? WHERE id = ?')
-      .run(given, q.answer, q.explanation, now(), existing.id);
-  } else {
-    db.prepare('INSERT INTO mistakes(user_id, question_id, subject_id, lesson_id, prompt, type, options, given, correct, explanation, times, first_at, last_at) VALUES(?,?,?,?,?,?,?,?,?,?,1,?,?)')
-      .run(userId, q.id, q.subject_id, q.lesson_id, q.prompt, q.type, q.options, given, q.answer, q.explanation, now(), now());
-  }
-}
-function sameAnswer(a, b) {
-  const norm = (x) => String(x == null ? '' : x).trim().toLowerCase().replace(/[أإآ]/g, 'ا').replace(/[ًٌٍَُِّْـ]/g, '').replace(/\s+/g, ' ');
-  return norm(a) === norm(b);
-}
-
+const saveMistake = G.saveMistake;
 get('/questions', (ctx) => {
   if (!needUser(ctx)) return;
   const subjectId = Number(ctx.query.subject) || 0;
@@ -940,6 +1427,7 @@ post('/api/progress', (ctx) => {
       updated_at = excluded.updated_at`)
     .run(ctx.user.id, lectureId, position, duration, completed, now());
   if (duration && !lecture.duration_sec) db.prepare('UPDATE lectures SET duration_sec = ? WHERE id = ?').run(Math.round(duration), lectureId);
+  if (completed && !(existing && existing.completed)) awardXp(ctx.user.id, 'lecture', 15);
   H.json(ctx.res, 200, { ok: true, completed: existing && existing.completed ? 1 : completed });
 });
 

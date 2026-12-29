@@ -1008,3 +1008,87 @@ body.has-player { padding-bottom: 84px; }
 .q-line { margin: 4px 0; }
 .q-wrong { color: #ef4444; }
 .q-right { color: #16a34a; font-weight: 700; }
+
+/* ── exams ────────────────────────────────────────────────────────── */
+.exam-bar { justify-content: space-between; }
+.exam-timer { font-variant-numeric: tabular-nums; font-weight: 700; font-size: 18px; padding: 6px 12px;
+  border-radius: 10px; background: rgba(47,111,237,.12); color: var(--accent, #2f6fed); }
+.exam-timer.is-low { background: rgba(239,68,68,.15); color: #ef4444; }
+.exam-score { text-align: center; padding: 24px; }
+.exam-score__value { font-size: 56px; font-weight: 800; line-height: 1; }
+.exam-score__value small { font-size: 22px; color: var(--muted, #8a8a8a); font-weight: 600; }
+.exam-score__meta { color: var(--muted, #8a8a8a); margin: 8px 0 16px; }
+
+/* ── flashcards ───────────────────────────────────────────────────── */
+.fc-stats { margin-bottom: 14px; }
+.fc-list { display: flex; flex-direction: column; gap: 10px; }
+.fc-card { padding: 12px; display: flex; flex-direction: column; gap: 8px; }
+.fc-card__side strong { font-size: 15px; }
+.fc-card__side p { margin: 4px 0 0; color: var(--muted, #8a8a8a); line-height: 1.8; white-space: pre-wrap; }
+.fc-card__img { max-width: 160px; border-radius: 8px; }
+.fc-card__meta { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+.fc-review { text-align: center; padding: 30px 20px; }
+.fc-review__front { font-size: 24px; font-weight: 700; line-height: 1.7; margin: 14px 0; }
+.fc-review__img { max-width: 260px; border-radius: 10px; margin: 10px auto; display: block; }
+.fc-review__back { margin: 18px auto; max-width: 720px; padding: 14px; border-radius: 12px; background: rgba(47,111,237,.08); }
+.fc-review__back p { margin: 0; line-height: 1.9; white-space: pre-wrap; }
+.fc-review__actions { justify-content: center; }
+
+/* ── study schedule ───────────────────────────────────────────────── */
+.sch-toolbar { display: flex; align-items: center; gap: 10px; margin-bottom: 12px; flex-wrap: wrap; }
+.sch-week { display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); gap: 10px; margin-bottom: 14px; }
+.sch-day { padding: 10px; }
+.sch-day.is-today { border-color: var(--accent, #2f6fed); }
+.sch-day .card__head { margin-bottom: 8px; }
+.sch-day .card__head h3 { font-size: 13px; }
+.sch-task { display: flex; align-items: center; gap: 6px; padding: 6px 0; border-bottom: 1px dashed var(--line, rgba(255,255,255,.08)); }
+.sch-task:last-child { border-bottom: 0; }
+.sch-task__body { flex: 1 1 auto; min-width: 0; }
+.sch-task__body strong { display: block; font-size: 13px; }
+.sch-task__body small { color: var(--muted, #8a8a8a); font-size: 11px; }
+.sch-task.is-done .sch-task__body strong { text-decoration: line-through; opacity: .6; }
+.sch-task.is-late { background: rgba(239,68,68,.06); border-radius: 8px; }
+.sch-month { display: grid; grid-template-columns: repeat(7, 1fr); gap: 6px; }
+.sch-mhead { font-size: 12px; color: var(--muted, #8a8a8a); text-align: center; padding: 4px 0; }
+.sch-mcell { min-height: 64px; border-radius: 10px; border: 1px solid var(--line, rgba(255,255,255,.08)); padding: 6px; text-decoration: none; color: inherit; display: flex; flex-direction: column; justify-content: space-between; }
+.sch-mcell--empty { border: 0; }
+.sch-mcell.is-today { border-color: var(--accent, #2f6fed); }
+.sch-mcell__n { font-weight: 700; }
+.sch-mcell__count { font-size: 11px; color: var(--accent, #2f6fed); }
+
+/* ── community ────────────────────────────────────────────────────── */
+.comm-top { margin-bottom: 14px; }
+.post-list { display: flex; flex-direction: column; gap: 14px; }
+.post { padding: 16px; }
+.post__head { display: flex; align-items: center; gap: 10px; margin-bottom: 10px; }
+.post__who { flex: 1 1 auto; }
+.post__who strong { display: block; }
+.post__who small { color: var(--muted, #8a8a8a); font-size: 12px; }
+.post__body { margin: 0 0 10px; line-height: 1.9; white-space: pre-wrap; }
+.post__img { max-width: 100%; border-radius: 12px; margin-bottom: 10px; }
+.post__actions { display: flex; gap: 8px; flex-wrap: wrap; border-top: 1px solid var(--line, rgba(255,255,255,.08)); padding-top: 10px; }
+.post__btn { display: inline-flex; align-items: center; gap: 6px; padding: 6px 10px; border-radius: 10px; border: 1px solid var(--line, rgba(255,255,255,.10)); background: transparent; color: inherit; cursor: pointer; font: inherit; font-size: 13px; }
+.post__btn.is-on { border-color: var(--accent, #2f6fed); color: var(--accent, #2f6fed); }
+.post__comments { margin-top: 10px; display: flex; flex-direction: column; gap: 8px; }
+.comment { display: flex; gap: 8px; }
+.comment strong { font-size: 13px; margin-inline-end: 6px; }
+.comment p { margin: 2px 0 0; line-height: 1.7; }
+.avatar--sm { width: 26px; height: 26px; font-size: 12px; }
+.comment-form { display: flex; gap: 8px; align-items: center; }
+.comment-form .input { flex: 1 1 auto; }
+
+/* ── statistics ───────────────────────────────────────────────────── */
+.chart { display: flex; align-items: flex-end; gap: 8px; height: 160px; padding: 10px 4px 0; }
+.chart__col { flex: 1 1 0; display: flex; flex-direction: column; justify-content: flex-end; align-items: center; height: 100%; gap: 6px; }
+.chart__bar { width: 70%; min-height: 3px; border-radius: 6px 6px 0 0; background: linear-gradient(180deg, var(--accent, #2f6fed), rgba(47,111,237,.35)); }
+.chart__label { font-size: 11px; color: var(--muted, #8a8a8a); }
+.level { display: flex; align-items: center; gap: 12px; flex-wrap: wrap; }
+.level__num { width: 54px; height: 54px; border-radius: 50%; display: grid; place-items: center; font-size: 22px; font-weight: 800;
+  background: rgba(47,111,237,.15); color: var(--accent, #2f6fed); }
+.level__bar { flex: 1 1 200px; height: 10px; border-radius: 999px; background: rgba(255,255,255,.08); overflow: hidden; }
+.level__fill { height: 100%; background: var(--accent, #2f6fed); }
+.xp-badges { display: flex; gap: 8px; flex-wrap: wrap; margin-top: 14px; }
+.xp-badge { display: inline-flex; align-items: center; gap: 6px; padding: 6px 10px; border-radius: 999px; font-size: 12px;
+  border: 1px solid var(--line, rgba(255,255,255,.10)); opacity: .45; }
+.xp-badge.is-on { opacity: 1; border-color: var(--accent, #2f6fed); color: var(--accent, #2f6fed); }
+.chip--warn { border-color: #ef4444; color: #ef4444; }

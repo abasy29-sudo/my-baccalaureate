@@ -125,10 +125,10 @@ function statusPage(ctx, info) {
   const row = (label, ok, okText, noText) => `<tr><td>${esc(label)}</td><td>${ok ? badge(okText, 'ok') : badge(noText, 'warn')}</td></tr>`;
   const phases = [
     { n: 1, ar: 'الهوية، الرئيسية، الحسابات، لوحة المشرف، المكتبة، رفع الملفات، مشغل المحاضرات', en: 'Identity, home, accounts, admin panel, library, uploads, lecture player', done: true },
-    { n: 2, ar: 'المكتبة الصوتية (خلصت)، متابعة قنوات يوتيوب، ربط الملازم، قارئ PDF، الكشكول', en: 'Audio library (done), YouTube channel tracking, booklet linking, PDF reader, notebook', done: false },
-    { n: 3, ar: 'Nexora AI، تقسيم المحاضرات، اختبر نفسك، بنك الأسئلة، الامتحانات، أخطائي، البطاقات', en: 'Nexora AI, lecture segmentation, self-test, question bank, exams, mistakes, flashcards', done: false },
-    { n: 4, ar: 'ركن المذاكرة (خلص)، جدول المذاكرة، الإحصائيات، الإنجازات', en: 'Study room (done), schedule, statistics, achievements', done: false },
-    { n: 5, ar: 'المجتمع، المسابقات، الإشعارات، تحسين الأداء والأمان', en: 'Community, competitions, notifications, performance and security hardening', done: false },
+    { n: 2, ar: 'المكتبة الصوتية، كشكول الملاحظات، الأناشيد — كلها شغالة', en: 'Audio library, notebook, anthems — all live', done: true },
+    { n: 3, ar: 'بنك الأسئلة، الامتحانات، أخطائي، بطاقات المراجعة — شغالة. الناقص: Nexora AI', en: 'Question bank, exams, mistakes, flashcards — live. Still missing: Nexora AI', done: false },
+    { n: 4, ar: 'جدول المذاكرة والإحصائيات والإنجازات — شغالة', en: 'Study schedule, statistics and badges — live', done: true },
+    { n: 5, ar: 'المجتمع — شغال. الناقص: المسابقات وتقسيم المحاضرات وقارئ PDF', en: 'Community — live. Still missing: competitions, lecture segmentation, PDF reader', done: false },
   ];
   const body = `
   ${pageHead(ctx, L(lang, 'حالة الموقع والخدمات', 'Site & service status'), L(lang, 'إيه اللي شغال فعلاً، وإيه اللي محتاج خدمة خارجية أو لسه مش مبني.', 'What actually works, what needs an external service, and what is not built yet.'))}

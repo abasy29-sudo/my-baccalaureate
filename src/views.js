@@ -111,12 +111,12 @@ const NAV = [
   { key: 'nexora', href: '/soon/nexora', ar: 'Nexora AI', en: 'Nexora AI', icon: 'spark', phase: 3 },
   { key: 'notebook', href: '/notebook', ar: 'كشكول الملاحظات', en: 'Notebook', icon: 'pen' },
   { key: 'qbank', href: '/questions', ar: 'بنك الأسئلة', en: 'Question Bank', icon: 'bank' },
-  { key: 'exams', href: '/soon/exams', ar: 'الامتحانات', en: 'Exams', icon: 'exam', phase: 3 },
+  { key: 'exams', href: '/exams', ar: 'الامتحانات', en: 'Exams', icon: 'exam' },
   { key: 'mistakes', href: '/mistakes', ar: 'أخطائي', en: 'My Mistakes', icon: 'flag' },
-  { key: 'cards', href: '/soon/cards', ar: 'بطاقات المراجعة', en: 'Flashcards', icon: 'cards', phase: 3 },
-  { key: 'schedule', href: '/soon/schedule', ar: 'جدول المذاكرة', en: 'Study Schedule', icon: 'calendar', phase: 4 },
-  { key: 'community', href: '/soon/community', ar: 'مجتمع البكالوريا', en: 'Community', icon: 'chat', phase: 5 },
-  { key: 'stats', href: '/soon/stats', ar: 'الإحصائيات', en: 'Statistics', icon: 'chart', phase: 4 },
+  { key: 'cards', href: '/cards', ar: 'بطاقات المراجعة', en: 'Flashcards', icon: 'cards' },
+  { key: 'schedule', href: '/schedule', ar: 'جدول المذاكرة', en: 'Study Schedule', icon: 'calendar' },
+  { key: 'community', href: '/community', ar: 'مجتمع البكالوريا', en: 'Community', icon: 'chat' },
+  { key: 'stats', href: '/stats', ar: 'الإحصائيات', en: 'Statistics', icon: 'chart' },
   { key: 'settings', href: '/settings', ar: 'الإعدادات', en: 'Settings', icon: 'gear' },
 ];
 
