@@ -558,6 +558,7 @@ ensureColumn('lectures', 'term', "TEXT NOT NULL DEFAULT 'term1'");
 ensureColumn('lectures', 'chapter_id', 'INTEGER');
 ensureColumn('lectures', 'sort', 'INTEGER NOT NULL DEFAULT 0');
 ensureColumn('lectures', 'external_url', 'TEXT');
+ensureColumn('teachers', 'site_url', 'TEXT');
 ensureColumn('lecture_progress', 'watched_sec', 'INTEGER NOT NULL DEFAULT 0');
 ensureColumn('files', 'term', "TEXT NOT NULL DEFAULT 'term1'");
 ensureColumn('questions', 'term', "TEXT NOT NULL DEFAULT 'term1'");
@@ -578,73 +579,58 @@ ensureColumn('users', 'quiet_from', 'INTEGER NOT NULL DEFAULT 1320');
 ensureColumn('users', 'quiet_to', 'INTEGER NOT NULL DEFAULT 420');
 ensureColumn('users', 'tz', "TEXT NOT NULL DEFAULT 'Africa/Cairo'");
 
-/* Physics lectures by Mr. Hossam Khalil: seeded once, idempotent on youtube_id
-   (and on external_url for the platform card), so a re-deploy changes nothing. */
+/* Physics lectures by three teachers: seeded once, idempotent on youtube_id. */
 function seedLectures() {
-  const { SUBJECT_SLUG, TEACHER, CHAPTER_ONE, LECTURES } = require('./lectures-seed');
+  const { SUBJECT_SLUG, TEACHERS, sec } = require('./lectures-seed');
 
   /* one-off: the paid platform card is no longer wanted, and must not come back */
   if (getSetting('lectures_platform_removed') !== '1') {
     db.prepare("DELETE FROM lectures WHERE external_url IS NOT NULL AND external_url <> ''").run();
     setSetting('lectures_platform_removed', '1');
   }
-  /* the lectures are seeded once; after that the admin panel owns them, deletions included */
-  if (getSetting('lectures_seeded') === '1') return;
+  /* the lectures are seeded once per content version; after that the admin panel owns them */
+  if (getSetting('lectures_seeded_v2') === '1') return;
 
   const subject = db.prepare('SELECT * FROM subjects WHERE slug = ?').get(SUBJECT_SLUG);
   if (!subject) return;
+  const terms = db.prepare('SELECT id, sort FROM terms WHERE subject_id = ? ORDER BY sort, id').all(subject.id);
+  if (!terms.length) return;
+  const termIdFor = (key) => (terms.find((t) => (key === 'term2' ? t.sort === 1 : t.sort === 0)) || terms[0]).id;
 
-  let teacher = db.prepare('SELECT * FROM teachers WHERE TRIM(name) = ? LIMIT 1').get(TEACHER.name);
-  if (!teacher) {
-    const res = db.prepare('INSERT INTO teachers(name, subject_id, channel_url, grade, term, created_at) VALUES(?,?,?,?,?,?)')
-      .run(TEACHER.name, subject.id, TEACHER.channel_url, '2 Bac', TEACHER.term, now());
-    teacher = { id: Number(res.lastInsertRowid) };
-  } else if (!teacher.channel_url) {
-    db.prepare('UPDATE teachers SET channel_url = ? WHERE id = ?').run(TEACHER.channel_url, teacher.id);
-  }
-
-  const termRow = db.prepare('SELECT id FROM terms WHERE subject_id = ? ORDER BY sort, id LIMIT 1').get(subject.id);
-  if (!termRow) return;
-  const chapter = (name, sort) => {
-    const found = db.prepare('SELECT id FROM units WHERE term_id = ? AND TRIM(name_ar) = ? LIMIT 1').get(termRow.id, name);
+  const chapterFor = (termId, name) => {
+    const found = db.prepare('SELECT id FROM units WHERE term_id = ? AND TRIM(name_ar) = ? LIMIT 1').get(termId, name);
     if (found) return Number(found.id);
-    const res = db.prepare('INSERT INTO units(term_id, name_ar, name_en, sort) VALUES(?,?,?,?)').run(termRow.id, name, name, sort);
+    const sortRow = db.prepare('SELECT COALESCE(MAX(sort), -1) + 1 AS n FROM units WHERE term_id = ?').get(termId);
+    const res = db.prepare('INSERT INTO units(term_id, name_ar, name_en, sort) VALUES(?,?,?,?)').run(termId, name, name, sortRow.n);
     return Number(res.lastInsertRowid);
   };
-  const chapterOneId = chapter(CHAPTER_ONE, 0);
 
   const ins = db.prepare(`INSERT INTO lectures(teacher_id, subject_id, chapter_id, title, description, youtube_id, external_url, duration_sec, sort, published, term, created_at)
     VALUES(?,?,?,?,?,?,?,?,?,?,?,?)`);
   let added = 0;
-  LECTURES.forEach((l) => {
-    if (db.prepare('SELECT 1 FROM lectures WHERE youtube_id = ?').get(l.youtube_id)) return;
-    ins.run(teacher.id, subject.id, chapterOneId, l.title, l.description || '', l.youtube_id, null, l.duration_sec || 0, l.sort, 1, TEACHER.term, now());
-    added += 1;
+  TEACHERS.forEach((t) => {
+    let teacher = db.prepare('SELECT * FROM teachers WHERE TRIM(name) = ? LIMIT 1').get(t.name);
+    if (!teacher) {
+      const res = db.prepare('INSERT INTO teachers(name, subject_id, channel_url, site_url, grade, term, created_at) VALUES(?,?,?,?,?,?,?)')
+        .run(t.name, subject.id, t.channel_url || '', t.site_url || '', '2 Bac', 'term1', now());
+      teacher = { id: Number(res.lastInsertRowid) };
+    } else {
+      db.prepare("UPDATE teachers SET channel_url = COALESCE(NULLIF(channel_url, ''), ?), site_url = COALESCE(NULLIF(site_url, ''), ?) WHERE id = ?")
+        .run(t.channel_url || '', t.site_url || '', teacher.id);
+    }
+    t.chapters.forEach((ch) => {
+      const termKey = ch.term || 'term1';
+      const chapterId = chapterFor(termIdFor(termKey), ch.name);
+      ch.items.forEach((item, i) => {
+        const [title, dur, yt] = item;
+        if (db.prepare('SELECT 1 FROM lectures WHERE youtube_id = ?').get(yt)) return;
+        ins.run(teacher.id, subject.id, chapterId, title, '', yt, null, sec(dur), i + 1, 1, termKey, now());
+        added += 1;
+      });
+    });
   });
-  if (added) console.log(`[seed] added ${added} lecture(s) for ${TEACHER.name}`);
-  setSetting('lectures_seeded', '1');
-}
-
-/* The site owner is the admin. Runs on every boot, idempotent, and never
-   promotes the test account. */
-function ensureOwnerAdmin() {
-  const OWNER_EMAIL = 'aalabasy29@gmail.com';
-  const OWNER_NAME = 'أحمد العباسي';
-  const promote = (row) => {
-    if (!row || row.role === 'admin') return row;
-    db.prepare("UPDATE users SET role = 'admin' WHERE id = ?").run(row.id);
-    console.log(`[seed] owner is now admin: ${row.email || row.id}`);
-    return row;
-  };
-  let owner = db.prepare('SELECT * FROM users WHERE lower(email) = ? LIMIT 1').get(OWNER_EMAIL)
-    || db.prepare('SELECT * FROM users WHERE TRIM(name) = ? ORDER BY id LIMIT 1').get(OWNER_NAME);
-  if (!owner) {
-    const real = db.prepare("SELECT * FROM users WHERE lower(email) NOT LIKE '%@example.com' ORDER BY id").all();
-    if (real.length === 1) owner = real[0];
-  }
-  promote(owner);
-  /* the test account stays a student */
-  db.prepare("UPDATE users SET role = 'student' WHERE lower(email) = 'audio.check@example.com'").run();
+  if (added) console.log(`[seed] added ${added} lecture(s)`);
+  setSetting('lectures_seeded_v2', '1');
 }
 
 /* Fill the audio library once, so nothing disappears when it becomes editable. */
@@ -665,6 +651,27 @@ seed();
 seedLectures();
 seedMotivations();
 ensureOwnerAdmin();
+
+/* The site owner is the admin. Runs on every boot, idempotent, and never
+   promotes the test account. */
+function ensureOwnerAdmin() {
+  const OWNER_EMAIL = 'aalabasy29@gmail.com';
+  const OWNER_NAME = 'أحمد العباسي';
+  const promote = (row) => {
+    if (!row || row.role === 'admin') return row;
+    db.prepare("UPDATE users SET role = 'admin' WHERE id = ?").run(row.id);
+    console.log(`[seed] owner is now admin: ${row.email || row.id}`);
+    return row;
+  };
+  let owner = db.prepare('SELECT * FROM users WHERE lower(email) = ? LIMIT 1').get(OWNER_EMAIL)
+    || db.prepare('SELECT * FROM users WHERE TRIM(name) = ? ORDER BY id LIMIT 1').get(OWNER_NAME);
+  if (!owner) {
+    const real = db.prepare("SELECT * FROM users WHERE lower(email) NOT LIKE '%@example.com' ORDER BY id").all();
+    if (real.length === 1) owner = real[0];
+  }
+  promote(owner);
+  db.prepare("UPDATE users SET role = 'student' WHERE lower(email) = 'audio.check@example.com'").run();
+}
 
 module.exports = { db, now, getSetting, setSetting, ensureOwnerAdmin };
 
