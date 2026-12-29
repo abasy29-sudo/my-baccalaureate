@@ -212,6 +212,10 @@ async function liveSession() {
     uses: 1,
     expireTime: new Date(now + 30 * 60 * 1000).toISOString(),
     newSessionExpireTime: new Date(now + 3 * 60 * 1000).toISOString(),
+    bidiGenerateContentSetup: {
+      model: `models/${LIVE_MODEL}`,
+      generationConfig: { responseModalities: ['AUDIO'] },
+    },
   };
   const res = await fetch(`${liveBase()}/auth_tokens?key=${encodeURIComponent(config.aiApiKey)}`, {
     method: 'POST',
