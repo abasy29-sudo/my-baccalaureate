@@ -1479,6 +1479,20 @@ get('/lectures', (ctx) => {
   H.html(ctx.res, 200, lec.lecturesIndex(ctx, { subjects, subject, lectures: rows, teachers: teacherRows, term, termCounts }));
 });
 
+/* the service worker must live at the root, and it must never be served from a cache */
+get('/sw.js', (ctx) => {
+  const file = path.join(config.publicDir, 'sw.js');
+  let body;
+  try { body = fs.readFileSync(file); } catch (e) { return H.send(ctx.res, 404, 'not found'); }
+  ctx.res.writeHead(200, {
+    'Content-Type': 'application/javascript; charset=utf-8',
+    'Content-Length': body.length,
+    'Cache-Control': 'no-cache, no-store, must-revalidate',
+    'Service-Worker-Allowed': '/',
+  });
+  ctx.res.end(ctx.req.method === 'HEAD' ? undefined : body);
+});
+
 get('/manifest.webmanifest', (ctx) => {
   const file = path.join(config.publicDir, 'manifest.webmanifest');
   ctx.res.writeHead(200, { 'Content-Type': 'application/manifest+json; charset=utf-8', 'Cache-Control': 'public, max-age=3600' });
