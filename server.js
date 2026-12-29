@@ -32,6 +32,7 @@ const contentPages = require('./src/pages/content');
 const nexoraPages = require('./src/pages/nexora');
 const AI = require('./src/ai');
 const IMG = require('./src/images');
+const VOICE = require('./src/voice');
 const motivPages = require('./src/pages/motivations');
 const push = require('./src/push');
 const prayer = require('./src/prayer');
@@ -1085,6 +1086,71 @@ post('/api/nexora', async (ctx) => {
     console.error('nexora ask failed', err && err.status, err && err.message);
     H.json(ctx.res, 502, { error: aiError(ctx, err) });
   }
+});
+
+/* ── voice relay: audio up to this server, the spoken answer back down over SSE ── */
+post('/api/nexora/voice/start', async (ctx) => {
+  if (!ctx.user) return H.json(ctx.res, 401, { error: 'auth' });
+  const waitMins = aiLimited(ctx.user.id);
+  if (waitMins) {
+    return H.json(ctx.res, 429, { error: V.L(ctx.lang, `وصلت لحد ٤٠ طلب في الساعة. جرّب تاني بعد ${waitMins} دقيقة.`, `You hit the 40-requests-an-hour limit. Try again in ${waitMins} minutes.`) });
+  }
+  try {
+    const session = await VOICE.start(ctx.user.id, AI.systemPrompt());
+    H.json(ctx.res, 200, { id: session.id, model: VOICE.MODEL });
+  } catch (err) {
+    console.error('voice start failed', err && err.status, err && err.message);
+    const busy = err && (err.status === 429 || err.status === 503);
+    H.json(ctx.res, busy ? 429 : 502, {
+      error: busy
+        ? V.L(ctx.lang, 'الصوت مشغول دلوقتي، جرّب بعد دقيقة.', 'Voice is busy right now, try again in a minute.')
+        : V.L(ctx.lang, 'مش قادر أفتح مكالمة صوت دلوقتي. جرّب تاني.', 'Could not open a voice call right now. Try again.'),
+    });
+  }
+});
+
+post('/api/nexora/voice/audio', (ctx) => {
+  if (!ctx.user) return H.json(ctx.res, 401, { error: 'auth' });
+  const session = VOICE.get(ctx.body.id, ctx.user.id);
+  if (!session) return H.json(ctx.res, 404, { error: 'no session' });
+  const data = String(ctx.body.data || '');
+  if (!data) return H.json(ctx.res, 400, { error: 'empty' });
+  const ok = VOICE.sendAudio(session, data);
+  H.json(ctx.res, ok ? 200 : 409, { ok });
+});
+
+post('/api/nexora/voice/text', (ctx) => {
+  if (!ctx.user) return H.json(ctx.res, 401, { error: 'auth' });
+  const session = VOICE.get(ctx.body.id, ctx.user.id);
+  if (!session) return H.json(ctx.res, 404, { error: 'no session' });
+  const ok = VOICE.sendText(session, String(ctx.body.text || '').slice(0, 1000));
+  H.json(ctx.res, ok ? 200 : 409, { ok });
+});
+
+post('/api/nexora/voice/stop', async (ctx) => {
+  if (!ctx.user) return H.json(ctx.res, 401, { error: 'auth' });
+  const out = await VOICE.stop(ctx.body.id);
+  H.json(ctx.res, 200, out || {});
+});
+
+get('/api/nexora/voice/stream', (ctx) => {
+  if (!ctx.user) return H.redirect(ctx.res, '/login');
+  const session = VOICE.get(ctx.query.id, ctx.user.id);
+  if (!session) return H.json(ctx.res, 404, { error: 'no session' });
+  const res = ctx.res;
+  res.writeHead(200, {
+    'Content-Type': 'text/event-stream; charset=utf-8',
+    'Cache-Control': 'no-cache, no-transform',
+    Connection: 'keep-alive',
+    'X-Accel-Buffering': 'no',
+  });
+  if (res.flushHeaders) res.flushHeaders();
+  res.write(': open\n\n');
+  session.listeners.add(res);
+  const ping = setInterval(() => { try { res.write(': ping\n\n'); } catch (e) {} }, 15000);
+  const close = () => { clearInterval(ping); session.listeners.delete(res); };
+  res.on('close', close);
+  res.on('error', close);
 });
 
 post('/api/nexora/live', async (ctx) => {

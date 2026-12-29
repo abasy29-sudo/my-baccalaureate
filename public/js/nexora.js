@@ -172,14 +172,15 @@
   if (input) input.focus();
 })();
 
-/* ── live voice: talk to the assistant, hear it answer in the same session ── */
+/* ── live voice through our own relay: mic up, spoken answer down ── */
 (function () {
   const mic = document.getElementById('nxMic');
   const stopBtn = document.getElementById('nxStop');
   const status = document.getElementById('nxLiveStatus');
   if (!mic) return;
 
-  let ws = null;
+  let sessionId = null;
+  let es = null;
   let inCtx = null;
   let outCtx = null;
   let micStream = null;
@@ -195,26 +196,37 @@
     status.className = 'nx__live-status' + (tone ? ' is-' + tone : '');
   }
 
-  function stopAll() {
+  function teardown() {
     live = false;
     try { if (node) node.disconnect(); } catch (e) {}
-    try { if (micStream) micStream.getTracks().forEach((t) => t.stop()); } catch (e) {}
+    try { if (micStream) micStream.getTracks().forEach(function (t) { t.stop(); }); } catch (e) {}
     try { if (inCtx) inCtx.close(); } catch (e) {}
     try { if (outCtx) outCtx.close(); } catch (e) {}
-    try { if (ws && ws.readyState <= 1) ws.close(); } catch (e) {}
-    node = null; micStream = null; inCtx = null; outCtx = null; ws = null; playing = []; isPlaying = false;
+    try { if (es) es.close(); } catch (e) {}
+    node = null; micStream = null; inCtx = null; outCtx = null; es = null; playing = []; isPlaying = false;
     if (mic) mic.disabled = false;
     if (stopBtn) stopBtn.hidden = true;
+  }
+
+  async function end() {
+    const id = sessionId;
+    sessionId = null;
+    teardown();
     setStatus('', '');
+    if (id) {
+      try {
+        const r = await fetch('/api/nexora/voice/stop', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ id: id }) });
+        const d = await r.json();
+        if (d && d.seconds) setStatus('خلصت المكالمة (' + d.seconds + ' ثانية صوت)', '');
+      } catch (e) {}
+    }
   }
 
   function b64FromInt16(buf) {
     const bytes = new Uint8Array(buf.buffer);
     let bin = '';
     const chunk = 0x8000;
-    for (let i = 0; i < bytes.length; i += chunk) {
-      bin += String.fromCharCode.apply(null, bytes.subarray(i, i + chunk));
-    }
+    for (let i = 0; i < bytes.length; i += chunk) bin += String.fromCharCode.apply(null, bytes.subarray(i, i + chunk));
     return btoa(bin);
   }
 
@@ -242,32 +254,44 @@
     src.start();
   }
 
-  function appendText(text) {
-    const el = document.createElement('div');
-    el.className = 'nx-msg nx-msg--ai';
-    el.innerHTML = '<div class="nx-msg__body">' + String(text).replace(/[&<>]/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;' }[c]; }) + '</div>';
-    const log = document.getElementById('nxLog');
-    if (log) { log.appendChild(el); log.scrollTop = log.scrollHeight; }
+  function openStream() {
+    es = new EventSource('/api/nexora/voice/stream?id=' + encodeURIComponent(sessionId));
+    es.onmessage = function (ev) {
+      let m = null;
+      try { m = JSON.parse(ev.data); } catch (e) { return; }
+      if (m.type === 'audio') { playChunk(m.data); setStatus('بيتكلم…', 'live'); }
+      if (m.type === 'interrupted') { playing = []; }
+      if (m.type === 'turnComplete') { setStatus('دورك… اتكلم', 'live'); }
+      if (m.type === 'text' && m.text) appendText(m.text);
+      if (m.type === 'error') { setStatus('حصلت مشكلة في المكالمة: ' + m.message, 'bad'); }
+      if (m.type === 'closed') { if (live) { setStatus('المكالمة اتقفلت.', ''); teardown(); } }
+    };
   }
 
-  function handleMessage(raw) {
-    let msg = null;
-    try { msg = JSON.parse(raw); } catch (e) { return; }
-    const sc = msg.serverContent;
-    if (sc) {
-      if (sc.interrupted) { playing = []; }
-      const parts = (sc.modelTurn && sc.modelTurn.parts) || [];
-      parts.forEach((p) => {
-        const inline = p.inlineData || p.inline_data;
-        if (inline && inline.data && /audio\/pcm/.test(inline.mimeType || inline.mime_type || '')) playChunk(inline.data);
-        if (p.text) appendText(p.text);
-      });
-      if (sc.turnComplete) setStatus('بتكلم…', 'live');
-    }
-    if (msg.error) {
-      setStatus('حصلت مشكلة في المكالمة: ' + (msg.error.message || ''), 'bad');
-      stopAll();
-    }
+  function startCapture() {
+    inCtx = new (window.AudioContext || window.webkitAudioContext)({ sampleRate: 16000 });
+    const source = inCtx.createMediaStreamSource(micStream);
+    node = inCtx.createScriptProcessor(4096, 1, 1);
+    node.onaudioprocess = function (e) {
+      if (!live || !sessionId) return;
+      const input = e.inputBuffer.getChannelData(0);
+      const pcm = new Int16Array(input.length);
+      let peak = 0;
+      for (let i = 0; i < input.length; i++) {
+        const v = Math.max(-1, Math.min(1, input[i]));
+        peak = Math.max(peak, Math.abs(v));
+        pcm[i] = v < 0 ? v * 0x8000 : v * 0x7fff;
+      }
+      if (peak < 0.005) return;
+      fetch('/api/nexora/voice/audio', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ id: sessionId, data: b64FromInt16(pcm) }),
+        keepalive: true,
+      }).catch(function () {});
+    };
+    source.connect(node);
+    node.connect(inCtx.destination);
   }
 
   async function start() {
@@ -277,68 +301,50 @@
       outCtx = new (window.AudioContext || window.webkitAudioContext)({ sampleRate: 24000 });
       micStream = await navigator.mediaDevices.getUserMedia({ audio: { channelCount: 1, echoCancellation: true, noiseSuppression: true } });
     } catch (e) {
-      setStatus('محتاج إذن المايك. افتح إذن المايك من المتصفح وجرّب تاني.', 'bad');
-      stopAll();
+      setStatus('محتاج إذن المايك من المتصفح.', 'bad');
+      teardown();
+      if (mic) mic.disabled = false;
       return;
     }
-
-    let session;
+    setStatus('بجهّز المكالمة…', 'live');
     try {
-      const r = await fetch('/api/nexora/live', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: '{}' });
-      session = await r.json();
-      if (!r.ok || !session.wsUrl) throw new Error((session && session.error) || 'no session');
+      const r = await fetch('/api/nexora/voice/start', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: '{}' });
+      const d = await r.json();
+      if (!r.ok || !d.id) throw new Error((d && d.error) || 'no session');
+      sessionId = d.id;
     } catch (e) {
-      setStatus('مش قادر أفتح جلسة صوت دلوقتي. جرّب تاني.', 'bad');
-      stopAll();
+      setStatus((e && e.message) || 'مش قادر أفتح المكالمة دلوقتي.', 'bad');
+      teardown();
+      if (mic) mic.disabled = false;
       return;
     }
+    live = true;
+    openStream();
+    startCapture();
+    if (stopBtn) stopBtn.hidden = false;
+    setStatus('اتكلم… أنا سامعك', 'live');
+  }
 
-    ws = new WebSocket(session.wsUrl);
-    ws.onopen = () => {
+  mic.addEventListener('click', function () { if (live) end(); else start(); });
+  if (stopBtn) stopBtn.addEventListener('click', end);
+  window.addEventListener('pagehide', function () { if (live) end(); });
+
+  /* used by the automated check: talk without a microphone */
+  window.__nxVoice = {
+    start: async function () {
+      const r = await fetch('/api/nexora/voice/start', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: '{}' });
+      const d = await r.json();
+      if (!r.ok) return d;
+      sessionId = d.id;
       live = true;
-      ws.send(JSON.stringify({
-        setup: {
-          model: 'models/' + session.model,
-          generationConfig: { responseModalities: ['AUDIO'] },
-          systemInstruction: { parts: [{ text: 'انت Nexora، مساعد دراسي لطالب بكالوريا مصري. اتكلم عامية مصرية قصيرة وواضحة، واسأله لو مش فاهم السؤال.' }] },
-        },
-      }));
-      setStatus('اتكلم…', 'live');
-      if (stopBtn) stopBtn.hidden = false;
-      startCapture();
-    };
-    ws.onmessage = (ev) => {
-      if (typeof ev.data === 'string') return handleMessage(ev.data);
-      if (ev.data && ev.data.text) return ev.data.text().then(handleMessage);
-    };
-    ws.onerror = () => { setStatus('الاتصال بالصوت اتقطع.', 'bad'); };
-    ws.onclose = () => { if (live) setStatus('المكالمة اتقفلت.', ''); live = false; if (stopBtn) stopBtn.hidden = true; if (mic) mic.disabled = false; };
-  }
-
-  function startCapture() {
-    inCtx = new (window.AudioContext || window.webkitAudioContext)({ sampleRate: 16000 });
-    const source = inCtx.createMediaStreamSource(micStream);
-    node = inCtx.createScriptProcessor(4096, 1, 1);
-    node.onaudioprocess = (e) => {
-      if (!live || !ws || ws.readyState !== 1) return;
-      const input = e.inputBuffer.getChannelData(0);
-      const pcm = new Int16Array(input.length);
-      for (let i = 0; i < input.length; i++) {
-        const v = Math.max(-1, Math.min(1, input[i]));
-        pcm[i] = v < 0 ? v * 0x8000 : v * 0x7fff;
-      }
-      ws.send(JSON.stringify({
-        realtimeInput: { mediaChunks: [{ mimeType: 'audio/pcm;rate=16000', data: b64FromInt16(pcm) }] },
-      }));
-    };
-    source.connect(node);
-    node.connect(inCtx.destination);
-  }
-
-  mic.addEventListener('click', () => {
-    if (live) return stopAll();
-    start();
-  });
-  if (stopBtn) stopBtn.addEventListener('click', stopAll);
-  window.addEventListener('pagehide', () => { if (live) stopAll(); });
+      outCtx = new (window.AudioContext || window.webkitAudioContext)({ sampleRate: 24000 });
+      openStream();
+      return d;
+    },
+    say: function (text) {
+      return fetch('/api/nexora/voice/text', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ id: sessionId, text: text }) }).then(function (r) { return r.json(); });
+    },
+    stop: function () { return end(); },
+    id: function () { return sessionId; },
+  };
 })();
