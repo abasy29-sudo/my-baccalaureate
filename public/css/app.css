@@ -855,6 +855,7 @@ html, body { overflow-x: clip; }
 .field--inline > span { color: var(--muted); font-size: 13px; white-space: nowrap; }
 .field--inline input[type="range"] { width: 140px; accent-color: var(--brand); }
 .sleep-left { color: var(--brand-2); font-size: 13px; }
+.player-bar[hidden] { display: none !important; }
 .player-bar { position: fixed; inset-inline: 0; bottom: 0; z-index: 60; display: flex; align-items: center; gap: 16px; justify-content: space-between; flex-wrap: wrap; padding: 12px 18px; background: color-mix(in srgb, var(--panel) 92%, transparent); border-top: 1px solid var(--stroke); backdrop-filter: blur(14px); box-shadow: 0 -18px 40px rgba(0, 0, 0, .35); }
 .player-bar__now { display: flex; flex-direction: column; gap: 2px; min-width: 160px; }
 .player-bar__kicker { color: var(--muted); font-size: 11px; letter-spacing: .04em; }
