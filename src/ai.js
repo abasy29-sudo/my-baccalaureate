@@ -124,11 +124,11 @@ async function callGemini({ system, messages, maxTokens = 900, jsonMode = false,
 
 /* ── chat history ─────────────────────────────────────────────────── */
 function history(userId, limit = 12) {
-  const rows = db.prepare('SELECT role, content, created_at FROM ai_messages WHERE user_id = ? ORDER BY id DESC LIMIT ?').all(userId, limit);
+  const rows = db.prepare('SELECT role, content, image_path, created_at FROM ai_messages WHERE user_id = ? ORDER BY id DESC LIMIT ?').all(userId, limit);
   return rows.reverse();
 }
-function remember(userId, role, content) {
-  db.prepare('INSERT INTO ai_messages(user_id, role, content, created_at) VALUES(?,?,?,?)').run(userId, role, String(content).slice(0, 8000), now());
+function remember(userId, role, content, imagePath) {
+  db.prepare('INSERT INTO ai_messages(user_id, role, content, image_path, created_at) VALUES(?,?,?,?,?)').run(userId, role, String(content).slice(0, 8000), String(imagePath || ''), now());
 }
 function clearHistory(userId) {
   db.prepare('DELETE FROM ai_messages WHERE user_id = ?').run(userId);

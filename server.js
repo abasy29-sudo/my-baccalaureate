@@ -31,6 +31,7 @@ const calcPages = require('./src/pages/calculator');
 const contentPages = require('./src/pages/content');
 const nexoraPages = require('./src/pages/nexora');
 const AI = require('./src/ai');
+const IMG = require('./src/images');
 const motivPages = require('./src/pages/motivations');
 const push = require('./src/push');
 const prayer = require('./src/prayer');
@@ -1098,6 +1099,29 @@ post('/api/nexora/live', async (ctx) => {
   } catch (err) {
     console.error('nexora live token failed', err && err.status, err && err.message);
     H.json(ctx.res, 502, { error: aiError(ctx, err) });
+  }
+});
+
+post('/api/nexora/image', async (ctx) => {
+  if (!ctx.user) return H.json(ctx.res, 401, { error: 'auth' });
+  const prompt = String(ctx.body.prompt || '').trim().slice(0, 600);
+  if (!prompt) return H.json(ctx.res, 400, { error: V.L(ctx.lang, 'اكتب وصف الصورة الأول.', 'Describe the picture first.') });
+  const waitMins = aiLimited(ctx.user.id);
+  if (waitMins) {
+    return H.json(ctx.res, 429, { error: V.L(ctx.lang, `وصلت لحد ٤٠ طلب في الساعة. جرّب تاني بعد ${waitMins} دقيقة.`, `You hit the 40-requests-an-hour limit. Try again in ${waitMins} minutes.`) });
+  }
+  try {
+    const out = await IMG.generate(prompt);
+    AI.remember(ctx.user.id, 'user', `اعمل صورة: ${prompt}`);
+    AI.remember(ctx.user.id, 'assistant', `الصورة: ${prompt}`, out.url);
+    H.json(ctx.res, 200, { url: out.url, prompt, cached: Boolean(out.cached) });
+  } catch (err) {
+    console.error('nexora image failed', err && err.status, err && err.message);
+    const busy = err && (err.status === 429 || err.status === 503 || err.status === 402);
+    const msg = busy
+      ? V.L(ctx.lang, 'الصور مشغولة دلوقتي، جرّب بعد دقيقة.', 'Image generation is busy right now, try again in a minute.')
+      : V.L(ctx.lang, 'مش قادر أعمل الصورة دلوقتي. جرّب تاني.', 'Could not make the picture right now. Try again.');
+    H.json(ctx.res, busy ? 429 : 502, { error: msg });
   }
 });
 

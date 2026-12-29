@@ -485,6 +485,7 @@ CREATE TABLE IF NOT EXISTS ai_messages (
   user_id INTEGER NOT NULL REFERENCES users(id) ON DELETE CASCADE,
   role TEXT NOT NULL,
   content TEXT NOT NULL,
+  image_path TEXT NOT NULL DEFAULT '',
   created_at TEXT NOT NULL
 );
 

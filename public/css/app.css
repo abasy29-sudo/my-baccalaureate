@@ -1756,3 +1756,5 @@ body.no-scroll { overflow: hidden; }
 .nx__live-status { font-size: 12px; padding: 4px 10px; border-radius: 999px; border: 1px solid var(--stroke); color: var(--muted); }
 .nx__live-status.is-live { color: #86efac; border-color: color-mix(in srgb, var(--ok) 45%, transparent); }
 .nx__live-status.is-bad { color: #ffb3b3; border-color: color-mix(in srgb, var(--danger) 45%, transparent); }
+.nx-img { display: block; width: 100%; max-width: 420px; border-radius: 12px; margin-block-start: 8px; border: 1px solid var(--stroke); }
+.nx-img__cap { display: block; margin-block-start: 6px; font-size: 11.5px; color: var(--muted); }

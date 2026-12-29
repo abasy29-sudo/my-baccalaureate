@@ -141,6 +141,33 @@
     });
   }
 
+  const imgBtn = document.getElementById('nxImageBtn');
+  if (imgBtn) {
+    imgBtn.addEventListener('click', () => {
+      const typed = (input && input.value || '').trim();
+      const promptText = typed || (window.prompt('اوصف الصورة اللي عايزها') || '').trim();
+      if (!promptText) return;
+      bubble('user', 'اعمل صورة: ' + promptText);
+      if (input) { input.value = ''; input.style.height = 'auto'; }
+      const wait = typing();
+      imgBtn.disabled = true;
+      fetch('/api/nexora/image', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ prompt: promptText }) })
+        .then((r) => r.json().then((d) => ({ ok: r.ok, d })))
+        .then(({ ok, d }) => {
+          wait.remove();
+          if (!ok) { bubble('assistant', (d && d.error) || 'مش قادر أعمل الصورة دلوقتي.', 'nx-msg--error'); return; }
+          const el = document.createElement('div');
+          el.className = 'nx-msg nx-msg--ai';
+          el.innerHTML = '<span class="nx-msg__ava"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><path d="m12 3 1.9 5.1L19 10l-5.1 1.9L12 17l-1.9-5.1L5 10l5.1-1.9z"/></svg></span>' +
+            '<div class="nx-msg__body"><img class="nx-img" src="' + d.url + '" alt="' + String(d.prompt).replace(/"/g, '') + '"><span class="nx-img__cap">' + String(d.prompt).replace(/[&<>]/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;' }[c]; }) + '</span></div>';
+          log.appendChild(el);
+          log.scrollTop = log.scrollHeight;
+        })
+        .catch(() => { wait.remove(); bubble('assistant', 'مش قادر أوصل للسيرفر.', 'nx-msg--error'); })
+        .finally(() => { imgBtn.disabled = false; });
+    });
+  }
+
   log.scrollTop = log.scrollHeight;
   if (input) input.focus();
 })();

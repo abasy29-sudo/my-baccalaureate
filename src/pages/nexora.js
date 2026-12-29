@@ -9,7 +9,7 @@ function nexoraPage(ctx, { messages, ready, model }) {
     const mine = m.role === 'user';
     return `<div class="nx-msg ${mine ? 'nx-msg--me' : 'nx-msg--ai'}">
       ${mine ? '' : `<span class="nx-msg__ava">${icon('spark')}</span>`}
-      <div class="nx-msg__body">${esc(m.content).replace(/\n/g, '<br>')}</div>
+      <div class="nx-msg__body">${esc(m.content).replace(/\n/g, '<br>')}${m.image_path ? `<img class="nx-img" src="${esc(m.image_path)}" alt="${esc(m.content)}" loading="lazy">` : ''}</div>
     </div>`;
   }).join('');
 
@@ -36,6 +36,7 @@ function nexoraPage(ctx, { messages, ready, model }) {
         <button type="button" class="chip nx-quick" data-fill="اشرح لي درس الحركة الدائرية ببساطة">${L(lang, 'اشرح درس', 'Explain a lesson')}</button>
         <button type="button" class="chip nx-quick" data-fill="حل المسألة دي خطوة بخطوة: ">${L(lang, 'حل مسألة', 'Solve a problem')}</button>
         <button type="button" class="chip nx-quick" data-open="check">${L(lang, 'صحّح إجابتي', 'Mark my answer')}</button>
+        <button type="button" class="chip nx-quick nx-img-btn" id="nxImageBtn" ${ready ? '' : 'disabled'}>${L(lang, 'اعمل صورة', 'Make a picture')}</button>
       </div>
       <form class="nx__composer" id="nxForm">
         <textarea class="input nx__input" id="nxInput" rows="1" placeholder="${L(lang, 'اكتب سؤالك هنا…', 'Type your question…')}" maxlength="2000" ${ready ? '' : 'disabled'}></textarea>
