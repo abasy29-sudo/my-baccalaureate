@@ -137,10 +137,13 @@ async function callGithub({ system, messages, maxTokens = 900, jsonMode = false,
     body: JSON.stringify(body),
     signal: AbortSignal.timeout(45000),
   });
-  const data = await res.json().catch(() => null);
-  if (!res.ok) {
+  const raw = await res.text().catch(() => '');
+  let data = null;
+  try { data = raw ? JSON.parse(raw) : null; } catch (e) { data = null; }
+  if (!res.ok || !data) {
+    console.error('github response', res.status, res.headers.get('content-type'), raw.slice(0, 300));
     const msg = (data && data.error && data.error.message) || `HTTP ${res.status}`;
-    throw Object.assign(new Error(msg), { status: res.status, provider: 'github' });
+    throw Object.assign(new Error(msg), { status: res.ok ? 502 : res.status, provider: 'github' });
   }
   const text = String((data && data.choices && data.choices[0] && data.choices[0].message && data.choices[0].message.content) || '').trim();
   if (!text) {
