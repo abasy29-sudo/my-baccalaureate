@@ -447,7 +447,7 @@
   function afterReady() {
     ready = true;
     paint();
-    if (startAt > 5 && (!duration || startAt < duration - 5)) {
+    if (kind !== 'youtube' && startAt > 5 && (!duration || startAt < duration - 5)) {
       setTimeout(() => {
         if (resumed) return;
         resumed = true;
@@ -496,6 +496,24 @@
       hl: 'ar',
     };
 
+    let ytFailed = false;
+    function showFallback(code) {
+      ytFailed = true;
+      const stage = document.getElementById('stage');
+      const box = document.getElementById('ytFail');
+      if (!stage || !box) return;
+      box.hidden = false;
+      if (overlay) overlay.hidden = true;
+      const reason = document.getElementById('ytFailWhy');
+      if (reason) {
+        reason.textContent = code === 101 || code === 150
+          ? 'صاحب الفيديو قافل التشغيل على مواقع تانية.'
+          : code === 100
+            ? 'الفيديو مش موجود أو اتحذف.'
+            : 'المتصفح منع التشغيل التلقائي أو الفيديو مش متاح دلوقتي.';
+      }
+    }
+
     function killCaptions() {
       try { if (yt && yt.unloadModule) yt.unloadModule('captions'); } catch (e) {}
       try {
@@ -517,11 +535,25 @@
             adapter.setVolume(v);
             adapter.rate(rate);
             killCaptions();
+            /* our cover would swallow taps meant for YouTube's own play button */
+            if (overlay) overlay.hidden = true;
+            try { adapter.play(); } catch (e) {}
             afterReady();
+            /* if nothing plays after a few seconds, say so instead of showing a dead frame */
+            setTimeout(() => {
+              if (adapter && !adapter.playing() && !ytFailed) showFallback();
+            }, 7000);
           },
+          onError: (ev) => { ytFailed = true; showFallback(ev && ev.data); },
           onStateChange: (ev) => {
             paint();
-            if (ev.data === 1) { showControls(); killCaptions(); }
+            if (ev.data === 1) {
+              showControls();
+              killCaptions();
+              if (overlay) overlay.hidden = true;
+              if (startAt > 5 && !resumed) { resumed = true; adapter.seek(startAt); flash(fmt(startAt)); }
+            }
+            if (ev.data === 5) { if (overlay) overlay.hidden = true; }
             if (ev.data === 0) {
               if (doneBtn && doneBtn.dataset.done !== '1') doneBtn.click();
               saveProgress(true);

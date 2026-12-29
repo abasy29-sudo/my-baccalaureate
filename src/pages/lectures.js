@@ -285,6 +285,12 @@ function lecturePage(ctx, data) {
           ${isYouTube ? `<div class="player__embed" id="ytHost"></div>` : `<video id="video" class="player__video" playsinline preload="metadata"></video>`}
           <div class="player__overlay" id="overlay"><button class="player__bigplay" id="bigPlay" aria-label="${L(lang, 'تشغيل', 'Play')}">${icon('play')}</button></div>
           <div class="player__flash" id="flash" aria-live="polite"></div>
+          <div class="player__fail" id="ytFail" hidden>
+            ${icon('video')}
+            <p><strong>${L(lang, 'الفيديو مش شغال جوه الموقع.', 'This video will not play inside the site.')}</strong></p>
+            <small id="ytFailWhy">${L(lang, 'صاحب الفيديو قافل التشغيل على مواقع تانية أو الفيديو مش متاح.', 'The owner blocked playback on other sites, or the video is unavailable.')}</small>
+            ${isYouTube ? `<a class="btn btn--primary btn--sm" href="https://www.youtube.com/watch?v=${esc(lecture.youtube_id)}" target="_blank" rel="noopener">${icon('external')}${L(lang, 'افتحه على يوتيوب', 'Open it on YouTube')}</a>` : ''}
+          </div>
           <div class="player__locked" id="lockedBadge" hidden>${icon('lock')}${L(lang, 'الأدوات مقفولة', 'Controls locked')}</div>
           <div class="player__controls" id="controls">
             <div class="player__seek" id="seek" role="slider" tabindex="0" aria-label="${L(lang, 'شريط التقدم', 'Seek')}" aria-valuemin="0" aria-valuemax="100" aria-valuenow="${Math.round(pct)}">
