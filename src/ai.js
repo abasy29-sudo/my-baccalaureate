@@ -93,7 +93,8 @@ async function callGemini({ system, messages, maxTokens = 900, jsonMode = false,
           const msg = (data && data.error && data.error.message) || `HTTP ${res.status}`;
           lastErr = Object.assign(new Error(msg), { status: res.status, model });
           if (res.status === 404 || /not found|not supported|not available/i.test(msg)) break;
-          if (RETRYABLE(res.status) && attempt < 2) { await sleep(900 + attempt * 1400); continue; }
+          if (res.status === 429) break;
+          if (RETRYABLE(res.status) && attempt < 2) { await sleep(700 + attempt * 900); continue; }
           if (RETRYABLE(res.status)) break;
           throw lastErr;
         }
@@ -265,6 +266,7 @@ async function imagePrompt(arabicText) {
     if (/^UNCLEAR\b/i.test(clean) || !clean) return '';
     return clean;
   } catch (e) {
+    if (e && (e.status === 429 || e.status === 503)) throw e;
     return '';
   }
 }
