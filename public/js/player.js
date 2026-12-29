@@ -568,7 +568,7 @@
             killCaptions();
             fillQuality();
             afterReady();
-            if (pendingPlay) { pendingPlay = false; try { adapter.play(); } catch (e) {} }
+            if (pendingPlay) { pendingPlay = false; forcePlay(); }
             if (resumeBtn) {
               const dur = adapter.length() || duration || 0;
               if (startAt > 30 && (!dur || startAt < dur - 20)) resumeBtn.hidden = false;
@@ -596,6 +596,24 @@
 
     let pendingPlay = false;
     let playWatchdog = null;
+
+    /* some browsers refuse an unmuted start; a muted start is always allowed,
+       so start muted and unmute as soon as it is playing */
+    function forcePlay() {
+      if (!adapter) return;
+      const want = Number(volInput.value) || 1;
+      try { adapter.play(); } catch (e) {}
+      setTimeout(() => {
+        if (adapter && adapter.playing()) return;
+        try {
+          adapter.setMuted(true);
+          adapter.play();
+          setTimeout(() => {
+            if (adapter && adapter.playing()) { adapter.setMuted(false); adapter.setVolume(want); }
+          }, 900);
+        } catch (e) {}
+      }, 900);
+    }
 
     function boot() {
       if (booted) return;
@@ -625,7 +643,7 @@
 
     if (resumeBtn) {
       resumeBtn.addEventListener('click', () => {
-        if (adapter) { adapter.seek(startAt); adapter.play(); }
+        if (adapter) { adapter.seek(startAt); forcePlay(); }
         resumeBtn.hidden = true;
         if (overlay) overlay.hidden = true;
       });
