@@ -155,7 +155,7 @@ function layout(ctx, opts) {
 <meta name="theme-color" content="${theme === 'dark' ? '#05070f' : '#f4f6fc'}">
 <title>${esc(title)}</title>
 <link rel="icon" href="/static/img/logo.svg" type="image/svg+xml">
-<link rel="stylesheet" href="/static/css/app.css?v=${config.siteVersion}">
+<link rel="stylesheet" href="/static/css/app.css?v=${config.assetVersion}">
 <script>try{var t=localStorage.getItem('mb-theme');if(t)document.documentElement.dataset.theme=t;}catch(e){}</script>
 </head>
 <body class="${bodyClass}" style="--brand:${esc(settings.accent)}">
@@ -164,7 +164,7 @@ function layout(ctx, opts) {
   if (opts.bare) {
     return `${head}
 <main class="auth-wrap">${opts.body}</main>
-<script src="/static/js/app.js?v=${config.siteVersion}" defer></script>
+<script src="/static/js/app.js?v=${config.assetVersion}" defer></script>
 </body></html>`;
   }
 
@@ -212,7 +212,7 @@ function layout(ctx, opts) {
     </footer>
   </div>
 </div>
-<script src="/static/js/app.js?v=${config.siteVersion}" defer></script>
+<script src="/static/js/app.js?v=${config.assetVersion}" defer></script>
 ${opts.scripts || ''}
 </body></html>`;
 }

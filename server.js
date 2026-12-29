@@ -510,7 +510,7 @@ get('/notebook/:id', (ctx) => {
   H.html(ctx.res, 200, nbPages.notebookEditorPage(ctx, {
     notebook: nb,
     pages,
-    scripts: '<script src="/static/js/notebook.js?v=' + config.siteVersion + '" defer></script>',
+    scripts: '<script src="/static/js/notebook.js?v=' + config.assetVersion + '" defer></script>',
   }));
 });
 
@@ -620,7 +620,7 @@ get('/questions', (ctx) => {
       FROM lessons l JOIN units u ON u.id = l.unit_id JOIN terms t ON t.id = u.term_id
       ORDER BY t.subject_id, l.id`).all(),
     subjectId, lessonId,
-    scripts: '<script src="/static/js/questions.js?v=' + config.siteVersion + '" defer></script>',
+    scripts: '<script src="/static/js/questions.js?v=' + config.assetVersion + '" defer></script>',
   }));
 });
 

@@ -42,6 +42,17 @@ const config = {
 
 config.uploadsDir = path.join(config.dataDir, 'uploads');
 
+/* Asset URLs carry this, so a deploy that changes the CSS or JS is fetched fresh instead of
+   being served from a browser cache. It changes whenever app.css changes on disk. */
+config.assetVersion = (() => {
+  try {
+    const st = fs.statSync(path.join(config.publicDir, 'css/app.css'));
+    return `${config.siteVersion}.${Math.round(st.mtimeMs / 1000).toString(36)}`;
+  } catch (err) {
+    return config.siteVersion;
+  }
+})();
+
 /** True only when ADMIN_EMAIL is a real address (not the Arabic placeholder). */
 function isAdminEmail(email) {
   const a = config.adminEmail.toLowerCase();

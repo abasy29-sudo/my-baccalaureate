@@ -154,7 +154,7 @@ function audioPage(ctx, opts) {
     title: L(lang, 'المكتبة الصوتية', 'Audio library'),
     active: 'audio',
     body,
-    scripts: `<script src="/static/js/audio.js?v=${config.siteVersion}" defer></script>`,
+    scripts: `<script src="/static/js/audio.js?v=${config.assetVersion}" defer></script>`,
   });
 }
 

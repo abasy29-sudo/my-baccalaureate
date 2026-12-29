@@ -78,7 +78,7 @@ function hallPage(ctx, snap, subjects) {
     title: L(lang, 'ركن المذاكرة', 'Study room'),
     active: 'study',
     body,
-    scripts: `<script src="/static/js/hall.js?v=${config.siteVersion}" defer></script>`,
+    scripts: `<script src="/static/js/hall.js?v=${config.assetVersion}" defer></script>`,
   });
 }
 
