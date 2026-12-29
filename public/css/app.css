@@ -1569,3 +1569,8 @@ body.no-scroll { overflow: hidden; }
   .teacher-block { padding: 12px; }
   .teacher-block__ch { margin-inline-start: 0; }
 }
+
+/* chapter chips: a chapter with no lectures still shows, marked empty */
+.lec-chapters { margin: -4px 0 16px; }
+.chip__n { font-size: 11.5px; opacity: .7; margin-inline-start: 4px; }
+.chip--empty { opacity: .62; }

@@ -128,6 +128,16 @@ function lecturesIndex(ctx, data) {
     return `<option value="${c.id}" ${chapterId === c.id ? 'selected' : ''}>${esc(label)}</option>`;
   }).join('');
 
+  const chapterLink = (id) => {
+    const parts = [];
+    if (data.subject) parts.push('subject=' + encodeURIComponent(data.subject.slug));
+    if (data.teacherId) parts.push('teacher=' + data.teacherId);
+    if (data.term) parts.push('term=' + data.term);
+    if (q) parts.push('q=' + encodeURIComponent(q));
+    if (id) parts.push('chapter=' + id);
+    return '/lectures' + (parts.length ? '?' + parts.join('&') : '');
+  };
+
   const tools = `<form class="lec-tools" method="get" action="/lectures" role="search">
     ${data.subject ? `<input type="hidden" name="subject" value="${esc(data.subject.slug)}">` : ''}
     <label class="lec-tools__q">
@@ -150,6 +160,11 @@ function lecturesIndex(ctx, data) {
     <button class="btn btn--primary" type="submit">${L(lang, 'بحث', 'Search')}</button>
     ${filtering ? `<a class="btn btn--ghost" href="/lectures${sub ? '?' + sub : ''}">${L(lang, 'مسح الفلتر', 'Clear filters')}</a>` : ''}
   </form>`;
+
+  const chapterChips = (data.chapters || []).length ? `<div class="chips chips--tight lec-chapters">
+    <a class="chip ${!chapterId ? 'is-active' : ''}" href="${chapterLink(0)}">${L(lang, 'كل الفصول', 'All chapters')}</a>
+    ${(data.chapters || []).map((c) => `<a class="chip ${chapterId === c.id ? 'is-active' : ''} ${c.lecture_count ? '' : 'chip--empty'}" href="${chapterLink(c.id)}">${esc(c.name_ar)} <span class="chip__n">${c.lecture_count || L(lang, 'فاضي', 'empty')}</span></a>`).join('')}
+  </div>` : '';
 
   const sections = groups.map((g) => `
     <section class="subj-block">
@@ -180,14 +195,18 @@ function lecturesIndex(ctx, data) {
         </section>`).join('')}
     </section>`).join('');
 
+  const activeChapter = (data.chapters || []).find((c) => c.id === chapterId);
   const empty = filtering
-    ? `<div class="card"><div class="empty">${icon('search')}<p>${L(lang, 'مفيش محاضرات مطابقة للبحث ده.', 'No lectures match this search.')}</p><a class="btn btn--ghost btn--sm" href="/lectures${sub ? '?' + sub : ''}">${L(lang, 'شيل الفلتر', 'Clear filters')}</a></div></div>`
+    ? `<div class="card"><div class="empty">${icon('search')}<p>${activeChapter
+        ? L(lang, `مفيش محاضرات في «${activeChapter.name_ar}» لسه.`, `No lectures in “${activeChapter.name_ar}” yet.`)
+        : L(lang, 'مفيش محاضرات مطابقة للفلتر ده.', 'No lectures match these filters.')}</p><a class="btn btn--ghost btn--sm" href="${chapterLink(0)}">${L(lang, 'شيل الفلتر', 'Clear filters')}</a></div></div>`
     : `<div class="card"><div class="empty">${icon('video')}<p>${L(lang, 'لسه مفيش محاضرات منشورة هنا.', 'No published lectures here yet.')}</p><small>${ctx.user.role === 'admin' ? L(lang, 'ضيف المادة والفصل وأول محاضرة من لوحة المشرف.', 'Add the subject, the chapter and the first lecture from the admin panel.') : L(lang, 'المشرف لسه بيضيف المحاضرات.', 'The admin is still adding lectures.')}</small></div></div>`;
 
   const body = `
   ${pageHead(ctx, L(lang, 'المحاضرات', 'Lectures'), L(lang, 'مرتبة بالمادة ثم الفصل. كل محاضرة بتتفرّج عليها جوه الموقع من يوتيوب، والموقع بيحفظ لك آخر نقطة وصلت لها.', 'Ordered by subject then chapter. Every lecture plays inside the site from YouTube, and it remembers where you stopped.'), ctx.user.role === 'admin' ? `<a class="btn btn--primary" href="/admin/lectures">${icon('plus')}${L(lang, 'إضافة محاضرة', 'Add lecture')}</a>` : '')}
   ${filters}
   ${tools}
+  ${chapterChips}
   ${sections || empty}
   ${data.teachers && data.teachers.length ? `
   <section class="card">
