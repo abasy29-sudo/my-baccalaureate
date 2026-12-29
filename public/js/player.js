@@ -472,24 +472,17 @@
   } else if (kind === 'youtube') {
     const ytId = root.dataset.yt;
     const host = document.getElementById('ytHost');
+    const spinner = document.getElementById('spinner');
+    const resumeBtn = document.getElementById('resumeBtn');
+    const qualityBtn = document.getElementById('qualityBtn');
     let booted = false;
-    let ytFailed = false;
 
     const PARAMS = {
-      rel: 0,
-      modestbranding: 1,
-      iv_load_policy: 3,
-      cc_load_policy: 0,
-      cc_lang_pref: 'ar',
-      playsinline: 1,
-      controls: 1,
-      origin: location.origin,
-      enablejsapi: 1,
-      hl: 'ar',
+      rel: 0, modestbranding: 1, iv_load_policy: 3, cc_load_policy: 0, cc_lang_pref: 'ar',
+      playsinline: 1, controls: 0, disablekb: 1, fs: 0, origin: location.origin, enablejsapi: 1, hl: 'ar',
     };
 
     function showFallback(code) {
-      ytFailed = true;
       const box = document.getElementById('ytFail');
       if (!box) return;
       box.hidden = false;
@@ -501,6 +494,8 @@
             ? 'الفيديو مش موجود أو اتحذف.'
             : 'المتصفح منع التشغيل أو الفيديو مش متاح دلوقتي.';
       }
+      if (overlay) overlay.hidden = true;
+      if (spinner) spinner.hidden = true;
     }
 
     function killCaptions() {
@@ -512,6 +507,29 @@
       } catch (e) {}
     }
 
+    function fillQuality() {
+      if (!qualityBtn || !yt || !yt.getAvailableQualityLevels) return;
+      let levels = [];
+      try { levels = yt.getAvailableQualityLevels() || []; } catch (e) { levels = []; }
+      if (levels.length < 2 || !yt.setPlaybackQuality) { qualityBtn.hidden = true; return; }
+      qualityBtn.hidden = false;
+      let pop = document.getElementById('qualityMenu');
+      if (!pop) {
+        pop = document.createElement('div');
+        pop.className = 'player__popup';
+        pop.id = 'qualityMenu';
+        pop.hidden = true;
+        qualityBtn.parentNode.appendChild(pop);
+        qualityBtn.addEventListener('click', () => { pop.hidden = !pop.hidden; });
+      }
+      const label = { highres: '4K', hd2160: '2160p', hd1440: '1440p', hd1080: '1080p', hd720: '720p', large: '480p', medium: '360p', small: '240p', tiny: '144p' };
+      pop.innerHTML = levels.map((q) => `<button data-q="${q}">${label[q] || q}</button>`).join('');
+      pop.querySelectorAll('button').forEach((b) => b.addEventListener('click', () => {
+        try { yt.setPlaybackQuality(b.getAttribute('data-q')); } catch (e) {}
+        pop.hidden = true;
+      }));
+    }
+
     function createPlayer() {
       yt = new window.YT.Player(host, {
         videoId: ytId,
@@ -519,30 +537,44 @@
         events: {
           onReady: () => {
             adapter = youtubeAdapter();
-            window.__ytPlayer = yt; /* lets the site (and its tests) drive the player */
+            window.__ytPlayer = yt;
             try { yt.getIframe().classList.add('player__yt'); } catch (e) {}
             const skel = document.getElementById('ytSkel');
             if (skel) skel.remove();
+            if (spinner) spinner.hidden = true;
+            adapter.setVolume(Number(volInput.value));
+            adapter.rate(rate);
             killCaptions();
+            fillQuality();
             afterReady();
-            [800, 2000, 4000].forEach((ms) => setTimeout(killCaptions, ms));
+            if (resumeBtn) {
+              const dur = adapter.length() || duration || 0;
+              if (startAt > 30 && (!dur || startAt < dur - 20)) resumeBtn.hidden = false;
+            }
           },
           onError: (ev) => showFallback(ev && ev.data),
           onStateChange: (ev) => {
             paint();
             if (ev.data === 1) {
+              if (overlay) overlay.hidden = true;
+              if (resumeBtn) resumeBtn.hidden = true;
+              if (spinner) spinner.hidden = true;
               killCaptions();
-              if (startAt > 5 && !resumed) { resumed = true; adapter.seek(startAt); }
+            }
+            if (ev.data === 3 && spinner) spinner.hidden = false;
+            if (ev.data === 0) {
+              if (doneBtn && doneBtn.dataset.done !== '1') doneBtn.click();
+              saveProgress(true);
             }
           },
         },
       });
     }
 
-    /* the iframe loads when the player comes near the screen, not on a click */
     function boot() {
       if (booted) return;
       booted = true;
+      if (spinner) spinner.hidden = false;
       const create = () => createPlayer();
       if (window.YT && window.YT.Player) return create();
       window.onYouTubeIframeAPIReady = create;
@@ -553,6 +585,22 @@
         tag.onerror = () => showFallback(0);
         document.head.appendChild(tag);
       }
+    }
+
+    if (resumeBtn) {
+      resumeBtn.addEventListener('click', () => {
+        if (adapter) { adapter.seek(startAt); adapter.play(); }
+        resumeBtn.hidden = true;
+        if (overlay) overlay.hidden = true;
+      });
+    }
+    /* the frame never takes the touch: our own interface does */
+    if (stage) {
+      stage.addEventListener('click', (ev) => {
+        if (!adapter) { ev.preventDefault(); return boot(); }
+        if (ev.target.closest && (ev.target.closest('button') || ev.target.closest('input'))) return;
+        togglePlay();
+      });
     }
 
     if (host && 'IntersectionObserver' in window) {
