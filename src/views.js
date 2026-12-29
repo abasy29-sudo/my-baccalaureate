@@ -96,6 +96,7 @@ const ICONS = {
   clock: '<circle cx="12" cy="12" r="8.5"/><path d="M12 7.5V12l3 2"/>',
   star: '<path d="m12 4 2.5 5.2 5.5.8-4 3.9 1 5.6L12 16.9 7 19.5l1-5.6-4-3.9 5.5-.8z"/>',
   map: '<rect x="8.5" y="3.5" width="7" height="5" rx="1.4"/><rect x="2.5" y="15.5" width="7" height="5" rx="1.4"/><rect x="14.5" y="15.5" width="7" height="5" rx="1.4"/><path d="M12 8.5V12M12 12H6v3.5M12 12h6v3.5"/>',
+  book: '<path d="M5 4.5h9.5A2.5 2.5 0 0 1 17 7v13H7.5A2.5 2.5 0 0 0 5 22z"/><path d="M5 4.5V19"/><path d="M20 6.5v12"/><path d="M20 6.5a2.5 2.5 0 0 0-2.5-2H17"/>',
   dot: '<circle cx="12" cy="12" r="3"/>',
 };
 function icon(name, cls) {
@@ -115,6 +116,7 @@ const NAV = [
   { key: 'qbank', href: '/questions', ar: 'بنك الأسئلة', en: 'Question Bank', icon: 'bank' },
   { key: 'exams', href: '/exams', ar: 'الامتحانات', en: 'Exams', icon: 'exam' },
   { key: 'mistakes', href: '/mistakes', ar: 'أخطائي', en: 'My Mistakes', icon: 'flag' },
+  { key: 'dictionary', href: '/dictionary', ar: 'قاموس الكلمات', en: 'Word Dictionary', icon: 'book' },
   { key: 'cards', href: '/cards', ar: 'بطاقات المراجعة', en: 'Flashcards', icon: 'cards' },
   { key: 'schedule', href: '/schedule', ar: 'جدول المذاكرة', en: 'Study Schedule', icon: 'calendar' },
   { key: 'community', href: '/community', ar: 'مجتمع البكالوريا', en: 'Community', icon: 'chat' },

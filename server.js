@@ -24,6 +24,7 @@ const schPages = require('./src/pages/schedule');
 const commPages = require('./src/pages/community');
 const statsPages = require('./src/pages/stats');
 const mmPages = require('./src/pages/mindmaps');
+const dictPages = require('./src/pages/dictionary');
 const push = require('./src/push');
 const prayer = require('./src/prayer');
 const notifier = require('./src/notifier');
@@ -1022,6 +1023,66 @@ post('/api/cards/review', (ctx) => {
     .run(box, due, known ? 0 : 1, now(), card.id);
   awardXp(ctx.user.id, 'card', known ? 2 : 1);
   H.json(ctx.res, 200, { ok: true, box, due_at: due });
+});
+
+/* ── word dictionary ─────────────────────────────────────────────── */
+const dictMsg = (ctx, ar, en) => encodeURIComponent(ctx.lang === 'en' ? en : ar);
+
+get('/dictionary', (ctx) => {
+  if (!needUser(ctx)) return;
+  const entries = db.prepare('SELECT * FROM dictionary WHERE user_id = ? ORDER BY created_at DESC, id DESC LIMIT 500').all(ctx.user.id);
+  const editId = Number(ctx.query.edit) || 0;
+  const editing = editId ? db.prepare('SELECT * FROM dictionary WHERE id = ? AND user_id = ?').get(editId, ctx.user.id) : null;
+  H.html(ctx.res, 200, dictPages.dictionaryPage(ctx, {
+    entries,
+    editing,
+    subjects: db.prepare('SELECT * FROM subjects ORDER BY sort, id').all(),
+    err: ctx.query.err ? String(ctx.query.err) : '',
+    ok: ctx.query.ok ? String(ctx.query.ok) : '',
+  }));
+});
+
+post('/dictionary', (ctx) => {
+  if (!needUser(ctx)) return;
+  const word = String(ctx.body.word || '').trim().slice(0, 80);
+  const meaning = String(ctx.body.meaning || '').trim().slice(0, 200);
+  const example = String(ctx.body.example || '').trim().slice(0, 200);
+  const subjectId = Number(ctx.body.subject_id) || null;
+  const tag = ctx.body.tag === 'new' ? 'new' : 'forgot';
+  const id = Number(ctx.body.id) || 0;
+  if (!word) return H.redirect(ctx.res, '/dictionary?err=' + dictMsg(ctx, 'الكلمة مطلوبة.', 'The word is required.'));
+  if (!meaning) return H.redirect(ctx.res, '/dictionary?err=' + dictMsg(ctx, 'المعنى مطلوب.', 'The meaning is required.'));
+  if (id) {
+    const own = db.prepare('SELECT id FROM dictionary WHERE id = ? AND user_id = ?').get(id, ctx.user.id);
+    if (!own) return H.redirect(ctx.res, '/dictionary?err=' + dictMsg(ctx, 'الكلمة مش موجودة.', 'That word is not there.'));
+    db.prepare('UPDATE dictionary SET word = ?, meaning = ?, example = ?, subject_id = ?, tag = ?, updated_at = ? WHERE id = ? AND user_id = ?')
+      .run(word, meaning, example, subjectId, tag, now(), id, ctx.user.id);
+    A.audit(ctx.user, 'dictionary.update', word.slice(0, 60));
+    return H.redirect(ctx.res, '/dictionary?ok=' + dictMsg(ctx, 'اتعدّلت.', 'Saved.'));
+  }
+  db.prepare('INSERT INTO dictionary(user_id, word, meaning, example, subject_id, tag, created_at) VALUES(?,?,?,?,?,?,?)')
+    .run(ctx.user.id, word, meaning, example, subjectId, tag, now());
+  A.audit(ctx.user, 'dictionary.add', word.slice(0, 60));
+  H.redirect(ctx.res, '/dictionary?ok=' + dictMsg(ctx, 'اتضافت.', 'Added.'));
+});
+
+post('/dictionary/delete', (ctx) => {
+  if (!needUser(ctx)) return;
+  db.prepare('DELETE FROM dictionary WHERE id = ? AND user_id = ?').run(Number(ctx.body.id), ctx.user.id);
+  H.redirect(ctx.res, '/dictionary?ok=' + dictMsg(ctx, 'اتشالت.', 'Deleted.'));
+});
+
+post('/dictionary/to-card', (ctx) => {
+  if (!needUser(ctx)) return;
+  const e = db.prepare('SELECT * FROM dictionary WHERE id = ? AND user_id = ?').get(Number(ctx.body.id), ctx.user.id);
+  if (!e) return H.redirect(ctx.res, '/dictionary?err=' + dictMsg(ctx, 'الكلمة مش موجودة.', 'That word is not there.'));
+  if (e.card_id) return H.redirect(ctx.res, '/dictionary?ok=' + dictMsg(ctx, 'الكلمة دي في البطاقات بالفعل.', 'That word is already a card.'));
+  const back = [e.meaning, e.example || ''].filter(Boolean).join('\n');
+  const ins = db.prepare('INSERT INTO cards(user_id, subject_id, front, back, box, due_at, created_at) VALUES(?,?,?,?,1,?,?)')
+    .run(ctx.user.id, e.subject_id || null, e.word, back, now(), now());
+  db.prepare('UPDATE dictionary SET card_id = ? WHERE id = ?').run(Number(ins.lastInsertRowid), e.id);
+  A.audit(ctx.user, 'dictionary.to_card', e.word.slice(0, 60));
+  H.redirect(ctx.res, '/dictionary?ok=' + dictMsg(ctx, 'الكلمة بقت بطاقة مراجعة، هتلاقيها في البطاقات.', 'The word is now a flashcard; you will find it in Flashcards.'));
 });
 
 /* ── exams ────────────────────────────────────────────────────────── */
