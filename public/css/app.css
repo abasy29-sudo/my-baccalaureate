@@ -1636,3 +1636,9 @@ body.no-scroll { overflow: hidden; }
 .player__fail-actions { display: flex; gap: 8px; flex-wrap: wrap; justify-content: center; }
 .yt-poster { position: relative; z-index: 1; }
 .yt-skel { z-index: 0; }
+
+/* the plain YouTube frame: nothing on top of it, only a glass border */
+.player__stage iframe { pointer-events: auto; }
+.player-meta__resume { margin-inline-start: auto; display: inline-flex; align-items: center; gap: 6px; padding: 5px 10px; border-radius: 999px; border: 1px solid var(--stroke); background: color-mix(in srgb, var(--panel) 80%, transparent); color: var(--text); font-size: 12px; cursor: pointer; }
+.player-meta__resume .ic { width: 14px; height: 14px; }
+.player__video { position: absolute; inset: 0; width: 100%; height: 100%; background: #000; }

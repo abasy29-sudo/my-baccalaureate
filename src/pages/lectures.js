@@ -278,55 +278,26 @@ function lecturePage(ctx, data) {
            ${isYouTube ? `data-yt="${esc(lecture.youtube_id)}"` : `data-src="/media/lecture/${lecture.id}"`}
            data-lecture="${lecture.id}"
            data-position="${pos}"
-           data-duration="${dur}"
-           data-fav="${state && state.favorite ? 1 : 0}"
-           data-completed="${state && state.completed ? 1 : 0}">
+           data-duration="${dur}">
         <div class="player__stage" id="stage">
-          ${isYouTube ? `<div class="player__embed" id="ytHost"><img class="yt-poster" alt="" loading="eager" src="https://i.ytimg.com/vi/${esc(lecture.youtube_id)}/maxresdefault.jpg" onload="var s=document.getElementById('ytSkel'); if(s) s.remove();" onerror="this.onerror=null;this.src='https://i.ytimg.com/vi/${esc(lecture.youtube_id)}/hqdefault.jpg'; var s=document.getElementById('ytSkel'); if(s) s.remove();"><div class="yt-skel" id="ytSkel"></div></div>` : `<video id="video" class="player__video" playsinline preload="metadata"></video>`}
-          <div class="player__overlay" id="overlay"><button class="player__bigplay" id="bigPlay" aria-label="${L(lang, 'تشغيل', 'Play')}">${icon('play')}</button></div>
+          ${isYouTube
+            ? `<div class="player__embed" id="ytHost"><img class="yt-poster" alt="" src="https://i.ytimg.com/vi/${esc(lecture.youtube_id)}/maxresdefault.jpg" onload="var s=document.getElementById('ytSkel'); if(s) s.remove();" onerror="this.onerror=null;this.src='https://i.ytimg.com/vi/${esc(lecture.youtube_id)}/hqdefault.jpg'; var s=document.getElementById('ytSkel'); if(s) s.remove();"><div class="yt-skel" id="ytSkel"></div></div>`
+            : `<video id="video" class="player__video" controls playsinline preload="metadata"></video>`}
           <div class="player__spinner" id="spinner" hidden></div>
-          <div class="player__flash" id="flash" aria-live="polite"></div>
-          <button class="player__resume" id="resumeBtn" hidden>${icon('play')}<span>${L(lang, 'استكمال من آخر نقطة', 'Resume where you stopped')}</span></button>
           <div class="player__fail" id="ytFail" hidden>
             ${icon('video')}
             <p><strong>${L(lang, 'الفيديو مش شغال جوه الموقع.', 'This video will not play inside the site.')}</strong></p>
-            <small id="ytFailWhy">${L(lang, 'صاحب الفيديو قافل التشغيل على مواقع تانية أو الفيديو مش متاح.', 'The owner blocked playback on other sites, or the video is unavailable.')}</small>
-            <div class="player__fail-actions">
-              <button class="btn btn--ghost btn--sm" id="ytRetry" type="button">${icon('arrow')}${L(lang, 'إعادة المحاولة', 'Try again')}</button>
-              ${isYouTube ? `<a class="btn btn--primary btn--sm" href="https://www.youtube.com/watch?v=${esc(lecture.youtube_id)}" target="_blank" rel="noopener">${icon('external')}${L(lang, 'افتحها على يوتيوب', 'Open on YouTube')}</a>` : ''}
-            </div>
-          </div>
-          <div class="player__locked" id="lockedBadge" hidden>${icon('lock')}${L(lang, 'الأدوات مقفولة', 'Controls locked')}</div>
-          <div class="player__controls" id="controls">
-            <div class="player__seek" id="seek" role="slider" tabindex="0" aria-label="${L(lang, 'شريط التقدم', 'Seek')}" aria-valuemin="0" aria-valuemax="100" aria-valuenow="${Math.round(pct)}">
-              <div class="player__track"><div class="player__played" id="played"></div><div class="player__knob" id="knob"></div></div>
-            </div>
-            <div class="player__row">
-              <button class="pbtn" id="playBtn" aria-label="${L(lang, 'تشغيل/إيقاف', 'Play/pause')}">${icon('play')}</button>
-              <button class="pbtn" id="back10" aria-label="${L(lang, 'تأخير ١٠ ثوان', 'Back 10s')}"><span class="pbtn__txt">10</span>${icon('arrow', 'flip')}</button>
-              <button class="pbtn" id="fwd10" aria-label="${L(lang, 'تقديم ١٠ ثوان', 'Forward 10s')}"><span class="pbtn__txt">10</span>${icon('arrow')}</button>
-              <div class="player__vol">
-                <button class="pbtn" id="muteBtn" aria-label="${L(lang, 'الصوت', 'Volume')}">${icon('audio')}</button>
-                <input id="vol" class="player__volrange" type="range" min="0" max="1" step="0.01" value="1" aria-label="${L(lang, 'مستوى الصوت', 'Volume level')}">
-              </div>
-              <span class="player__time" id="timeLabel">0:00 / ${fmtDuration(dur)}</span>
-              <span class="player__spacer"></span>
-              <div class="player__menu">
-                <button class="pbtn pbtn--txt" id="speedBtn" aria-haspopup="true">1×</button>
-                <div class="player__popup" id="speedMenu" hidden>
-                  ${(isYouTube ? [0.5, 0.75, 1, 1.25, 1.5, 1.75, 2] : [0.25, 0.5, 0.75, 1, 1.25, 1.5, 1.75, 2, 2.5, 3]).map((r) => `<button data-rate="${r}" class="${r === 1 ? 'is-active' : ''}">${r}×</button>`).join('')}
-                </div>
-              </div>
-              <button class="pbtn" id="noteBtn" aria-label="${L(lang, 'إضافة ملاحظة', 'Add note')}">${icon('note')}</button>
-              ${files.length ? `<a class="pbtn" id="noteFileBtn" href="/library/f/${files[0].id}" target="_blank" rel="noopener" aria-label="${L(lang, 'المذكرة', 'Notebook')}" title="${L(lang, 'افتح المذكرة في تاب لوحده', 'Open the notebook in its own tab')}">${icon('note')}</a>` : ''}
-              <button class="pbtn" id="lockBtn" aria-label="${L(lang, 'قفل الأدوات', 'Lock controls')}">${icon('lock')}</button>
-              <button class="pbtn" id="qualityBtn" aria-haspopup="true" aria-label="${L(lang, 'الجودة', 'Quality')}" hidden>${icon('chart')}</button>
-              <button class="pbtn" id="fsBtn" aria-label="${L(lang, 'ملء الشاشة', 'Fullscreen')}">${icon('external')}</button>
-            </div>
+            <small id="ytFailWhy">${L(lang, 'جرّب تفتحه على يوتيوب.', 'Try opening it on YouTube.')}</small>
+            ${isYouTube ? `<a class="btn btn--primary btn--sm" href="https://www.youtube.com/watch?v=${esc(lecture.youtube_id)}" target="_blank" rel="noopener">${icon('external')}${L(lang, 'افتحها على يوتيوب', 'Open on YouTube')}</a>` : ''}
           </div>
         </div>
       </div>
-      ${isYouTube ? `<p class="player-meta"><span class="player-meta__t">${esc(lecture.title)}</span><span class="player-meta__dot">·</span><span>${esc(teacher ? teacher.name : L(lang, 'بدون مدرس', 'No teacher'))}</span><span class="player-meta__dot">·</span><span>${fmtDuration(dur)}</span></p>` : ''}
+      <p class="player-meta">
+        <span class="player-meta__t">${esc(lecture.title)}</span>
+        <span class="player-meta__dot">·</span><span>${esc(teacher ? teacher.name : L(lang, 'بدون مدرس', 'No teacher'))}</span>
+        <span class="player-meta__dot">·</span><span>${fmtDuration(dur)}</span>
+        ${isYouTube ? `<button class="player-meta__resume" id="resumeBtn" type="button" hidden>${icon('play')}${L(lang, 'استكمال من آخر نقطة', 'Resume where you stopped')}</button>` : ''}
+      </p>
 
       <div class="watch__info">
         <div class="watch__head">
@@ -374,7 +345,7 @@ function lecturePage(ctx, data) {
       </section>` : ''}
     </aside>
   </div>`;
-  return layout(ctx, { title: lecture.title, active: 'lectures', body, scripts: `<script src="/static/js/player.js?v=5" defer></script>` });
+  return layout(ctx, { title: lecture.title, active: 'lectures', body, scripts: `<script src="/static/js/player.js?v=6" defer></script>` });
 }
 
 module.exports = { lecturesIndex, lecturePage };
