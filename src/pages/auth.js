@@ -6,7 +6,7 @@ function authShell(ctx, inner, opts = {}) {
   const { lang, settings } = ctx;
   return `<div class="auth">
   <section class="auth__brand">
-    <div class="auth__logo">${icon('library')}</div>
+    <div class="auth__logo"><img src="/static/img/logo.png" alt="${esc(settings.site_name)}" width="96" height="96"></div>
     <h1>${esc(settings.site_name)}</h1>
     <p class="auth__tagline">${L(lang, settings.site_tagline_ar, settings.site_tagline_en)}</p>
     <ul class="auth__points">

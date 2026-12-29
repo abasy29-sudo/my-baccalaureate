@@ -20,7 +20,7 @@ function optionsOf(q) {
 }
 
 /* ── student side ─────────────────────────────────────────────────── */
-function questionsPage(ctx, { questions, subjects, lessons, subjectId, lessonId }) {
+function questionsPage(ctx, { questions, subjects, lessons, subjectId, lessonId, term, termCounts }) {
   const { lang } = ctx;
   const cards = questions.map((q) => {
     const opts = optionsOf(q);
@@ -42,7 +42,13 @@ function questionsPage(ctx, { questions, subjects, lessons, subjectId, lessonId 
   const lessonOpts = lessons.map((l) => `<option value="${l.id}" ${Number(lessonId) === Number(l.id) ? 'selected' : ''}>${esc(lang === 'en' ? (l.name_en || l.name_ar) : l.name_ar)}</option>`).join('');
   const body = `
   ${pageHead(ctx, L(lang, 'بنك الأسئلة', 'Question bank'), L(lang, 'أسئلة مرتبة بالمادة والدرس، وكل إجابة بتتصحح فورًا. أي غلط بيتسجل في «أخطائي» لوحده.', 'Questions by subject and lesson, checked instantly. Every wrong answer is saved to My Mistakes automatically.'))}
+  <div class="term-tabs" role="tablist">
+    <a class="term-tab ${!term ? 'is-active' : ''}" href="/questions${subjectId ? '?subject=' + subjectId : ''}">${L(lang, 'الترمين', 'Both terms')}</a>
+    <a class="term-tab ${term === 'term1' ? 'is-active' : ''}" href="/questions?${[subjectId ? 'subject=' + subjectId : '', 'term=term1'].filter(Boolean).join('&')}">${L(lang, 'الترم الأول', 'Term 1')}<span>${(termCounts && termCounts.term1) || 0}</span></a>
+    <a class="term-tab ${term === 'term2' ? 'is-active' : ''}" href="/questions?${[subjectId ? 'subject=' + subjectId : '', 'term=term2'].filter(Boolean).join('&')}">${L(lang, 'الترم الثاني', 'Term 2')}<span>${(termCounts && termCounts.term2) || 0}</span></a>
+  </div>
   <form class="card q-filter" method="get" action="/questions">
+    ${term ? `<input type="hidden" name="term" value="${esc(term)}">` : ''}
     <label class="field"><span>${L(lang, 'المادة', 'Subject')}</span><select class="input" name="subject"><option value="">${L(lang, 'كل المواد', 'All subjects')}</option>${subjectOpts}</select></label>
     <label class="field"><span>${L(lang, 'الدرس', 'Lesson')}</span><select class="input" name="lesson"><option value="">${L(lang, 'كل الدروس', 'All lessons')}</option>${lessonOpts}</select></label>
     <button class="btn btn--primary" type="submit">${L(lang, 'اعرض', 'Show')}</button>

@@ -1047,10 +1047,12 @@ get('/questions', (ctx) => {
   if (!needUser(ctx)) return;
   const subjectId = Number(ctx.query.subject) || 0;
   const lessonId = Number(ctx.query.lesson) || 0;
+  const term = ['term1', 'term2'].indexOf(String(ctx.query.term)) !== -1 ? String(ctx.query.term) : '';
   let where = '';
   const params = [];
   if (subjectId) { where += ' AND q.subject_id = ?'; params.push(subjectId); }
   if (lessonId) { where += ' AND q.lesson_id = ?'; params.push(lessonId); }
+  if (term) { where += ' AND q.term = ?'; params.push(term); }
   H.html(ctx.res, 200, qPages.questionsPage(ctx, {
     questions: questionRows(where, params),
     subjects: db.prepare('SELECT * FROM subjects ORDER BY sort, id').all(),
@@ -1058,7 +1060,11 @@ get('/questions', (ctx) => {
       SELECT l.id, l.name_ar, l.name_en, t.subject_id
       FROM lessons l JOIN units u ON u.id = l.unit_id JOIN terms t ON t.id = u.term_id
       ORDER BY t.subject_id, l.id`).all(),
-    subjectId, lessonId,
+    subjectId, lessonId, term,
+    termCounts: {
+      term1: db.prepare("SELECT COUNT(*) AS c FROM questions WHERE hidden = 0 AND term = 'term1'").get().c,
+      term2: db.prepare("SELECT COUNT(*) AS c FROM questions WHERE hidden = 0 AND term = 'term2'").get().c,
+    },
     scripts: '<script src="/static/js/questions.js?v=' + config.assetVersion + '" defer></script>',
   }));
 });
@@ -1134,15 +1140,17 @@ post('/admin/questions', (ctx) => {
     if (!prompt || !answer) return H.redirect(ctx.res, '/admin/questions?err=' + encodeURIComponent(ctx.lang === 'en' ? 'Question and answer are required.' : 'السؤال والإجابة مطلوبين.'));
     const options = String(b.options || '').split('\n').map((x) => x.trim()).filter(Boolean);
     const type = ['mcq', 'tf', 'fill', 'essay'].indexOf(String(b.type)) !== -1 ? String(b.type) : 'mcq';
-    db.prepare('INSERT INTO questions(subject_id, lesson_id, type, difficulty, prompt, options, answer, explanation, created_by, created_at) VALUES(?,?,?,?,?,?,?,?,?,?)')
-      .run(subjectId, lessonId, type, String(b.difficulty || 'medium'), prompt, JSON.stringify(options), answer, String(b.explanation || ''), ctx.user.id, now());
+    const qTerm = b.term === 'term2' ? 'term2' : 'term1';
+    db.prepare('INSERT INTO questions(subject_id, lesson_id, type, difficulty, prompt, options, answer, explanation, term, created_by, created_at) VALUES(?,?,?,?,?,?,?,?,?,?,?)')
+      .run(subjectId, lessonId, type, String(b.difficulty || 'medium'), prompt, JSON.stringify(options), answer, String(b.explanation || ''), qTerm, ctx.user.id, now());
     A.audit(ctx.user, 'question.create', prompt.slice(0, 80));
     return H.redirect(ctx.res, '/admin/questions?notice=' + encodeURIComponent(ctx.lang === 'en' ? 'Question added.' : 'السؤال اتضاف.'));
   }
   if (action === 'question.import') {
     const lines = String(b.bulk || '').split('\n').map((x) => x.trim()).filter(Boolean);
     let added = 0;
-    const ins = db.prepare('INSERT INTO questions(subject_id, lesson_id, type, difficulty, prompt, options, answer, explanation, created_by, created_at) VALUES(?,?,?,?,?,?,?,?,?,?)');
+    const importTerm = b.term === 'term2' ? 'term2' : 'term1';
+    const ins = db.prepare('INSERT INTO questions(subject_id, lesson_id, type, difficulty, prompt, options, answer, explanation, term, created_by, created_at) VALUES(?,?,?,?,?,?,?,?,?,?,?)');
     lines.forEach((line) => {
       let type = 'mcq';
       let rest = line;
@@ -1156,7 +1164,7 @@ post('/admin/questions', (ctx) => {
       const explanation = parts[3] || '';
       if (!prompt || !answer) return;
       if (!options.length && type === 'tf') options.push('صح', 'غلط');
-      ins.run(subjectId, lessonId, type, 'medium', prompt, JSON.stringify(options), answer, explanation, ctx.user.id, now());
+      ins.run(subjectId, lessonId, type, 'medium', prompt, JSON.stringify(options), answer, explanation, importTerm, ctx.user.id, now());
       added += 1;
     });
     A.audit(ctx.user, 'question.import', `${added} questions`);
@@ -1190,6 +1198,10 @@ get('/library/s/:slug', (ctx) => {
   if (!needUser(ctx)) return;
   const data = subjectDetail(ctx.params.slug, ctx.user);
   if (!data) return H.html(ctx.res, 404, authPages.errorPage(ctx, 404, ctx.lang === 'en' ? 'Subject not found.' : 'المادة مش موجودة.'));
+  const term = ['term1', 'term2'].indexOf(String(ctx.query.term)) !== -1 ? String(ctx.query.term) : '';
+  const termId = term ? (db.prepare('SELECT id FROM terms WHERE subject_id = ? ORDER BY sort, id').all(data.subject.id)[term === 'term1' ? 0 : 1] || {}).id : null;
+  if (term && termId) data.terms = data.terms.filter((t) => t.id === termId);
+  data.term = term;
   H.html(ctx.res, 200, lib.subjectPage(ctx, data));
 });
 
@@ -1235,6 +1247,7 @@ get('/lectures', (ctx) => {
   const subjects = subjectRows(ctx.user);
   const slug = ctx.query.subject ? String(ctx.query.subject) : '';
   const subject = slug ? subjects.find((s) => s.slug === slug) : null;
+  const term = ['term1', 'term2'].indexOf(String(ctx.query.term)) !== -1 ? String(ctx.query.term) : '';
   const rows = db.prepare(`
     SELECT le.*, t.name AS teacher_name, s.name_ar AS subject_ar, s.name_en AS subject_en,
            p.position_sec, p.completed, p.duration_sec AS p_duration
@@ -1242,8 +1255,8 @@ get('/lectures', (ctx) => {
     LEFT JOIN teachers t ON t.id = le.teacher_id
     LEFT JOIN subjects s ON s.id = le.subject_id
     LEFT JOIN lecture_progress p ON p.lecture_id = le.id AND p.user_id = ?
-    WHERE le.published = 1 ${subject ? 'AND s.slug = ?' : ''}
-    ORDER BY le.created_at DESC`).all(...(subject ? [ctx.user.id, subject.slug] : [ctx.user.id]))
+    WHERE le.published = 1 ${subject ? 'AND s.slug = ?' : ''} ${term ? 'AND le.term = ?' : ''}
+    ORDER BY le.created_at DESC`).all(...(subject ? [ctx.user.id, subject.slug] : [ctx.user.id]).concat(term ? [term] : []))
     .map((l) => ({
       ...l,
       subject_name: ctx.lang === 'en' ? l.subject_en : l.subject_ar,
@@ -1255,7 +1268,17 @@ get('/lectures', (ctx) => {
     FROM teachers t LEFT JOIN subjects s ON s.id = t.subject_id
     ${subject ? 'WHERE s.slug = ?' : ''}
     ORDER BY s.sort, t.name`).all(...(subject ? [subject.slug] : []));
-  H.html(ctx.res, 200, lec.lecturesIndex(ctx, { subjects, subject, lectures: rows, teachers: teacherRows }));
+  const termCounts = { term1: 0, term2: 0 };
+  db.prepare(`SELECT le.term, COUNT(*) AS c FROM lectures le LEFT JOIN subjects s ON s.id = le.subject_id
+    WHERE le.published = 1 ${subject ? 'AND s.slug = ?' : ''} GROUP BY le.term`)
+    .all(...(subject ? [subject.slug] : [])).forEach((r) => { termCounts[r.term || 'term1'] = r.c; });
+  H.html(ctx.res, 200, lec.lecturesIndex(ctx, { subjects, subject, lectures: rows, teachers: teacherRows, term, termCounts }));
+});
+
+get('/manifest.webmanifest', (ctx) => {
+  const file = path.join(config.publicDir, 'manifest.webmanifest');
+  ctx.res.writeHead(200, { 'Content-Type': 'application/manifest+json; charset=utf-8', 'Cache-Control': 'public, max-age=3600' });
+  ctx.res.end(fs.readFileSync(file));
 });
 
 get('/uploads/:kind/:name', (ctx) => {

@@ -1095,3 +1095,141 @@ body.has-player { padding-bottom: 84px; }
 
 /* A hidden element must stay hidden even inside a flex container. */
 [hidden] { display: none !important; }
+
+/* ══════════════════════════════════════════════════════════════════
+   Glass theme — translucent cards over a lit background.
+   Same identity colours, both themes, blur dialled down on phones.
+   ══════════════════════════════════════════════════════════════════ */
+:root {
+  --glass: rgba(255, 255, 255, .045);
+  --glass-2: rgba(255, 255, 255, .085);
+  --glass-line: rgba(255, 255, 255, .13);
+  --glass-blur: 18px;
+  --glass-shadow: 0 22px 55px rgba(2, 6, 18, .55), inset 0 1px 0 rgba(255, 255, 255, .07);
+}
+[data-theme="light"] {
+  --glass: rgba(255, 255, 255, .60);
+  --glass-2: rgba(255, 255, 255, .82);
+  --glass-line: rgba(22, 44, 96, .10);
+  --glass-shadow: 0 18px 40px rgba(23, 40, 90, .12), inset 0 1px 0 rgba(255, 255, 255, .95);
+}
+
+/* depth: lit background with a soft beam from the top */
+body {
+  background:
+    radial-gradient(1100px 620px at 78% -12%, color-mix(in srgb, var(--brand) 26%, transparent), transparent 62%),
+    radial-gradient(820px 520px at -10% 104%, color-mix(in srgb, var(--brand-2) 18%, transparent), transparent 60%),
+    linear-gradient(180deg, var(--bg) 0%, var(--bg-2) 100%);
+  background-attachment: fixed;
+}
+.bg-glow { opacity: .85; }
+
+.glass,
+.card,
+.stat,
+.hero__panel,
+.lecture-card,
+.subject-card,
+.teacher,
+.post,
+.q-card,
+.nb-card,
+.fc-card,
+.term,
+.unit,
+.list__item,
+.table-wrap,
+.player-bar,
+.auth__card,
+.admin-tabs,
+.q-filter,
+.note-editor,
+.note-card,
+.sch-day,
+.sch-mcell,
+.chip,
+.admin-tab {
+  background: linear-gradient(160deg, var(--glass-2), var(--glass));
+  border-color: var(--glass-line);
+  -webkit-backdrop-filter: blur(var(--glass-blur)) saturate(135%);
+  backdrop-filter: blur(var(--glass-blur)) saturate(135%);
+  box-shadow: var(--glass-shadow);
+}
+[data-theme="light"] .card,
+[data-theme="light"] .stat,
+[data-theme="light"] .hero__panel,
+[data-theme="light"] .lecture-card,
+[data-theme="light"] .subject-card,
+[data-theme="light"] .teacher,
+[data-theme="light"] .post,
+[data-theme="light"] .q-card,
+[data-theme="light"] .term,
+[data-theme="light"] .unit,
+[data-theme="light"] .list__item,
+[data-theme="light"] .player-bar,
+[data-theme="light"] .auth__card,
+[data-theme="light"] .note-card,
+[data-theme="light"] .sch-day,
+[data-theme="light"] .sch-mcell,
+[data-theme="light"] .chip {
+  background: linear-gradient(160deg, var(--glass-2), var(--glass));
+}
+
+/* chrome: sidebar and topbar float over the page */
+.sidebar {
+  background: linear-gradient(180deg, color-mix(in srgb, var(--panel) 55%, transparent), color-mix(in srgb, var(--bg) 35%, transparent));
+  -webkit-backdrop-filter: blur(20px) saturate(140%);
+  backdrop-filter: blur(20px) saturate(140%);
+  border-inline-end: 1px solid var(--glass-line);
+}
+.topbar {
+  background: color-mix(in srgb, var(--bg) 45%, transparent);
+  -webkit-backdrop-filter: blur(18px) saturate(140%);
+  backdrop-filter: blur(18px) saturate(140%);
+  border-bottom: 1px solid var(--glass-line);
+}
+[data-theme="light"] .sidebar { background: linear-gradient(180deg, rgba(255,255,255,.85), rgba(255,255,255,.6)); }
+[data-theme="light"] .topbar { background: rgba(255,255,255,.6); }
+
+/* controls stay legible on glass */
+.input, .search input, textarea.input, select.input {
+  background: color-mix(in srgb, var(--surface) 70%, transparent);
+  border-color: var(--glass-line);
+  -webkit-backdrop-filter: blur(10px);
+  backdrop-filter: blur(10px);
+}
+[data-theme="light"] .input, [data-theme="light"] .search input { background: rgba(255,255,255,.85); }
+.btn--ghost { background: color-mix(in srgb, var(--surface) 60%, transparent); border-color: var(--glass-line); }
+.btn--primary { box-shadow: 0 10px 26px color-mix(in srgb, var(--brand) 40%, transparent); }
+.badge { border: 1px solid var(--glass-line); -webkit-backdrop-filter: blur(8px); backdrop-filter: blur(8px); }
+
+/* term tabs and pills */
+.term-tabs { display: inline-flex; gap: 6px; padding: 5px; margin: 0 0 14px; border-radius: 999px;
+  background: color-mix(in srgb, var(--surface) 70%, transparent); border: 1px solid var(--glass-line);
+  -webkit-backdrop-filter: blur(12px); backdrop-filter: blur(12px); flex-wrap: wrap; }
+.term-tab { display: inline-flex; align-items: center; gap: 6px; padding: 8px 14px; border-radius: 999px;
+  text-decoration: none; color: var(--text-2); font-size: 14px; white-space: nowrap; }
+.term-tab span { font-size: 11px; padding: 1px 7px; border-radius: 999px; background: color-mix(in srgb, var(--brand) 18%, transparent); color: var(--text-2); }
+.term-tab.is-active { background: var(--brand); color: #fff; box-shadow: 0 8px 22px color-mix(in srgb, var(--brand) 45%, transparent); }
+.term-tab.is-active span { background: rgba(255,255,255,.22); color: #fff; }
+.term-pill { display: inline-block; font-size: 11px; padding: 2px 8px; border-radius: 999px; margin-bottom: 6px;
+  background: color-mix(in srgb, var(--brand) 16%, transparent); color: var(--text-2); border: 1px solid var(--glass-line); }
+
+/* logo */
+.brand__mark { display: inline-flex; align-items: center; justify-content: center; background: transparent !important; box-shadow: none !important; }
+.brand__logo { width: 40px; height: 40px; border-radius: 12px; display: block; }
+.auth__logo { display: flex; align-items: center; justify-content: center; }
+.auth__logo img { width: 96px; height: 96px; border-radius: 24px; box-shadow: 0 18px 40px rgba(2, 6, 18, .45); }
+
+/* phones: cheaper blur, same look */
+@media (max-width: 760px) {
+  :root { --glass-blur: 10px; }
+  .sidebar, .topbar { -webkit-backdrop-filter: blur(12px); backdrop-filter: blur(12px); }
+  .term-tabs { width: 100%; justify-content: space-between; }
+  .term-tab { flex: 1 1 auto; justify-content: center; padding: 8px 10px; font-size: 13px; }
+}
+@media (prefers-reduced-transparency: reduce) {
+  .card, .stat, .sidebar, .topbar, .chip, .term-tabs { -webkit-backdrop-filter: none; backdrop-filter: none; }
+  :root { --glass: rgba(10, 17, 32, .96); --glass-2: rgba(10, 17, 32, .96); }
+  [data-theme="light"] { --glass: #fff; --glass-2: #fff; }
+}

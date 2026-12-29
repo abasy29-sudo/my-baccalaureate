@@ -56,8 +56,15 @@ function subjectPage(ctx, data) {
         : `<p class="empty-inline">${L(lang, 'الترم ده لسه فاضي. المشرف بيضيف الوحدات والدروس من لوحة المشرف.', 'This term is empty. The admin adds units and lessons from the admin panel.')}</p>`}
     </section>`).join('');
 
+  const tLink = (t) => `/library/s/${esc(s.slug)}${t ? '?term=' + t : ''}`;
+  const termTabs = `<div class="term-tabs" role="tablist">
+    <a class="term-tab ${!data.term ? 'is-active' : ''}" href="${tLink('')}">${L(lang, 'الترمين', 'Both terms')}</a>
+    <a class="term-tab ${data.term === 'term1' ? 'is-active' : ''}" href="${tLink('term1')}">${L(lang, 'الترم الأول', 'Term 1')}</a>
+    <a class="term-tab ${data.term === 'term2' ? 'is-active' : ''}" href="${tLink('term2')}">${L(lang, 'الترم الثاني', 'Term 2')}</a>
+  </div>`;
   const body = `
   <nav class="crumbs"><a href="/library">${L(lang, 'المكتبة', 'Library')}</a>${icon('arrow')}<span>${esc(subjectName(s, lang))}</span></nav>
+  ${termTabs}
   <section class="subject-hero" style="--sub:${esc(s.color)}">
     <span class="subject-hero__ic">${icon(s.icon)}</span>
     <div>
@@ -85,6 +92,7 @@ function lectureCard(ctx, l) {
   return `<a class="lecture-card" href="/lectures/${l.id}">
     <div class="thumb">${thumb}${l.duration_sec ? `<span class="thumb__time">${fmtDuration(l.duration_sec)}</span>` : ''}${l.completed ? `<span class="thumb__done">${icon('check')}</span>` : ''}</div>
     <div class="lecture-card__body">
+      ${l.term ? `<span class="term-pill">${l.term === 'term2' ? L(lang, 'ترم تاني', 'Term 2') : L(lang, 'ترم أول', 'Term 1')}</span>` : ''}
       <h3>${esc(l.title)}</h3>
       <p>${esc(l.subject_name || '')}${l.teacher_name ? ` · ${esc(l.teacher_name)}` : ''}</p>
       ${l.pct ? progressBar(l.pct) : ''}

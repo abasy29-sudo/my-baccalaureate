@@ -4,9 +4,16 @@ const { lectureCard } = require('./library');
 
 function lecturesIndex(ctx, data) {
   const { lang } = ctx;
+  const sub = data.subject ? `subject=${esc(data.subject.slug)}` : '';
+  const termLink = (t) => `/lectures?${[sub, t ? 'term=' + t : ''].filter(Boolean).join('&')}`;
   const filters = `<div class="chips">
-    <a class="chip ${!data.subject ? 'is-active' : ''}" href="/lectures">${L(lang, 'كل المواد', 'All subjects')}</a>
-    ${data.subjects.map((s) => `<a class="chip ${data.subject && data.subject.slug === s.slug ? 'is-active' : ''}" href="/lectures?subject=${esc(s.slug)}">${esc(subjectName(s, lang))}</a>`).join('')}
+    <a class="chip ${!data.subject ? 'is-active' : ''}" href="/lectures${data.term ? '?term=' + data.term : ''}">${L(lang, 'كل المواد', 'All subjects')}</a>
+    ${data.subjects.map((s) => `<a class="chip ${data.subject && data.subject.slug === s.slug ? 'is-active' : ''}" href="/lectures?subject=${esc(s.slug)}${data.term ? '&term=' + data.term : ''}">${esc(subjectName(s, lang))}</a>`).join('')}
+  </div>
+  <div class="term-tabs" role="tablist">
+    <a class="term-tab ${!data.term ? 'is-active' : ''}" href="${termLink('')}">${L(lang, 'الترمين', 'Both terms')}</a>
+    <a class="term-tab ${data.term === 'term1' ? 'is-active' : ''}" href="${termLink('term1')}">${L(lang, 'الترم الأول', 'Term 1')}<span>${(data.termCounts && data.termCounts.term1) || 0}</span></a>
+    <a class="term-tab ${data.term === 'term2' ? 'is-active' : ''}" href="${termLink('term2')}">${L(lang, 'الترم الثاني', 'Term 2')}<span>${(data.termCounts && data.termCounts.term2) || 0}</span></a>
   </div>`;
   const body = `
   ${pageHead(ctx, L(lang, 'المحاضرات', 'Lectures'), L(lang, 'محاضرات المدرسين بتفتح جوه الموقع، والموقع بيحفظ لك آخر نقطة وصلت لها.', 'Teacher lectures play inside the site, and it remembers where you stopped.'), ctx.user.role === 'admin' ? `<a class="btn btn--primary" href="/admin/lectures">${icon('plus')}${L(lang, 'إضافة محاضرة', 'Add lecture')}</a>` : '')}

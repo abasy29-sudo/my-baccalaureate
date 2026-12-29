@@ -211,14 +211,15 @@ async function handle(ctx, area, body, files) {
         if (!lesson) fail(ctx, 'اختار درس صحيح', 'Choose a valid lesson');
         const term = db.prepare('SELECT * FROM terms WHERE id = ?').get(lesson.term_id);
         const stored = storeUpload(upload, 'files', extFor(upload));
-        const res = db.prepare(`INSERT INTO files(lesson_id, subject_id, title_ar, title_en, kind, stored_path, original_name, mime, size, published, allow_download, uploaded_by, created_at)
-          VALUES(?,?,?,?,?,?,?,?,?,?,?,?,?)`).run(
+        const fileTerm = (term && Number(term.sort) === 1) ? 'term2' : 'term1';
+        const res = db.prepare(`INSERT INTO files(lesson_id, subject_id, title_ar, title_en, kind, stored_path, original_name, mime, size, published, allow_download, term, uploaded_by, created_at)
+          VALUES(?,?,?,?,?,?,?,?,?,?,?,?,?,?)`).run(
           lessonId, term.subject_id,
           String(body.title_ar || '').trim() || upload.filename,
           String(body.title_en || '').trim(),
           String(body.kind || 'explanation'),
           stored.rel, safeFileName(upload.filename), upload.mime, stored.size,
-          body.published ? 1 : 0, body.allow_download ? 1 : 0, actor.id, now());
+          body.published ? 1 : 0, body.allow_download ? 1 : 0, fileTerm, actor.id, now());
         A.audit(actor, 'file.upload', `${body.title_ar || upload.filename} (${(stored.size / 1048576).toFixed(1)} MB)`);
         return { redirect: `/admin/files?uploaded=${Number(res.lastInsertRowid)}` };
       }
@@ -264,13 +265,14 @@ async function handle(ctx, area, body, files) {
           videoPath = stored.rel;
         }
         if (!yt && !videoPath) fail(ctx, 'حط رابط يوتيوب أو ارفع فيديو', 'Add a YouTube link or upload a video');
-        const res = db.prepare(`INSERT INTO lectures(teacher_id, subject_id, lesson_id, title, description, youtube_id, video_path, published, created_by, created_at)
-          VALUES(?,?,?,?,?,?,?,?,?,?)`).run(
+        const lectureTerm = body.term === 'term2' ? 'term2' : 'term1';
+        const res = db.prepare(`INSERT INTO lectures(teacher_id, subject_id, lesson_id, title, description, youtube_id, video_path, published, term, created_by, created_at)
+          VALUES(?,?,?,?,?,?,?,?,?,?,?)`).run(
           body.teacher_id ? Number(body.teacher_id) : null,
           body.subject_id ? Number(body.subject_id) : null,
           body.lesson_id ? Number(body.lesson_id) : null,
           title, String(body.description || '').trim(),
-          yt, videoPath, body.published ? 1 : 0, actor.id, now());
+          yt, videoPath, body.published ? 1 : 0, lectureTerm, actor.id, now());
         A.audit(actor, 'lecture.create', title);
         return { redirect: `/admin/lectures?created=${Number(res.lastInsertRowid)}` };
       }

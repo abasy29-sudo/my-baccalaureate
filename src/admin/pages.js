@@ -258,6 +258,7 @@ function lecturesPage(ctx, data) {
       <label class="field field--wide"><span>${L(lang, 'عنوان المحاضرة', 'Lecture title')}</span><input class="input" name="title" required maxlength="160"></label>
       <label class="field"><span>${L(lang, 'المادة', 'Subject')}</span><select class="input" name="subject_id">${data.subjects.map((s) => `<option value="${s.id}">${esc(subjectName(s, lang))}</option>`).join('')}</select></label>
       <label class="field"><span>${L(lang, 'المدرس', 'Teacher')}</span><select class="input" name="teacher_id"><option value="">—</option>${teachers}</select></label>
+      <label class="field"><span>${L(lang, 'الترم', 'Term')}</span><select class="input" name="term"><option value="term1">${L(lang, 'الترم الأول', 'Term 1')}</option><option value="term2">${L(lang, 'الترم الثاني', 'Term 2')}</option></select></label>
       <label class="field field--wide"><span>${L(lang, 'الدرس', 'Lesson')}</span><select class="input" name="lesson_id"><option value="">—</option>${lessons}</select></label>
       <label class="field field--wide"><span>${L(lang, 'رابط يوتيوب', 'YouTube link')}</span><input class="input" name="youtube" placeholder="https://www.youtube.com/watch?v=…" dir="ltr"></label>
       <div class="field field--wide"><span class="hint">${L(lang, 'أو ارفع فيديو من عندك:', 'Or upload a video:')}</span><input class="input input--file" type="file" name="video" accept="video/*"></div>

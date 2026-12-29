@@ -112,6 +112,7 @@ CREATE TABLE IF NOT EXISTS lectures (
   video_path TEXT,
   duration_sec INTEGER NOT NULL DEFAULT 0,
   published INTEGER NOT NULL DEFAULT 1,
+  term TEXT NOT NULL DEFAULT 'term1',
   created_by INTEGER REFERENCES users(id) ON DELETE SET NULL,
   created_at TEXT NOT NULL
 );
@@ -238,6 +239,7 @@ CREATE TABLE IF NOT EXISTS questions (
   answer TEXT NOT NULL DEFAULT '',
   explanation TEXT NOT NULL DEFAULT '',
   hidden INTEGER NOT NULL DEFAULT 0,
+  term TEXT NOT NULL DEFAULT 'term1',
   created_by INTEGER,
   created_at TEXT NOT NULL
 );
@@ -451,6 +453,9 @@ function ensureColumn(table, column, type) {
 ensureColumn('users', 'recovery_hash', 'TEXT');
 ensureColumn('users', 'recovery_at', 'TEXT');
 ensureColumn('mistakes', 'type', "TEXT NOT NULL DEFAULT 'mcq'");
+ensureColumn('lectures', 'term', "TEXT NOT NULL DEFAULT 'term1'");
+ensureColumn('files', 'term', "TEXT NOT NULL DEFAULT 'term1'");
+ensureColumn('questions', 'term', "TEXT NOT NULL DEFAULT 'term1'");
 
 /* Fill the audio library once, so nothing disappears when it becomes editable. */
 function seedAudio() {
