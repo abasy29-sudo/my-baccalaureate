@@ -28,6 +28,7 @@ const statsPages = require('./src/pages/stats');
 const mmPages = require('./src/pages/mindmaps');
 const dictPages = require('./src/pages/dictionary');
 const calcPages = require('./src/pages/calculator');
+const contentPages = require('./src/pages/content');
 const motivPages = require('./src/pages/motivations');
 const push = require('./src/push');
 const prayer = require('./src/prayer');
@@ -1034,6 +1035,39 @@ post('/api/cards/review', (ctx) => {
 
 /* ── word dictionary ─────────────────────────────────────────────── */
 const dictMsg = (ctx, ar, en) => encodeURIComponent(ctx.lang === 'en' ? en : ar);
+
+/* ── admin-made sections ─────────────────────────────────────────── */
+get('/s/:slug', (ctx) => {
+  if (!needUser(ctx)) return;
+  const section = contentPages.sectionBySlug(ctx.params.slug);
+  if (!section) return H.html(ctx.res, 404, authPages.errorPage(ctx, 404, ctx.lang === 'en' ? 'That section is not here.' : 'القسم ده مش موجود.'));
+  H.html(ctx.res, 200, contentPages.sectionPage(ctx, { section, items: contentPages.itemsOf(section.id) }));
+});
+
+get('/admin/content', adminPage((ctx) => {
+  const sections = db.prepare('SELECT * FROM sections ORDER BY sort, id').all();
+  const itemsBySection = {};
+  for (const s of sections) itemsBySection[s.id] = contentPages.itemsOf(s.id, true);
+  H.html(ctx.res, 200, contentPages.adminContentPage(ctx, {
+    sections,
+    itemsBySection,
+    error: String(ctx.query.err || ''),
+    notice: String(ctx.query.ok || ''),
+  }));
+}));
+
+post('/admin/content', (ctx) => {
+  if (!needAdmin(ctx)) return;
+  try {
+    const result = contentPages.handleAction(ctx, ctx.body);
+    const ok = result && result.notice ? '?ok=' + encodeURIComponent(result.notice) : '';
+    H.redirect(ctx.res, '/admin/content' + ok);
+  } catch (err) {
+    console.error('content action failed', err);
+    const msg = err && err.userMessage ? err.userMessage : (ctx.lang === 'en' ? 'That action failed.' : 'العملية فشلت.');
+    H.redirect(ctx.res, '/admin/content?err=' + encodeURIComponent(msg));
+  }
+});
 
 /* ── scientific calculator ───────────────────────────────────────── */
 get('/calculator', (ctx) => {

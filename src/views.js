@@ -97,6 +97,8 @@ const ICONS = {
   star: '<path d="m12 4 2.5 5.2 5.5.8-4 3.9 1 5.6L12 16.9 7 19.5l1-5.6-4-3.9 5.5-.8z"/>',
   map: '<rect x="8.5" y="3.5" width="7" height="5" rx="1.4"/><rect x="2.5" y="15.5" width="7" height="5" rx="1.4"/><rect x="14.5" y="15.5" width="7" height="5" rx="1.4"/><path d="M12 8.5V12M12 12H6v3.5M12 12h6v3.5"/>',
   book: '<path d="M5 4.5h9.5A2.5 2.5 0 0 1 17 7v13H7.5A2.5 2.5 0 0 0 5 22z"/><path d="M5 4.5V19"/><path d="M20 6.5v12"/><path d="M20 6.5a2.5 2.5 0 0 0-2.5-2H17"/>',
+  up: '<path d="M12 19V5"/><path d="m6 11 6-6 6 6"/>',
+  down: '<path d="M12 5v14"/><path d="m6 13 6 6 6-6"/>',
   dot: '<circle cx="12" cy="12" r="3"/>',
 };
 function icon(name, cls) {
@@ -202,10 +204,16 @@ function navLinks(ctx, active) {
     const cls = item.key === active ? 'nav__item is-active' : 'nav__item';
     return `<a class="${cls}" href="${item.href}"><span class="nav__ic">${icon(item.icon)}</span><span class="nav__label">${esc(label)}</span>${chip}</a>`;
   }).join('');
+  let custom = '';
+  try {
+    const { db } = require('./db');
+    custom = db.prepare('SELECT slug, title_ar, title_en FROM sections WHERE hidden = 0 ORDER BY sort, id').all()
+      .map((r) => `<a class="${active === 'section:' + r.slug ? 'nav__item is-active' : 'nav__item'}" href="/s/${esc(r.slug)}"><span class="nav__ic">${icon('folder')}</span><span class="nav__label">${esc(lang === 'en' ? (r.title_en || r.title_ar) : r.title_ar)}</span></a>`).join('');
+  } catch (e) { custom = ''; }
   const adminItem = isAdmin
     ? `<a class="${active === 'admin' ? 'nav__item is-active' : 'nav__item'} nav__item--admin" href="/admin"><span class="nav__ic">${icon('shield')}</span><span class="nav__label">${L(lang, 'المشرف', 'Admin')}</span></a>`
     : '';
-  return items + adminItem;
+  return items + custom + adminItem;
 }
 
 

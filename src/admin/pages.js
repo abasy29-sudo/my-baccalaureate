@@ -19,6 +19,7 @@ function adminNav(ctx, active) {
     { k: 'inquiries', href: '/admin/inquiries', ar: 'الاستفسارات', en: 'Inquiries', ic: 'chat', count: ctx.__newInquiries },
     { k: 'community', href: '/admin/community', ar: 'المجتمع', en: 'Community', ic: 'chat' },
     { k: 'students', href: '/admin/students', ar: 'الطلاب', en: 'Students', ic: 'user' },
+    { k: 'content', href: '/admin/content', ar: 'إدارة المحتوى', en: 'Content manager', ic: 'folder' },
     { k: 'settings', href: '/admin/settings', ar: 'إعدادات الموقع', en: 'Site settings', ic: 'gear' },
     { k: 'audit', href: '/admin/audit', ar: 'سجل العمليات', en: 'Audit log', ic: 'eye' },
   ];
@@ -719,4 +720,5 @@ function motivSrc(p) {
   return v.charAt(0) === '/' ? v : '/' + v;
 }
 
-module.exports = { dashboard, libraryPage, filesPage, lecturesPage, inquiriesPage, studentsPage, studentPage, teachersPage, audioPage, communityPage, settingsPage, auditPage, mindmapsPage, motivationsPage };
+module.exports = {
+  adminShell, adminNav, dashboard, libraryPage, filesPage, lecturesPage, inquiriesPage, studentsPage, studentPage, teachersPage, audioPage, communityPage, settingsPage, auditPage, mindmapsPage, motivationsPage };
