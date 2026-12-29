@@ -52,6 +52,8 @@ function systemPrompt() {
 }
 
 /* ── the model call ───────────────────────────────────────────────── */
+const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
+
 async function callGemini({ system, messages, maxTokens = 900, jsonMode = false, temperature = 0.6 }) {
   if (!config.aiApiKey) {
     const err = new Error('no key');
@@ -72,39 +74,49 @@ async function callGemini({ system, messages, maxTokens = 900, jsonMode = false,
   };
   if (system) body.systemInstruction = { parts: [{ text: system }] };
 
-  const chain = workingModel ? [workingModel] : models();
+  const chain = workingModel ? [workingModel, ...models().filter((m) => m !== workingModel)] : models();
   let lastErr = null;
+  /* a busy model (503) or a per-model quota (429) is worth one short wait and then the next model */
+  const RETRYABLE = (status) => status === 429 || status === 500 || status === 502 || status === 503 || status === 504;
   for (const model of chain) {
     const url = `${baseUrl()}/models/${encodeURIComponent(model)}:generateContent`;
-    try {
-      const res = await fetch(url, {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json', 'x-goog-api-key': config.aiApiKey },
-        body: JSON.stringify(body),
-        signal: AbortSignal.timeout(35000),
-      });
-      const data = await res.json().catch(() => null);
-      if (!res.ok) {
-        const msg = (data && data.error && data.error.message) || `HTTP ${res.status}`;
-        lastErr = Object.assign(new Error(msg), { status: res.status, model });
-        if (res.status === 404 || /not found|not supported|not available/i.test(msg)) continue;
-        throw lastErr;
+    for (let attempt = 0; attempt < 3; attempt++) {
+      try {
+        const res = await fetch(url, {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json', 'x-goog-api-key': config.aiApiKey },
+          body: JSON.stringify(body),
+          signal: AbortSignal.timeout(60000),
+        });
+        const data = await res.json().catch(() => null);
+        if (!res.ok) {
+          const msg = (data && data.error && data.error.message) || `HTTP ${res.status}`;
+          lastErr = Object.assign(new Error(msg), { status: res.status, model });
+          if (res.status === 404 || /not found|not supported|not available/i.test(msg)) break;
+          if (RETRYABLE(res.status) && attempt < 2) { await sleep(900 + attempt * 1400); continue; }
+          if (RETRYABLE(res.status)) break;
+          throw lastErr;
+        }
+        const parts = (data && data.candidates && data.candidates[0] && data.candidates[0].content && data.candidates[0].content.parts) || [];
+        const text = parts.map((p) => p.text || '').join('').trim();
+        if (!text) {
+          lastErr = Object.assign(new Error('empty reply'), { status: 502, model });
+          if (attempt < 2) { await sleep(700); continue; }
+          break;
+        }
+        workingModel = model;
+        return { text, model };
+      } catch (err) {
+        lastErr = err;
+        if (err && (err.name === 'TimeoutError' || err.name === 'AbortError')) {
+          lastErr = Object.assign(new Error('timeout'), { status: 504, model });
+          if (attempt < 2) { await sleep(600); continue; }
+          break;
+        }
+        if (err && RETRYABLE(err.status) && attempt < 2) { await sleep(900 + attempt * 1400); continue; }
+        if (err && (RETRYABLE(err.status) || err.status === 404)) break;
+        throw err;
       }
-      const parts = (data && data.candidates && data.candidates[0] && data.candidates[0].content && data.candidates[0].content.parts) || [];
-      const text = parts.map((p) => p.text || '').join('').trim();
-      if (!text) {
-        lastErr = Object.assign(new Error('empty reply'), { status: 502, model });
-        continue;
-      }
-      workingModel = model;
-      return { text, model };
-    } catch (err) {
-      lastErr = err;
-      if (err && err.status === 404) continue;
-      if (err && (err.name === 'TimeoutError' || err.name === 'AbortError')) {
-        throw Object.assign(new Error('timeout'), { status: 504 });
-      }
-      throw err;
     }
   }
   throw lastErr || Object.assign(new Error('no model'), { status: 502 });

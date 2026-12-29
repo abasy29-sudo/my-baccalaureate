@@ -1046,12 +1046,14 @@ function aiLimited(userId) {
   if (nowMs > rec.reset) { rec.count = 0; rec.reset = nowMs + 60 * 60 * 1000; }
   rec.count += 1;
   aiHits.set(userId, rec);
-  return rec.count > 40;
+  if (rec.count <= 40) return 0;
+  return Math.max(1, Math.ceil((rec.reset - nowMs) / 60000));
 }
 function aiError(ctx, err) {
   const lang = ctx.lang;
   const L = V.L;
   if (!err || err.code === 'NO_KEY') return L(lang, 'المساعد مش مفعّل على السيرفر.', 'The assistant is not enabled on the server.');
+  if (err.status === 503) return L(lang, 'موديل Gemini مشغول دلوقتي (جوجل نفسها راجعة 503). جرّب تاني بعد دقيقة.', 'Gemini is busy right now (Google itself returned 503). Try again in a minute.');
   if (err.status === 429) return L(lang, 'الحد المسموح من Gemini خلص دلوقتي. جرّب بعد شوية.', 'Gemini’s quota is used up right now. Try again shortly.');
   if (err.status === 504) return L(lang, 'الموديل اتأخر في الرد. جرّب تاني.', 'The model took too long. Try again.');
   if (err.status === 400 || err.status === 403) return L(lang, 'مفتاح Gemini مرفوض. راجع المفتاح في إعدادات السيرفر.', 'The Gemini key was rejected. Check it in the server settings.');
@@ -1071,8 +1073,9 @@ post('/api/nexora', async (ctx) => {
   if (!ctx.user) return H.json(ctx.res, 401, { error: 'auth' });
   const message = String(ctx.body.message || '').trim().slice(0, 2000);
   if (!message) return H.json(ctx.res, 400, { error: ctx.lang === 'en' ? 'Type a question first.' : 'اكتب سؤالك الأول.' });
-  if (aiLimited(ctx.user.id)) {
-    return H.json(ctx.res, 429, { error: ctx.lang === 'en' ? 'That is a lot of questions in one hour. Take a short break.' : 'أسئلة كتير في ساعة. خد بريك صغير.' });
+  const waitMins = aiLimited(ctx.user.id);
+  if (waitMins) {
+    return H.json(ctx.res, 429, { error: V.L(ctx.lang, `وصلت لحد ٤٠ رسالة في الساعة. جرّب تاني بعد ${waitMins} دقيقة.`, `You hit the 40-messages-an-hour limit. Try again in ${waitMins} minutes.`) });
   }
   try {
     const reply = await AI.ask(ctx.user.id, message);
@@ -1089,8 +1092,9 @@ post('/api/nexora/check', async (ctx) => {
   const answer = String(ctx.body.answer || '').trim().slice(0, 2000);
   const correct = String(ctx.body.correct || '').trim().slice(0, 800);
   if (!question || !answer) return H.json(ctx.res, 400, { error: ctx.lang === 'en' ? 'Write the question and your answer.' : 'اكتب السؤال وإجابتك.' });
-  if (aiLimited(ctx.user.id)) {
-    return H.json(ctx.res, 429, { error: ctx.lang === 'en' ? 'That is a lot of questions in one hour. Take a short break.' : 'أسئلة كتير في ساعة. خد بريك صغير.' });
+  const waitMins = aiLimited(ctx.user.id);
+  if (waitMins) {
+    return H.json(ctx.res, 429, { error: V.L(ctx.lang, `وصلت لحد ٤٠ رسالة في الساعة. جرّب تاني بعد ${waitMins} دقيقة.`, `You hit the 40-messages-an-hour limit. Try again in ${waitMins} minutes.`) });
   }
   try {
     const result = await AI.checkAnswer(ctx.user.id, { question, answer, correct });

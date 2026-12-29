@@ -119,9 +119,10 @@ function recoveryCodePage(ctx, { code, regenerated } = {}) {
 }
 
 function errorPage(ctx, code, message) {
-  const { lang } = ctx;
+  const lang = (ctx && ctx.lang) || 'ar';
   return layout(ctx, {
     title: String(code),
+    bare: !(ctx && ctx.user),
     body: `<div class="state-page"><div class="state-page__code">${code}</div><p>${esc(message)}</p><a class="btn btn--primary" href="/">${L(lang, 'الرئيسية', 'Home')}</a></div>`,
   });
 }
