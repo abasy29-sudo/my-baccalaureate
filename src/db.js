@@ -378,6 +378,17 @@ CREATE TABLE IF NOT EXISTS mindmaps (
   created_at TEXT NOT NULL
 );
 
+CREATE TABLE IF NOT EXISTS motivations (
+  id INTEGER PRIMARY KEY AUTOINCREMENT,
+  image_path TEXT NOT NULL,
+  caption_ar TEXT NOT NULL DEFAULT '',
+  caption_en TEXT NOT NULL DEFAULT '',
+  hidden INTEGER NOT NULL DEFAULT 0,
+  sort INTEGER NOT NULL DEFAULT 0,
+  created_by INTEGER,
+  created_at TEXT NOT NULL
+);
+
 CREATE TABLE IF NOT EXISTS schedule_tasks (
   id INTEGER PRIMARY KEY AUTOINCREMENT,
   user_id INTEGER NOT NULL REFERENCES users(id) ON DELETE CASCADE,
@@ -525,6 +536,8 @@ ensureColumn('anthems', 'image_url', 'TEXT');
 ensureColumn('users', 'notif_prayer', 'INTEGER NOT NULL DEFAULT 1');
 ensureColumn('users', 'notif_lessons', 'INTEGER NOT NULL DEFAULT 1');
 ensureColumn('users', 'notif_cards', 'INTEGER NOT NULL DEFAULT 1');
+ensureColumn('users', 'notif_motivation', 'INTEGER NOT NULL DEFAULT 1');
+ensureColumn('notif_state', 'motivation_sent', 'TEXT');
 ensureColumn('users', 'prayer_mode', "TEXT NOT NULL DEFAULT 'auto'");
 ensureColumn('users', 'prayer_lat', 'REAL');
 ensureColumn('users', 'prayer_lon', 'REAL');
@@ -549,5 +562,20 @@ function seedAudio() {
 seedAudio();
 
 seed();
+seedMotivations();
 
 module.exports = { db, now, getSetting, setSetting };
+
+/* The first motivational cards ship with the project, so the section is never empty. */
+function seedMotivations() {
+  if (db.prepare('SELECT COUNT(*) AS c FROM motivations').get().c > 0) return;
+  const cards = [
+    { img: '/static/img/motivations/tawfiqi.jpg', ar: '«وما توفيقي إلا بالله» — كل ما تبدأ، افتكر إن التوفيق من عنده.', en: '"My success is only through Allah" — before anything, remember where the help comes from.' },
+    { img: '/static/img/motivations/dream-big.jpg', ar: 'احلم كبير، وابدأ صغير، وكمّل كل يوم شوية.', en: 'Dream big, start small, and keep going a little every day.' },
+    { img: '/static/img/motivations/mawdoo-saab.jpg', ar: 'الموضوع صعب؟ عادي. الصعب بيتكسّر بالمذاكرة مش بالقلق.', en: 'The subject is hard? Fine. Hard things break with study, not with worry.' },
+    { img: '/static/img/motivations/sabr.jpg', ar: 'اصبر، ربنا رتّبها أحسن مما بتتخيل.', en: 'Be patient — it is already arranged better than you think.' },
+    { img: '/static/img/motivations/la-fi-allah.jpg', ar: '«لا في الله ظنٌّ لا يخيب» — حُسن الظن بالله راحة، مش كلام.', en: '"No hope placed in Allah is ever disappointed" — trusting Him is rest, not a slogan.' },
+  ];
+  const ins = db.prepare('INSERT INTO motivations(image_path, caption_ar, caption_en, hidden, sort, created_at) VALUES(?,?,?,0,?,?)');
+  cards.forEach((c, i) => ins.run(c.img, c.ar, c.en, i, new Date().toISOString()));
+}

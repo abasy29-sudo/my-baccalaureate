@@ -303,6 +303,45 @@ async function handle(ctx, area, body, files) {
     }
   }
 
+
+  if (area === 'motivations') {
+    const id = Number(body.id);
+    switch (action) {
+      case 'mot.create': {
+        const file = (files || []).find((f) => f.field === 'file');
+        if (!file || !file.data || !file.data.length) fail(ctx, 'ارفع صورة', 'Upload a picture');
+        if (!String(file.mime || '').startsWith('image/')) fail(ctx, 'الملف لازم يكون صورة', 'The file must be an image');
+        const stored = storeUpload(file, 'motivations', extFor(file));
+        db.prepare('INSERT INTO motivations(image_path, caption_ar, caption_en, hidden, sort, created_by, created_at) VALUES(?,?,?,0,?,?,?)')
+          .run(stored.rel, String(body.caption_ar || '').trim().slice(0, 160), String(body.caption_en || '').trim().slice(0, 160),
+            Number(body.sort) || 0, actor.id, now());
+        A.audit(actor, 'motivation.create', String(body.caption_ar || '').slice(0, 60));
+        return { redirect: '/admin/motivations' };
+      }
+      case 'mot.toggle': {
+        const row = db.prepare('SELECT * FROM motivations WHERE id = ?').get(id);
+        if (row) {
+          db.prepare('UPDATE motivations SET hidden = ? WHERE id = ?').run(row.hidden ? 0 : 1, id);
+          A.audit(actor, 'motivation.toggle', String(row.caption_ar || '').slice(0, 60));
+        }
+        return { redirect: '/admin/motivations' };
+      }
+      case 'mot.delete': {
+        const row = db.prepare('SELECT * FROM motivations WHERE id = ?').get(id);
+        if (row) {
+          if (row.image_path && String(row.image_path).indexOf('uploads/') === 0) {
+            try { fs.unlinkSync(path.join(config.dataDir, row.image_path)); } catch (e) { /* already gone */ }
+          }
+          db.prepare('DELETE FROM motivations WHERE id = ?').run(id);
+          A.audit(actor, 'motivation.delete', String(row.caption_ar || '').slice(0, 60));
+        }
+        return { redirect: '/admin/motivations' };
+      }
+      default:
+        fail(ctx, 'عملية غير معروفة', 'Unknown action');
+    }
+  }
+
   if (area === 'mindmaps') {
     const id = Number(body.id);
     switch (action) {

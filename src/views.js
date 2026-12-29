@@ -117,6 +117,7 @@ const NAV = [
   { key: 'exams', href: '/exams', ar: 'الامتحانات', en: 'Exams', icon: 'exam' },
   { key: 'mistakes', href: '/mistakes', ar: 'أخطائي', en: 'My Mistakes', icon: 'flag' },
   { key: 'dictionary', href: '/dictionary', ar: 'قاموس الكلمات', en: 'Word Dictionary', icon: 'book' },
+  { key: 'motivations', href: '/motivations', ar: 'صور تحفيزية', en: 'Motivational pictures', icon: 'star' },
   { key: 'cards', href: '/cards', ar: 'بطاقات المراجعة', en: 'Flashcards', icon: 'cards' },
   { key: 'schedule', href: '/schedule', ar: 'جدول المذاكرة', en: 'Study Schedule', icon: 'calendar' },
   { key: 'community', href: '/community', ar: 'مجتمع البكالوريا', en: 'Community', icon: 'chat' },

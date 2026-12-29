@@ -80,6 +80,7 @@ function settingsPage(ctx, { error, notice, stats, notify }) {
         </div>
         <div class="field field--wide check-row">
           <label class="switch"><input type="checkbox" name="notif_cards" value="1" ${Number(user.notif_cards) ? 'checked' : ''}><span></span>${L(lang, 'تذكير البطاقات المستحقة', 'Flashcard reminders')}</label>
+          <label class="switch"><input type="checkbox" name="notif_motivation" value="1" ${Number(user.notif_motivation) ? 'checked' : ''}><span></span>${L(lang, 'صور تحفيزية من وقت للتاني', 'A motivational picture now and then')}</label>
         </div>
 
         <div class="field field--wide notify-sub">

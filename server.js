@@ -25,6 +25,7 @@ const commPages = require('./src/pages/community');
 const statsPages = require('./src/pages/stats');
 const mmPages = require('./src/pages/mindmaps');
 const dictPages = require('./src/pages/dictionary');
+const motivPages = require('./src/pages/motivations');
 const push = require('./src/push');
 const prayer = require('./src/prayer');
 const notifier = require('./src/notifier');
@@ -150,6 +151,7 @@ function homeData(user) {
     lastLecture: lastLecture || null,
     lastFile: lastFile || null,
     newFiles, newLectures, notifications,
+    today: prayer.localParts(user.tz || 'Africa/Cairo').date,
   };
 }
 
@@ -1085,6 +1087,22 @@ post('/dictionary/to-card', (ctx) => {
   H.redirect(ctx.res, '/dictionary?ok=' + dictMsg(ctx, 'الكلمة بقت بطاقة مراجعة، هتلاقيها في البطاقات.', 'The word is now a flashcard; you will find it in Flashcards.'));
 });
 
+/* ── motivational cards ──────────────────────────────────────────── */
+get('/motivations', (ctx) => {
+  const rows = motivPages.listMotivations(false);
+  H.html(ctx.res, 200, motivPages.motivationsPage(ctx, {
+    rows,
+    today: prayer.localParts((ctx.user && ctx.user.tz) || 'Africa/Cairo').date,
+  }));
+});
+
+/* the uploaded cards are site content, so they are readable without a session */
+get('/media/motivations/:name', (ctx) => {
+  const name = path.basename(String(ctx.params.name || ''));
+  if (!name || name.indexOf('.') === -1) return H.send(ctx.res, 404, 'not found');
+  return H.serveFile(ctx.req, ctx.res, path.join(config.uploadsDir, 'motivations', name));
+});
+
 /* ── exams ────────────────────────────────────────────────────────── */
 function awardXp(userId, kind, points) {
   if (!userId || !points) return;
@@ -1537,9 +1555,9 @@ post('/settings', (ctx) => {
       if (/^\d{2}:\d{2}$/.test(v)) times[p.key] = v;
     }
     const mins = (v, d) => (/^\d{2}:\d{2}$/.test(String(v || '')) ? Number(String(v).slice(0, 2)) * 60 + Number(String(v).slice(3, 5)) : d);
-    db.prepare(`UPDATE users SET notif_prayer = ?, notif_lessons = ?, notif_cards = ?, prayer_mode = ?, prayer_manual = ?,
+    db.prepare(`UPDATE users SET notif_prayer = ?, notif_lessons = ?, notif_cards = ?, notif_motivation = ?, prayer_mode = ?, prayer_manual = ?,
       prayer_place = ?, prayer_lat = ?, prayer_lon = ?, quiet_from = ?, quiet_to = ? WHERE id = ?`)
-      .run(b.notif_prayer ? 1 : 0, b.notif_lessons ? 1 : 0, b.notif_cards ? 1 : 0,
+      .run(b.notif_prayer ? 1 : 0, b.notif_lessons ? 1 : 0, b.notif_cards ? 1 : 0, b.notif_motivation ? 1 : 0,
         b.prayer_mode === 'manual' ? 'manual' : 'auto', Object.keys(times).length ? JSON.stringify(times) : '',
         String(b.prayer_place || '').trim().slice(0, 80) || 'سنفا',
         Number(b.prayer_lat) || 30.6, Number(b.prayer_lon) || 31.25,
@@ -1794,13 +1812,16 @@ get('/admin/mindmaps', adminPage((ctx) => adminPages.mindmapsPage(ctx, {
   maps: db.prepare('SELECT * FROM mindmaps ORDER BY sort, id DESC').all(),
   subjects: db.prepare('SELECT * FROM subjects ORDER BY sort, id').all(),
 })));
+get('/admin/motivations', adminPage((ctx) => adminPages.motivationsPage(ctx, {
+  cards: db.prepare('SELECT * FROM motivations ORDER BY sort, id DESC').all(),
+})));
 get('/admin/students', adminPage((ctx) => adminPages.studentsPage(ctx,
   db.prepare('SELECT * FROM users ORDER BY created_at DESC').all())));
 get('/admin/settings', adminPage((ctx) => adminPages.settingsPage(ctx, settingsObj())));
 get('/admin/audit', adminPage((ctx) => adminPages.auditPage(ctx,
   db.prepare('SELECT * FROM audit_log ORDER BY id DESC LIMIT 200').all())));
 
-for (const area of ['library', 'files', 'lectures', 'teachers', 'audio', 'students', 'settings', 'mindmaps']) {
+for (const area of ['library', 'files', 'lectures', 'teachers', 'audio', 'students', 'settings', 'mindmaps', 'motivations']) {
   post(`/admin/${area}`, async (ctx) => {
     if (!needAdmin(ctx)) return;
     try {

@@ -13,6 +13,7 @@ function adminNav(ctx, active) {
     { k: 'audio', href: '/admin/audio', ar: 'المكتبة الصوتية', en: 'Audio library', ic: 'audio' },
     { k: 'questions', href: '/admin/questions', ar: 'بنك الأسئلة', en: 'Question bank', ic: 'bank' },
     { k: 'mindmaps', href: '/admin/mindmaps', ar: 'الخرائط الذهنية', en: 'Mind maps', ic: 'map' },
+    { k: 'motivations', href: '/admin/motivations', ar: 'الصور التحفيزية', en: 'Motivational pictures', ic: 'star' },
     { k: 'community', href: '/admin/community', ar: 'المجتمع', en: 'Community', ic: 'chat' },
     { k: 'students', href: '/admin/students', ar: 'الطلاب', en: 'Students', ic: 'user' },
     { k: 'settings', href: '/admin/settings', ar: 'إعدادات الموقع', en: 'Site settings', ic: 'gear' },
@@ -558,4 +559,54 @@ function communityPage(ctx, data) {
   return layout(ctx, { title: L(lang, 'المجتمع', 'Community'), active: 'admin', body });
 }
 
-module.exports = { dashboard, libraryPage, filesPage, lecturesPage, teachersPage, audioPage, communityPage, studentsPage, settingsPage, auditPage, mindmapsPage };
+
+/* ── motivational pictures ───────────────────────────────────────── */
+function motivationsPage(ctx, data) {
+  const { lang } = ctx;
+  const rows = (data.cards || []).map((m) => `<tr>
+    <td><div class="tcell"><img class="mm-thumb" src="${esc(motivSrc(m.image_path))}" alt="" loading="lazy">
+      <div><strong>${esc(m.caption_ar || '—')}</strong><small>${esc(m.caption_en || '')}</small></div></div></td>
+    <td>${m.hidden ? badge(L(lang, 'مخفية', 'Hidden'), 'warn') : badge(L(lang, 'ظاهرة', 'Visible'), 'ok')}</td>
+    <td class="t-actions">
+      <form method="post" action="/admin/motivations">
+        <input type="hidden" name="action" value="mot.toggle"><input type="hidden" name="id" value="${m.id}">
+        <button class="iconbtn" aria-label="${L(lang, 'إظهار/إخفاء', 'Show/hide')}">${icon(m.hidden ? 'eye' : 'lock')}</button>
+      </form>
+      <form method="post" action="/admin/motivations" onsubmit="return confirm('${L(lang, 'حذف الصورة؟', 'Delete this picture?')}')">
+        <input type="hidden" name="action" value="mot.delete"><input type="hidden" name="id" value="${m.id}">
+        <button class="iconbtn iconbtn--danger">${icon('trash')}</button>
+      </form>
+    </td>
+  </tr>`).join('');
+
+  const body = adminShell(ctx, 'motivations', `
+  ${ctx.query.err ? `<div class="alert alert--error">${esc(ctx.query.err)}</div>` : ''}
+  <section class="card">
+    <div class="card__head"><h3>${L(lang, 'إضافة صورة تحفيزية', 'Add a motivational picture')}</h3></div>
+    <form method="post" action="/admin/motivations" enctype="multipart/form-data" class="form form--grid">
+      <input type="hidden" name="action" value="mot.create">
+      <label class="field field--wide"><span>${L(lang, 'الصورة (JPG أو PNG أو WebP)', 'The picture (JPG, PNG or WebP)')}</span><input class="input input--file" type="file" name="file" accept="image/*" required></label>
+      <label class="field field--wide"><span>${L(lang, 'الجملة بالعربي', 'The line in Arabic')}</span><input class="input" name="caption_ar" maxlength="160" placeholder="${L(lang, 'جملة قصيرة تفضل في الدماغ', 'A short line that sticks')}"></label>
+      <label class="field field--wide"><span>${L(lang, 'الجملة بالإنجليزي (اختياري)', 'The line in English (optional)')}</span><input class="input" name="caption_en" dir="ltr" maxlength="160"></label>
+      <label class="field"><span>${L(lang, 'الترتيب', 'Order')}</span><input class="input" type="number" name="sort" value="0" min="0" max="9999"></label>
+      <div class="field field--wide"><button class="btn btn--primary" type="submit">${icon('upload')}${L(lang, 'ارفع الصورة', 'Upload the picture')}</button></div>
+    </form>
+    <p class="hint">${L(lang, 'الصورة بتتحفظ على مساحة الموقع نفسه، وبتظهر في الرئيسية والمعرض وبين وقت وآخر كإشعار (مرة أو مرتين في اليوم بالكتير، ومش في ساعات الهدوء).', 'The picture is stored on the site itself, shows on the home page and the gallery, and now and then arrives as a notification (twice a day at most, never during quiet hours).')}</p>
+  </section>
+  <section class="card">
+    <div class="card__head"><h3>${L(lang, 'الصور الموجودة', 'The pictures')}</h3><span class="badge badge--muted">${(data.cards || []).length}</span></div>
+    <div class="table-wrap"><table class="table">
+      <thead><tr><th>${L(lang, 'الصورة', 'Picture')}</th><th>${L(lang, 'الحالة', 'State')}</th><th></th></tr></thead>
+      <tbody>${rows || `<tr><td colspan="3">${L(lang, 'مفيش صور لسه.', 'No pictures yet.')}</td></tr>`}</tbody>
+    </table></div>
+  </section>`);
+  return layout(ctx, { title: L(lang, 'الصور التحفيزية', 'Motivational pictures'), active: 'admin', body });
+}
+
+function motivSrc(p) {
+  const v = String(p || '');
+  if (v.indexOf('uploads/') === 0) return '/media/' + v.slice('uploads/'.length);
+  return v.charAt(0) === '/' ? v : '/' + v;
+}
+
+module.exports = { dashboard, libraryPage, filesPage, lecturesPage, teachersPage, audioPage, communityPage, studentsPage, settingsPage, auditPage, mindmapsPage, motivationsPage };

@@ -1,5 +1,6 @@
 'use strict';
 const { esc, L, n, icon, layout, pageHead, progressBar, badge, subjectName, fmtDuration, fmtDate, fmtRelative, kindLabel, kindIcon, countdownCard } = require('../views');
+const { motivationCard } = require('./motivations');
 
 function heroCard(ctx, data) {
   const { lang } = ctx;
@@ -73,6 +74,7 @@ function homePage(ctx, data) {
   const body = `
   ${heroCard(ctx, data)}
   ${countdownCard(ctx)}
+  ${motivationCard(ctx, data.today || '')}
   <div class="stats">
     ${statCard('play', `${data.stats.lecturesDone}/${data.stats.lecturesTotal}`, L(lang, 'محاضرات مكتملة', 'Lectures completed'))}
     ${statCard('clock', data.stats.watchLabel, L(lang, 'وقت مشاهدة', 'Watch time'))}

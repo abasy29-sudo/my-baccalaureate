@@ -6,6 +6,7 @@
 const { db, now } = require('./db');
 const push = require('./push');
 const prayer = require('./prayer');
+const { config } = require('./config');
 
 const PRAYER_LEAD_MIN = 10;
 const LESSON_LEAD_MIN = 30;
@@ -117,6 +118,43 @@ async function checkCards(user, local) {
     .run(Math.min(stage + 1, CARD_STAGES_DAYS.length - 1), next, user.id);
 }
 
+/* A motivational card, at most twice a day: one in the morning window, one in the evening.
+   Nothing before 07:00 or after 22:00, nothing during the user's own quiet hours, and
+   nothing at all when the reminder is switched off. */
+const MOTIVATION_WINDOWS = [[480, 660], [1080, 1290]]; /* 08:00-11:00 and 18:00-21:30 */
+
+async function checkMotivation(user, local) {
+  if (!Number(user.notif_motivation)) return;
+  if (inQuiet(user, local.minutes)) return;
+  if (local.minutes < 420 || local.minutes >= 1320) return; /* the 07:00-22:00 rule */
+  let slot = -1;
+  for (let i = 0; i < MOTIVATION_WINDOWS.length; i += 1) {
+    const w = MOTIVATION_WINDOWS[i];
+    if (local.minutes >= w[0] && local.minutes <= w[1]) { slot = i; break; }
+  }
+  if (slot < 0) return;
+  const stamp = `${local.date}|${slot}`;
+  const st = state(user.id);
+  if (st.motivation_sent === stamp) return;
+  const rows = db.prepare('SELECT * FROM motivations WHERE hidden = 0 ORDER BY sort, id').all();
+  if (!rows.length) return;
+  const seed = Date.parse(local.date + 'T00:00:00Z') / 86400000 + slot * 3;
+  const card = rows[Math.abs(Math.floor(seed)) % rows.length];
+  const img = String(card.image_path || '');
+  const url = img.indexOf('uploads/') === 0
+    ? config.publicUrl + '/media/' + img.slice('uploads/'.length)
+    : config.publicUrl + (img.charAt(0) === '/' ? img : '/' + img);
+  const line = String(user.lang === 'en' ? (card.caption_en || card.caption_ar) : card.caption_ar || '').trim();
+  await deliver(user, {
+    title: 'صورة تحفيزية',
+    body: line || 'نظرة سريعة قبل ما ترجع تكمل.',
+    url: '/motivations',
+    image: url,
+    tag: 'motivation',
+  });
+  db.prepare('UPDATE notif_state SET motivation_sent = ? WHERE user_id = ?').run(stamp, user.id);
+}
+
 async function tick() {
   if (running) return;
   running = true;
@@ -131,6 +169,7 @@ async function tick() {
       await checkPrayer(user, local);
       await checkLessons(user, local);
       await checkCards(user, local);
+      await checkMotivation(user, local);
     }
   } catch (err) {
     console.error('notifier tick failed', err.message);
@@ -148,4 +187,4 @@ function start() {
   console.log('notifier: running');
 }
 
-module.exports = { start, tick, inQuiet, PRAYER_LEAD_MIN, LESSON_LEAD_MIN };
+module.exports = { start, tick, inQuiet, checkMotivation, PRAYER_LEAD_MIN, LESSON_LEAD_MIN };

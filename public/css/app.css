@@ -1449,3 +1449,36 @@ body.no-scroll { overflow: hidden; }
   .dict-list { grid-template-columns: 1fr; }
   .dict-search { max-width: none; }
 }
+
+/* ---- motivational pictures ---- */
+.mcard { display: grid; grid-template-columns: 190px 1fr; gap: 16px; align-items: center; margin: 16px 0;
+  padding: 14px; border-radius: 20px; border: 1px solid var(--stroke);
+  background: color-mix(in srgb, var(--surface) 62%, transparent);
+  -webkit-backdrop-filter: blur(14px); backdrop-filter: blur(14px); }
+.mcard__media { border-radius: 14px; overflow: hidden; aspect-ratio: 1 / 1; background: var(--surface-2); }
+.mcard__media img { width: 100%; height: 100%; object-fit: cover; display: block; }
+.mcard__kicker { display: inline-flex; align-items: center; gap: 6px; margin: 0 0 8px; font-size: 12px;
+  color: var(--brand); font-weight: 700; }
+.mcard__kicker .ic { width: 15px; height: 15px; }
+.mcard__line { margin: 0 0 12px; font-size: 16.5px; line-height: 1.7; color: var(--text); }
+.motiv-hero { display: grid; grid-template-columns: 1fr 260px; gap: 18px; align-items: center; margin-bottom: 18px;
+  padding: 16px; border-radius: 22px; border: 1px solid var(--stroke);
+  background: linear-gradient(135deg, color-mix(in srgb, var(--brand) 16%, transparent), color-mix(in srgb, var(--surface) 60%, transparent)); }
+.motiv-hero__img { width: 100%; max-height: 330px; object-fit: cover; border-radius: 16px; display: block; }
+.motiv-hero__side { display: flex; flex-direction: column; gap: 12px; align-items: flex-start; }
+.motiv-hero__line { margin: 0; font-size: 17px; line-height: 1.75; color: var(--text); }
+.motiv-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(210px, 1fr)); gap: 12px; }
+.motiv { margin: 0; border-radius: 16px; overflow: hidden; border: 1px solid var(--stroke);
+  background: color-mix(in srgb, var(--surface) 60%, transparent); display: flex; flex-direction: column; }
+.motiv img { width: 100%; aspect-ratio: 1 / 1; object-fit: cover; display: block; }
+.motiv figcaption { padding: 10px 12px 12px; font-size: 12.5px; line-height: 1.6; color: var(--text-2); }
+@media (max-width: 720px) {
+  .mcard { grid-template-columns: 1fr; }
+  .mcard__media { max-height: 320px; }
+  .motiv-hero { grid-template-columns: 1fr; }
+  .motiv-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; }
+  .motiv figcaption { font-size: 11.5px; padding: 8px 9px 10px; }
+}
+@media (max-width: 400px) {
+  .motiv-grid { grid-template-columns: 1fr; }
+}

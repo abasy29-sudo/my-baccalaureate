@@ -26,6 +26,7 @@ self.addEventListener('push', function (event) {
     vibrate: [120, 60, 120],
     data: { url: data.url || '/' }
   };
+  if (data.image) options.image = data.image;
   event.waitUntil(self.registration.showNotification(title, options));
 });
 
