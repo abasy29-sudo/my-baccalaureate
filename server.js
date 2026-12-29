@@ -1067,7 +1067,6 @@ get('/nexora', (ctx) => {
   H.html(ctx.res, 200, nexoraPages.nexoraPage(ctx, {
     messages: AI.history(ctx.user.id, 30),
     ready: AI.isConfigured(),
-    model: AI.models()[0] || 'gemini-flash',
   }));
 });
 

@@ -2,7 +2,7 @@
 const { config } = require('../config');
 const { esc, L, icon, layout, pageHead, badge } = require('../views');
 
-function nexoraPage(ctx, { messages, ready, model }) {
+function nexoraPage(ctx, { messages, ready }) {
   const { lang } = ctx;
 
   const bubbles = messages.map((m) => {
@@ -42,10 +42,7 @@ function nexoraPage(ctx, { messages, ready, model }) {
         <textarea class="input nx__input" id="nxInput" rows="1" placeholder="${L(lang, 'اكتب سؤالك هنا…', 'Type your question…')}" maxlength="2000" ${ready ? '' : 'disabled'}></textarea>
         <button class="btn btn--primary nx__send" type="submit" ${ready ? '' : 'disabled'}>${icon('arrow')}<span>${L(lang, 'ابعت', 'Send')}</span></button>
       </form>
-      <p class="nx__hint">${ready
-        ? L(lang, "الموديل: " + model + " — الردود ممكن تغلط، راجعها. المكالمة الصوتية بتفتح المايك وتسيبك تتكلم وتسمع الرد صوت.",
-          "Model: " + model + " — answers can be wrong, check them. A voice call opens your mic so you can talk and hear the answer.")
-        : L(lang, "المساعد محتاج مفتاح Gemini في إعدادات السيرفر عشان يشتغل.", "The assistant needs a Gemini key on the server to work.")}</p>
+
     </section>
 
     <aside class="card nx__check ${ready ? '' : 'is-disabled'}" id="nxCheck">
