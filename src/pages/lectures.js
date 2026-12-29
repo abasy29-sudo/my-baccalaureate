@@ -374,7 +374,7 @@ function lecturePage(ctx, data) {
       </section>` : ''}
     </aside>
   </div>`;
-  return layout(ctx, { title: lecture.title, active: 'lectures', body, scripts: `<script src="/static/js/player.js?v=4" defer></script>` });
+  return layout(ctx, { title: lecture.title, active: 'lectures', body, scripts: `<script src="/static/js/player.js?v=5" defer></script>` });
 }
 
 module.exports = { lecturesIndex, lecturePage };

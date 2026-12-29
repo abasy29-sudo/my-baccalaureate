@@ -152,6 +152,7 @@
   /* ── controls ─────────────────────────────────────────────────── */
   function togglePlay() {
     if (!adapter) { if (bootHook) bootHook(); return; }
+    if (!adapter.playing() && window.__playWatch) window.__playWatch();
     if (adapter.playing()) adapter.pause(); else adapter.play();
     setTimeout(paint, 60);
     showControls();
@@ -630,6 +631,14 @@
         document.head.appendChild(tag);
       }
     }
+
+    /* every play attempt gets a watchdog: a video that refuses to start must say so */
+    window.__playWatch = function () {
+      if (playWatchdog) clearTimeout(playWatchdog);
+      playWatchdog = setTimeout(() => {
+        if (adapter && !adapter.playing()) showFallback(0);
+      }, 8000);
+    };
 
     /* the cover's play button: queue the play and boot, with a watchdog */
     bootHook = function () {
