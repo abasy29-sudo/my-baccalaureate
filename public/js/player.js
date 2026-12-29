@@ -126,6 +126,9 @@
 
   /* ── progress persistence ─────────────────────────────────────── */
   let lastSaved = 0;
+  let watchedAccum = 0;
+  setInterval(() => { if (ready && adapter && adapter.playing()) watchedAccum += 1; }, 1000);
+
   function saveProgress(force) {
     if (!adapter || !lectureId) return;
     const cur = adapter.time() || 0;
@@ -133,7 +136,9 @@
     if (!force && Math.abs(cur - lastSaved) < 4) return;
     lastSaved = cur;
     const done = len > 0 && cur / len > 0.95 ? 1 : 0;
-    const payload = JSON.stringify({ lectureId: lectureId, position: cur, duration: len, completed: done });
+    const watched = Math.min(Math.round(watchedAccum), 600);
+    watchedAccum = 0;
+    const payload = JSON.stringify({ lectureId: lectureId, position: cur, duration: len, completed: done, watched });
     if (force && navigator.sendBeacon) {
       navigator.sendBeacon('/api/progress', new Blob([payload], { type: 'application/json' }));
     } else {

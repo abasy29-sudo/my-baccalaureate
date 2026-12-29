@@ -1858,15 +1858,17 @@ post('/api/progress', (ctx) => {
   const position = Math.max(0, Math.min(Number(ctx.body.position) || 0, 60 * 60 * 12));
   const duration = Math.max(0, Number(ctx.body.duration) || Number(lecture.duration_sec) || 0);
   const completed = ctx.body.completed ? 1 : 0;
+  const watched = Math.max(0, Math.min(Number(ctx.body.watched) || 0, 900));
   const existing = db.prepare('SELECT completed FROM lecture_progress WHERE user_id = ? AND lecture_id = ?').get(ctx.user.id, lectureId);
-  db.prepare(`INSERT INTO lecture_progress(user_id, lecture_id, position_sec, duration_sec, completed, updated_at)
-    VALUES(?,?,?,?,?,?)
+  db.prepare(`INSERT INTO lecture_progress(user_id, lecture_id, position_sec, duration_sec, completed, watched_sec, updated_at)
+    VALUES(?,?,?,?,?,?,?)
     ON CONFLICT(user_id, lecture_id) DO UPDATE SET
       position_sec = excluded.position_sec,
       duration_sec = CASE WHEN excluded.duration_sec > 0 THEN excluded.duration_sec ELSE lecture_progress.duration_sec END,
       completed = MAX(lecture_progress.completed, excluded.completed),
+      watched_sec = lecture_progress.watched_sec + excluded.watched_sec,
       updated_at = excluded.updated_at`)
-    .run(ctx.user.id, lectureId, position, duration, completed, now());
+    .run(ctx.user.id, lectureId, position, duration, completed, watched, now());
   if (duration && !lecture.duration_sec) db.prepare('UPDATE lectures SET duration_sec = ? WHERE id = ?').run(Math.round(duration), lectureId);
   if (completed && !(existing && existing.completed)) awardXp(ctx.user.id, 'lecture', 15);
   H.json(ctx.res, 200, { ok: true, completed: existing && existing.completed ? 1 : completed });
@@ -2002,8 +2004,48 @@ get('/admin/mindmaps', adminPage((ctx) => adminPages.mindmapsPage(ctx, {
 get('/admin/motivations', adminPage((ctx) => adminPages.motivationsPage(ctx, {
   cards: db.prepare('SELECT * FROM motivations ORDER BY sort, id DESC').all(),
 })));
-get('/admin/students', adminPage((ctx) => adminPages.studentsPage(ctx,
-  db.prepare('SELECT * FROM users ORDER BY created_at DESC').all())));
+get('/admin/students', adminPage((ctx) => {
+  const sort = ['recent', 'watched', 'new'].includes(String(ctx.query.sort)) ? String(ctx.query.sort) : 'recent';
+  const q = String(ctx.query.q || '').trim().slice(0, 80);
+  const order = sort === 'watched' ? 'watched_sec DESC' : sort === 'new' ? 'u.created_at DESC' : "COALESCE(u.last_seen_at, u.created_at) DESC";
+  const users = db.prepare(`
+    SELECT u.*,
+      (SELECT COALESCE(SUM(p.watched_sec), 0) FROM lecture_progress p WHERE p.user_id = u.id) AS watched_sec,
+      (SELECT COUNT(*) FROM lecture_progress p WHERE p.user_id = u.id) AS started,
+      (SELECT COUNT(*) FROM lecture_progress p WHERE p.user_id = u.id AND p.completed = 1) AS completed,
+      (SELECT COUNT(*) FROM cards c WHERE c.user_id = u.id) AS cards,
+      (SELECT COUNT(*) FROM notes n WHERE n.user_id = u.id) AS notes,
+      (SELECT COUNT(*) FROM inquiries q2 WHERE q2.user_id = u.id) AS inquiries
+    FROM users u
+    ${q ? 'WHERE u.name LIKE ? OR u.email LIKE ?' : ''}
+    ORDER BY ${order}`).all(...(q ? [`%${q}%`, `%${q}%`] : []));
+  H.html(ctx.res, 200, adminPages.studentsPage(ctx, { users, sort, q }));
+}));
+
+get('/admin/students/:id', adminPage((ctx) => {
+  const user = db.prepare('SELECT * FROM users WHERE id = ?').get(Number(ctx.params.id));
+  if (!user) return H.html(ctx.res, 404, 'not found');
+  const lectures = db.prepare(`
+    SELECT le.id, le.title, le.duration_sec, t.name AS teacher_name,
+           p.position_sec, p.watched_sec, p.completed, p.updated_at
+    FROM lecture_progress p
+    JOIN lectures le ON le.id = p.lecture_id
+    LEFT JOIN teachers t ON t.id = le.teacher_id
+    WHERE p.user_id = ?
+    ORDER BY p.updated_at DESC`).all(user.id);
+  const totals = {
+    watched_sec: lectures.reduce((a, l) => a + (Number(l.watched_sec) || 0), 0),
+    started: lectures.length,
+    completed: lectures.filter((l) => l.completed).length,
+    weekMinutes: 0,
+  };
+  const since = new Date(Date.now() - 7 * 864e5).toISOString();
+  try {
+    const week = db.prepare('SELECT COALESCE(SUM(watched_sec), 0) AS s FROM lecture_progress WHERE user_id = ? AND updated_at >= ?').get(user.id, since);
+    totals.weekMinutes = Math.round((Number(week.s) || 0) / 60);
+  } catch (e) { /* older database */ }
+  H.html(ctx.res, 200, adminPages.studentPage(ctx, { user, lectures, totals }));
+}));
 get('/admin/settings', adminPage((ctx) => adminPages.settingsPage(ctx, settingsObj())));
 get('/admin/audit', adminPage((ctx) => adminPages.auditPage(ctx,
   db.prepare('SELECT * FROM audit_log ORDER BY id DESC LIMIT 200').all())));

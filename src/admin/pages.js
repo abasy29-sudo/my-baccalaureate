@@ -417,28 +417,89 @@ function mindmapsPage(ctx, data) {
 }
 
 /* ── students ─────────────────────────────────────────────────────── */
-function studentsPage(ctx, users) {
+function studentsPage(ctx, data) {
   const { lang } = ctx;
+  const users = data.users || [];
+  const sort = data.sort || 'recent';
+  const fmtHours = (sec) => {
+    const h = Math.floor((Number(sec) || 0) / 3600);
+    const m = Math.round(((Number(sec) || 0) % 3600) / 60);
+    return h ? `${h} ${L(lang, 'س', 'h')} ${m} ${L(lang, 'د', 'm')}` : `${m} ${L(lang, 'د', 'm')}`;
+  };
   const rows = users.map((u) => `<tr>
-    <td><div class="tcell"><span class="avatar" style="--av:${esc(u.avatar_color)}">${esc(u.name.charAt(0))}</span><div><strong>${esc(u.name)}</strong><small>${esc(u.email)}</small></div></div></td>
+    <td><div class="tcell"><span class="avatar" style="--av:${esc(u.avatar_color)}">${esc(u.name.charAt(0))}</span><div><strong><a href="/admin/students/${u.id}">${esc(u.name)}</a></strong><small>${esc(u.email)}</small></div></div></td>
     <td>${u.role === 'admin' ? badge(L(lang, 'مشرف', 'Admin'), 'brand') : badge(L(lang, 'طالب', 'Student'), 'muted')}</td>
-    <td>${u.blocked ? badge(L(lang, 'محظور', 'Blocked'), 'warn') : badge(L(lang, 'نشط', 'Active'), 'ok')}</td>
     <td>${fmtDate(u.created_at, lang)}</td>
-    <td class="t-actions">
-      ${u.role === 'admin' ? `<span class="tiny">${L(lang, 'حساب المشرف محمي', 'admin account protected')}</span>` : `
-      <form method="post" action="/admin/students">
-        <input type="hidden" name="action" value="${u.blocked ? 'user.unblock' : 'user.block'}"><input type="hidden" name="id" value="${u.id}">
-        <button class="btn btn--sm ${u.blocked ? 'btn--ghost' : 'btn--danger'}">${u.blocked ? L(lang, 'فك الحظر', 'Unblock') : L(lang, 'حظر', 'Block')}</button>
-      </form>`}
-    </td>
+    <td>${u.last_seen_at ? fmtRelative(u.last_seen_at, lang) : '—'}</td>
+    <td><b>${fmtHours(u.watched_sec)}</b></td>
+    <td>${u.started || 0} / ${u.completed || 0}</td>
+    <td>${u.cards || 0}</td>
+    <td>${u.notes || 0}</td>
+    <td>${u.inquiries || 0}</td>
+    <td class="t-actions"><a class="btn btn--sm btn--ghost" href="/admin/students/${u.id}">${L(lang, 'افتح', 'Open')}</a></td>
   </tr>`).join('');
+  const sortLink = (key, label) => `<a class="chip ${sort === key ? 'is-active' : ''}" href="/admin/students?sort=${key}${data.q ? '&q=' + encodeURIComponent(data.q) : ''}">${esc(label)}</a>`;
   const body = adminShell(ctx, 'students', `
+  <form class="lec-tools" method="get" action="/admin/students" role="search">
+    <label class="lec-tools__q">${icon('search')}<input class="input" type="search" name="q" value="${esc(data.q || '')}" placeholder="${L(lang, 'ابحث بالاسم أو الإيميل…', 'Search by name or email…')}"></label>
+    <input type="hidden" name="sort" value="${esc(sort)}">
+    <button class="btn btn--primary" type="submit">${L(lang, 'بحث', 'Search')}</button>
+  </form>
+  <div class="chips">
+    ${sortLink('recent', L(lang, 'آخر دخول', 'Last seen'))}
+    ${sortLink('watched', L(lang, 'الأكتر مشاهدة', 'Most watched'))}
+    ${sortLink('new', L(lang, 'جديد', 'Newest'))}
+  </div>
   <section class="card">
-    <div class="card__head"><h3>${L(lang, 'حسابات الطلاب', 'Student accounts')}</h3><span class="tiny">${users.length}</span></div>
-    <p class="hint">${L(lang, 'الصلاحيات مش بتتغير من هنا: المشرف الوحيد هو البريد المحدد في ADMIN_EMAIL، ومفيش أي طريق في الموقع يرفّع حساب لصلاحية مشرف.', 'Roles cannot be changed here: the only admin is the address in ADMIN_EMAIL, and no route in the site can promote an account.')}</p>
-    <div class="table-wrap"><table class="table"><thead><tr><th>${L(lang, 'الحساب', 'Account')}</th><th>${L(lang, 'الصلاحية', 'Role')}</th><th>${L(lang, 'الحالة', 'Status')}</th><th>${L(lang, 'الانضمام', 'Joined')}</th><th></th></tr></thead><tbody>${rows}</tbody></table></div>
+    <div class="card__head"><h3>${L(lang, 'متابعة الطلاب', 'Students')}</h3><span class="tiny">${users.length}</span></div>
+    <div class="table-wrap"><table class="table">
+      <thead><tr>
+        <th>${L(lang, 'الطالب', 'Student')}</th><th>${L(lang, 'الصلاحية', 'Role')}</th><th>${L(lang, 'الانضمام', 'Joined')}</th>
+        <th>${L(lang, 'آخر دخول', 'Last seen')}</th><th>${L(lang, 'وقت المشاهدة', 'Watch time')}</th>
+        <th>${L(lang, 'بدأ / خلّص', 'Started / done')}</th><th>${L(lang, 'بطاقات', 'Cards')}</th><th>${L(lang, 'ملاحظات', 'Notes')}</th>
+        <th>${L(lang, 'استفسارات', 'Inquiries')}</th><th></th>
+      </tr></thead><tbody>${rows || `<tr><td colspan="10"><p class="empty-inline">${L(lang, 'مفيش طلاب.', 'No students yet.')}</p></td></tr>`}</tbody>
+    </table></div>
   </section>`);
   return layout(ctx, { title: L(lang, 'الطلاب', 'Students'), active: 'admin', body });
+}
+
+function studentPage(ctx, data) {
+  const { lang } = ctx;
+  const u = data.user;
+  const fmtHours = (sec) => `${Math.floor((Number(sec) || 0) / 3600)} ${L(lang, 'س', 'h')} ${Math.round(((Number(sec) || 0) % 3600) / 60)} ${L(lang, 'د', 'm')}`;
+  const rows = data.lectures.map((l) => {
+    const dur = Number(l.duration_sec) || 0;
+    const pos = Number(l.position_sec) || 0;
+    const pct = dur ? Math.min(100, Math.round((pos / dur) * 100)) : 0;
+    return `<tr>
+      <td><a href="/lectures/${l.id}">${esc(l.title)}</a></td>
+      <td>${esc(l.teacher_name || '—')}</td>
+      <td>${fmtHours(l.watched_sec)}</td>
+      <td>${pct}% ${l.completed ? badge(L(lang, 'خلّصها', 'Done'), 'ok') : ''}</td>
+      <td>${l.updated_at ? fmtRelative(l.updated_at, lang) : '—'}</td>
+    </tr>`;
+  }).join('');
+  const body = adminShell(ctx, 'students', `
+  <div class="crumbs"><a href="/admin/students">${L(lang, 'الطلاب', 'Students')}</a>${icon('arrow')}<span>${esc(u.name)}</span></div>
+  <div class="stats">
+    <div class="stat"><div><div class="stat__value">${fmtHours(data.totals.watched_sec)}</div><div class="stat__label">${L(lang, 'وقت مشاهدة', 'watch time')}</div></div></div>
+    <div class="stat"><div><div class="stat__value">${data.totals.started}</div><div class="stat__label">${L(lang, 'محاضرة بدأها', 'lectures started')}</div></div></div>
+    <div class="stat"><div><div class="stat__value">${data.totals.completed}</div><div class="stat__label">${L(lang, 'خلّصها', 'finished')}</div></div></div>
+    <div class="stat"><div><div class="stat__value">${data.totals.weekMinutes}</div><div class="stat__label">${L(lang, 'دقيقة آخر ٧ أيام', 'minutes last 7 days')}</div></div></div>
+  </div>
+  <section class="card">
+    <div class="card__head"><h3>${L(lang, 'آخر نشاط', 'Last activity')}</h3><span class="tiny">${u.last_seen_at ? fmtRelative(u.last_seen_at, lang) : '—'}</span></div>
+    <p class="hint">${esc(u.email)} · ${L(lang, 'انضم', 'joined')} ${fmtDate(u.created_at, lang)}</p>
+  </section>
+  <section class="card">
+    <div class="card__head"><h3>${L(lang, 'المحاضرات', 'Lectures')}</h3><span class="tiny">${data.lectures.length}</span></div>
+    <div class="table-wrap"><table class="table">
+      <thead><tr><th>${L(lang, 'المحاضرة', 'Lecture')}</th><th>${L(lang, 'المدرس', 'Teacher')}</th><th>${L(lang, 'وقت المشاهدة', 'Watched')}</th><th>${L(lang, 'نسبة', 'Progress')}</th><th>${L(lang, 'آخر تحديث', 'Updated')}</th></tr></thead>
+      <tbody>${rows || `<tr><td colspan="5"><p class="empty-inline">${L(lang, 'لسه مفتحش أي محاضرة.', 'No lecture opened yet.')}</p></td></tr>`}</tbody>
+    </table></div>
+  </section>`);
+  return layout(ctx, { title: u.name, active: 'admin', body });
 }
 
 /* ── site settings ────────────────────────────────────────────────── */
@@ -658,4 +719,4 @@ function motivSrc(p) {
   return v.charAt(0) === '/' ? v : '/' + v;
 }
 
-module.exports = { dashboard, libraryPage, filesPage, lecturesPage, inquiriesPage, teachersPage, audioPage, communityPage, studentsPage, settingsPage, auditPage, mindmapsPage, motivationsPage };
+module.exports = { dashboard, libraryPage, filesPage, lecturesPage, inquiriesPage, studentsPage, studentPage, teachersPage, audioPage, communityPage, settingsPage, auditPage, mindmapsPage, motivationsPage };

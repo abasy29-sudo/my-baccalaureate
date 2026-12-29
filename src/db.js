@@ -558,6 +558,7 @@ ensureColumn('lectures', 'term', "TEXT NOT NULL DEFAULT 'term1'");
 ensureColumn('lectures', 'chapter_id', 'INTEGER');
 ensureColumn('lectures', 'sort', 'INTEGER NOT NULL DEFAULT 0');
 ensureColumn('lectures', 'external_url', 'TEXT');
+ensureColumn('lecture_progress', 'watched_sec', 'INTEGER NOT NULL DEFAULT 0');
 ensureColumn('files', 'term', "TEXT NOT NULL DEFAULT 'term1'");
 ensureColumn('questions', 'term', "TEXT NOT NULL DEFAULT 'term1'");
 ensureColumn('anthems', 'image_url', 'TEXT');
