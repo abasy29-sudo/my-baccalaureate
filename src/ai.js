@@ -4,7 +4,7 @@ const { config } = require('./config');
 const { db, now } = require('./db');
 
 const DEFAULT_BASE = 'https://generativelanguage.googleapis.com/v1beta';
-const MODEL_CHAIN = ['gemini-flash-latest', 'gemini-2.5-flash', 'gemini-2.0-flash', 'gemini-1.5-flash'];
+const MODEL_CHAIN = ['gemini-flash-latest', 'gemini-2.5-flash', 'gemini-2.0-flash'];
 let workingModel = '';
 
 function models() {
@@ -76,6 +76,7 @@ async function callGemini({ system, messages, maxTokens = 900, jsonMode = false,
 
   const chain = workingModel ? [workingModel, ...models().filter((m) => m !== workingModel)] : models();
   let lastErr = null;
+  let quotaErr = null;
   /* a busy model (503) or a per-model quota (429) is worth one short wait and then the next model */
   const RETRYABLE = (status) => status === 429 || status === 500 || status === 502 || status === 503 || status === 504;
   for (const model of chain) {
@@ -92,6 +93,7 @@ async function callGemini({ system, messages, maxTokens = 900, jsonMode = false,
         if (!res.ok) {
           const msg = (data && data.error && data.error.message) || `HTTP ${res.status}`;
           lastErr = Object.assign(new Error(msg), { status: res.status, model });
+          if (res.status === 429) quotaErr = lastErr;
           if (res.status === 404 || /not found|not supported|not available/i.test(msg)) break;
           if (res.status === 429) break;
           if (RETRYABLE(res.status) && attempt < 2) { await sleep(700 + attempt * 900); continue; }
@@ -120,6 +122,7 @@ async function callGemini({ system, messages, maxTokens = 900, jsonMode = false,
       }
     }
   }
+  if (quotaErr) throw quotaErr;
   throw lastErr || Object.assign(new Error('no model'), { status: 502 });
 }
 
