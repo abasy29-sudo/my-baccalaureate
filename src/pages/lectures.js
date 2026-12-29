@@ -253,11 +253,11 @@ function lecturePage(ctx, data) {
         </div>
         <div class="watch__actions">
           <button class="btn btn--ghost" id="favBtn" data-fav="${state && state.favorite ? 1 : 0}">${icon('star')}<span id="favLabel">${state && state.favorite ? L(lang, 'في المفضلة', 'In favourites') : L(lang, 'أضف للمفضلة', 'Add to favourites')}</span></button>
-          ${lecture.youtube_id ? `<a class="btn btn--ghost" href="https://www.youtube.com/watch?v=${esc(lecture.youtube_id)}" target="_blank" rel="noopener">${icon('external')}${L(lang, 'الأصل على يوتيوب', 'Original on YouTube')}</a>` : ''}
           <button class="btn btn--ghost" id="doneBtn" data-done="${state && state.completed ? 1 : 0}">${icon('check')}<span id="doneLabel">${state && state.completed ? L(lang, 'مكتملة', 'Completed') : L(lang, 'علّمها كمكتملة', 'Mark complete')}</span></button>
           ${prev ? `<a class="btn btn--ghost" href="/lectures/${prev.id}">${icon('arrow', 'flip')}${L(lang, 'السابقة', 'Previous')}</a>` : ''}
           ${next ? `<a class="btn btn--ghost" href="/lectures/${next.id}">${L(lang, 'التالية', 'Next')}${icon('arrow')}</a>` : ''}
         </div>
+        ${lecture.youtube_id ? `<p class="orig-link"><a href="https://www.youtube.com/watch?v=${esc(lecture.youtube_id)}" target="_blank" rel="noopener">${L(lang, 'الفيديو الأصلي على يوتيوب', 'The original video on YouTube')}${icon('external')}</a></p>` : ''}
         ${lecture.description ? `<div class="watch__desc">${esc(lecture.description).replace(/\n/g, '<br>')}</div>` : ''}
         ${files.length ? `<div class="watch__files">
           <h3>${L(lang, 'ملزمة المحاضرة', 'Lecture booklet')}</h3>

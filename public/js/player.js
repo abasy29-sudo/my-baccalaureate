@@ -64,6 +64,7 @@
 
   /* ── adapters ─────────────────────────────────────────────────── */
   let yt = null;
+  let bootHook = null;
   const video = document.getElementById('video');
   let adapter = null;
 
@@ -145,7 +146,7 @@
 
   /* ── controls ─────────────────────────────────────────────────── */
   function togglePlay() {
-    if (!adapter) return;
+    if (!adapter) { if (bootHook) bootHook(); return; }
     if (adapter.playing()) adapter.pause(); else adapter.play();
     setTimeout(paint, 60);
     showControls();
@@ -466,10 +467,43 @@
   } else if (kind === 'youtube') {
     const ytId = root.dataset.yt;
     const host = document.getElementById('ytHost');
-    window.onYouTubeIframeAPIReady = function () {
+    const stage = document.getElementById('stage');
+    let booting = false;
+    let booted = false;
+
+    /* facade: a poster and a play button. No iframe, no YouTube script, until the student presses play. */
+    if (host) {
+      host.innerHTML = `<img class="yt-poster" alt="" loading="lazy"
+        src="https://i.ytimg.com/vi/${encodeURIComponent(ytId)}/maxresdefault.jpg"
+        onerror="this.onerror=null;this.src='https://i.ytimg.com/vi/${encodeURIComponent(ytId)}/hqdefault.jpg'">`;
+    }
+
+    const PARAMS = {
+      rel: 0,
+      modestbranding: 1,
+      iv_load_policy: 3,
+      cc_load_policy: 0,
+      cc_lang_pref: 'ar',
+      playsinline: 1,
+      autoplay: 1,
+      origin: location.origin,
+      enablejsapi: 1,
+      hl: 'ar',
+    };
+
+    function killCaptions() {
+      try { if (yt && yt.unloadModule) yt.unloadModule('captions'); } catch (e) {}
+      try {
+        if (yt && yt.getIframe) {
+          yt.getIframe().contentWindow.postMessage(JSON.stringify({ event: 'command', func: 'unloadModule', args: ['captions'] }), '*');
+        }
+      } catch (e) {}
+    }
+
+    function createPlayer() {
       yt = new window.YT.Player(host, {
         videoId: ytId,
-        playerVars: { rel: 0, modestbranding: 1, playsinline: 1, origin: location.origin, enablejsapi: 1 },
+        playerVars: PARAMS,
         events: {
           onReady: () => {
             adapter = youtubeAdapter();
@@ -477,11 +511,12 @@
             const v = Number(volInput.value);
             adapter.setVolume(v);
             adapter.rate(rate);
+            killCaptions();
             afterReady();
           },
           onStateChange: (ev) => {
             paint();
-            if (ev.data === 1) showControls();
+            if (ev.data === 1) { showControls(); killCaptions(); }
             if (ev.data === 0) {
               if (doneBtn && doneBtn.dataset.done !== '1') doneBtn.click();
               saveProgress(true);
@@ -489,16 +524,24 @@
           },
         },
       });
-    };
-    const tag = document.createElement('script');
-    tag.src = 'https://www.youtube.com/iframe_api';
-    tag.onerror = () => { flash('⚠ YouTube'); overlay.hidden = false; };
-    document.head.appendChild(tag);
-    setTimeout(() => {
-      if (!window.YT) {
-        overlay.hidden = false;
-        flash('⚠');
+      [600, 1600, 3200].forEach((ms) => setTimeout(killCaptions, ms));
+    }
+
+    bootHook = function () {
+      if (booting || booted) return;
+      booting = true;
+      const start = () => { booted = true; createPlayer(); };
+      if (window.YT && window.YT.Player) return start();
+      window.onYouTubeIframeAPIReady = start;
+      if (!document.getElementById('yt-api')) {
+        const tag = document.createElement('script');
+        tag.id = 'yt-api';
+        tag.src = 'https://www.youtube.com/iframe_api';
+        tag.onerror = () => { flash('⚠ YouTube'); if (overlay) overlay.hidden = false; booting = false; };
+        document.head.appendChild(tag);
       }
-    }, 6000);
+    };
+
+    if (stage) stage.addEventListener('click', (ev) => { if (!adapter) { ev.preventDefault(); bootHook(); } });
   }
 })();

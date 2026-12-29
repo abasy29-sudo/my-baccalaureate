@@ -1541,3 +1541,12 @@ body.no-scroll { overflow: hidden; }
 .thumb--ext { display: flex; align-items: center; justify-content: center; background: linear-gradient(135deg, rgba(47,107,255,.22), rgba(120,80,255,.18)); }
 .thumb--ext .thumb__fallback .ic { width: 34px; height: 34px; }
 .term-pill--paid { background: rgba(255, 176, 32, .16); color: #ffcf70; }
+
+/* ── YouTube facade: poster until the student presses play ─────── */
+#ytHost { position: absolute; inset: 0; background: #05080f; }
+.yt-poster { width: 100%; height: 100%; object-fit: cover; display: block; }
+.player__yt { position: absolute; inset: 0; width: 100%; height: 100%; border: 0; }
+.orig-link { margin: 10px 0 0; font-size: 12.5px; }
+.orig-link a { display: inline-flex; align-items: center; gap: 5px; color: var(--muted); text-decoration: none; }
+.orig-link a:hover { color: var(--text); }
+.orig-link .ic { width: 13px; height: 13px; }
