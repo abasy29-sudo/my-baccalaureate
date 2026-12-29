@@ -14,7 +14,7 @@ function groupBySubject(ctx, rows) {
         name: l.subject_name || L(ctx.lang, 'بدون مادة', 'No subject'),
         slug: l.subject_slug || '',
         color: l.subject_color || '#2f6bff',
-        chapters: [],
+        teachers: [],
         index: new Map(),
         count: 0,
       };
@@ -22,23 +22,39 @@ function groupBySubject(ctx, rows) {
       groups.push(g);
     }
     const g = bySubject.get(skey);
+    const tkey = l.teacher_id || 0;
+    if (!g.index.has(tkey)) {
+      const t = {
+        id: tkey,
+        name: l.teacher_name || L(ctx.lang, 'بدون مدرس', 'No teacher'),
+        photo: l.teacher_image ? String(l.teacher_image).split('/').pop() : '',
+        channel: l.teacher_channel || '',
+        chapters: [],
+        chapterIndex: new Map(),
+        count: 0,
+      };
+      g.index.set(tkey, t);
+      g.teachers.push(t);
+    }
+    const t = g.index.get(tkey);
     const ckey = l.chapter_id || 0;
-    if (!g.index.has(ckey)) {
+    if (!t.chapterIndex.has(ckey)) {
       const c = {
         id: ckey,
         name: l.chapter_ar ? (ctx.lang === 'en' ? (l.chapter_en || l.chapter_ar) : l.chapter_ar) : L(ctx.lang, 'بدون فصل', 'No chapter'),
-        teachers: [],
         lectures: [],
       };
-      g.index.set(ckey, c);
-      g.chapters.push(c);
+      t.chapterIndex.set(ckey, c);
+      t.chapters.push(c);
     }
-    const c = g.index.get(ckey);
-    if (l.teacher_name && c.teachers.indexOf(l.teacher_name) === -1) c.teachers.push(l.teacher_name);
-    c.lectures.push(l);
+    t.chapterIndex.get(ckey).lectures.push(l);
+    t.count += 1;
     g.count += 1;
   });
-  groups.forEach((g) => { g.chapters.sort((a, b) => (a.id === 0 ? 1 : 0) - (b.id === 0 ? 1 : 0)); });
+  groups.forEach((g) => {
+    g.teachers.forEach((t) => t.chapters.sort((a, b) => (a.id === 0 ? 1 : 0) - (b.id === 0 ? 1 : 0)));
+    g.teachers.sort((a, b) => (a.id === 0 ? 1 : 0) - (b.id === 0 ? 1 : 0));
+  });
   return groups;
 }
 
@@ -95,7 +111,7 @@ function lecturesIndex(ctx, data) {
   const sub = data.subject ? `subject=${esc(data.subject.slug)}` : '';
   const termLink = (t) => `/lectures?${[sub, t ? 'term=' + t : ''].filter(Boolean).join('&')}`;
   const groups = groupBySubject(ctx, data.lectures);
-  const filtering = Boolean(q || chapterId || data.term);
+  const filtering = Boolean(q || chapterId || data.term || data.teacherId);
 
   const filters = `<div class="chips">
     <a class="chip ${!data.subject ? 'is-active' : ''}" href="/lectures${data.term ? '?term=' + data.term : ''}">${L(lang, 'كل المواد', 'All subjects')}</a>
@@ -118,6 +134,10 @@ function lecturesIndex(ctx, data) {
       ${icon('search')}
       <input class="input" type="search" name="q" value="${esc(q)}" placeholder="${L(lang, 'ابحث باسم المحاضرة أو المدرس…', 'Search by lecture or teacher…')}" aria-label="${L(lang, 'بحث', 'Search')}">
     </label>
+    <select class="input" name="teacher" aria-label="${L(lang, 'المدرس', 'Teacher')}">
+      <option value="">${L(lang, 'كل المدرسين', 'All teachers')}</option>
+      ${(data.teachers || []).map((t) => `<option value="${t.id}" ${Number(data.teacherId) === t.id ? 'selected' : ''}>${esc(t.name)}${t.lecture_count ? ` (${t.lecture_count})` : ''}</option>`).join('')}
+    </select>
     <select class="input" name="chapter" aria-label="${L(lang, 'الفصل', 'Chapter')}">
       <option value="">${L(lang, 'كل الفصول', 'All chapters')}</option>
       ${chapterOptions}
@@ -137,14 +157,26 @@ function lecturesIndex(ctx, data) {
         <h2><span class="subj-dot" style="--b:${esc(g.color)}"></span>${esc(g.name)}</h2>
         <span class="tiny">${g.count} ${L(lang, 'محاضرة', 'lectures')}</span>
       </div>
-      ${g.chapters.map((c) => `
-        <section class="chapter">
-          <div class="chapter__head">
-            <h3>${esc(chapterTitle(c, g.name))}</h3>
-            ${c.teachers.length ? `<span class="badge badge--muted">${icon('user')}${esc(c.teachers.join(' · '))}</span>` : ''}
-            <span class="tiny chapter__count">${c.lectures.length} ${L(lang, 'محاضرة', 'lectures')}</span>
+      ${g.teachers.map((t) => `
+        <section class="teacher-block" id="teacher-${t.id}">
+          <div class="teacher-block__head">
+            ${t.photo
+              ? `<img class="teacher-block__photo" src="/uploads/images/${esc(t.photo)}" alt="${esc(t.name)}" loading="lazy">`
+              : `<span class="avatar avatar--lg" style="--av:${esc(g.color)}">${esc(t.name.charAt(0))}</span>`}
+            <div class="teacher-block__meta">
+              <h3>${esc(t.name)}</h3>
+              <small>${t.count} ${L(lang, 'محاضرة', 'lectures')} · ${t.chapters.length} ${L(lang, 'فصل', 'chapters')}</small>
+            </div>
+            ${t.channel ? `<a class="btn btn--ghost btn--sm teacher-block__ch" href="${esc(t.channel)}" target="_blank" rel="noopener">${icon('external')}${L(lang, 'قناته', 'Channel')}</a>` : ''}
           </div>
-          <div class="grid grid--3">${c.lectures.map((l, i) => chapterCard(ctx, l, i + 1)).join('')}</div>
+          ${t.chapters.map((c) => `
+            <section class="chapter">
+              <div class="chapter__head">
+                <h4>${esc(chapterTitle(c, g.name))}</h4>
+                <span class="tiny chapter__count">${c.lectures.length} ${L(lang, 'محاضرة', 'lectures')}</span>
+              </div>
+              <div class="grid grid--3">${c.lectures.map((l, i) => chapterCard(ctx, l, i + 1)).join('')}</div>
+            </section>`).join('')}
         </section>`).join('')}
     </section>`).join('');
 

@@ -1455,15 +1455,18 @@ get('/lectures', (ctx) => {
   const subject = slug ? subjects.find((s) => s.slug === slug) : null;
   const term = ['term1', 'term2'].indexOf(String(ctx.query.term)) !== -1 ? String(ctx.query.term) : '';
   const chapterId = Number(ctx.query.chapter) || 0;
+  const teacherId = Number(ctx.query.teacher) || 0;
   const q = String(ctx.query.q || '').trim().slice(0, 80);
   const params = [ctx.user.id];
   let where = 'le.published = 1';
   if (subject) { where += ' AND s.slug = ?'; params.push(subject.slug); }
+  if (teacherId) { where += ' AND le.teacher_id = ?'; params.push(teacherId); }
   if (term) { where += ' AND le.term = ?'; params.push(term); }
   if (chapterId) { where += ' AND le.chapter_id = ?'; params.push(chapterId); }
   if (q) { where += ' AND (le.title LIKE ? OR t.name LIKE ? OR u.name_ar LIKE ?)'; params.push(`%${q}%`, `%${q}%`, `%${q}%`); }
   const rows = db.prepare(`
-    SELECT le.*, t.name AS teacher_name, s.name_ar AS subject_ar, s.name_en AS subject_en,
+    SELECT le.*, t.name AS teacher_name, t.image_path AS teacher_image, t.channel_url AS teacher_channel,
+           s.name_ar AS subject_ar, s.name_en AS subject_en,
            s.slug AS subject_slug, s.color AS subject_color,
            u.name_ar AS chapter_ar, u.name_en AS chapter_en, tm.sort AS term_sort,
            p.position_sec, p.completed, p.duration_sec AS p_duration
@@ -1486,8 +1489,8 @@ get('/lectures', (ctx) => {
     FROM units u
     JOIN terms tm ON tm.id = u.term_id
     JOIN subjects s ON s.id = tm.subject_id
-    ${subject ? 'WHERE s.slug = ?' : ''}
-    ORDER BY s.sort, tm.sort, u.sort, u.id`).all(...(subject ? [subject.slug] : []));
+    ${subject || teacherId ? `WHERE ${[subject ? 's.slug = ?' : '', teacherId ? 'EXISTS (SELECT 1 FROM lectures l2 WHERE l2.chapter_id = u.id AND l2.teacher_id = ?)' : ''].filter(Boolean).join(' AND ')}` : ''}
+    ORDER BY s.sort, tm.sort, u.sort, u.id`).all(...[...(subject ? [subject.slug] : []), ...(teacherId ? [teacherId] : [])]);
   const teacherRows = db.prepare(`
     SELECT t.*, s.name_ar AS subject_ar, s.name_en AS subject_en, s.color AS subject_color,
            (SELECT COUNT(*) FROM lectures le2 WHERE le2.teacher_id = t.id AND le2.published = 1) AS lecture_count
@@ -1500,7 +1503,7 @@ get('/lectures', (ctx) => {
     .all(...(subject ? [subject.slug] : [])).forEach((r) => { termCounts[r.term || 'term1'] = r.c; });
   H.html(ctx.res, 200, lec.lecturesIndex(ctx, {
     subjects, subject, lectures: rows, teachers: teacherRows, term, termCounts,
-    chapters: chapterRows, chapterId, q,
+    chapters: chapterRows, chapterId, teacherId, q,
   }));
 });
 
