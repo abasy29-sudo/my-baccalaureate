@@ -1862,7 +1862,7 @@ get('/uploads/:kind/:name', (ctx) => {
   if (!ctx.user) return H.send(ctx.res, 403, 'forbidden');
   const kind = String(ctx.params.kind || '');
   const name = path.basename(String(ctx.params.name || ''));
-  if (!['images', 'files', 'videos', 'mindmaps'].includes(kind)) return H.send(ctx.res, 404, 'not found');
+  if (!['images', 'files', 'videos', 'mindmaps', 'voice'].includes(kind)) return H.send(ctx.res, 404, 'not found');
   return H.serveFile(ctx.req, ctx.res, path.join(config.uploadsDir, kind, name));
 });
 
