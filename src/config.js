@@ -32,7 +32,7 @@ const config = {
   googleClientId: (process.env.GOOGLE_CLIENT_ID || '').trim(),
   googleClientSecret: (process.env.GOOGLE_CLIENT_SECRET || '').trim(),
   publicUrl: (process.env.PUBLIC_URL || `http://localhost:${port}`).replace(/\/$/, ''),
-  aiApiKey: (process.env.AI_API_KEY || '').trim(),
+  aiApiKey: (process.env.GEMINI_API_KEY || process.env.AI_API_KEY || '').trim(),
   aiBaseUrl: (process.env.AI_BASE_URL || '').trim(),
   aiModel: (process.env.AI_MODEL || '').trim(),
   maxUploadBytes: Number(process.env.MAX_UPLOAD_MB || 200) * 1024 * 1024,
