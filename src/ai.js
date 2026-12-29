@@ -143,7 +143,10 @@ async function callGithub({ system, messages, maxTokens = 900, jsonMode = false,
     throw Object.assign(new Error(msg), { status: res.status, provider: 'github' });
   }
   const text = String((data && data.choices && data.choices[0] && data.choices[0].message && data.choices[0].message.content) || '').trim();
-  if (!text) throw Object.assign(new Error('empty reply'), { status: 502, provider: 'github' });
+  if (!text) {
+    console.error('github empty body', JSON.stringify(data).slice(0, 400));
+    throw Object.assign(new Error('empty reply'), { status: 502, provider: 'github' });
+  }
   return { text, model: GH_MODEL, provider: 'github' };
 }
 
