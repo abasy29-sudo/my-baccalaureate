@@ -246,6 +246,19 @@ async function liveSession() {
 
 
 /* The image models only understand English, so an Arabic request is turned into a clean English prompt first. */
+async function freeTranslate(text) {
+  try {
+    const url = 'https://translate.googleapis.com/translate_a/single?client=gtx&sl=ar&tl=en&dt=t&q=' + encodeURIComponent(String(text).slice(0, 400));
+    const res = await fetch(url, { signal: AbortSignal.timeout(12000) });
+    if (!res.ok) return '';
+    const data = await res.json().catch(() => null);
+    if (!Array.isArray(data) || !Array.isArray(data[0])) return '';
+    return data[0].map((part) => (part && part[0]) || '').join('').trim();
+  } catch (e) {
+    return '';
+  }
+}
+
 async function imagePrompt(arabicText) {
   const text = String(arabicText || '').trim();
   if (!/[\u0600-\u06FF]/.test(text)) return text;
@@ -269,8 +282,10 @@ async function imagePrompt(arabicText) {
     if (/^UNCLEAR\b/i.test(clean) || !clean) { const e = new Error('unclear'); e.raw = clean || '(empty)'; throw e; }
     return clean;
   } catch (e) {
+    /* the model may be out of quota; a plain translation still gets the picture made */
+    const plain = await freeTranslate(text);
+    if (plain) return plain + ', clean white background, educational style, no people, no text';
     if (e && (e.status === 429 || e.status === 503)) throw e;
-    if (e && e.raw) throw e;
     const err = new Error('translate failed: ' + (e && e.message));
     err.raw = 'error: ' + (e && e.message);
     throw err;
