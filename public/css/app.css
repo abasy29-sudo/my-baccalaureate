@@ -943,3 +943,26 @@ body.has-player { padding-bottom: 84px; }
 .anthem-player__head strong { font-size: 15px; flex: 1; }
 .anthem-player__slot { max-width: 640px; }
 .nasheed.is-playing { border-color: color-mix(in srgb, var(--brand) 60%, transparent); }
+
+/* ── recovery code ─────────────────────────────────────────────── */
+.code-card { text-align: center; }
+.code-card__label { margin: 4px 0 0; color: var(--muted, #8a8a8a); font-size: 13px; }
+.code-card__code {
+  font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+  font-size: clamp(26px, 6vw, 46px);
+  font-weight: 700;
+  letter-spacing: .16em;
+  margin: 12px 0 8px;
+  padding: 14px 10px;
+  border-radius: 14px;
+  background: rgba(47, 111, 237, .10);
+  border: 1px solid rgba(47, 111, 237, .35);
+  word-break: break-all;
+}
+.code-card__save { font-weight: 700; font-size: 17px; margin: 0 0 12px; color: var(--accent, #2f6fed); }
+.input--code {
+  font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+  letter-spacing: .22em;
+  text-align: center;
+  font-size: 18px;
+}

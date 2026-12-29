@@ -66,6 +66,15 @@ function settingsPage(ctx, { error, notice, stats }) {
         <label class="field"><span>${L(lang, 'كلمة المرور الجديدة', 'New password')}</span><input class="input" type="password" name="next" required minlength="8" autocomplete="new-password"></label>
         <button class="btn btn--ghost" type="submit">${L(lang, 'تغيير', 'Change')}</button>
       </form>` : `<p class="hint">${L(lang, 'الدخول بحساب Google — كلمة المرور بتتدار من جوجل.', 'You sign in with Google, so the password is managed there.')}</p>`}
+
+      <div class="card__head card__head--sub"><h3>${L(lang, 'كود الاستعادة', 'Recovery code')}</h3></div>
+      <p class="hint">${L(lang, 'كود بيتعرض مرة واحدة بس وبيتحفظ عندنا مشفّر — إحنا نفسنا مش بنقدر نشوفه. لو نسيت كلمة المرور أو مش معاك جوجل، بتدخل بيه من صفحة «الدخول بكود الاستعادة» على أي جهاز.', 'A code shown once and stored hashed here — not even we can read it. If you forget your password or cannot use Google, it gets you in from the “Sign in with a recovery code” page on any device.')}</p>
+      <p class="hint">${user.recovery_hash ? L(lang, 'عندك كود متسجل دلوقتي.', 'You have a code saved right now.') : L(lang, 'مفيش كود لسه — اعمل واحد دلوقتي.', 'No code yet — make one now.')}</p>
+      <form method="post" action="/settings" class="form">
+        <input type="hidden" name="action" value="recovery">
+        <button class="btn btn--ghost" type="submit">${L(lang, 'اعمل كود جديد', 'Make a new code')}</button>
+      </form>
+      <p class="hint">${L(lang, 'لما تعمل كود جديد، القديم بيبطّل على طول.', 'Making a new code stops the old one working straight away.')}</p>
     </section>
   </div>`;
   return layout(ctx, { title: L(lang, 'الإعدادات', 'Settings'), active: 'settings', body });

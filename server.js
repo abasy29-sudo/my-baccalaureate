@@ -343,6 +343,40 @@ post('/register', async (ctx) => {
       ctx.lang === 'en' ? 'Your account is ready. Start with the library.' : 'حسابك جاهز. ابدأ من مكتبة البكالوريا.', '/library', now());
   const { token, expires } = A.createSession(userId, ctx.req.headers['user-agent']);
   A.audit({ id: userId, email }, 'user.register', email);
+  const recoveryCode = A.issueRecoveryCode(userId);
+  H.redirect(ctx.res, '/recovery-code', {
+    'Set-Cookie': [A.sessionCookie(token, expires), A.recoveryCookie(recoveryCode)],
+  });
+});
+
+/* ── recovery code: the one-time screen, and the door it opens ─────── */
+get('/recovery-code', (ctx) => {
+  if (!needUser(ctx)) return;
+  const code = ctx.cookies[A.RECOVERY_COOKIE] || '';
+  H.html(ctx.res, 200, authPages.recoveryCodePage(ctx, { code, regenerated: ctx.query.regen === '1' }), {
+    'Set-Cookie': A.clearRecoveryCookie,
+  });
+});
+
+get('/recovery', (ctx) => {
+  if (ctx.user) return H.redirect(ctx.res, '/');
+  H.html(ctx.res, 200, authPages.recoveryLoginPage(ctx, { error: ctx.query.error ? String(ctx.query.error) : '' }));
+});
+
+post('/recovery', (ctx) => {
+  const ip = ctx.req.socket.remoteAddress || 'x';
+  if (rateLimited('recovery:' + ip, 8, 15 * 60 * 1000)) {
+    A.audit(null, 'user.recovery.rate_limited', ip);
+    return H.html(ctx.res, 429, authPages.recoveryLoginPage(ctx, { error: ctx.lang === 'en' ? 'Too many attempts. Try again in a few minutes.' : 'محاولات كتير. جرّب تاني بعد شوية.' }));
+  }
+  const user = A.userByRecoveryCode(ctx.body.code);
+  if (!user || user.blocked) {
+    A.audit(null, 'user.recovery.fail', ip);
+    return H.html(ctx.res, 401, authPages.recoveryLoginPage(ctx, { error: ctx.lang === 'en' ? 'That code is not right. Check it and try again.' : 'الكود مش صح. اتأكد منه وجرّب تاني.' }));
+  }
+  const { token, expires } = A.createSession(user.id, ctx.req.headers['user-agent']);
+  db.prepare('UPDATE users SET last_seen_at = ? WHERE id = ?').run(now(), user.id);
+  A.audit(user, 'user.recovery.login', ip);
   H.redirect(ctx.res, '/', { 'Set-Cookie': A.sessionCookie(token, expires) });
 });
 
@@ -395,6 +429,7 @@ get('/auth/google/callback', async (ctx) => {
     if (!email) throw new Error('no email');
     let user = db.prepare('SELECT * FROM users WHERE email = ?').get(email);
     const role = isAdminEmail(email) ? 'admin' : 'student';
+    const freshGoogleUser = !user;
     if (!user) {
       const ins = db.prepare('INSERT INTO users(email, name, provider, google_sub, role, created_at) VALUES(?,?,?,?,?,?)')
         .run(email, me.name || email.split('@')[0], 'google', me.sub || '', role, now());
@@ -410,6 +445,12 @@ get('/auth/google/callback', async (ctx) => {
       .run(role, 'google', me.sub || user.google_sub || '', now(), user.id);
     const { token, expires } = A.createSession(user.id, ctx.req.headers['user-agent']);
     A.audit(user, 'user.login.google', email);
+    if (freshGoogleUser) {
+      const recoveryCode = A.issueRecoveryCode(user.id);
+      return H.redirect(ctx.res, '/recovery-code', {
+        'Set-Cookie': [A.sessionCookie(token, expires), A.recoveryCookie(recoveryCode), 'mb_oauth=; Path=/; Max-Age=0'],
+      });
+    }
     H.redirect(ctx.res, '/', {
       'Set-Cookie': [A.sessionCookie(token, expires), 'mb_oauth=; Path=/; Max-Age=0'],
     });
@@ -547,6 +588,11 @@ post('/settings', (ctx) => {
     return H.redirect(ctx.res, '/settings?notice=' + encodeURIComponent(ctx.lang === 'en' ? 'Saved.' : 'تم الحفظ.'), {
       'Set-Cookie': [`mb_lang=${lang}; Path=/; Max-Age=31536000; SameSite=Lax`, `mb_theme=${theme}; Path=/; Max-Age=31536000; SameSite=Lax`],
     });
+  }
+  if (b.action === 'recovery') {
+    const code = A.issueRecoveryCode(ctx.user.id);
+    A.audit(ctx.user, 'user.recovery.regenerate', ctx.user.email);
+    return H.redirect(ctx.res, '/recovery-code?regen=1', { 'Set-Cookie': A.recoveryCookie(code) });
   }
   if (b.action === 'password') {
     const row = db.prepare('SELECT password_hash FROM users WHERE id = ?').get(ctx.user.id);

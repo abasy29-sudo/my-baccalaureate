@@ -226,6 +226,14 @@ function seed() {
   });
 }
 
+/* Column migrations for databases that were created before a feature existed. */
+function ensureColumn(table, column, type) {
+  const has = db.prepare(`PRAGMA table_info(${table})`).all().some((c) => c.name === column);
+  if (!has) db.exec(`ALTER TABLE ${table} ADD COLUMN ${column} ${type}`);
+}
+ensureColumn('users', 'recovery_hash', 'TEXT');
+ensureColumn('users', 'recovery_at', 'TEXT');
+
 seed();
 
 module.exports = { db, now, getSetting, setSetting };

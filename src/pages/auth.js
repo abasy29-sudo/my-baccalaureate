@@ -1,6 +1,6 @@
 'use strict';
 const { config } = require('../config');
-const { esc, L, icon, layout } = require('../views');
+const { esc, L, icon, layout, pageHead } = require('../views');
 
 function authShell(ctx, inner, opts = {}) {
   const { lang, settings } = ctx;
@@ -47,6 +47,7 @@ function loginPage(ctx, { error, next, notice } = {}) {
       <button class="btn btn--primary btn--block" type="submit">${L(lang, 'تسجيل الدخول', 'Sign in')}</button>
     </form>
     <p class="auth__switch">${L(lang, 'معندكش حساب؟', "Don't have an account?")} <a href="/register">${L(lang, 'اعمل حساب جديد', 'Create one')}</a></p>
+    <p class="auth__switch"><a href="/recovery">${L(lang, 'الدخول بكود الاستعادة', 'Sign in with a recovery code')}</a></p>
     ${!config.googleEnabled ? `<p class="hint">${L(lang, 'الدخول بجوجل هيظهر هنا أول ما تضيف GOOGLE_CLIENT_ID و GOOGLE_CLIENT_SECRET في ملف الإعدادات.', 'Google sign-in appears here once GOOGLE_CLIENT_ID and GOOGLE_CLIENT_SECRET are set in the server settings.')}</p>` : ''}
   `;
   return layout(ctx, { bare: true, body: authShell(ctx, body, { title: L(lang, 'تسجيل الدخول', 'Sign in'), subtitle: L(lang, 'أهلاً بيك تاني، كمّل من حيث وقفت.', 'Welcome back. Pick up where you left off.') }) });
@@ -79,6 +80,44 @@ function registerPage(ctx, { error, notice } = {}) {
   return layout(ctx, { bare: true, body: authShell(ctx, body, { title: L(lang, 'حساب جديد', 'Create account'), subtitle: L(lang, 'حساب واحد لكل الطلاب، وبياناتك خاصة بيك لوحدك.', 'One account per student. Your data stays yours.') }) });
 }
 
+function recoveryLoginPage(ctx, { error } = {}) {
+  const { lang } = ctx;
+  const body = `
+    ${error ? `<div class="alert alert--error">${esc(error)}</div>` : ''}
+    <p class="auth__sub">${L(lang, 'اكتب كود الاستعادة اللي ظهر لك وقت التسجيل. مش محتاج بريد ولا كلمة مرور ولا جوجل.', 'Type the recovery code you were given when you signed up. No email, no password, no Google needed.')}</p>
+    <form method="post" action="/recovery" class="form">
+      <label class="field"><span>${L(lang, 'كود الاستعادة', 'Recovery code')}</span>
+        <input class="input input--code" type="text" name="code" required autocomplete="off" spellcheck="false" dir="ltr" placeholder="XXXX-XXXX-XXXX"></label>
+      <button class="btn btn--primary btn--block" type="submit">${L(lang, 'دخول', 'Sign in')}</button>
+    </form>
+    <p class="auth__switch"><a href="/login">${L(lang, 'رجوع لتسجيل الدخول بالبريد', 'Back to email sign-in')}</a></p>
+  `;
+  return layout(ctx, { bare: true, body: authShell(ctx, body, { title: L(lang, 'الدخول بكود الاستعادة', 'Sign in with a recovery code'), subtitle: L(lang, 'الكود بيدخّلك حسابك من أي جهاز.', 'The code gets you into your account from any device.') }) });
+}
+
+function recoveryCodePage(ctx, { code, regenerated } = {}) {
+  const { lang } = ctx;
+  const has = Boolean(code);
+  const body = `
+  ${pageHead(ctx,
+    regenerated ? L(lang, 'كود الاستعادة الجديد', 'Your new recovery code') : L(lang, 'كود الاستعادة بتاعك', 'Your recovery code'),
+    L(lang, 'الكود ده بيتعرض مرة واحدة بس. بعد كده مش هيتعرض تاني.', 'This is shown once only. It will not be shown again.'))}
+  <section class="card code-card">
+    ${has ? `
+      <p class="code-card__label">${L(lang, 'الكود بتاعك', 'Your code')}</p>
+      <p class="code-card__code" dir="ltr">${esc(code)}</p>
+      <p class="code-card__save">${L(lang, 'احفظ الكود ده كويس', 'Keep this code somewhere safe')}</p>
+      <p class="hint">${L(lang, 'لو نسيت كلمة المرور أو مش معاك جوجل، افتح صفحة «الدخول بكود الاستعادة» من أي جهاز واكتبه. الكود محفوظ عندنا مشفّر — إحنا نفسنا مش بنقدر نشوفه، فلو ضاع اعمل واحد جديد من الإعدادات.', 'If you forget your password or cannot use Google, open “Sign in with a recovery code” on any device and type it. It is stored hashed here — not even we can read it, so if it is lost, make a new one in settings.')}</p>
+      <div class="page-actions">
+        <a class="btn btn--primary" href="/">${L(lang, 'تمام، كمّل', 'Done, continue')}</a>
+        <a class="btn btn--ghost" href="/settings">${L(lang, 'الإعدادات', 'Settings')}</a>
+      </div>`
+    : `<div class="empty">${icon('shield')}<p>${L(lang, 'الكود مش معروض هنا لأنه بيتعرض مرة واحدة بس. لو مش شايفه، اعمل كود جديد من الإعدادات.', 'The code is not shown here because it is only shown once. If you did not save it, make a new one in settings.')}</p></div>
+      <div class="page-actions"><a class="btn btn--primary" href="/settings">${L(lang, 'الإعدادات', 'Settings')}</a></div>`}
+  </section>`;
+  return layout(ctx, { title: L(lang, 'كود الاستعادة', 'Recovery code'), active: 'settings', body });
+}
+
 function errorPage(ctx, code, message) {
   const { lang } = ctx;
   return layout(ctx, {
@@ -87,4 +126,4 @@ function errorPage(ctx, code, message) {
   });
 }
 
-module.exports = { loginPage, registerPage, errorPage, authShell };
+module.exports = { loginPage, registerPage, recoveryLoginPage, recoveryCodePage, errorPage, authShell };
