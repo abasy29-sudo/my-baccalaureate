@@ -79,21 +79,29 @@ function audioPage(ctx, opts) {
           <strong id="anthemTitle"></strong>
           <button class="iconbtn" type="button" id="anthemClose" aria-label="${L(lang, 'إغلاق', 'Close')}">${icon('close')}</button>
         </div>
-        <div class="anthem-player__slot" id="anthemSlot"></div>
+        <div class="anthem-controls">
+          <button class="iconbtn anthem-btn" type="button" id="anthemPrev" aria-label="${L(lang, 'اللي قبله', 'Previous')}">${icon('back')}</button>
+          <button class="iconbtn anthem-btn anthem-btn--main" type="button" id="anthemToggle" aria-label="${L(lang, 'تشغيل', 'Play')}">${icon('play')}</button>
+          <button class="iconbtn anthem-btn" type="button" id="anthemNext" aria-label="${L(lang, 'اللي بعده', 'Next')}">${icon('next')}</button>
+          <span class="anthem-time" id="anthemTime">0:00</span>
+          <input class="anthem-seek" id="anthemSeek" type="range" min="0" max="1000" step="1" value="0" aria-label="${L(lang, 'موضع التشغيل', 'Seek')}">
+          <span class="anthem-time" id="anthemDur">0:00</span>
+          <span class="anthem-vol-icon" aria-hidden="true">${icon('audio')}</span>
+          <input class="anthem-vol" id="anthemVol" type="range" min="0" max="100" step="1" value="100" aria-label="${L(lang, 'الصوت', 'Volume')}">
+        </div>
+        <div class="anthem-host" id="anthemHost" aria-hidden="true"></div>
       </div>
-      <p class="page-sub">${L(lang, 'كل الأناشيد هنا صوت بس: بتتذاع جوه الصفحة من مشغّل Apple Music أو Spotify الرسمي بتاع صاحب الشغل. مفيش فيديو، مفيش أي ملف محفوظ عندنا، والحقوق لأصحابها.', 'Every nasheed here is audio only: it plays inside this page in the artist official Apple Music or Spotify player. No video, no file stored on this site, and the rights stay with the artists.')}</p>
-      <p class="hint">${L(lang, 'المشغّل بيشغّل المقطع كامل لو انت داخل بحسابك في الخدمة، وغير كده بيشغّل جزء تجريبي — دي قاعدة عندهم مش عندنا.', 'The player plays the whole track if you are signed in to that service, otherwise a preview — that rule is theirs, not ours.')}</p>
+      <p class="page-sub">${L(lang, 'الأناشيد دي بتتذاع كاملة من قنوات أصحابها الرسمية على يوتيوب، جوه الصفحة من غير ما تظهر صورة ولا تفتح تاب جديد. مفيش أي ملف محفوظ عندنا، والحقوق لأصحابها.', 'These play in full from the artists official YouTube uploads, inside this page with no picture and no new tab. Nothing is stored on this site and the rights stay with the artists.')}</p>
+      <p class="hint">${L(lang, 'لو الإعلان اللي بيجي قبل الأنشودة ضايقك، اضغط تشغيل تاني بعد شوية — مشغل يوتيوب هو اللي بيحطّه مش احنا.', 'If an ad plays before a track, press play again in a moment — YouTube puts that there, not us.')}</p>
 
       <div class="nasheed-grid">
-        ${NASHEEDS.map((n) => `
-        <article class="nasheed${n.videoOnly ? ' nasheed--off' : ''}"${n.apple ? ` data-apple-album="${esc(n.apple.album)}" data-apple-track="${esc(n.apple.track)}"` : ''}${n.spotify ? ` data-spotify="${esc(n.spotify)}"` : ''} data-title="${esc(L(lang, n.titleAr, n.titleEn))}">
+        ${NASHEEDS.map((n, i) => `
+        <article class="nasheed" data-yt="${esc(n.yt)}" data-title="${esc(L(lang, n.titleAr, n.titleEn))}">
           <div class="nasheed__body">
             <strong>${esc(L(lang, n.titleAr, n.titleEn))}</strong>
-            <small>${esc(L(lang, n.artistAr, n.artistEn))}${n.apple ? ' · Apple Music' : n.spotify ? ' · Spotify' : ''}</small>
+            <small>${esc(L(lang, n.artistAr, n.artistEn))}</small>
           </div>
-          ${n.videoOnly
-            ? `<small class="nasheed__off">${L(lang, 'موجودة على يوتيوب كفيديو بس — مفيش نسخة صوت مرخّصة تتشغّل جوه الصفحة، فمش هنحطّها هنا.', 'Exists on YouTube as video only — no licensed audio version to play inside this page, so it is not in the player.')}</small>`
-            : `<button class="btn btn--ghost btn--sm nasheed__play" type="button">${icon('play')} ${L(lang, 'تشغيل', 'Play')}</button>`}
+          <button class="btn btn--ghost btn--sm nasheed__play" type="button" data-index="${i}">${icon('play')} ${L(lang, 'تشغيل', 'Play')}</button>
         </article>`).join('')}
       </div>
     </div>

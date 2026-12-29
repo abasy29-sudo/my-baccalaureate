@@ -131,21 +131,20 @@ const SURAHS = [
 /* Nasheeds: no licensed audio stream exists for these, so they play in YouTube's
    own official player from the artist's channel. Nothing is downloaded or re-hosted. */
 const NASHEEDS = [
-  /* Audio-only, in-page. Apple Music and Spotify official embeds: no video, no download,
-     nothing re-hosted. A track with neither is listed but not playable here. */
-  { id: '3afer', titleAr: 'عافر', titleEn: '3afer', artistAr: 'أنس البرقي (كلمات: جمعة السيد)', artistEn: 'Anas Elbarky (lyrics: Gom3a El-Sayed)', apple: { album: '1878340141', track: '1878340142' } },
-  { id: 'mothaber', titleAr: 'أنت المثابر', titleEn: 'Anta al-Muthaber', artistAr: 'فارس حميدة', artistEn: 'Fares Hemeada', apple: { album: '1820143731', track: '1820143732' } },
-  { id: 'ya-abn-adam', titleAr: 'عد يا ابن آدم لا تسر', titleEn: 'Od Ya Abn Adam', artistAr: 'فارس حميدة', artistEn: 'Fares Hemeada', apple: { album: '1765827055', track: '1765827059' } },
-  { id: 'al-alil', titleAr: 'العليل', titleEn: 'Al-Alil', artistAr: 'فارس حميدة', artistEn: 'Fares Hemeada', apple: { album: '1713800532', track: '1713800535' } },
-  { id: 'sobhi-tamassak', titleAr: 'تمسك بحلمك', titleEn: 'Tamassak be Helmak', artistAr: 'إسلام صبحي', artistEn: 'Islam Sobhi', apple: { album: '1895138429', track: '6763050068' } },
-  { id: 'sobhi-hilal', titleAr: 'يا هلال', titleEn: 'Ya Hilal', artistAr: 'إسلام صبحي', artistEn: 'Islam Sobhi', apple: { album: '1895138429', track: '6763051066' } },
-  { id: 'sobhi-nabqa', titleAr: 'سوف نبقى هنا', titleEn: 'Sawfa Nabqa Huna', artistAr: 'إسلام صبحي', artistEn: 'Islam Sobhi', spotify: '4TPA8yI52LYmFtP0Hra4lb' },
-  { id: 'sobhi-aqbal', titleAr: 'سأقبل يا خالقي من جديد', titleEn: 'Sa-aqbal Ya Khaliqi', artistAr: 'إسلام صبحي', artistEn: 'Islam Sobhi', spotify: '17angtONY1SkRirnVg5HLl' },
-  /* These exist only as YouTube videos (the بسطتهالك channel). No licensed audio-only
-     stream, so they are listed with that fact and have no player button. */
-  { id: 'mothaber-bassthalk', titleAr: 'أنت المثابر (إهداء الثانوية)', titleEn: 'Anta al-Muthaber (Thanaweya dedication)', artistAr: 'محمد صلاح — بسطتهالك', artistEn: 'Mohamed Salah — Bassthalk', videoOnly: true },
-  { id: 'khatamna', titleAr: 'ختمنا الطريق', titleEn: 'Khatamna al-Tareeq', artistAr: 'محمد صلاح — بسطتهالك', artistEn: 'Mohamed Salah — Bassthalk', videoOnly: true },
-  { id: 'kon-fareed', titleAr: 'كن فريدًا', titleEn: 'Kon Fareedan', artistAr: 'محمد صلاح — بسطتهالك', artistEn: 'Mohamed Salah — Bassthalk', videoOnly: true },
+  /* Full tracks from the artists' own YouTube uploads. They play through YouTube's official
+     player, which stays hidden inside the page, so the page only shows our own audio controls.
+     Nothing is downloaded or re-hosted. */
+  { id: '3afer', titleAr: 'عافر', titleEn: '3afer', artistAr: 'أنس البرقي (كلمات: جمعة السيد)', artistEn: 'Anas Elbarky (lyrics: Gom3a El-Sayed)', yt: 'CL_jga9rg-w' },
+  { id: 'mothaber', titleAr: 'أنت المثابر', titleEn: 'Anta al-Muthaber', artistAr: 'فارس حميدة', artistEn: 'Fares Hemeada', yt: 'Urt74p9rIl8' },
+  { id: 'ya-abn-adam', titleAr: 'عد يا ابن آدم لا تسر', titleEn: 'Od Ya Abn Adam', artistAr: 'فارس حميدة', artistEn: 'Fares Hemeada', yt: 'WCJymM1OO74' },
+  { id: 'al-alil', titleAr: 'العليل', titleEn: 'Al-Alil', artistAr: 'فارس حميدة', artistEn: 'Fares Hemeada', yt: 'up9shHCur44' },
+  { id: 'sobhi-tamassak', titleAr: 'تمسك بحلمك', titleEn: 'Tamassak be Helmak', artistAr: 'إسلام صبحي', artistEn: 'Islam Sobhi', yt: 'PhkjFJpuTaA' },
+  { id: 'sobhi-hilal', titleAr: 'يا هلال', titleEn: 'Ya Hilal', artistAr: 'إسلام صبحي', artistEn: 'Islam Sobhi', yt: '0gTRQhrsDhk' },
+  { id: 'sobhi-nabqa', titleAr: 'سوف نبقى هنا', titleEn: 'Sawfa Nabqa Huna', artistAr: 'إسلام صبحي', artistEn: 'Islam Sobhi', yt: 'GrvXQYv2qz0' },
+  { id: 'sobhi-aqbal', titleAr: 'سأقبل يا خالقي من جديد', titleEn: 'Sa-aqbal Ya Khaliqi', artistAr: 'إسلام صبحي', artistEn: 'Islam Sobhi', yt: '53DYffbwRHs' },
+  { id: 'bassthalk-mothaber', titleAr: 'أنت المثابر (إهداء الثانوية ٢٠٢٥)', titleEn: 'Anta al-Muthaber (Thanaweya dedication 2025)', artistAr: 'محمد صلاح — بسطتهالك', artistEn: 'Mohamed Salah — Bassthalk', yt: 'EkTT4lcFspg' },
+  { id: 'khatamna', titleAr: 'ختمنا الطريق', titleEn: 'Khatamna al-Tareeq', artistAr: 'محمد صلاح — بسطتهالك', artistEn: 'Mohamed Salah — Bassthalk', yt: 'hHPCis9GV0o' },
+  { id: 'kon-fareed', titleAr: 'كن فريدًا', titleEn: 'Kon Fareedan', artistAr: 'محمد صلاح — بسطتهالك', artistEn: 'Mohamed Salah — Bassthalk', yt: 'RmGMvAHNQVI' },
 ];
 
 

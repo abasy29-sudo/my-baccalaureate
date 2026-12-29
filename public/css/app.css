@@ -921,8 +921,19 @@ body.has-player { padding-bottom: 84px; }
 .teacher__meta small { color: var(--muted); font-size: 12px; }
 .teacher__foot { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
 .nasheed__frame--audio { aspect-ratio: auto; height: 175px; border-radius: 12px; background: #111; }
-.nasheed--off { opacity: .92; }
-.nasheed__off { color: var(--muted, #8a8a8a); font-size: 12px; line-height: 1.6; display: block; padding: 2px 0 4px; }
+.anthem-controls { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; padding: 4px 2px 10px; }
+.anthem-btn { flex: 0 0 auto; }
+.anthem-btn--main { background: var(--accent, #2f6fed); color: #fff; border-radius: 999px; }
+.anthem-btn--main svg { stroke: #fff; }
+.anthem-time { font-variant-numeric: tabular-nums; font-size: 12px; color: var(--muted, #8a8a8a); min-width: 34px; text-align: center; }
+.anthem-seek { flex: 1 1 180px; min-width: 120px; accent-color: var(--accent, #2f6fed); }
+.anthem-vol { flex: 0 1 90px; min-width: 60px; accent-color: var(--accent, #2f6fed); }
+.anthem-vol-icon { display: inline-flex; color: var(--muted, #8a8a8a); }
+.anthem-vol-icon svg { width: 16px; height: 16px; }
+/* The YouTube player stays here, clipped away: sound only, no picture on the page. */
+.anthem-host { position: absolute; width: 1px; height: 1px; overflow: hidden; opacity: 0.01; pointer-events: none; left: -9999px; top: auto; }
+.anthem-host iframe { border: 0; }
+.nasheed.is-playing { border-color: var(--accent, #2f6fed); }
 .surah.is-off { opacity: .38; cursor: not-allowed; }
 
 /* ── in-page anthem player ───────────────────────────────────────── */

@@ -460,55 +460,141 @@
   }
 })();
 
-/* Nasheeds play in Apple Music's or Spotify's own audio player, inside this page,
-   loaded only when someone taps play. No video, nothing re-hosted. */
+/* Anthems: full tracks from the artists' own YouTube uploads. YouTube's official player does
+   the streaming, but it sits hidden behind our own controls (play/pause, seek, volume, next),
+   so the page never shows a video and never sends him to another app or tab. */
 (function () {
   'use strict';
-  var cards = document.querySelectorAll('.nasheed');
+  var cards = Array.prototype.slice.call(document.querySelectorAll('.nasheed[data-yt]'));
+  var panel = document.getElementById('anthemPlayer');
+  if (!cards.length || !panel) return;
+  var host = document.getElementById('anthemHost');
+  var titleEl = document.getElementById('anthemTitle');
+  var toggleBtn = document.getElementById('anthemToggle');
+  var prevBtn = document.getElementById('anthemPrev');
+  var nextBtn = document.getElementById('anthemNext');
+  var seekEl = document.getElementById('anthemSeek');
+  var volEl = document.getElementById('anthemVol');
+  var curEl = document.getElementById('anthemTime');
+  var durEl = document.getElementById('anthemDur');
   var closeBtn = document.getElementById('anthemClose');
-  if (closeBtn) {
-    closeBtn.addEventListener('click', function () {
-      var panel = document.getElementById('anthemPlayer');
-      var slot = document.getElementById('anthemSlot');
-      if (slot) slot.innerHTML = '';
-      if (panel) panel.hidden = true;
-      Array.prototype.forEach.call(document.querySelectorAll('.nasheed'), function (c) { c.classList.remove('is-playing'); });
+  var ICON_PLAY = toggleBtn ? toggleBtn.innerHTML : '';
+  var player = null, ready = false, index = -1, ticker = null, scrubbing = false;
+
+  function fmt(sec) {
+    sec = Math.max(0, Math.floor(sec || 0));
+    var m = Math.floor(sec / 60), r = sec % 60;
+    return m + ':' + (r < 10 ? '0' : '') + r;
+  }
+  function setIcon(playing) {
+    if (!toggleBtn) return;
+    var svg = toggleBtn.querySelector('svg');
+    var path = playing
+      ? '<path d="M9 5v14"/><path d="M15 5v14"/>'
+      : '<circle cx="12" cy="12" r="9"/><path d="M10 8.5 16 12l-6 3.5z"/>';
+    if (svg) svg.innerHTML = path;
+    toggleBtn.setAttribute('aria-label', playing ? 'إيقاف مؤقت' : 'تشغيل');
+  }
+  function markCard(i) {
+    cards.forEach(function (c, k) { c.classList.toggle('is-playing', k === i); });
+  }
+  function tick() {
+    if (!player || !ready || typeof player.getCurrentTime !== 'function') return;
+    var d = player.getDuration() || 0;
+    if (!scrubbing && d) {
+      seekEl.value = String(Math.round((player.getCurrentTime() / d) * 1000));
+      curEl.textContent = fmt(player.getCurrentTime());
+    }
+    durEl.textContent = fmt(d);
+  }
+  function startTick() {
+    if (ticker) return;
+    ticker = setInterval(tick, 500);
+  }
+  function loadApi(cb) {
+    if (window.YT && window.YT.Player) return cb();
+    if (!window.__anthemQueue) {
+      window.__anthemQueue = [];
+      var s = document.createElement('script');
+      s.src = 'https://www.youtube.com/iframe_api';
+      document.head.appendChild(s);
+      window.onYouTubeIframeAPIReady = function () {
+        var q = window.__anthemQueue || [];
+        window.__anthemQueue = [];
+        q.forEach(function (f) { try { f(); } catch (e) {} });
+      };
+    }
+    window.__anthemQueue.push(cb);
+  }
+  function play(i) {
+    if (i < 0 || i >= cards.length) return;
+    index = i;
+    var id = cards[i].getAttribute('data-yt');
+    var title = cards[i].getAttribute('data-title') || '';
+    titleEl.textContent = title;
+    panel.hidden = false;
+    markCard(i);
+    setIcon(true);
+    loadApi(function () {
+      if (!player) {
+        player = new window.YT.Player(host, {
+          width: 320,
+          height: 180,
+          videoId: id,
+          playerVars: { autoplay: 1, controls: 0, disablekb: 1, modestbranding: 1, rel: 0, playsinline: 1, iv_load_policy: 3, fs: 0 },
+          events: {
+            onReady: function (e) {
+              ready = true;
+              e.target.setVolume(Number(volEl.value));
+              e.target.playVideo();
+              startTick();
+              tick();
+            },
+            onStateChange: function (e) {
+              setIcon(e.data === 1);
+              if (e.data === 0) play((index + 1) % cards.length);
+            }
+          }
+        });
+      } else if (ready) {
+        player.loadVideoById(id);
+        player.playVideo();
+        startTick();
+      }
+    });
+    panel.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+  }
+
+  cards.forEach(function (card, i) {
+    var btn = card.querySelector('.nasheed__play');
+    if (btn) btn.addEventListener('click', function () { play(i); });
+  });
+  if (toggleBtn) toggleBtn.addEventListener('click', function () {
+    if (!player || !ready) { if (index >= 0) play(index); return; }
+    var st = player.getPlayerState();
+    if (st === 1) { player.pauseVideo(); setIcon(false); } else { player.playVideo(); setIcon(true); }
+  });
+  if (nextBtn) nextBtn.addEventListener('click', function () { play((index + 1) % cards.length); });
+  if (prevBtn) prevBtn.addEventListener('click', function () { play((index - 1 + cards.length) % cards.length); });
+  if (seekEl) {
+    seekEl.addEventListener('input', function () {
+      scrubbing = true;
+      var d = (player && ready && player.getDuration()) || 0;
+      curEl.textContent = fmt((Number(seekEl.value) / 1000) * d);
+    });
+    seekEl.addEventListener('change', function () {
+      var d = (player && ready && player.getDuration()) || 0;
+      if (player && ready && d) player.seekTo((Number(seekEl.value) / 1000) * d, true);
+      scrubbing = false;
     });
   }
-  Array.prototype.forEach.call(cards, function (card) {
-    var btn = card.querySelector('.nasheed__play');
-    if (!btn) return;
-    btn.addEventListener('click', function () {
-      var panel = document.getElementById('anthemPlayer');
-      var slot = document.getElementById('anthemSlot');
-      var title = document.getElementById('anthemTitle');
-      if (!panel || !slot) return;
-      var sp = card.getAttribute('data-spotify');
-      var apAlbum = card.getAttribute('data-apple-album');
-      var apTrack = card.getAttribute('data-apple-track');
-      var frame = document.createElement('iframe');
-      frame.title = card.getAttribute('data-title') || 'nasheed';
-      if (apAlbum && apTrack) {
-        frame.className = 'nasheed__frame nasheed__frame--audio';
-        frame.src = 'https://embed.music.apple.com/eg/album/' + encodeURIComponent(apAlbum) +
-          '?i=' + encodeURIComponent(apTrack) + '&theme=dark';
-        frame.allow = 'autoplay; encrypted-media';
-      } else if (sp) {
-        frame.className = 'nasheed__frame nasheed__frame--audio';
-        frame.src = 'https://open.spotify.com/embed/track/' + encodeURIComponent(sp) + '?theme=0';
-        frame.allow = 'autoplay; clipboard-write; encrypted-media; fullscreen; picture-in-picture';
-      } else {
-        return;
-      }
-      frame.setAttribute('loading', 'lazy');
-      slot.innerHTML = '';
-      slot.appendChild(frame);
-      if (title) title.textContent = card.getAttribute('data-title') || '';
-      panel.hidden = false;
-      panel.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
-      Array.prototype.forEach.call(document.querySelectorAll('.nasheed'), function (c) {
-        c.classList.toggle('is-playing', c === card);
-      });
-    });
+  if (volEl) volEl.addEventListener('input', function () {
+    if (player && ready) player.setVolume(Number(volEl.value));
+  });
+  if (closeBtn) closeBtn.addEventListener('click', function () {
+    if (player && ready) player.pauseVideo();
+    panel.hidden = true;
+    setIcon(false);
+    markCard(-1);
   });
 })();
