@@ -282,7 +282,7 @@ function lecturePage(ctx, data) {
            data-fav="${state && state.favorite ? 1 : 0}"
            data-completed="${state && state.completed ? 1 : 0}">
         <div class="player__stage" id="stage">
-          ${isYouTube ? `<div class="player__embed" id="ytHost"><div class="yt-skel" id="ytSkel"></div></div>` : `<video id="video" class="player__video" playsinline preload="metadata"></video>`}
+          ${isYouTube ? `<div class="player__embed" id="ytHost"><img class="yt-poster" alt="" loading="lazy" src="https://i.ytimg.com/vi/${esc(lecture.youtube_id)}/maxresdefault.jpg" onerror="this.onerror=null;this.src='https://i.ytimg.com/vi/${esc(lecture.youtube_id)}/hqdefault.jpg'"><div class="yt-skel" id="ytSkel"></div></div>` : `<video id="video" class="player__video" playsinline preload="metadata"></video>`}
           <div class="player__overlay" id="overlay"><button class="player__bigplay" id="bigPlay" aria-label="${L(lang, 'تشغيل', 'Play')}">${icon('play')}</button></div>
           <div class="player__spinner" id="spinner" hidden></div>
           <div class="player__flash" id="flash" aria-live="polite"></div>
