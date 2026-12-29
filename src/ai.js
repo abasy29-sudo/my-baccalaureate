@@ -197,8 +197,9 @@ async function checkAnswer(userId, { question, answer, correct }) {
 const LIVE_MODEL = process.env.LIVE_MODEL || 'gemini-live-1';
 
 function liveBase() {
+  const v = String(process.env.LIVE_API_VERSION || 'v1beta').trim();
   const b = baseUrl();
-  return /\/v1(beta|alpha)$/.test(b) ? b.replace(/\/v1(beta|alpha)$/, '/v1alpha') : b;
+  return /\/v1(beta|alpha)$/.test(b) ? b.replace(/\/v1(beta|alpha)$/, '/' + v) : b;
 }
 
 async function liveSession() {
