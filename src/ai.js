@@ -112,6 +112,41 @@ async function callGroqOnce({ key, system, messages, maxTokens = 900, jsonMode =
   return { text, model: GROQ_MODEL, provider: 'groq' };
 }
 
+
+/* ── GitHub Models: the third provider, OpenAI-compatible, key stays on the server ── */
+const GH_BASE = (process.env.GITHUB_MODELS_BASE || 'https://models.github.ai/inference').replace(/\/+$/, '');
+const GH_MODEL = (process.env.GITHUB_MODELS_MODEL || 'openai/gpt-4.1-mini').trim();
+function githubKey() { return String(process.env.GITHUB_TOKEN || '').trim(); }
+
+async function callGithub({ system, messages, maxTokens = 900, jsonMode = false, temperature = 0.6 }) {
+  const key = githubKey();
+  if (!key) throw Object.assign(new Error('no github token'), { status: 501, provider: 'github' });
+  const body = {
+    model: GH_MODEL,
+    messages: [
+      ...(system ? [{ role: 'system', content: system }] : []),
+      ...messages.map((m) => ({ role: m.role === 'assistant' || m.role === 'model' ? 'assistant' : 'user', content: String(m.content || '') })),
+    ],
+    temperature,
+    max_tokens: maxTokens,
+    ...(jsonMode ? { response_format: { type: 'json_object' } } : {}),
+  };
+  const res = await fetch(`${GH_BASE}/chat/completions`, {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json', Authorization: `Bearer ${key}` },
+    body: JSON.stringify(body),
+    signal: AbortSignal.timeout(45000),
+  });
+  const data = await res.json().catch(() => null);
+  if (!res.ok) {
+    const msg = (data && data.error && data.error.message) || `HTTP ${res.status}`;
+    throw Object.assign(new Error(msg), { status: res.status, provider: 'github' });
+  }
+  const text = String((data && data.choices && data.choices[0] && data.choices[0].message && data.choices[0].message.content) || '').trim();
+  if (!text) throw Object.assign(new Error('empty reply'), { status: 502, provider: 'github' });
+  return { text, model: GH_MODEL, provider: 'github' };
+}
+
 /* ── the model call ───────────────────────────────────────────────── */
 const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
 
@@ -194,6 +229,14 @@ async function callGemini({ system, messages, maxTokens = 900, jsonMode = false,
     } catch (groqErr) {
       console.error('groq fallback failed', groqErr && groqErr.status, groqErr && groqErr.message);
       if (groqErr && groqErr.status === 429) quotaErr = groqErr;
+    }
+  }
+  if (githubKey()) {
+    try {
+      return await callGithub({ system, messages, maxTokens, jsonMode, temperature });
+    } catch (ghErr) {
+      console.error('github models fallback failed', ghErr && ghErr.status, ghErr && ghErr.message);
+      if (ghErr && ghErr.status === 429) quotaErr = ghErr;
     }
   }
   if (quotaErr) throw quotaErr;
@@ -367,4 +410,4 @@ async function imagePrompt(arabicText) {
   }
 }
 
-module.exports = { callGemini, callGroq, GROQ_MODEL, systemPrompt, curriculumContext, history, remember, clearHistory, ask, checkAnswer, models, baseUrl, liveSession, LIVE_MODEL, imagePrompt, isConfigured: () => Boolean(geminiKeys().length || groqKey()), geminiKeys, groqKeys, hasGroq: () => Boolean(groqKey()) };
+module.exports = { callGemini, callGroq, GROQ_MODEL, systemPrompt, curriculumContext, history, remember, clearHistory, ask, checkAnswer, models, baseUrl, liveSession, LIVE_MODEL, imagePrompt, isConfigured: () => Boolean(geminiKeys().length || groqKey() || githubKey()), geminiKeys, groqKeys, githubKey, callGithub, GH_MODEL, hasGroq: () => Boolean(groqKey()) };
