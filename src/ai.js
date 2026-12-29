@@ -247,17 +247,25 @@ async function imagePrompt(arabicText) {
   if (!/[\u0600-\u06FF]/.test(text)) return text;
   try {
     const { text: out } = await callGemini({
-      system: 'You turn a request into ONE short English image prompt for an educational illustration. '
-        + 'No people unless the request asks for a person, no text in the image, clean, school-appropriate, safe for work. '
-        + 'Answer with the English prompt only, at most 40 words, no quotes, no explanation.',
+      system: [
+        'You turn an Arabic request into ONE precise English image prompt for a school illustration.',
+        'Rules:',
+        '- English only, one line, at most 45 words, no quotes, no explanation.',
+        '- Start with the kind of image: "textbook diagram", "flat vector illustration", "labelled sketch".',
+        '- Name the concrete objects and how they are arranged.',
+        '- Always end with: clean white background, educational style, no people, no text, no letters.',
+        '- Never put a person, a face or a portrait in the image unless the request explicitly asks for a person.',
+        '- If the request is not something that can be drawn (a question, a greeting, something too vague), answer with exactly: UNCLEAR',
+      ].join('\n'),
       messages: [{ role: 'user', content: text }],
-      maxTokens: 120,
-      temperature: 0.3,
+      maxTokens: 140,
+      temperature: 0.2,
     });
-    const clean = out.replace(/^["'\s]+|["'\s]+$/g, '').split('\n')[0].slice(0, 300);
-    return clean || text;
+    const clean = out.replace(/^["'\s]+|["'\s]+$/g, '').split('\n')[0].trim().slice(0, 320);
+    if (/^UNCLEAR\b/i.test(clean) || !clean) return '';
+    return clean;
   } catch (e) {
-    return text;
+    return '';
   }
 }
 
