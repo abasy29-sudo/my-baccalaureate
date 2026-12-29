@@ -7,6 +7,7 @@ const RECITERS = [
   { id: 'maqly', nameAr: 'ماهر المعيقلي', nameEn: 'Maher al-Muaiqly', server: 'https://cdn.mp3quran.net/audio/maher-muaiqly/r1/', styleAr: 'مرتل', styleEn: 'Murattal' },
   { id: 'afasy', nameAr: 'مشاري العفاسي', nameEn: 'Mishary al-Afasy', server: 'https://cdn.mp3quran.net/audio/mishary-alafasy/r1/', styleAr: 'مرتل', styleEn: 'Murattal' },
   { id: 'yasser', nameAr: 'ياسر الدوسري', nameEn: 'Yasser al-Dosari', server: 'https://cdn.mp3quran.net/audio/yasser-dosari/r1/', styleAr: 'مرتل', styleEn: 'Murattal' },
+  { id: 'sobhi', nameAr: 'إسلام صبحي', nameEn: 'Islam Sobhi', server: 'https://cdn.mp3quran.net/audio/islam-sobhi/r1/', styleAr: 'مرتل · ١٠٩ سورة', styleEn: 'Murattal · 109 surahs', missing: [37, 39, 40, 45, 65] },
 ];
 
 const SURAHS = [
@@ -139,6 +140,17 @@ const NASHEEDS = [
   { id: 'kon-fareed', titleAr: 'كن فريدًا', titleEn: 'Kon Fareedan', artistAr: 'محمد صلاح — بسطتهالك', artistEn: 'Mohamed Salah — Bassthalk', yt: 'RmGMvAHNQVI' },
 ];
 
+
+/* Islam Sobhi's anthems: no licensed audio file stream we can host or link,
+   so they play in Spotify's own official player (audio only, no video). */
+const SOBHI_ANTHEMS = [
+  { id: 'sobhi-tamassak', titleAr: 'تمسك بحلمك', titleEn: 'Tamassak be Helmak', spotify: '3BcNAzdhwLpAsvsRwAhp3Q' },
+  { id: 'sobhi-hilal', titleAr: 'يا هلال', titleEn: 'Ya Hilal', spotify: '0QIzZnD3c08o9PbRHNT8Sv' },
+  { id: 'sobhi-nabqa', titleAr: 'سوف نبقى هنا', titleEn: 'Sawfa Nabqa Huna', spotify: '4TPA8yI52LYmFtP0Hra4lb' },
+  { id: 'sobhi-aqbal', titleAr: 'سأقبل يا خالقي من جديد', titleEn: 'Sa-aqbal Ya Khaliqi', spotify: '17angtONY1SkRirnVg5HLl' },
+];
+const SOBHI_ARTIST = '0RvVEnuKnzlPBTlzc34ElP';
+
 function reciterById(id) { return RECITERS.find((r) => r.id === id) || RECITERS[0]; }
 function surahName(n) { return SURAHS[n - 1] || String(n); }
 function surahUrl(reciter, surah) {
@@ -146,4 +158,4 @@ function surahUrl(reciter, surah) {
   return reciter.server + String(n).padStart(3, '0') + '.mp3';
 }
 
-module.exports = { RECITERS, SURAHS, NASHEEDS, reciterById, surahName, surahUrl };
+module.exports = { RECITERS, SURAHS, NASHEEDS, SOBHI_ANTHEMS, SOBHI_ARTIST, reciterById, surahName, surahUrl };

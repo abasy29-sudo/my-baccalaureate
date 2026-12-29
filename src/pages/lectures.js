@@ -11,6 +11,30 @@ function lecturesIndex(ctx, data) {
   const body = `
   ${pageHead(ctx, L(lang, 'المحاضرات', 'Lectures'), L(lang, 'محاضرات المدرسين بتفتح جوه الموقع، والموقع بيحفظ لك آخر نقطة وصلت لها.', 'Teacher lectures play inside the site, and it remembers where you stopped.'), ctx.user.role === 'admin' ? `<a class="btn btn--primary" href="/admin/lectures">${icon('plus')}${L(lang, 'إضافة محاضرة', 'Add lecture')}</a>` : '')}
   ${filters}
+  ${data.teachers && data.teachers.length ? `
+  <section class="card">
+    <div class="card__head"><h3>${L(lang, 'المدرسون وقنواتهم', 'Teachers and their channels')}</h3><span class="badge badge--muted">${data.teachers.length}</span></div>
+    <div class="teacher-grid">
+      ${data.teachers.map((t) => {
+        const photo = t.image_path ? String(t.image_path).split('/').pop() : '';
+        const term = t.term === 'term2' ? L(lang, 'الترم الثاني', 'Term 2') : L(lang, 'الترم الأول', 'Term 1');
+        return `<article class="teacher">
+          <div class="teacher__top">
+            ${photo ? `<img class="teacher__photo" src="/uploads/images/${esc(photo)}" alt="${esc(t.name)}" loading="lazy">` : `<span class="avatar" style="--av:${esc(t.subject_color || '#2f6bff')}">${esc(t.name.charAt(0))}</span>`}
+            <div class="teacher__meta">
+              <strong>${esc(t.name)}</strong>
+              <small>${esc(L(lang, t.subject_ar || '—', t.subject_en || t.subject_ar || '—'))} · ${term}</small>
+            </div>
+          </div>
+          <div class="teacher__foot">
+            <span class="tiny">${t.lecture_count} ${L(lang, 'محاضرة', 'lectures')}</span>
+            ${t.channel_url ? `<a class="btn btn--ghost btn--sm" href="${esc(t.channel_url)}" target="_blank" rel="noopener">${L(lang, 'قناته', 'His channel')}</a>` : ''}
+          </div>
+        </article>`;
+      }).join('')}
+    </div>
+    <p class="hint">${L(lang, 'القنوات دي بيضيفها المشرف من لوحة التحكم — مفيش مدرس مضاف من عندنا.', 'The admin adds these channels from the admin panel — no teacher is added on our side.')}</p>
+  </section>` : ''}
   ${data.lectures.length ? `<div class="grid grid--3">${data.lectures.map((l) => lectureCard(ctx, l)).join('')}</div>`
     : `<div class="card"><div class="empty">${icon('video')}<p>${L(lang, 'لسه مفيش محاضرات منشورة هنا.', 'No published lectures here yet.')}</p><small>${ctx.user.role === 'admin' ? L(lang, 'ضيف أول محاضرة من لوحة المشرف.', 'Add the first lecture from the admin panel.') : L(lang, 'المشرف لسه بيضيف المحاضرات.', 'The admin is still adding lectures.')}</small></div></div>`}`;
   return layout(ctx, { title: L(lang, 'المحاضرات', 'Lectures'), active: 'lectures', body });

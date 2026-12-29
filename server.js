@@ -494,7 +494,21 @@ get('/lectures', (ctx) => {
       subject_name: ctx.lang === 'en' ? l.subject_en : l.subject_ar,
       pct: (Number(l.p_duration) || Number(l.duration_sec)) ? Math.min(100, Math.round((Number(l.position_sec) || 0) / (Number(l.p_duration) || Number(l.duration_sec)) * 100)) : 0,
     }));
-  H.html(ctx.res, 200, lec.lecturesIndex(ctx, { subjects, subject, lectures: rows }));
+  const teacherRows = db.prepare(`
+    SELECT t.*, s.name_ar AS subject_ar, s.name_en AS subject_en, s.color AS subject_color,
+           (SELECT COUNT(*) FROM lectures le2 WHERE le2.teacher_id = t.id AND le2.published = 1) AS lecture_count
+    FROM teachers t LEFT JOIN subjects s ON s.id = t.subject_id
+    ${subject ? 'WHERE s.slug = ?' : ''}
+    ORDER BY s.sort, t.name`).all(...(subject ? [subject.slug] : []));
+  H.html(ctx.res, 200, lec.lecturesIndex(ctx, { subjects, subject, lectures: rows, teachers: teacherRows }));
+});
+
+get('/uploads/:kind/:name', (ctx) => {
+  if (!ctx.user) return H.send(ctx.res, 403, 'forbidden');
+  const kind = String(ctx.params.kind || '');
+  const name = path.basename(String(ctx.params.name || ''));
+  if (!['images', 'files', 'videos'].includes(kind)) return H.send(ctx.res, 404, 'not found');
+  return H.serveFile(ctx.req, ctx.res, path.join(config.uploadsDir, kind, name));
 });
 
 get('/lectures/:id', (ctx) => {

@@ -1,6 +1,6 @@
 'use strict';
 const { config } = require('../config');
-const { RECITERS, SURAHS, NASHEEDS, reciterById, surahUrl } = require('../audio');
+const { RECITERS, SURAHS, NASHEEDS, SOBHI_ANTHEMS, reciterById, surahUrl } = require('../audio');
 const { esc, L, icon, layout, pageHead, badge } = require('../views');
 
 const FOCUS = [
@@ -24,8 +24,13 @@ function audioPage(ctx, opts) {
       <small>${esc(L(lang, r.styleAr, r.styleEn))}</small>
     </a>`).join('');
 
+  const missing = reciter.missing || [];
   const surahs = SURAHS.map((name, i) => {
     const n = i + 1;
+    if (missing.indexOf(n) !== -1) {
+      return `<button class="surah is-off" type="button" disabled title="${L(lang, 'مش متاحة عند القارئ ده', 'Not available for this reciter')}">
+      <span class="surah__n">${n}</span><span class="surah__name">${esc(name)}</span></button>`;
+    }
     return `<button class="surah" type="button" data-surah="${n}" data-name="${esc(name)}">
       <span class="surah__n">${n}</span><span class="surah__name">${esc(name)}</span></button>`;
   }).join('');
@@ -69,6 +74,21 @@ function audioPage(ctx, opts) {
     <div class="card">
       <div class="card__head"><h3>${L(lang, 'أناشيد للمذاكرة', 'Nasheeds for studying')}</h3><span class="badge badge--muted">${NASHEEDS.length}</span></div>
       <p class="page-sub">${L(lang, 'مفيش مصدر صوتي مرخّص للتلاوات دي، فبتتذاع من مشغل يوتيوب الرسمي بتاع صاحبها — مفيش أي ملف محفوظ عندنا، والحقوق لأصحابها.', 'There is no licensed audio stream for these, so they play in the artist official YouTube player — nothing is stored on this site and the rights stay with the artists.')}</p>
+
+      <div class="card__head card__head--sub"><h3>${L(lang, 'أناشيد إسلام صبحي — صوت', 'Islam Sobhi anthems — audio')}</h3><span class="badge badge--muted">${SOBHI_ANTHEMS.length}</span></div>
+      <p class="hint">${L(lang, 'أناشيده مش متاحة كملفات صوتية مرخّصة نقدر نبثها، فبتتذاع من مشغل Spotify الرسمي — صوت بس، مفيش فيديو، ومفيش أي ملف عندنا.', 'His anthems are not available as licensed audio files we can stream, so they play in Spotify official player — audio only, no video, nothing stored here.')}</p>
+      <div class="nasheed-grid">
+        ${SOBHI_ANTHEMS.map((n) => `
+        <article class="nasheed" data-spotify="${esc(n.spotify)}" data-title="${esc(L(lang, n.titleAr, n.titleEn))}">
+          <div class="nasheed__body">
+            <strong>${esc(L(lang, n.titleAr, n.titleEn))}</strong>
+            <small>${L(lang, 'إسلام صبحي · Spotify', 'Islam Sobhi · Spotify')}</small>
+          </div>
+          <button class="btn btn--ghost btn--sm nasheed__play" type="button">${icon('play')} ${L(lang, 'تشغيل', 'Play')}</button>
+          <a class="nasheed__link" href="https://open.spotify.com/track/${esc(n.spotify)}" target="_blank" rel="noopener">${L(lang, 'افتحه على Spotify', 'Open on Spotify')}</a>
+        </article>`).join('')}
+      </div>
+
       <div class="nasheed-grid">
         ${NASHEEDS.map((n) => `
         <article class="nasheed" data-yt="${esc(n.yt)}" data-title="${esc(L(lang, n.titleAr, n.titleEn))}">

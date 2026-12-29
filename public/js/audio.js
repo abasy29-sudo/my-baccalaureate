@@ -468,6 +468,18 @@
     var btn = card.querySelector('.nasheed__play');
     if (!btn) return;
     btn.addEventListener('click', function () {
+      var sp = card.getAttribute('data-spotify');
+      if (sp) {
+        var spFrame = document.createElement('iframe');
+        spFrame.className = 'nasheed__frame nasheed__frame--audio';
+        spFrame.src = 'https://open.spotify.com/embed/track/' + encodeURIComponent(sp) + '?theme=0';
+        spFrame.title = card.getAttribute('data-title') || 'anthem';
+        spFrame.allow = 'autoplay; clipboard-write; encrypted-media; fullscreen; picture-in-picture';
+        spFrame.setAttribute('loading', 'lazy');
+        card.innerHTML = '';
+        card.appendChild(spFrame);
+        return;
+      }
       var id = card.getAttribute('data-yt');
       if (!id) return;
       var frame = document.createElement('iframe');
