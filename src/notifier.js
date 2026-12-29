@@ -1,0 +1,151 @@
+'use strict';
+/* The notification clock. Runs inside the web process once a minute and sends a push only
+   when there is a real reason: a prayer about to be called, a lesson in half an hour, or
+   flashcards that are actually due. Nothing is sent at night, and nothing is sent to anyone
+   but the account's own devices. */
+const { db, now } = require('./db');
+const push = require('./push');
+const prayer = require('./prayer');
+
+const PRAYER_LEAD_MIN = 10;
+const LESSON_LEAD_MIN = 30;
+const CARD_STAGES_DAYS = [3, 7, 14];
+const TICK_MS = 60 * 1000;
+
+let running = false;
+let timer = null;
+
+function inQuiet(user, minutes) {
+  const from = Number(user.quiet_from);
+  const to = Number(user.quiet_to);
+  if (!isFinite(from) || !isFinite(to) || from === to) return false;
+  if (from < to) return minutes >= from && minutes < to;
+  return minutes >= from || minutes < to;
+}
+
+function state(userId) {
+  let row = db.prepare('SELECT * FROM notif_state WHERE user_id = ?').get(userId);
+  if (!row) {
+    db.prepare('INSERT OR IGNORE INTO notif_state(user_id) VALUES(?)').run(userId);
+    row = db.prepare('SELECT * FROM notif_state WHERE user_id = ?').get(userId);
+  }
+  return row;
+}
+
+function pushUserIds() {
+  return db.prepare('SELECT DISTINCT user_id FROM push_subs').all().map((r) => r.user_id);
+}
+
+function deliver(user, payload) {
+  try {
+    db.prepare('INSERT INTO notifications(user_id, title, body, href, created_at) VALUES(?,?,?,?,?)')
+      .run(user.id, String(payload.title || '').slice(0, 160), String(payload.body || '').slice(0, 400), String(payload.url || '/'), now());
+  } catch (e) { /* the in-app copy is a bonus, never a reason to skip the push */ }
+  return push.send(user.id, payload);
+}
+
+async function checkPrayer(user, local) {
+  if (!Number(user.notif_prayer)) return;
+  const times = await prayer.timesFor(user, local.date);
+  if (!times) return;
+  const st = state(user.id);
+  for (const p of prayer.PRAYERS) {
+    const at = prayer.toMin(times[p.key]);
+    if (at == null) continue;
+    const lead = at - PRAYER_LEAD_MIN;
+    if (local.minutes < lead || local.minutes > lead + 4) continue;
+    const stamp = `${local.date}|${p.key}`;
+    if (st.prayer_sent === stamp) continue;
+    await deliver(user, {
+      title: 'صلي على النبي ﷺ',
+      body: `فاضل ${PRAYER_LEAD_MIN} دقايق لأذان ${p.ar} — ${times[p.key]}.`,
+      url: '/settings#notify',
+      tag: 'prayer-' + p.key,
+      requireInteraction: true,
+    });
+    db.prepare('UPDATE notif_state SET prayer_sent = ? WHERE user_id = ?').run(stamp, user.id);
+    return;
+  }
+}
+
+async function checkLessons(user, local) {
+  if (!Number(user.notif_lessons)) return;
+  if (inQuiet(user, local.minutes)) return;
+  const slots = db.prepare('SELECT * FROM lesson_slots WHERE user_id = ? AND day = ?').all(user.id, local.weekday);
+  if (!slots.length) return;
+  const st = state(user.id);
+  for (const slot of slots) {
+    const lead = Number(slot.start_min) - LESSON_LEAD_MIN;
+    if (local.minutes < lead || local.minutes > lead + 4) continue;
+    const stamp = `${slot.id}|${local.date}`;
+    if (st.lesson_sent === stamp) continue;
+    const name = slot.title || slot.teacher || 'درس';
+    await deliver(user, {
+      title: 'فاضل نص ساعة على درس',
+      body: `${name}${slot.teacher ? ' — ' + slot.teacher : ''}، الساعة ${String(Math.floor(slot.start_min / 60)).padStart(2, '0')}:${String(slot.start_min % 60).padStart(2, '0')}.`,
+      url: '/schedule',
+      tag: 'lesson-' + slot.id,
+    });
+    db.prepare('UPDATE notif_state SET lesson_sent = ? WHERE user_id = ?').run(stamp, user.id);
+    return;
+  }
+}
+
+async function checkCards(user, local) {
+  if (!Number(user.notif_cards)) return;
+  const due = db.prepare('SELECT COUNT(*) AS c FROM cards WHERE user_id = ? AND due_at <= ?').get(user.id, now()).c;
+  const st = state(user.id);
+  if (!due) {
+    if (st.cards_stage || st.cards_next_at) db.prepare('UPDATE notif_state SET cards_stage = 0, cards_next_at = NULL WHERE user_id = ?').run(user.id);
+    return;
+  }
+  if (inQuiet(user, local.minutes)) return;
+  if (st.cards_next_at && new Date(st.cards_next_at).getTime() > Date.now()) return;
+  const first = db.prepare('SELECT front FROM cards WHERE user_id = ? AND due_at <= ? ORDER BY due_at LIMIT 1').get(user.id, now());
+  const question = String((first && first.front) || '').replace(/\s+/g, ' ').trim().slice(0, 120);
+  await deliver(user, {
+    title: `عندك ${due} بطاقة مستحقة للمراجعة`,
+    body: question ? `اسأل نفسك: ${question}` : 'افتح المراجعة وخلّص المستحق النهاردة.',
+    url: '/cards/review',
+    tag: 'cards-due',
+    requireInteraction: true,
+  });
+  const stage = Math.min(Number(st.cards_stage) || 0, CARD_STAGES_DAYS.length - 1);
+  const days = CARD_STAGES_DAYS[stage];
+  const next = new Date(Date.now() + days * 86400000).toISOString();
+  db.prepare('UPDATE notif_state SET cards_stage = ?, cards_next_at = ? WHERE user_id = ?')
+    .run(Math.min(stage + 1, CARD_STAGES_DAYS.length - 1), next, user.id);
+}
+
+async function tick() {
+  if (running) return;
+  running = true;
+  try {
+    if (!push.init()) return;
+    const ids = pushUserIds();
+    if (!ids.length) return;
+    for (const id of ids) {
+      const user = db.prepare('SELECT * FROM users WHERE id = ? AND blocked = 0').get(id);
+      if (!user) continue;
+      const local = prayer.localParts(user.tz || 'Africa/Cairo');
+      await checkPrayer(user, local);
+      await checkLessons(user, local);
+      await checkCards(user, local);
+    }
+  } catch (err) {
+    console.error('notifier tick failed', err.message);
+  } finally {
+    running = false;
+  }
+}
+
+function start() {
+  if (timer) return;
+  if (!push.init()) return;
+  timer = setInterval(tick, TICK_MS);
+  if (timer.unref) timer.unref();
+  setTimeout(tick, 15000).unref();
+  console.log('notifier: running');
+}
+
+module.exports = { start, tick, inQuiet, PRAYER_LEAD_MIN, LESSON_LEAD_MIN };

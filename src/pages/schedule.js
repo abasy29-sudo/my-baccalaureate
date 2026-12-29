@@ -46,8 +46,14 @@ function taskCard(ctx, t, subjects, today) {
   </div>`;
 }
 
-function schedulePage(ctx, { tasks, subjects, view, anchor, weekStart, monthGrid, today }) {
+function schedulePage(ctx, { tasks, subjects, view, anchor, weekStart, monthGrid, today, slots }) {
   const { lang } = ctx;
+  slots = slots || [];
+  const slotCard = (slot) => `<div class="sch-slot">
+    <span class="sch-slot__ic">${icon('clock')}</span>
+    <div class="sch-slot__body"><strong>${esc(slot.title || 'درس')}</strong><small>${hhmm(slot.start_min)} · ${slot.duration_min} ${L(lang, 'دقيقة', 'min')}${slot.teacher ? ' · ' + esc(slot.teacher) : ''}${slot.subject_id ? ' · ' + esc(subjectLabel(subjects, slot.subject_id, lang)) : ''}</small></div>
+    <form method="post" action="/schedule/slot/delete" onsubmit="return confirm('${L(lang, 'حذف الموعد؟', 'Delete this lesson time?')}')"><input type="hidden" name="id" value="${slot.id}"><button class="iconbtn iconbtn--danger">${icon('trash')}</button></form>
+  </div>`;
   const addForm = `
     <form method="post" action="/schedule" class="form form--grid">
       <label class="field"><span>${L(lang, 'اليوم', 'Day')}</span><input class="input" type="date" name="day" value="${esc(anchor)}" required></label>
@@ -82,7 +88,8 @@ function schedulePage(ctx, { tasks, subjects, view, anchor, weekStart, monthGrid
       const dayTasks = tasks.filter((t) => t.day === key).sort((a, b) => a.start_min - b.start_min);
       days.push(`<section class="card sch-day ${key === today ? 'is-today' : ''}">
         <div class="card__head"><h3>${esc(L(lang, DAY_NAMES[i].ar, DAY_NAMES[i].en))}</h3><span class="tiny">${esc(key)}</span></div>
-        ${dayTasks.length ? dayTasks.map((t) => taskCard(ctx, t, subjects, today)).join('') : `<p class="empty-inline">${L(lang, 'فاضي', 'Free')}</p>`}
+        ${(() => { const daySlots = slots.filter((x) => Number(x.day) === i); return daySlots.length ? daySlots.map(slotCard).join('') : ''; })()}
+        ${dayTasks.length ? dayTasks.map((t) => taskCard(ctx, t, subjects, today)).join('') : (slots.some((x) => Number(x.day) === i) ? '' : `<p class="empty-inline">${L(lang, 'فاضي', 'Free')}</p>`)}
       </section>`);
     }
     main = `<div class="sch-week">${days.join('')}</div>`;
@@ -99,6 +106,19 @@ function schedulePage(ctx, { tasks, subjects, view, anchor, weekStart, monthGrid
     ${pending ? `<form method="post" action="/schedule/move-unfinished"><button class="btn btn--ghost btn--sm">${icon('arrow')}${L(lang, `انقل ${pending} مهمة فاتت لليوم`, `Move ${pending} unfinished to today`)}</button></form>` : ''}
   </div>
   ${main}
+  <section class="card"><div class="card__head"><h3>${L(lang, 'موعد درس ثابت', 'Recurring lesson time')}</h3><span class="tiny">${slots.length}</span></div>
+    <p class="hint">${L(lang, 'بيتكرر كل أسبوع في نفس اليوم والوقت، وبيظهر في الجدول فوق، وبيجيلك تنبيه قبلها بنص ساعة.', 'Repeats every week on the same day and time, shows in the schedule above, and reminds you 30 minutes before.')}</p>
+    ${slots.length ? `<div class="sch-slots">${slots.map((x) => `<div class="sch-slot sch-slot--row"><span class="sch-slot__day">${esc(L(lang, DAY_NAMES[x.day] ? DAY_NAMES[x.day].ar : '', DAY_NAMES[x.day] ? DAY_NAMES[x.day].en : ''))}</span><div class="sch-slot__body"><strong>${esc(x.title || 'درس')}</strong><small>${hhmm(x.start_min)} · ${x.duration_min} ${L(lang, 'دقيقة', 'min')}${x.teacher ? ' · ' + esc(x.teacher) : ''}</small></div><form method="post" action="/schedule/slot/delete"><input type="hidden" name="id" value="${x.id}"><button class="iconbtn iconbtn--danger">${icon('trash')}</button></form></div>`).join('')}</div>` : ''}
+    <form method="post" action="/schedule/slot" class="form form--grid">
+      <label class="field"><span>${L(lang, 'المادة', 'Subject')}</span><select class="input" name="subject_id"><option value="">—</option>${subjects.map((s) => `<option value="${s.id}">${esc(lang === 'en' ? s.name_en : s.name_ar)}</option>`).join('')}</select></label>
+      <label class="field"><span>${L(lang, 'المدرس', 'Teacher')}</span><input class="input" name="teacher" maxlength="80" placeholder="${L(lang, 'اسم المدرس', 'Teacher name')}"></label>
+      <label class="field"><span>${L(lang, 'اليوم', 'Day')}</span><select class="input" name="day">${DAY_NAMES.map((d, i) => `<option value="${i}">${esc(L(lang, d.ar, d.en))}</option>`).join('')}</select></label>
+      <label class="field"><span>${L(lang, 'الساعة', 'Time')}</span><input class="input" type="time" name="time" value="17:00" required></label>
+      <label class="field"><span>${L(lang, 'المدة (دقيقة)', 'Minutes')}</span><input class="input" type="number" name="duration" min="15" max="300" value="60"></label>
+      <label class="field field--wide"><span>${L(lang, 'عنوان الدرس (اختياري)', 'Lesson title (optional)')}</span><input class="input" name="title" maxlength="120" placeholder="${L(lang, 'مثلاً: مراجعة الوحدة الأولى', 'e.g. unit 1 revision')}"></label>
+      <div class="field field--wide"><button class="btn btn--primary">${icon('plus')}${L(lang, 'أضف موعد درس', 'Add a lesson time')}</button></div>
+    </form>
+  </section>
   <section class="card"><div class="card__head"><h3>${L(lang, 'مهمة جديدة', 'New task')}</h3></div>${addForm}</section>`;
   return layout(ctx, { title: L(lang, 'جدول المذاكرة', 'Study schedule'), active: 'schedule', body });
 }

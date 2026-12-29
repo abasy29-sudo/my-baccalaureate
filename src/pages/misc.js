@@ -16,8 +16,19 @@ const SOON = {
   stats: { phase: 4, ar: 'الإحصائيات', en: 'Statistics', descAr: 'ساعات المذاكرة لكل مادة، الامتحانات، متوسط الدرجات، ونقاط القوة والضعف.', descEn: 'Study hours per subject, exams, average marks, strengths and weaknesses.' },
 };
 
-function settingsPage(ctx, { error, notice, stats }) {
+function settingsPage(ctx, { error, notice, stats, notify }) {
   const { lang, user, settings } = ctx;
+  const PRAYERS = [
+    { key: 'Fajr', ar: 'الفجر', en: 'Fajr' },
+    { key: 'Dhuhr', ar: 'الظهر', en: 'Dhuhr' },
+    { key: 'Asr', ar: 'العصر', en: 'Asr' },
+    { key: 'Maghrib', ar: 'المغرب', en: 'Maghrib' },
+    { key: 'Isha', ar: 'العشاء', en: 'Isha' },
+  ];
+  let manual = {};
+  try { manual = JSON.parse(user.prayer_manual || '{}') || {}; } catch (e) { manual = {}; }
+  const autoTimes = (notify && notify.times) || {};
+  const hhmm = (min) => `${String(Math.floor((Number(min) || 0) / 60)).padStart(2, '0')}:${String((Number(min) || 0) % 60).padStart(2, '0')}`;
   const colors = ['#2f6bff', '#22d3ee', '#8b5cf6', '#f59e0b', '#10b981', '#ef4444', '#ec4899', '#64748b'];
   const body = `
   ${pageHead(ctx, L(lang, 'الإعدادات', 'Settings'), L(lang, 'بيانات حسابك وتفضيلاتك — كلها محفوظة على السيرفر.', 'Your account and preferences — saved on the server.'))}
@@ -42,6 +53,56 @@ function settingsPage(ctx, { error, notice, stats }) {
             <select class="input" name="theme"><option value="dark" ${user.theme === 'dark' ? 'selected' : ''}>${L(lang, 'ليلي', 'Dark')}</option><option value="light" ${user.theme === 'light' ? 'selected' : ''}>${L(lang, 'نهاري', 'Light')}</option></select></label>
         </div>
         <button class="btn btn--primary" type="submit">${L(lang, 'حفظ', 'Save')}</button>
+      </form>
+    </section>
+
+    <section class="card" id="notify">
+      <div class="card__head"><h3>${L(lang, 'الإشعارات والتنبيهات', 'Notifications')}</h3>
+        <span class="push-state" data-push-state>${L(lang, 'بنشوف حالة المتصفح…', 'Checking this browser…')}</span></div>
+      <p class="hint">${L(lang, 'الإشعارات بتتبعت لحسابك انت بس، على الأجهزة اللي تفعّلها. لازم تسمح للمتصفح مرة واحدة — بعد كده بيشتغل لوحده.', 'Notifications go to your account only, on the devices you turn on. The browser asks once, then it runs on its own.')}</p>
+      <div class="push-actions">
+        <button class="btn btn--primary" type="button" id="pushOn" data-vapid="${esc((notify && notify.publicKey) || '')}">${icon('bell')}${L(lang, 'شغّل الإشعارات', 'Turn on notifications')}</button>
+        <button class="btn btn--ghost" type="button" id="pushTest" ${(notify && notify.subs) ? '' : 'hidden'}>${L(lang, 'جرّب إشعار', 'Send a test')}</button>
+        <span class="tiny">${esc(String((notify && notify.subs) || 0))} ${L(lang, 'جهاز مفعّل', 'device(s) on')}</span>
+      </div>
+      <div class="callout callout--warn" data-push-fallback hidden>
+        <strong>${L(lang, 'المتصفح ده مش هيدعم الإشعارات', 'This browser will not send notifications')}</strong>
+        <p>${L(lang, 'لو على الآيفون: لازم تضيف الموقع للشاشة الرئيسية الأول (زر المشاركة ← «إضافة إلى الشاشة الرئيسية»)، وبعدها الإشعارات تشتغل من جوه التطبيق. على أندرويد كروم بتشتغل عادي.', 'On iPhone you must add the site to your home screen first (Share → Add to Home Screen); notifications then work from inside the app. On Android Chrome it works as it is.')}</p>
+      </div>
+
+      <form method="post" action="/settings" class="form form--grid notify-form">
+        <input type="hidden" name="action" value="notify">
+        <div class="field field--wide check-row">
+          <label class="switch"><input type="checkbox" name="notif_prayer" value="1" ${Number(user.notif_prayer) ? 'checked' : ''}><span></span>${L(lang, 'تنبيه الصلاة قبل الأذان بـ١٠ دقايق', 'Prayer alert 10 minutes before the adhan')}</label>
+        </div>
+        <div class="field field--wide check-row">
+          <label class="switch"><input type="checkbox" name="notif_lessons" value="1" ${Number(user.notif_lessons) ? 'checked' : ''}><span></span>${L(lang, 'تنبيه قبل موعد الدرس بنص ساعة', 'Lesson reminder 30 minutes before')}</label>
+        </div>
+        <div class="field field--wide check-row">
+          <label class="switch"><input type="checkbox" name="notif_cards" value="1" ${Number(user.notif_cards) ? 'checked' : ''}><span></span>${L(lang, 'تذكير البطاقات المستحقة', 'Flashcard reminders')}</label>
+        </div>
+
+        <div class="field field--wide notify-sub">
+          <h4>${L(lang, 'مواعيد الصلاة', 'Prayer times')}</h4>
+          <p class="hint">${L(lang, 'بتتحسب لموقعك أوتوماتيك (طريقة الهيئة المصرية العامة للمساحة). تقدر تكتبها بنفسك لو عايز.', 'Worked out for your place automatically (Egyptian General Authority of Survey). You can also type them yourself.')}</p>
+        </div>
+        <label class="field"><span>${L(lang, 'المكان', 'Place')}</span><input class="input" name="prayer_place" value="${esc(user.prayer_place || 'سنفا')}" maxlength="80"></label>
+        <label class="field"><span>${L(lang, 'الطريقة', 'Mode')}</span><select class="input" name="prayer_mode">
+          <option value="auto" ${user.prayer_mode === 'manual' ? '' : 'selected'}>${L(lang, 'أوتوماتيك حسب الموقع', 'Automatic from the location')}</option>
+          <option value="manual" ${user.prayer_mode === 'manual' ? 'selected' : ''}>${L(lang, 'المواعيد اللي أكتبها', 'The times I type')}</option>
+        </select></label>
+        <label class="field"><span>${L(lang, 'خط العرض', 'Latitude')}</span><input class="input" name="prayer_lat" dir="ltr" value="${esc(String(Number(user.prayer_lat) || 30.6))}"></label>
+        <label class="field"><span>${L(lang, 'خط الطول', 'Longitude')}</span><input class="input" name="prayer_lon" dir="ltr" value="${esc(String(Number(user.prayer_lon) || 31.25))}"></label>
+        ${PRAYERS.map((p) => `<label class="field"><span>${esc(L(lang, p.ar, p.en))}${autoTimes[p.key] && user.prayer_mode !== 'manual' ? ` <small class="tiny">(${esc(autoTimes[p.key])})</small>` : ''}</span>
+          <input class="input" type="time" name="prayer_${p.key}" value="${esc(manual[p.key] || autoTimes[p.key] || '')}"></label>`).join('')}
+
+        <div class="field field--wide notify-sub">
+          <h4>${L(lang, 'ساعات الهدوء', 'Quiet hours')}</h4>
+          <p class="hint">${L(lang, 'مفيش إشعارات مذاكرة في الوقت ده — تنبيه الصلاة بس هو اللي بيعدّي.', 'No study reminders during this window — only the prayer alert gets through.')}</p>
+        </div>
+        <label class="field"><span>${L(lang, 'من', 'From')}</span><input class="input" type="time" name="quiet_from" value="${esc(hhmm(user.quiet_from))}"></label>
+        <label class="field"><span>${L(lang, 'إلى', 'To')}</span><input class="input" type="time" name="quiet_to" value="${esc(hhmm(user.quiet_to))}"></label>
+        <div class="field field--wide"><button class="btn btn--primary" type="submit">${L(lang, 'حفظ إعدادات الإشعارات', 'Save notification settings')}</button></div>
       </form>
     </section>
 

@@ -24,6 +24,9 @@ const schPages = require('./src/pages/schedule');
 const commPages = require('./src/pages/community');
 const statsPages = require('./src/pages/stats');
 const mmPages = require('./src/pages/mindmaps');
+const push = require('./src/push');
+const prayer = require('./src/prayer');
+const notifier = require('./src/notifier');
 const G = require('./src/grading');
 const hall = require('./src/hall');
 const adminPages = require('./src/admin/pages');
@@ -582,7 +585,8 @@ get('/schedule', (ctx) => {
     const late = db.prepare('SELECT * FROM schedule_tasks WHERE user_id = ? AND done = 0 AND day < ?').all(ctx.user.id, today);
     tasks = tasks.concat(late.filter((t) => !tasks.some((x) => x.id === t.id)));
   }
-  H.html(ctx.res, 200, schPages.schedulePage(ctx, { tasks, subjects, view, anchor, weekStart, monthGrid, today }));
+  const slots = db.prepare('SELECT * FROM lesson_slots WHERE user_id = ? ORDER BY day, start_min').all(ctx.user.id);
+  H.html(ctx.res, 200, schPages.schedulePage(ctx, { tasks, subjects, view, anchor, weekStart, monthGrid, today, slots }));
 });
 
 post('/schedule', (ctx) => {
@@ -623,6 +627,106 @@ post('/schedule/move-unfinished', (ctx) => {
   late.forEach((t) => upd.run(today, t.id));
   A.audit(ctx.user, 'schedule.move', `${late.length} tasks`);
   H.redirect(ctx.res, `/schedule?date=${today}`);
+});
+
+post('/schedule/slot', (ctx) => {
+  if (!needUser(ctx)) return;
+  const day = Math.max(0, Math.min(6, Number(ctx.body.day) || 0));
+  const time = /^\d{2}:\d{2}$/.test(String(ctx.body.time || '')) ? String(ctx.body.time) : '16:00';
+  const [h, m] = time.split(':').map(Number);
+  const duration = Math.max(15, Math.min(300, Number(ctx.body.duration) || 60));
+  const teacher = String(ctx.body.teacher || '').trim().slice(0, 80);
+  const title = String(ctx.body.title || '').trim().slice(0, 120) || (ctx.lang === 'en' ? 'Lesson' : 'درس');
+  db.prepare('INSERT INTO lesson_slots(user_id, subject_id, teacher, title, day, start_min, duration_min, created_at) VALUES(?,?,?,?,?,?,?,?)')
+    .run(ctx.user.id, Number(ctx.body.subject_id) || null, teacher, title, day, h * 60 + m, duration, now());
+  A.audit(ctx.user, 'lesson_slot.create', `${title} ${time}`);
+  H.redirect(ctx.res, '/schedule');
+});
+
+post('/schedule/slot/delete', (ctx) => {
+  if (!needUser(ctx)) return;
+  db.prepare('DELETE FROM lesson_slots WHERE id = ? AND user_id = ?').run(Number(ctx.body.id), ctx.user.id);
+  H.redirect(ctx.res, '/schedule');
+});
+
+/* ── notifications: subscriptions, test send, and the in-page schedule ── */
+get('/api/push/key', (ctx) => H.json(ctx.res, 200, { key: push.publicKey() }));
+
+post('/api/push/subscribe', (ctx) => {
+  if (!ctx.user) return H.json(ctx.res, 401, { error: 'auth' });
+  const ok = push.saveSub(ctx.user.id, ctx.body || {}, ctx.req.headers['user-agent']);
+  return H.json(ctx.res, ok ? 200 : 400, { ok });
+});
+
+post('/api/push/unsubscribe', (ctx) => {
+  if (!ctx.user) return H.json(ctx.res, 401, { error: 'auth' });
+  const endpoint = String((ctx.body && ctx.body.endpoint) || '');
+  if (endpoint) push.removeSub(endpoint);
+  return H.json(ctx.res, 200, { ok: true });
+});
+
+post('/api/push/test', async (ctx) => {
+  if (!ctx.user) return H.json(ctx.res, 401, { error: 'auth' });
+  const out = await push.send(ctx.user.id, {
+    title: ctx.lang === 'en' ? 'Notifications are working' : 'الإشعارات شغالة',
+    body: ctx.lang === 'en' ? 'This is a test from My Baccalaureate.' : 'ده إشعار تجريبي من My Baccalaureate — صلي على النبي ﷺ.',
+    url: '/settings#notify',
+    tag: 'test',
+  });
+  return H.json(ctx.res, 200, out);
+});
+
+/* What the page itself can fire while it is open, even if the server is asleep. */
+get('/api/notify/upcoming', async (ctx) => {
+  if (!ctx.user) return H.json(ctx.res, 401, { items: [] });
+  const user = ctx.user;
+  const local = prayer.localParts(user.tz || 'Africa/Cairo');
+  const items = [];
+  if (Number(user.notif_prayer)) {
+    try {
+      for (const dayOffset of [0, 1]) {
+        const when = new Date(Date.now() + dayOffset * 86400000);
+        const dateKey = prayer.localParts(user.tz || 'Africa/Cairo', when).date;
+        const times = await prayer.timesFor(user, dateKey);
+        if (!times) continue;
+        for (const p of prayer.PRAYERS) {
+          const at = prayer.toMin(times[p.key]);
+          if (at == null) continue;
+          const lead = at - notifier.PRAYER_LEAD_MIN;
+          if (dayOffset === 0 && lead <= local.minutes) continue;
+          items.push({
+            at: `${dateKey}T${String(Math.floor(lead / 60)).padStart(2, '0')}:${String(lead % 60).padStart(2, '0')}`,
+            title: 'صلي على النبي ﷺ',
+            body: `فاضل ${notifier.PRAYER_LEAD_MIN} دقايق لأذان ${p.ar} — ${times[p.key]}.`,
+            url: '/settings#notify',
+            tag: `prayer-${dateKey}-${p.key}`,
+          });
+        }
+      }
+    } catch (e) { /* no times today */ }
+  }
+  if (Number(user.notif_lessons)) {
+    const slots = db.prepare('SELECT * FROM lesson_slots WHERE user_id = ?').all(user.id);
+    for (const slot of slots) {
+      for (let d = 0; d < 2; d += 1) {
+        const dayOffset = (Number(slot.day) - local.weekday + 7) % 7 + (d === 1 ? 7 : 0);
+        if (d === 0 && dayOffset !== 0) continue;
+        const when = new Date(Date.now() + dayOffset * 86400000);
+        const dateKey = prayer.localParts(user.tz || 'Africa/Cairo', when).date;
+        const lead = Number(slot.start_min) - notifier.LESSON_LEAD_MIN;
+        if (dayOffset === 0 && lead <= local.minutes) continue;
+        items.push({
+          at: `${dateKey}T${String(Math.floor(lead / 60)).padStart(2, '0')}:${String(lead % 60).padStart(2, '0')}`,
+          title: 'فاضل نص ساعة على درس',
+          body: `${slot.title || slot.teacher || 'درس'}${slot.teacher ? ' — ' + slot.teacher : ''}.`,
+          url: '/schedule',
+          tag: `lesson-${slot.id}-${dateKey}`,
+        });
+      }
+    }
+  }
+  items.sort((a, b) => a.at.localeCompare(b.at));
+  return H.json(ctx.res, 200, { items: items.slice(0, 10) });
 });
 
 /* ── mind maps ────────────────────────────────────────────────────── */
@@ -1328,9 +1432,22 @@ get('/settings', (ctx) => {
     notes: db.prepare('SELECT COUNT(*) AS c FROM lecture_notes WHERE user_id = ?').get(ctx.user.id).c,
     files: db.prepare('SELECT COUNT(DISTINCT file_id) AS c FROM file_opens WHERE user_id = ?').get(ctx.user.id).c,
   };
-  H.html(ctx.res, 200, misc.settingsPage(ctx, {
-    error: ctx.query.error || '', notice: ctx.query.notice || '', stats,
-  }));
+  const notify = {
+    publicKey: push.publicKey(),
+    subs: push.subsFor(ctx.user.id).length,
+    times: null,
+    today: prayer.localParts(ctx.user.tz || 'Africa/Cairo').date,
+  };
+  prayer.timesFor(ctx.user, notify.today).then((t) => {
+    notify.times = t;
+    H.html(ctx.res, 200, misc.settingsPage(ctx, {
+      error: ctx.query.error || '', notice: ctx.query.notice || '', stats, notify,
+    }));
+  }).catch(() => {
+    H.html(ctx.res, 200, misc.settingsPage(ctx, {
+      error: ctx.query.error || '', notice: ctx.query.notice || '', stats, notify,
+    }));
+  });
 });
 
 post('/settings', (ctx) => {
@@ -1351,6 +1468,22 @@ post('/settings', (ctx) => {
     const code = A.issueRecoveryCode(ctx.user.id);
     A.audit(ctx.user, 'user.recovery.regenerate', ctx.user.email);
     return H.redirect(ctx.res, '/recovery-code?regen=1', { 'Set-Cookie': A.recoveryCookie(code) });
+  }
+  if (b.action === 'notify') {
+    const times = {};
+    for (const p of prayer.PRAYERS) {
+      const v = String(b['prayer_' + p.key] || '').trim();
+      if (/^\d{2}:\d{2}$/.test(v)) times[p.key] = v;
+    }
+    const mins = (v, d) => (/^\d{2}:\d{2}$/.test(String(v || '')) ? Number(String(v).slice(0, 2)) * 60 + Number(String(v).slice(3, 5)) : d);
+    db.prepare(`UPDATE users SET notif_prayer = ?, notif_lessons = ?, notif_cards = ?, prayer_mode = ?, prayer_manual = ?,
+      prayer_place = ?, prayer_lat = ?, prayer_lon = ?, quiet_from = ?, quiet_to = ? WHERE id = ?`)
+      .run(b.notif_prayer ? 1 : 0, b.notif_lessons ? 1 : 0, b.notif_cards ? 1 : 0,
+        b.prayer_mode === 'manual' ? 'manual' : 'auto', Object.keys(times).length ? JSON.stringify(times) : '',
+        String(b.prayer_place || '').trim().slice(0, 80) || 'سنفا',
+        Number(b.prayer_lat) || 30.6, Number(b.prayer_lon) || 31.25,
+        mins(b.quiet_from, 1320), mins(b.quiet_to, 420), ctx.user.id);
+    return H.redirect(ctx.res, '/settings?notice=' + encodeURIComponent(ctx.lang === 'en' ? 'Notification settings saved.' : 'إعدادات الإشعارات اتحفظت.'));
   }
   if (b.action === 'password') {
     const row = db.prepare('SELECT password_hash FROM users WHERE id = ?').get(ctx.user.id);
@@ -1663,6 +1796,7 @@ const server = http.createServer(async (req, res) => {
 });
 
 server.listen(config.port, () => {
+  notifier.start();
   console.log(`My Baccalaureate running on http://localhost:${config.port}`);
   console.log(`Admin email: ${config.adminEmail || '(not set)'} · Google: ${config.googleEnabled ? 'on' : 'off'} · AI: ${config.aiEnabled ? 'on' : 'off'}`);
 });

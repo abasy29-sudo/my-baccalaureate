@@ -313,6 +313,43 @@ CREATE TABLE IF NOT EXISTS cards (
   last_at TEXT
 );
 
+CREATE TABLE IF NOT EXISTS push_subs (
+  id INTEGER PRIMARY KEY AUTOINCREMENT,
+  user_id INTEGER NOT NULL,
+  endpoint TEXT NOT NULL UNIQUE,
+  p256dh TEXT NOT NULL,
+  auth TEXT NOT NULL,
+  ua TEXT,
+  created_at TEXT NOT NULL,
+  fails INTEGER NOT NULL DEFAULT 0
+);
+
+CREATE TABLE IF NOT EXISTS lesson_slots (
+  id INTEGER PRIMARY KEY AUTOINCREMENT,
+  user_id INTEGER NOT NULL,
+  subject_id INTEGER,
+  teacher TEXT NOT NULL DEFAULT '',
+  title TEXT NOT NULL DEFAULT '',
+  day INTEGER NOT NULL DEFAULT 0,
+  start_min INTEGER NOT NULL DEFAULT 960,
+  duration_min INTEGER NOT NULL DEFAULT 60,
+  created_at TEXT NOT NULL
+);
+
+CREATE TABLE IF NOT EXISTS notif_state (
+  user_id INTEGER PRIMARY KEY,
+  cards_next_at TEXT,
+  cards_stage INTEGER NOT NULL DEFAULT 0,
+  prayer_sent TEXT NOT NULL DEFAULT '',
+  lesson_sent TEXT NOT NULL DEFAULT ''
+);
+
+CREATE TABLE IF NOT EXISTS prayer_cache (
+  key TEXT PRIMARY KEY,
+  times TEXT NOT NULL,
+  fetched_at TEXT NOT NULL
+);
+
 CREATE TABLE IF NOT EXISTS mindmaps (
   id INTEGER PRIMARY KEY AUTOINCREMENT,
   title_ar TEXT NOT NULL,
@@ -472,6 +509,17 @@ ensureColumn('lectures', 'term', "TEXT NOT NULL DEFAULT 'term1'");
 ensureColumn('files', 'term', "TEXT NOT NULL DEFAULT 'term1'");
 ensureColumn('questions', 'term', "TEXT NOT NULL DEFAULT 'term1'");
 ensureColumn('anthems', 'image_url', 'TEXT');
+ensureColumn('users', 'notif_prayer', 'INTEGER NOT NULL DEFAULT 1');
+ensureColumn('users', 'notif_lessons', 'INTEGER NOT NULL DEFAULT 1');
+ensureColumn('users', 'notif_cards', 'INTEGER NOT NULL DEFAULT 1');
+ensureColumn('users', 'prayer_mode', "TEXT NOT NULL DEFAULT 'auto'");
+ensureColumn('users', 'prayer_lat', 'REAL');
+ensureColumn('users', 'prayer_lon', 'REAL');
+ensureColumn('users', 'prayer_place', "TEXT NOT NULL DEFAULT 'سنفا'");
+ensureColumn('users', 'prayer_manual', "TEXT NOT NULL DEFAULT ''");
+ensureColumn('users', 'quiet_from', 'INTEGER NOT NULL DEFAULT 1320');
+ensureColumn('users', 'quiet_to', 'INTEGER NOT NULL DEFAULT 420');
+ensureColumn('users', 'tz', "TEXT NOT NULL DEFAULT 'Africa/Cairo'");
 
 /* Fill the audio library once, so nothing disappears when it becomes editable. */
 function seedAudio() {

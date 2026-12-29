@@ -1345,3 +1345,45 @@ body.no-scroll { overflow: hidden; }
   .cd-unit small { font-size: 10px; }
   .cd-card__head h3 { font-size: 16px; }
 }
+
+/* ---- Notifications settings + lesson slots ---- */
+.push-state { font-size: 12px; color: var(--muted); }
+.push-state--ok { color: #10b981; }
+.push-state--warn { color: #f59e0b; }
+.push-actions { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; margin: 10px 0 14px; }
+.notify-form { margin-top: 6px; }
+.notify-sub { margin-top: 6px; border-top: 1px solid var(--stroke); padding-top: 12px; }
+.notify-sub h4 { font-size: 14px; margin: 0 0 2px; }
+.callout--warn { border-color: color-mix(in srgb, #f59e0b 45%, transparent); }
+.sch-slots { display: flex; flex-direction: column; gap: 8px; margin-bottom: 12px; }
+.sch-slot { display: flex; align-items: center; gap: 10px; padding: 10px 12px; border-radius: var(--radius-sm);
+  border: 1px dashed color-mix(in srgb, var(--brand) 40%, transparent);
+  background: color-mix(in srgb, var(--brand) 8%, transparent); margin-bottom: 8px; }
+.sch-slot--row { margin-bottom: 0; }
+.sch-slot__ic { color: var(--brand-2); display: grid; place-items: center; }
+.sch-slot__day { font-size: 12px; color: var(--brand-2); min-width: 52px; }
+.sch-slot__body { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 2px; }
+.sch-slot__body strong { font-size: 14px; }
+.sch-slot__body small { font-size: 11.5px; color: var(--muted); }
+
+/* lesson slots inside the narrow week cells */
+.sch-day .sch-slot { flex-direction: column; align-items: stretch; gap: 4px; padding: 8px; margin-bottom: 6px; }
+.sch-day .sch-slot__ic { display: none; }
+.sch-day .sch-slot__body strong { font-size: 12px; line-height: 1.35; }
+.sch-day .sch-slot__body small { font-size: 10.5px; line-height: 1.5; }
+.sch-day .sch-slot form { align-self: flex-start; }
+@media (max-width: 640px) {
+  .sch-slot__day { min-width: 44px; font-size: 11px; }
+}
+
+/* the seven-day grid needs the full width: stack the days on a phone */
+@media (max-width: 760px) {
+  .sch-week { grid-template-columns: 1fr; gap: 8px; }
+  .sch-day { padding: 12px; }
+  .sch-day .card__head h3 { font-size: 14px; }
+  .sch-day .sch-slot { flex-direction: row; align-items: center; }
+  .sch-day .sch-slot__ic { display: grid; }
+  .sch-day .sch-slot__body strong { font-size: 13.5px; }
+  .sch-day .sch-slot__body small { font-size: 11.5px; }
+  .sch-day .sch-slot form { align-self: center; }
+}

@@ -253,6 +253,7 @@ function layout(ctx, opts) {
 </div>
 <script src="/static/js/app.js?v=${config.assetVersion}" defer></script>
 <script src="/static/js/countdown.js?v=${config.assetVersion}" defer></script>
+<script src="/static/js/notify.js?v=${config.assetVersion}" defer></script>
 ${opts.scripts || ''}
 </body></html>`;
 }
