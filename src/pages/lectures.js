@@ -1,0 +1,127 @@
+'use strict';
+const { esc, L, icon, layout, pageHead, progressBar, subjectName, kindLabel, kindIcon, fmtDuration, fmtDate, fmtRelative } = require('../views');
+const { lectureCard } = require('./library');
+
+function lecturesIndex(ctx, data) {
+  const { lang } = ctx;
+  const filters = `<div class="chips">
+    <a class="chip ${!data.subject ? 'is-active' : ''}" href="/lectures">${L(lang, 'كل المواد', 'All subjects')}</a>
+    ${data.subjects.map((s) => `<a class="chip ${data.subject && data.subject.slug === s.slug ? 'is-active' : ''}" href="/lectures?subject=${esc(s.slug)}">${esc(subjectName(s, lang))}</a>`).join('')}
+  </div>`;
+  const body = `
+  ${pageHead(ctx, L(lang, 'المحاضرات', 'Lectures'), L(lang, 'محاضرات المدرسين بتفتح جوه الموقع، والموقع بيحفظ لك آخر نقطة وصلت لها.', 'Teacher lectures play inside the site, and it remembers where you stopped.'), ctx.user.role === 'admin' ? `<a class="btn btn--primary" href="/admin/lectures">${icon('plus')}${L(lang, 'إضافة محاضرة', 'Add lecture')}</a>` : '')}
+  ${filters}
+  ${data.lectures.length ? `<div class="grid grid--3">${data.lectures.map((l) => lectureCard(ctx, l)).join('')}</div>`
+    : `<div class="card"><div class="empty">${icon('video')}<p>${L(lang, 'لسه مفيش محاضرات منشورة هنا.', 'No published lectures here yet.')}</p><small>${ctx.user.role === 'admin' ? L(lang, 'ضيف أول محاضرة من لوحة المشرف.', 'Add the first lecture from the admin panel.') : L(lang, 'المشرف لسه بيضيف المحاضرات.', 'The admin is still adding lectures.')}</small></div></div>`}`;
+  return layout(ctx, { title: L(lang, 'المحاضرات', 'Lectures'), active: 'lectures', body });
+}
+
+function lecturePage(ctx, data) {
+  const { lang } = ctx;
+  const { lecture, subject, lesson, teacher, files, notes, next, prev, state, related } = data;
+  const isYouTube = Boolean(lecture.youtube_id);
+  const pos = state ? Number(state.position_sec) || 0 : 0;
+  const dur = Number(lecture.duration_sec) || 0;
+  const pct = dur ? Math.min(100, (pos / dur) * 100) : 0;
+
+  const noteItems = notes.length ? notes.map((n) => `
+    <div class="note-item" data-note="${n.id}">
+      <button class="note-item__time" data-seek="${Number(n.at_sec)}">${fmtDuration(n.at_sec)}</button>
+      <p>${esc(n.body)}</p>
+      <button class="iconbtn iconbtn--sm" data-note-delete="${n.id}" title="${L(lang, 'حذف', 'Delete')}">${icon('trash')}</button>
+    </div>`).join('') : `<p class="empty-inline">${L(lang, 'مفيش ملاحظات لسه. اكتب ملاحظة وهيتربط وقتها بالفيديو.', 'No notes yet. A note you write is pinned to the video time.')}</p>`;
+
+  const body = `
+  <nav class="crumbs"><a href="/lectures">${L(lang, 'المحاضرات', 'Lectures')}</a>${icon('arrow')}${subject ? `<a href="/library/s/${esc(subject.slug)}">${esc(subjectName(subject, lang))}</a>${icon('arrow')}` : ''}<span>${esc(lecture.title)}</span></nav>
+
+  <div class="watch">
+    <section class="watch__main">
+      <div class="player" id="player"
+           data-kind="${isYouTube ? 'youtube' : 'file'}"
+           ${isYouTube ? `data-yt="${esc(lecture.youtube_id)}"` : `data-src="/media/lecture/${lecture.id}"`}
+           data-lecture="${lecture.id}"
+           data-position="${pos}"
+           data-duration="${dur}"
+           data-fav="${state && state.favorite ? 1 : 0}"
+           data-completed="${state && state.completed ? 1 : 0}">
+        <div class="player__stage" id="stage">
+          ${isYouTube ? `<div class="player__embed" id="ytHost"></div>` : `<video id="video" class="player__video" playsinline preload="metadata"></video>`}
+          <div class="player__overlay" id="overlay"><button class="player__bigplay" id="bigPlay" aria-label="${L(lang, 'تشغيل', 'Play')}">${icon('play')}</button></div>
+          <div class="player__flash" id="flash" aria-live="polite"></div>
+          <div class="player__locked" id="lockedBadge" hidden>${icon('lock')}${L(lang, 'الأدوات مقفولة', 'Controls locked')}</div>
+          <div class="player__controls" id="controls">
+            <div class="player__seek" id="seek" role="slider" tabindex="0" aria-label="${L(lang, 'شريط التقدم', 'Seek')}" aria-valuemin="0" aria-valuemax="100" aria-valuenow="${Math.round(pct)}">
+              <div class="player__track"><div class="player__played" id="played"></div><div class="player__knob" id="knob"></div></div>
+            </div>
+            <div class="player__row">
+              <button class="pbtn" id="playBtn" aria-label="${L(lang, 'تشغيل/إيقاف', 'Play/pause')}">${icon('play')}</button>
+              <button class="pbtn" id="back10" aria-label="${L(lang, 'تأخير ١٠ ثوان', 'Back 10s')}"><span class="pbtn__txt">10</span>${icon('arrow', 'flip')}</button>
+              <button class="pbtn" id="fwd10" aria-label="${L(lang, 'تقديم ١٠ ثوان', 'Forward 10s')}"><span class="pbtn__txt">10</span>${icon('arrow')}</button>
+              <div class="player__vol">
+                <button class="pbtn" id="muteBtn" aria-label="${L(lang, 'الصوت', 'Volume')}">${icon('audio')}</button>
+                <input id="vol" class="player__volrange" type="range" min="0" max="1" step="0.01" value="1" aria-label="${L(lang, 'مستوى الصوت', 'Volume level')}">
+              </div>
+              <span class="player__time" id="timeLabel">0:00 / ${fmtDuration(dur)}</span>
+              <span class="player__spacer"></span>
+              <div class="player__menu">
+                <button class="pbtn pbtn--txt" id="speedBtn" aria-haspopup="true">1×</button>
+                <div class="player__popup" id="speedMenu" hidden>
+                  ${[0.25, 0.5, 0.75, 1, 1.25, 1.5, 1.75, 2, 2.5, 3].map((r) => `<button data-rate="${r}" class="${r === 1 ? 'is-active' : ''}">${r}×</button>`).join('')}
+                </div>
+              </div>
+              <button class="pbtn" id="noteBtn" aria-label="${L(lang, 'إضافة ملاحظة', 'Add note')}">${icon('note')}</button>
+              <button class="pbtn" id="lockBtn" aria-label="${L(lang, 'قفل الأدوات', 'Lock controls')}">${icon('lock')}</button>
+              <button class="pbtn" id="fsBtn" aria-label="${L(lang, 'ملء الشاشة', 'Fullscreen')}">${icon('external')}</button>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="watch__info">
+        <div class="watch__head">
+          <h1>${esc(lecture.title)}</h1>
+          <div class="watch__badges">
+            ${subject ? `<span class="badge" style="--b:${esc(subject.color)}">${esc(subjectName(subject, lang))}</span>` : ''}
+            ${lesson ? `<span class="badge badge--muted">${esc(lang === 'en' ? lesson.name_en : lesson.name_ar)}</span>` : ''}
+            ${teacher ? `<span class="badge badge--muted">${esc(teacher.name)}</span>` : ''}
+            <span class="badge badge--muted">${icon('clock')}${fmtDuration(dur)}</span>
+            <span class="badge badge--muted">${fmtDate(lecture.created_at, lang)}</span>
+          </div>
+        </div>
+        <div class="watch__actions">
+          <button class="btn btn--ghost" id="favBtn" data-fav="${state && state.favorite ? 1 : 0}">${icon('star')}<span id="favLabel">${state && state.favorite ? L(lang, 'في المفضلة', 'In favourites') : L(lang, 'أضف للمفضلة', 'Add to favourites')}</span></button>
+          <button class="btn btn--ghost" id="doneBtn" data-done="${state && state.completed ? 1 : 0}">${icon('check')}<span id="doneLabel">${state && state.completed ? L(lang, 'مكتملة', 'Completed') : L(lang, 'علّمها كمكتملة', 'Mark complete')}</span></button>
+          ${prev ? `<a class="btn btn--ghost" href="/lectures/${prev.id}">${icon('arrow', 'flip')}${L(lang, 'السابقة', 'Previous')}</a>` : ''}
+          ${next ? `<a class="btn btn--ghost" href="/lectures/${next.id}">${L(lang, 'التالية', 'Next')}${icon('arrow')}</a>` : ''}
+        </div>
+        ${lecture.description ? `<div class="watch__desc">${esc(lecture.description).replace(/\n/g, '<br>')}</div>` : ''}
+        ${files.length ? `<div class="watch__files">
+          <h3>${L(lang, 'ملزمة المحاضرة', 'Lecture booklet')}</h3>
+          ${files.map((f) => `<a class="file-chip" href="/library/f/${f.id}" target="_blank" rel="noopener">${icon(kindIcon(f.kind))}<span>${esc(lang === 'en' ? (f.title_en || f.title_ar) : f.title_ar)}</span>${icon('external')}</a>`).join('')}
+          <p class="hint">${L(lang, 'الملزمة بتفتح في صفحة لوحدها، مش جنب الفيديو.', 'The booklet opens on its own page, not beside the video.')}</p>
+        </div>` : ''}
+      </div>
+    </section>
+
+    <aside class="watch__side">
+      <section class="card">
+        <div class="card__head"><h3>${L(lang, 'ملاحظاتي', 'My notes')}</h3><span class="tiny" id="noteCount">${notes.length}</span></div>
+        <form class="note-form" id="noteForm">
+          <textarea class="input input--area" id="noteBody" rows="2" maxlength="600" placeholder="${L(lang, 'اكتب ملاحظة على اللحظة دي…', 'Write a note at this moment…')}" required></textarea>
+          <div class="note-form__row">
+            <span class="tiny">${L(lang, 'الوقت:', 'At:')} <b id="noteTime">0:00</b></span>
+            <button class="btn btn--sm btn--primary" type="submit">${L(lang, 'إضافة', 'Add')}</button>
+          </div>
+        </form>
+        <div class="notes" id="notes">${noteItems}</div>
+      </section>
+      ${related.length ? `<section class="card">
+        <div class="card__head"><h3>${L(lang, 'محاضرات تانية', 'More lectures')}</h3></div>
+        <div class="list">${related.map((l) => `<a class="list__item" href="/lectures/${l.id}"><span class="list__ic">${icon('play')}</span><span class="list__text"><strong>${esc(l.title)}</strong><small>${esc(l.subject_name || '')} · ${fmtDuration(l.duration_sec)}</small></span></a>`).join('')}</div>
+      </section>` : ''}
+    </aside>
+  </div>`;
+  return layout(ctx, { title: lecture.title, active: 'lectures', body, scripts: `<script src="/static/js/player.js?v=1" defer></script>` });
+}
+
+module.exports = { lecturesIndex, lecturePage };

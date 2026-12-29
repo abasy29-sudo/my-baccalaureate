@@ -1,0 +1,150 @@
+'use strict';
+const { config } = require('../config');
+const { esc, L, icon, layout, pageHead, badge, fmtRelative, fmtDate, kindLabel, kindIcon, fmtDuration, subjectName, NAV } = require('../views');
+
+const SOON = {
+  audio: { phase: 2, ar: 'المكتبة الصوتية', en: 'Audio library', descAr: 'قرآن كريم بمجموعة قراء، أناشيد، وأصوات تركيز (مطر، أمواج، نار، ضوضاء بيضاء) بمشغل واحد مع مؤقت إيقاف.', descEn: 'Quran with several reciters, nasheeds, and focus sounds (rain, waves, fire, white noise) in one player with a sleep timer.' },
+  study: { phase: 4, ar: 'ركن المذاكرة', en: 'Study room', descAr: 'قاعة مشتركة حقيقية بالوقت الحقيقي: كل طالب بياخد مكتب، والعداد شغال، مع بومودورو وغرف خاصة للأصدقاء.', descEn: 'A real shared room in real time: each student takes a desk, the timer runs, with Pomodoro and private friend rooms.' },
+  nexora: { phase: 3, ar: 'Nexora AI', en: 'Nexora AI', descAr: 'مساعد بيشرح ويلخص ويجاوب من ملفاتك المرفوعة، مع ذكر المصدر والصفحة. محتاج مفتاح خدمة ذكاء اصطناعي.', descEn: 'An assistant that explains, summarises and answers from your uploaded files, citing source and page. Needs an AI service key.' },
+  notebook: { phase: 2, ar: 'كشكول الملاحظات', en: 'Notebook', descAr: 'كشكول بقلم وتظليل وأشكال وورق مسطر، سبورة بيضاء، وتصدير PDF.', descEn: 'A notebook with pen, highlighter, shapes, ruled paper, a whiteboard, and PDF export.' },
+  qbank: { phase: 3, ar: 'بنك الأسئلة', en: 'Question bank', descAr: 'أسئلة اختيار من متعدد وصح/خطأ وأكمل ومقالي، مرتبة بالمادة والدرس ومستوى الصعوبة.', descEn: 'MCQ, true/false, fill-in and essay questions by subject, lesson and difficulty.' },
+  exams: { phase: 3, ar: 'الامتحانات', en: 'Exams', descAr: 'امتحانات بمؤقت وتصحيح تلقائي ومراجعة إجابات، وامتحان من أخطائك السابقة.', descEn: 'Timed exams with auto-marking, answer review, and exams built from your own mistakes.' },
+  mistakes: { phase: 3, ar: 'أخطائي', en: 'My mistakes', descAr: 'كل سؤال تغلط فيه بيتسجل بإجابتك والإجابة الصح وسبب الغلط، مع عدد مرات الغلط.', descEn: 'Every question you get wrong, with your answer, the right one, why, and how often you missed it.' },
+  cards: { phase: 3, ar: 'بطاقات المراجعة', en: 'Flashcards', descAr: 'بطاقات بمراجعة متباعدة، من ملاحظاتك أو من أخطائك.', descEn: 'Spaced-repetition cards, made from your notes or your mistakes.' },
+  schedule: { phase: 4, ar: 'جدول المذاكرة', en: 'Study schedule', descAr: 'جدول أسبوعي بمهام وأولويات، مع إعادة جدولة المهام المتراكمة.', descEn: 'A weekly plan with tasks and priorities, and rescheduling for what piled up.' },
+  community: { phase: 5, ar: 'مجتمع البكالوريا', en: 'Community', descAr: 'أسئلة ومناقشات لكل مادة، إجابات مفيدة، ومراجعة بلاغات من المشرف.', descEn: 'Questions and discussions per subject, helpful answers, and reports reviewed by the admin.' },
+  stats: { phase: 4, ar: 'الإحصائيات', en: 'Statistics', descAr: 'ساعات المذاكرة لكل مادة، الامتحانات، متوسط الدرجات، ونقاط القوة والضعف.', descEn: 'Study hours per subject, exams, average marks, strengths and weaknesses.' },
+};
+
+function settingsPage(ctx, { error, notice, stats }) {
+  const { lang, user, settings } = ctx;
+  const colors = ['#2f6bff', '#22d3ee', '#8b5cf6', '#f59e0b', '#10b981', '#ef4444', '#ec4899', '#64748b'];
+  const body = `
+  ${pageHead(ctx, L(lang, 'الإعدادات', 'Settings'), L(lang, 'بيانات حسابك وتفضيلاتك — كلها محفوظة على السيرفر.', 'Your account and preferences — saved on the server.'))}
+  ${error ? `<div class="alert alert--error">${esc(error)}</div>` : ''}
+  ${notice ? `<div class="alert alert--ok">${esc(notice)}</div>` : ''}
+  <div class="grid grid--2 grid--wide">
+    <section class="card">
+      <div class="card__head"><h3>${L(lang, 'حسابي', 'My account')}</h3></div>
+      <form method="post" action="/settings" class="form">
+        <input type="hidden" name="action" value="profile">
+        <label class="field"><span>${L(lang, 'الاسم الظاهر', 'Display name')}</span>
+          <input class="input" type="text" name="name" value="${esc(user.name)}" maxlength="60" required></label>
+        <div class="field"><span>${L(lang, 'لون الصورة الرمزية', 'Avatar colour')}</span>
+          <div class="swatches">
+            ${colors.map((c) => `<label class="swatch" style="--sw:${c}"><input type="radio" name="avatar_color" value="${c}" ${user.avatar_color === c ? 'checked' : ''}><span></span></label>`).join('')}
+          </div>
+        </div>
+        <div class="field-row">
+          <label class="field"><span>${L(lang, 'اللغة', 'Language')}</span>
+            <select class="input" name="lang"><option value="ar" ${user.lang === 'ar' ? 'selected' : ''}>العربية</option><option value="en" ${user.lang === 'en' ? 'selected' : ''}>English</option></select></label>
+          <label class="field"><span>${L(lang, 'الوضع', 'Theme')}</span>
+            <select class="input" name="theme"><option value="dark" ${user.theme === 'dark' ? 'selected' : ''}>${L(lang, 'ليلي', 'Dark')}</option><option value="light" ${user.theme === 'light' ? 'selected' : ''}>${L(lang, 'نهاري', 'Light')}</option></select></label>
+        </div>
+        <button class="btn btn--primary" type="submit">${L(lang, 'حفظ', 'Save')}</button>
+      </form>
+    </section>
+
+    <section class="card">
+      <div class="card__head"><h3>${L(lang, 'بيانات الحساب', 'Account details')}</h3></div>
+      <dl class="kv">
+        <div><dt>${L(lang, 'البريد', 'Email')}</dt><dd>${esc(user.email)}</dd></div>
+        <div><dt>${L(lang, 'طريقة الدخول', 'Sign-in method')}</dt><dd>${user.provider === 'google' ? 'Google' : L(lang, 'بريد وكلمة مرور', 'Email and password')}</dd></div>
+        <div><dt>${L(lang, 'الصلاحية', 'Role')}</dt><dd>${user.role === 'admin' ? badge(L(lang, 'مشرف', 'Admin'), 'brand') : badge(L(lang, 'طالب', 'Student'), 'muted')}</dd></div>
+        <div><dt>${L(lang, 'تاريخ الانضمام', 'Joined')}</dt><dd>${fmtDate(user.created_at, lang)}</dd></div>
+      </dl>
+      ${stats ? `<div class="mini-stats">
+        <div><b>${stats.lectures}</b><span>${L(lang, 'محاضرة', 'lectures')}</span></div>
+        <div><b>${stats.notes}</b><span>${L(lang, 'ملاحظة', 'notes')}</span></div>
+        <div><b>${stats.files}</b><span>${L(lang, 'ملف', 'files')}</span></div>
+      </div>` : ''}
+      ${user.provider === 'local' ? `
+      <div class="card__head card__head--sub"><h3>${L(lang, 'تغيير كلمة المرور', 'Change password')}</h3></div>
+      <form method="post" action="/settings" class="form">
+        <input type="hidden" name="action" value="password">
+        <label class="field"><span>${L(lang, 'كلمة المرور الحالية', 'Current password')}</span><input class="input" type="password" name="current" required autocomplete="current-password"></label>
+        <label class="field"><span>${L(lang, 'كلمة المرور الجديدة', 'New password')}</span><input class="input" type="password" name="next" required minlength="8" autocomplete="new-password"></label>
+        <button class="btn btn--ghost" type="submit">${L(lang, 'تغيير', 'Change')}</button>
+      </form>` : `<p class="hint">${L(lang, 'الدخول بحساب Google — كلمة المرور بتتدار من جوجل.', 'You sign in with Google, so the password is managed there.')}</p>`}
+    </section>
+  </div>`;
+  return layout(ctx, { title: L(lang, 'الإعدادات', 'Settings'), active: 'settings', body });
+}
+
+function notificationsPage(ctx, items) {
+  const { lang } = ctx;
+  const body = `
+  ${pageHead(ctx, L(lang, 'الإشعارات', 'Notifications'), L(lang, 'كل اللي حصل في حسابك.', 'Everything that happened on your account.'))}
+  <section class="card">
+    ${items.length ? `<div class="list">${items.map((n) => `<div class="list__item list__item--static ${n.read_at ? '' : 'is-unread'}"><span class="list__ic">${icon('bell')}</span><span class="list__text"><strong>${esc(n.title)}</strong><small>${esc(n.body || '')} · ${fmtRelative(n.created_at, lang)}</small></span>${n.read_at ? '' : badge(L(lang, 'جديد', 'new'), 'brand')}</div>`).join('')}</div>`
+      : `<div class="empty">${icon('bell')}<p>${L(lang, 'مفيش إشعارات.', 'No notifications.')}</p></div>`}
+  </section>`;
+  return layout(ctx, { title: L(lang, 'الإشعارات', 'Notifications'), active: '', body });
+}
+
+function searchPage(ctx, q, results) {
+  const { lang } = ctx;
+  const section = (title, items, render) => items.length ? `<section class="card"><div class="card__head"><h3>${esc(title)}</h3><span class="tiny">${items.length}</span></div><div class="list">${items.map(render).join('')}</div></section>` : '';
+  const body = `
+  ${pageHead(ctx, L(lang, 'البحث', 'Search'), q ? L(lang, `نتايج البحث عن «${esc(q)}»`, `Results for “${esc(q)}”`) : L(lang, 'اكتب كلمة في مربع البحث فوق.', 'Type something in the search box above.'))}
+  ${q ? `<div class="stack">
+    ${section(L(lang, 'الدروس', 'Lessons'), results.lessons, (l) => `<a class="list__item" href="/library/l/${l.id}"><span class="list__ic">${icon('library')}</span><span class="list__text"><strong>${esc(lang === 'en' ? l.name_en : l.name_ar)}</strong><small>${esc(lang === 'en' ? l.subject_name_en : l.subject_name_ar)}</small></span></a>`)}
+    ${section(L(lang, 'الملفات', 'Files'), results.files, (f) => `<a class="list__item" href="/library/f/${f.id}"><span class="list__ic">${icon(kindIcon(f.kind))}</span><span class="list__text"><strong>${esc(lang === 'en' ? (f.title_en || f.title_ar) : f.title_ar)}</strong><small>${esc(kindLabel(f.kind, lang))}</small></span></a>`)}
+    ${section(L(lang, 'المحاضرات', 'Lectures'), results.lectures, (l) => `<a class="list__item" href="/lectures/${l.id}"><span class="list__ic">${icon('play')}</span><span class="list__text"><strong>${esc(l.title)}</strong><small>${esc(l.subject_name || '')}</small></span></a>`)}
+    ${(!results.lessons.length && !results.files.length && !results.lectures.length) ? `<div class="card"><div class="empty">${icon('search')}<p>${L(lang, 'مفيش نتايج.', 'No results.')}</p></div></div>` : ''}
+  </div>` : ''}`;
+  return layout(ctx, { title: L(lang, 'البحث', 'Search'), active: '', body });
+}
+
+function soonPage(ctx, key) {
+  const { lang } = ctx;
+  const info = SOON[key] || { phase: 2, ar: key, en: key, descAr: '', descEn: '' };
+  const body = `
+  <div class="state-page">
+    <span class="state-page__ic">${icon('clock')}</span>
+    <p class="page-eyebrow">${L(lang, `المرحلة ${info.phase}`, `Phase ${info.phase}`)}</p>
+    <h1 class="page-title">${esc(L(lang, info.ar, info.en))}</h1>
+    <p class="state-page__text">${esc(L(lang, info.descAr, info.descEn))}</p>
+    <p class="state-page__text muted">${L(lang, 'القسم ده متخطط ومش مبني في المرحلة الأولى. مش هيظهر كأنه شغال قبل ما يتبني فعلاً.', 'This section is planned but not built in phase 1. It will never look live before it actually is.')}</p>
+    <div class="page-actions"><a class="btn btn--primary" href="/library">${L(lang, 'مكتبة البكالوريا', 'Baccalaureate Library')}</a><a class="btn btn--ghost" href="/status">${L(lang, 'حالة كل الأقسام', 'All sections status')}</a></div>
+  </div>`;
+  return layout(ctx, { title: L(lang, info.ar, info.en), active: key, body });
+}
+
+function statusPage(ctx, info) {
+  const { lang } = ctx;
+  const row = (label, ok, okText, noText) => `<tr><td>${esc(label)}</td><td>${ok ? badge(okText, 'ok') : badge(noText, 'warn')}</td></tr>`;
+  const phases = [
+    { n: 1, ar: 'الهوية، الرئيسية، الحسابات، لوحة المشرف، المكتبة، رفع الملفات، مشغل المحاضرات', en: 'Identity, home, accounts, admin panel, library, uploads, lecture player', done: true },
+    { n: 2, ar: 'متابعة قنوات يوتيوب، ربط الملازم، المكتبة الصوتية، قارئ PDF، الكشكول', en: 'YouTube channel tracking, booklet linking, audio library, PDF reader, notebook', done: false },
+    { n: 3, ar: 'Nexora AI، تقسيم المحاضرات، اختبر نفسك، بنك الأسئلة، الامتحانات، أخطائي، البطاقات', en: 'Nexora AI, lecture segmentation, self-test, question bank, exams, mistakes, flashcards', done: false },
+    { n: 4, ar: 'ركن المذاكرة والقاعات، جدول المذاكرة، الإحصائيات، الإنجازات', en: 'Study room and halls, schedule, statistics, achievements', done: false },
+    { n: 5, ar: 'المجتمع، المسابقات، الإشعارات، تحسين الأداء والأمان', en: 'Community, competitions, notifications, performance and security hardening', done: false },
+  ];
+  const body = `
+  ${pageHead(ctx, L(lang, 'حالة الموقع والخدمات', 'Site & service status'), L(lang, 'إيه اللي شغال فعلاً، وإيه اللي محتاج خدمة خارجية أو لسه مش مبني.', 'What actually works, what needs an external service, and what is not built yet.'))}
+  <div class="grid grid--2 grid--wide">
+    <section class="card">
+      <div class="card__head"><h3>${L(lang, 'الخدمات', 'Services')}</h3></div>
+      <table class="table">
+        <tbody>
+          ${row(L(lang, 'قاعدة البيانات (SQLite على السيرفر)', 'Database (SQLite on the server)'), true, L(lang, 'شغالة', 'running'), '')}
+          ${row(L(lang, 'تخزين الملفات (مجلد السيرفر)', 'File storage (server folder)'), true, L(lang, 'شغال', 'running'), '')}
+          ${row(L(lang, 'بريد المشرف (ADMIN_EMAIL)', 'Admin email (ADMIN_EMAIL)'), info.adminConfigured, L(lang, 'محدد', 'set'), L(lang, 'لسه placeholder', 'still a placeholder'))}
+          ${row(L(lang, 'الدخول بجوجل', 'Google sign-in'), info.google, L(lang, 'مفعّل', 'enabled'), L(lang, 'محتاج مفاتيح', 'needs keys'))}
+          ${row(L(lang, 'Nexora AI', 'Nexora AI'), info.ai, L(lang, 'مفعّل', 'enabled'), L(lang, 'محتاج مفتاح', 'needs a key'))}
+        </tbody>
+      </table>
+      <p class="hint">${L(lang, 'الدخول بالبريد وكلمة المرور شغال دايماً كبديل محلي للدخول بجوجل.', 'Email and password sign-in always works as a local alternative to Google.')}</p>
+    </section>
+    <section class="card">
+      <div class="card__head"><h3>${L(lang, 'المراحل', 'Phases')}</h3></div>
+      <ul class="phase-list">
+        ${phases.map((p) => `<li class="${p.done ? 'is-done' : ''}"><span class="phase-list__n">${p.n}</span><span>${esc(L(lang, p.ar, p.en))}</span>${p.done ? badge(L(lang, 'متبني', 'built'), 'ok') : badge(L(lang, 'لسه', 'pending'), 'muted')}</li>`).join('')}
+      </ul>
+    </section>
+  </div>`;
+  return layout(ctx, { title: L(lang, 'الحالة', 'Status'), active: '', body });
+}
+
+module.exports = { settingsPage, notificationsPage, searchPage, soonPage, statusPage, SOON };

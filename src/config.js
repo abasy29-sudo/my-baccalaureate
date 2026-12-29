@@ -1,0 +1,56 @@
+'use strict';
+const fs = require('fs');
+const path = require('path');
+
+const ROOT = path.resolve(__dirname, '..');
+
+function loadEnv() {
+  const p = path.join(ROOT, '.env');
+  if (!fs.existsSync(p)) return;
+  for (const raw of fs.readFileSync(p, 'utf8').split('\n')) {
+    const line = raw.trim();
+    if (!line || line.startsWith('#')) continue;
+    const m = line.match(/^([A-Za-z0-9_]+)\s*=\s*(.*)$/);
+    if (!m) continue;
+    let v = m[2].trim();
+    if ((v.startsWith('"') && v.endsWith('"')) || (v.startsWith("'") && v.endsWith("'"))) {
+      v = v.slice(1, -1);
+    }
+    if (process.env[m[1]] === undefined) process.env[m[1]] = v;
+  }
+}
+loadEnv();
+
+const port = Number(process.env.PORT || 3000);
+
+const config = {
+  root: ROOT,
+  port,
+  dataDir: process.env.DATA_DIR ? path.resolve(process.env.DATA_DIR) : path.join(ROOT, 'data'),
+  publicDir: path.join(ROOT, 'public'),
+  adminEmail: (process.env.ADMIN_EMAIL || '').trim(),
+  googleClientId: (process.env.GOOGLE_CLIENT_ID || '').trim(),
+  googleClientSecret: (process.env.GOOGLE_CLIENT_SECRET || '').trim(),
+  publicUrl: (process.env.PUBLIC_URL || `http://localhost:${port}`).replace(/\/$/, ''),
+  aiApiKey: (process.env.AI_API_KEY || '').trim(),
+  aiBaseUrl: (process.env.AI_BASE_URL || '').trim(),
+  aiModel: (process.env.AI_MODEL || '').trim(),
+  maxUploadBytes: Number(process.env.MAX_UPLOAD_MB || 200) * 1024 * 1024,
+  sessionDays: 30,
+  siteVersion: '1.0.0',
+};
+
+config.uploadsDir = path.join(config.dataDir, 'uploads');
+
+/** True only when ADMIN_EMAIL is a real address (not the Arabic placeholder). */
+function isAdminEmail(email) {
+  const a = config.adminEmail.toLowerCase();
+  if (!a || !a.includes('@') || /[^\x00-\x7f]/.test(a)) return false;
+  return String(email || '').trim().toLowerCase() === a;
+}
+
+config.googleEnabled = Boolean(config.googleClientId && config.googleClientSecret);
+config.aiEnabled = Boolean(config.aiApiKey && config.aiBaseUrl && config.aiModel);
+config.adminConfigured = isAdminEmail(config.adminEmail) || (config.adminEmail.includes('@') && !/[^\x00-\x7f]/.test(config.adminEmail));
+
+module.exports = { config, isAdminEmail };

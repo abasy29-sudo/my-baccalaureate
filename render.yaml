@@ -1,0 +1,15 @@
+services:
+  - type: web
+    name: my-baccalaureate
+    runtime: node
+    plan: free
+    region: frankfurt
+    buildCommand: npm install
+    startCommand: npm start
+    envVars:
+      - key: NODE_VERSION
+        value: 22.24.0
+      - key: ADMIN_EMAIL
+        sync: false
+      - key: PUBLIC_URL
+        sync: false

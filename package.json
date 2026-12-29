@@ -1,0 +1,17 @@
+{
+  "name": "my-baccalaureate",
+  "version": "1.0.0",
+  "private": true,
+  "description": "My Baccalaureate — Egyptian Baccalaureate study platform (phase 1)",
+  "main": "server.js",
+  "scripts": {
+    "start": "node server.js",
+    "dev": "node --watch server.js",
+    "reset-db": "node -e \"require('fs').rmSync('data',{recursive:true,force:true});console.log('data/ removed')\"",
+    "demo": "node scripts/demo-data.js"
+  },
+  "engines": {
+    "node": ">=22.5.0"
+  },
+  "dependencies": {}
+}

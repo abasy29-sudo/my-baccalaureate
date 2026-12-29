@@ -1,0 +1,374 @@
+'use strict';
+const { config } = require('../config');
+const { esc, L, icon, layout, pageHead, badge, fmtDate, fmtRelative, fmtSize, fmtDuration, kindLabel, subjectName, FILE_KINDS } = require('../views');
+
+function adminNav(ctx, active) {
+  const { lang } = ctx;
+  const items = [
+    { k: 'dash', href: '/admin', ar: 'نظرة عامة', en: 'Overview', ic: 'chart' },
+    { k: 'library', href: '/admin/library', ar: 'المكتبة', en: 'Library', ic: 'library' },
+    { k: 'files', href: '/admin/files', ar: 'الملفات', en: 'Files', ic: 'pdf' },
+    { k: 'lectures', href: '/admin/lectures', ar: 'المحاضرات', en: 'Lectures', ic: 'video' },
+    { k: 'teachers', href: '/admin/teachers', ar: 'المدرسون', en: 'Teachers', ic: 'user' },
+    { k: 'students', href: '/admin/students', ar: 'الطلاب', en: 'Students', ic: 'user' },
+    { k: 'settings', href: '/admin/settings', ar: 'إعدادات الموقع', en: 'Site settings', ic: 'gear' },
+    { k: 'audit', href: '/admin/audit', ar: 'سجل العمليات', en: 'Audit log', ic: 'eye' },
+  ];
+  return `<div class="admin-tabs">${items.map((i) => `<a class="admin-tab ${active === i.k ? 'is-active' : ''}" href="${i.href}">${icon(i.ic)}<span>${L(lang, i.ar, i.en)}</span></a>`).join('')}</div>`;
+}
+
+function adminShell(ctx, active, body) {
+  const { lang } = ctx;
+  return `${pageHead(ctx, L(lang, 'لوحة المشرف', 'Admin panel'), L(lang, 'التحكم في المكتبة والملفات والمحاضرات والطلاب. الصلاحية متحقق منها على السيرفر لكل صفحة.', 'Manage the library, files, lectures and students. Permission is checked on the server for every page.'))}
+  ${adminNav(ctx, active)}
+  ${body}`;
+}
+
+/* ── overview ─────────────────────────────────────────────────────── */
+function dashboard(ctx, s, audit, system) {
+  const { lang } = ctx;
+  const stat = (ic, v, l) => `<div class="stat"><span class="stat__ic">${icon(ic)}</span><div><div class="stat__value">${esc(v)}</div><div class="stat__label">${esc(l)}</div></div></div>`;
+  const body = adminShell(ctx, 'dash', `
+  <div class="stats">
+    ${stat('user', s.users, L(lang, 'حساب', 'accounts'))}
+    ${stat('pdf', s.files, L(lang, 'ملف', 'files'))}
+    ${stat('video', s.lectures, L(lang, 'محاضرة', 'lectures'))}
+    ${stat('library', s.lessons, L(lang, 'درس', 'lessons'))}
+  </div>
+  <div class="grid grid--2 grid--wide">
+    <section class="card">
+      <div class="card__head"><h3>${L(lang, 'حالة النظام', 'System status')}</h3><a href="/status">${L(lang, 'التفاصيل', 'Details')}</a></div>
+      <ul class="checklist">
+        <li class="${system.adminConfigured ? 'ok' : 'warn'}">${icon(system.adminConfigured ? 'check' : 'close')}<span>${L(lang, 'بريد المشرف', 'Admin email')}: ${system.adminConfigured ? esc(config.adminEmail) : L(lang, 'لسه placeholder — حدده في ADMIN_EMAIL', 'still a placeholder — set ADMIN_EMAIL')}</span></li>
+        <li class="${system.google ? 'ok' : 'warn'}">${icon(system.google ? 'check' : 'close')}<span>${L(lang, 'الدخول بجوجل', 'Google sign-in')}: ${system.google ? L(lang, 'مفعّل', 'enabled') : L(lang, 'محتاج GOOGLE_CLIENT_ID و GOOGLE_CLIENT_SECRET', 'needs GOOGLE_CLIENT_ID and GOOGLE_CLIENT_SECRET')}</span></li>
+        <li class="${system.ai ? 'ok' : 'warn'}">${icon(system.ai ? 'check' : 'close')}<span>${L(lang, 'Nexora AI', 'Nexora AI')}: ${system.ai ? L(lang, 'مفعّل', 'enabled') : L(lang, 'المرحلة ٣ — محتاج مفتاح خدمة', 'phase 3 — needs a service key')}</span></li>
+        <li class="ok">${icon('check')}<span>${L(lang, 'التخزين', 'Storage')}: ${esc(fmtSize(s.storage))} ${L(lang, 'في', 'in')} <code>data/uploads</code></span></li>
+      </ul>
+      <div class="callout">
+        <strong>${L(lang, 'الأقسام اللي لسه مش مبنية', 'Sections not built yet')}</strong>
+        <p>${L(lang, 'المكتبة الصوتية، قارئ PDF، الكشكول، Nexora AI، بنك الأسئلة، الامتحانات، أخطائي، البطاقات، ركن المذاكرة، الجدول، المجتمع — كلها في المراحل ٢–٥ وبتظهر في القائمة بعلامة المرحلة. مفيش ولا زرار منها بيدّعي إنه شغال.', 'Audio library, PDF reader, notebook, Nexora AI, question bank, exams, mistakes, flashcards, study room, schedule, community — all in phases 2–5 and marked in the menu. None of them pretends to work.')}</p>
+      </div>
+    </section>
+    <section class="card">
+      <div class="card__head"><h3>${L(lang, 'آخر العمليات', 'Recent actions')}</h3><a href="/admin/audit">${L(lang, 'السجل كامل', 'Full log')}</a></div>
+      ${audit.length ? `<div class="list">${audit.map((a) => `<div class="list__item list__item--static"><span class="list__ic">${icon('shield')}</span><span class="list__text"><strong>${esc(a.action)}</strong><small>${esc(a.actor_email || '—')} · ${esc(a.detail || '')} · ${fmtRelative(a.created_at, lang)}</small></span></div>`).join('')}</div>` : `<p class="empty-inline">${L(lang, 'مفيش عمليات مسجلة بعد.', 'No actions logged yet.')}</p>`}
+    </section>
+  </div>`);
+  return layout(ctx, { title: L(lang, 'لوحة المشرف', 'Admin'), active: 'admin', body });
+}
+
+/* ── library manager ──────────────────────────────────────────────── */
+function libraryPage(ctx, subjects) {
+  const { lang } = ctx;
+  const icons = ['book', 'pen', 'history', 'globe', 'atom', 'library'];
+  const blocks = subjects.map((s) => `
+  <section class="admin-subject" style="--sub:${esc(s.color)}">
+    <header class="admin-subject__head">
+      <div class="admin-subject__title">
+        <span class="dot" style="--sub:${esc(s.color)}"></span>
+        <h3>${esc(subjectName(s, lang))}</h3>
+        <code dir="ltr">/library/s/${esc(s.slug)}</code>
+      </div>
+      <form method="post" action="/admin/library" class="subject-rename">
+        <input type="hidden" name="action" value="subject.rename"><input type="hidden" name="id" value="${s.id}">
+        <input class="input input--sm" name="name_ar" value="${esc(s.name_ar)}" aria-label="${L(lang, 'الاسم بالعربي', 'Name (AR)')}" placeholder="${L(lang, 'الاسم بالعربي', 'Name (AR)')}">
+        <input class="input input--sm" name="name_en" value="${esc(s.name_en)}" aria-label="${L(lang, 'الاسم بالإنجليزي', 'Name (EN)')}" placeholder="${L(lang, 'الاسم بالإنجليزي', 'Name (EN)')}">
+        <input class="input input--color" type="color" name="color" value="${esc(s.color)}" aria-label="${L(lang, 'اللون', 'Colour')}">
+        <button class="btn btn--sm btn--ghost">${icon('edit')}${L(lang, 'حفظ', 'Save')}</button>
+      </form>
+      <form method="post" action="/admin/library" onsubmit="return confirm('${L(lang, 'حذف المادة وكل محتواها؟', 'Delete the subject and everything in it?')}')">
+        <input type="hidden" name="action" value="subject.delete"><input type="hidden" name="id" value="${s.id}">
+        <button class="iconbtn iconbtn--danger" title="${L(lang, 'حذف المادة', 'Delete subject')}">${icon('trash')}</button>
+      </form>
+    </header>
+    <div class="admin-terms">
+    ${s.terms.map((t) => `
+      <div class="admin-term">
+        <div class="admin-term__head">
+          <h4>${esc(lang === 'en' ? t.name_en : t.name_ar)}</h4>
+          <form method="post" action="/admin/library" class="admin-add">
+            <input type="hidden" name="action" value="unit.create"><input type="hidden" name="term_id" value="${t.id}">
+            <input class="input input--sm" name="name_ar" placeholder="${L(lang, 'وحدة جديدة (عربي)', 'New unit (AR)')}" required>
+            <input class="input input--sm" name="name_en" placeholder="${L(lang, 'وحدة جديدة (إنجليزي)', 'New unit (EN)')}">
+            <button class="btn btn--sm btn--primary">${icon('plus')}${L(lang, 'إضافة وحدة', 'Add unit')}</button>
+          </form>
+          <form method="post" action="/admin/library" onsubmit="return confirm('${L(lang, 'حذف الترم؟', 'Delete the term?')}')">
+            <input type="hidden" name="action" value="term.delete"><input type="hidden" name="id" value="${t.id}">
+            <button class="iconbtn iconbtn--danger" title="${L(lang, 'حذف الترم', 'Delete term')}">${icon('trash')}</button>
+          </form>
+        </div>
+        ${t.units.length ? t.units.map((u) => `
+          <div class="admin-unit">
+            <div class="admin-unit__head">
+              <span class="admin-unit__name">${esc(lang === 'en' ? u.name_en : u.name_ar)}</span>
+              <span class="tiny">${L(lang, `${u.lessons.length} درس`, `${u.lessons.length} lesson(s)`)}</span>
+              <form method="post" action="/admin/library" onsubmit="return confirm('${L(lang, 'حذف الوحدة؟', 'Delete the unit?')}')">
+                <input type="hidden" name="action" value="unit.delete"><input type="hidden" name="id" value="${u.id}">
+                <button class="iconbtn iconbtn--danger iconbtn--sm" title="${L(lang, 'حذف الوحدة', 'Delete unit')}">${icon('trash')}</button>
+              </form>
+            </div>
+            <ul class="admin-lessons">
+              ${u.lessons.length ? u.lessons.map((l) => `<li>
+                <div class="admin-lesson__row">
+                  <span class="admin-lesson__name">${esc(lang === 'en' ? l.name_en : l.name_ar)}</span>
+                  <span class="tiny">${L(lang, `${l.files} ملف · ${l.lectures} محاضرة`, `${l.files} file(s) · ${l.lectures} lecture(s)`)}</span>
+                </div>
+                <div class="admin-lesson__actions">
+                  <a class="btn btn--sm btn--ghost" href="/library/l/${l.id}">${icon('eye')}${L(lang, 'عرض', 'View')}</a>
+                  <details class="mini-edit">
+                    <summary class="btn btn--sm btn--ghost">${icon('edit')}${L(lang, 'تعديل', 'Rename')}</summary>
+                    <form method="post" action="/admin/library" class="admin-add">
+                      <input type="hidden" name="action" value="lesson.rename"><input type="hidden" name="id" value="${l.id}">
+                      <input class="input input--sm" name="name_ar" value="${esc(l.name_ar)}" aria-label="AR">
+                      <input class="input input--sm" name="name_en" value="${esc(l.name_en)}" aria-label="EN">
+                      <button class="btn btn--sm btn--primary">${L(lang, 'حفظ', 'Save')}</button>
+                    </form>
+                  </details>
+                  <form method="post" action="/admin/library" onsubmit="return confirm('${L(lang, 'حذف الدرس؟', 'Delete the lesson?')}')">
+                    <input type="hidden" name="action" value="lesson.delete"><input type="hidden" name="id" value="${l.id}">
+                    <button class="iconbtn iconbtn--danger iconbtn--sm" title="${L(lang, 'حذف الدرس', 'Delete lesson')}">${icon('trash')}</button>
+                  </form>
+                </div>
+              </li>`).join('') : `<li class="admin-lessons__empty tiny">${L(lang, 'مفيش دروس في الوحدة دي.', 'No lessons in this unit.')}</li>`}
+            </ul>
+            <form method="post" action="/admin/library" class="admin-add admin-add--lesson">
+              <input type="hidden" name="action" value="lesson.create"><input type="hidden" name="unit_id" value="${u.id}">
+              <input class="input input--sm" name="name_ar" placeholder="${L(lang, 'درس جديد (عربي)', 'New lesson (AR)')}" required>
+              <input class="input input--sm" name="name_en" placeholder="${L(lang, 'درس جديد (إنجليزي)', 'New lesson (EN)')}">
+              <button class="btn btn--sm btn--primary">${icon('plus')}${L(lang, 'إضافة درس', 'Add lesson')}</button>
+            </form>
+          </div>`).join('') : `<p class="empty-inline">${L(lang, 'ضيف أول وحدة في الترم ده.', 'Add the first unit to this term.')}</p>`}
+      </div>`).join('')}
+    </div>
+  </section>`).join('');
+
+  const body = adminShell(ctx, 'library', `
+  <section class="card">
+    <div class="card__head"><h3>${L(lang, 'إضافة مادة', 'Add a subject')}</h3></div>
+    <form method="post" action="/admin/library" class="admin-add admin-add--subject">
+      <input type="hidden" name="action" value="subject.create">
+      <input class="input" name="name_ar" placeholder="${L(lang, 'اسم المادة بالعربي', 'Subject name (AR)')}" required>
+      <input class="input" name="name_en" placeholder="${L(lang, 'اسم المادة بالإنجليزي', 'Subject name (EN)')}">
+      <input class="input" name="slug" placeholder="slug (english-url)" pattern="[a-z0-9-]+">
+      <input class="input input--color" type="color" name="color" value="#2f6bff" aria-label="${L(lang, 'اللون', 'Colour')}">
+      <select class="input" name="icon" aria-label="${L(lang, 'الأيقونة', 'Icon')}">${icons.map((i) => `<option value="${i}">${i}</option>`).join('')}</select>
+      <button class="btn btn--primary">${icon('plus')}${L(lang, 'إضافة', 'Add')}</button>
+    </form>
+    <p class="hint">${L(lang, 'الترم الأول والثاني بيتعملوا تلقائي مع أي مادة جديدة.', 'Term 1 and term 2 are created automatically with every new subject.')}</p>
+  </section>
+  ${blocks || `<p class="empty-inline">${L(lang, 'مفيش مواد.', 'No subjects.')}</p>`}`);
+  return layout(ctx, { title: L(lang, 'المكتبة', 'Library'), active: 'admin', body });
+}
+
+/* ── files ────────────────────────────────────────────────────────── */
+function filesPage(ctx, data) {
+  const { lang } = ctx;
+  const opts = data.lessons.map((l) => `<option value="${l.id}" ${data.lessonId === l.id ? 'selected' : ''}>${esc(l.subject_ar)} — ${esc(l.unit_ar)} — ${esc(l.name_ar)}</option>`).join('');
+  const rows = data.files.map((f) => `<tr>
+      <td><div class="tcell"><span class="file-dot">${icon('pdf')}</span><div><strong>${esc(f.title_ar)}</strong><small>${esc(f.lesson_ar || '—')} · ${fmtSize(f.size)} · ${fmtDate(f.created_at, lang)}</small></div></div></td>
+      <td>${badge(kindLabel(f.kind, lang), 'muted')}</td>
+      <td>
+        <form method="post" action="/admin/files" class="inline-form">
+          <input type="hidden" name="action" value="file.update"><input type="hidden" name="id" value="${f.id}">
+          <label class="switch"><input type="checkbox" name="published" value="1" ${f.published ? 'checked' : ''} onchange="this.form.submit()"><span></span>${L(lang, 'منشور', 'Published')}</label>
+          <label class="switch"><input type="checkbox" name="allow_download" value="1" ${f.allow_download ? 'checked' : ''} onchange="this.form.submit()"><span></span>${L(lang, 'تحميل', 'Download')}</label>
+        </form>
+      </td>
+      <td class="t-actions">
+        <a class="iconbtn" href="/library/f/${f.id}" title="${L(lang, 'عرض', 'View')}">${icon('eye')}</a>
+        <form method="post" action="/admin/files" class="inline-form">
+          <input type="hidden" name="action" value="file.rename"><input type="hidden" name="id" value="${f.id}">
+          <input class="input input--sm" name="title_ar" value="${esc(f.title_ar)}" aria-label="title">
+          <button class="iconbtn" title="${L(lang, 'تعديل الاسم', 'Rename')}">${icon('edit')}</button>
+        </form>
+        <form method="post" action="/admin/files" onsubmit="return confirm('${L(lang, 'حذف الملف؟', 'Delete this file?')}')">
+          <input type="hidden" name="action" value="file.delete"><input type="hidden" name="id" value="${f.id}">
+          <button class="iconbtn iconbtn--danger" title="${L(lang, 'حذف', 'Delete')}">${icon('trash')}</button>
+        </form>
+      </td>
+    </tr>`).join('');
+
+  const body = adminShell(ctx, 'files', `
+  <section class="card">
+    <div class="card__head"><h3>${L(lang, 'رفع ملف', 'Upload a file')}</h3><span class="tiny">${L(lang, `الحد الأقصى ${Math.round(config.maxUploadBytes / 1048576)} ميجا`, `max ${Math.round(config.maxUploadBytes / 1048576)} MB`)}</span></div>
+    <form method="post" action="/admin/files" enctype="multipart/form-data" class="form form--grid">
+      <input type="hidden" name="action" value="file.upload">
+      <label class="field"><span>${L(lang, 'الدرس', 'Lesson')}</span>
+        <select class="input" name="lesson_id" required><option value="">${L(lang, 'اختار الدرس', 'Choose a lesson')}</option>${opts}</select></label>
+      <label class="field"><span>${L(lang, 'نوع الملف', 'File type')}</span>
+        <select class="input" name="kind">${Object.entries(FILE_KINDS).map(([k, v]) => `<option value="${k}">${L(lang, v.ar, v.en)}</option>`).join('')}</select></label>
+      <label class="field field--wide"><span>${L(lang, 'عنوان الملف (عربي)', 'File title (AR)')}</span><input class="input" name="title_ar" required maxlength="160" placeholder="${L(lang, 'مثال: ملزمة الحركة الدائرية', 'e.g. Circular motion booklet')}"></label>
+      <label class="field field--wide"><span>${L(lang, 'عنوان بالإنجليزي (اختياري)', 'Title in English (optional)')}</span><input class="input" name="title_en" maxlength="160"></label>
+      <label class="field field--wide"><span>${L(lang, 'الملف', 'File')}</span><input class="input input--file" type="file" name="file" required></label>
+      <div class="field field--wide check-row">
+        <label class="switch"><input type="checkbox" name="published" value="1" checked><span></span>${L(lang, 'انشر فوراً', 'Publish now')}</label>
+        <label class="switch"><input type="checkbox" name="allow_download" value="1" checked><span></span>${L(lang, 'اسمح بالتحميل', 'Allow download')}</label>
+      </div>
+      <div class="field field--wide"><button class="btn btn--primary">${icon('upload')}${L(lang, 'رفع', 'Upload')}</button></div>
+    </form>
+  </section>
+  <section class="card">
+    <div class="card__head"><h3>${L(lang, 'الملفات', 'Files')}</h3><span class="tiny">${data.files.length}</span></div>
+    <div class="table-wrap">
+      <table class="table">
+        <thead><tr><th>${L(lang, 'الملف', 'File')}</th><th>${L(lang, 'النوع', 'Type')}</th><th>${L(lang, 'الحالة', 'Status')}</th><th></th></tr></thead>
+        <tbody>${rows || `<tr><td colspan="4"><p class="empty-inline">${L(lang, 'مفيش ملفات مرفوعة.', 'No files uploaded yet.')}</p></td></tr>`}</tbody>
+      </table>
+    </div>
+  </section>`);
+  return layout(ctx, { title: L(lang, 'الملفات', 'Files'), active: 'admin', body });
+}
+
+/* ── lectures ─────────────────────────────────────────────────────── */
+function lecturesPage(ctx, data) {
+  const { lang } = ctx;
+  const lessons = data.lessons.map((l) => `<option value="${l.id}">${esc(l.subject_ar)} — ${esc(l.name_ar)}</option>`).join('');
+  const teachers = data.teachers.map((t) => `<option value="${t.id}">${esc(t.name)}</option>`).join('');
+  const rows = data.lectures.map((l) => `<tr>
+      <td><div class="tcell"><span class="file-dot">${icon('video')}</span><div><strong>${esc(l.title)}</strong><small>${esc(l.subject_ar || '—')} · ${esc(l.teacher_name || '—')} · ${l.youtube_id ? 'YouTube' : L(lang, 'ملف مرفوع', 'uploaded file')}</small></div></div></td>
+      <td>${fmtDuration(l.duration_sec)}</td>
+      <td>
+        <form method="post" action="/admin/lectures" class="inline-form">
+          <input type="hidden" name="action" value="lecture.publish"><input type="hidden" name="id" value="${l.id}">
+          <label class="switch"><input type="checkbox" name="published" value="1" ${l.published ? 'checked' : ''} onchange="this.form.submit()"><span></span>${L(lang, 'منشورة', 'Published')}</label>
+        </form>
+      </td>
+      <td class="t-actions">
+        <a class="iconbtn" href="/lectures/${l.id}" title="${L(lang, 'عرض', 'View')}">${icon('eye')}</a>
+        <form method="post" action="/admin/lectures" class="inline-form">
+          <input type="hidden" name="action" value="lecture.attach"><input type="hidden" name="id" value="${l.id}">
+          <select class="input input--sm" name="file_id"><option value="">${L(lang, 'اربط ملزمة…', 'Attach booklet…')}</option>${data.allFiles.map((f) => `<option value="${f.id}">${esc(f.title_ar)}</option>`).join('')}</select>
+          <button class="btn btn--sm btn--ghost">${icon('plus')}</button>
+        </form>
+        <form method="post" action="/admin/lectures" onsubmit="return confirm('${L(lang, 'حذف المحاضرة؟', 'Delete the lecture?')}')">
+          <input type="hidden" name="action" value="lecture.delete"><input type="hidden" name="id" value="${l.id}">
+          <button class="iconbtn iconbtn--danger">${icon('trash')}</button>
+        </form>
+      </td>
+    </tr>`).join('');
+
+  const body = adminShell(ctx, 'lectures', `
+  <section class="card">
+    <div class="card__head"><h3>${L(lang, 'إضافة محاضرة', 'Add a lecture')}</h3></div>
+    <form method="post" action="/admin/lectures" enctype="multipart/form-data" class="form form--grid">
+      <input type="hidden" name="action" value="lecture.create">
+      <label class="field field--wide"><span>${L(lang, 'عنوان المحاضرة', 'Lecture title')}</span><input class="input" name="title" required maxlength="160"></label>
+      <label class="field"><span>${L(lang, 'المادة', 'Subject')}</span><select class="input" name="subject_id">${data.subjects.map((s) => `<option value="${s.id}">${esc(subjectName(s, lang))}</option>`).join('')}</select></label>
+      <label class="field"><span>${L(lang, 'المدرس', 'Teacher')}</span><select class="input" name="teacher_id"><option value="">—</option>${teachers}</select></label>
+      <label class="field field--wide"><span>${L(lang, 'الدرس', 'Lesson')}</span><select class="input" name="lesson_id"><option value="">—</option>${lessons}</select></label>
+      <label class="field field--wide"><span>${L(lang, 'رابط يوتيوب', 'YouTube link')}</span><input class="input" name="youtube" placeholder="https://www.youtube.com/watch?v=…" dir="ltr"></label>
+      <div class="field field--wide"><span class="hint">${L(lang, 'أو ارفع فيديو من عندك:', 'Or upload a video:')}</span><input class="input input--file" type="file" name="video" accept="video/*"></div>
+      <label class="field field--wide"><span>${L(lang, 'الوصف', 'Description')}</span><textarea class="input input--area" name="description" rows="3"></textarea></label>
+      <div class="field field--wide check-row"><label class="switch"><input type="checkbox" name="published" value="1" checked><span></span>${L(lang, 'انشر فوراً', 'Publish now')}</label></div>
+      <div class="field field--wide"><button class="btn btn--primary">${icon('plus')}${L(lang, 'إضافة المحاضرة', 'Add lecture')}</button></div>
+    </form>
+    <p class="hint">${L(lang, 'المتابعة التلقائية لقنوات المدرسين (اكتشاف فيديوهات جديدة وروابط الملازم من الوصف) محتاجة يوتيوب Data API ولسه في المرحلة ٢.', 'Automatic teacher-channel tracking (detecting new videos and booklet links from descriptions) needs the YouTube Data API and is phase 2.')}</p>
+  </section>
+  <section class="card">
+    <div class="card__head"><h3>${L(lang, 'المحاضرات', 'Lectures')}</h3><span class="tiny">${data.lectures.length}</span></div>
+    <div class="table-wrap"><table class="table">
+      <thead><tr><th>${L(lang, 'المحاضرة', 'Lecture')}</th><th>${L(lang, 'المدة', 'Length')}</th><th>${L(lang, 'الحالة', 'Status')}</th><th></th></tr></thead>
+      <tbody>${rows || `<tr><td colspan="4"><p class="empty-inline">${L(lang, 'مفيش محاضرات.', 'No lectures yet.')}</p></td></tr>`}</tbody>
+    </table></div>
+  </section>`);
+  return layout(ctx, { title: L(lang, 'المحاضرات', 'Lectures'), active: 'admin', body });
+}
+
+/* ── teachers ─────────────────────────────────────────────────────── */
+function teachersPage(ctx, data) {
+  const { lang } = ctx;
+  const rows = data.teachers.map((t) => `<tr>
+    <td><div class="tcell"><span class="avatar" style="--av:${esc(t.color || '#2f6bff')}">${esc(t.name.charAt(0))}</span><div><strong>${esc(t.name)}</strong><small>${esc(t.subject_ar || '—')} · ${esc(t.grade)}</small></div></div></td>
+    <td>${t.channel_url ? `<a href="${esc(t.channel_url)}" target="_blank" rel="noopener" dir="ltr">${esc(t.channel_url)}</a>` : '—'}</td>
+    <td class="t-actions">
+      <form method="post" action="/admin/teachers" onsubmit="return confirm('${L(lang, 'حذف المدرس؟', 'Delete this teacher?')}')">
+        <input type="hidden" name="action" value="teacher.delete"><input type="hidden" name="id" value="${t.id}">
+        <button class="iconbtn iconbtn--danger">${icon('trash')}</button>
+      </form>
+    </td>
+  </tr>`).join('');
+  const body = adminShell(ctx, 'teachers', `
+  <section class="card">
+    <div class="card__head"><h3>${L(lang, 'إضافة مدرس', 'Add a teacher')}</h3></div>
+    <form method="post" action="/admin/teachers" enctype="multipart/form-data" class="form form--grid">
+      <input type="hidden" name="action" value="teacher.create">
+      <label class="field"><span>${L(lang, 'اسم المدرس', 'Teacher name')}</span><input class="input" name="name" required maxlength="80"></label>
+      <label class="field"><span>${L(lang, 'المادة', 'Subject')}</span><select class="input" name="subject_id">${data.subjects.map((s) => `<option value="${s.id}">${esc(subjectName(s, lang))}</option>`).join('')}</select></label>
+      <label class="field"><span>${L(lang, 'الترم', 'Term')}</span><select class="input" name="term"><option value="term1">${L(lang, 'الترم الأول', 'Term 1')}</option><option value="term2">${L(lang, 'الترم الثاني', 'Term 2')}</option></select></label>
+      <label class="field"><span>${L(lang, 'الصف', 'Grade')}</span><input class="input" name="grade" value="تانية بكالوريا" maxlength="40"></label>
+      <label class="field field--wide"><span>${L(lang, 'رابط القناة', 'Channel link')}</span><input class="input" name="channel_url" dir="ltr" placeholder="https://www.youtube.com/@…"></label>
+      <label class="field field--wide"><span>${L(lang, 'صورة المدرس (اختياري)', 'Teacher photo (optional)')}</span><input class="input input--file" type="file" name="photo" accept="image/*"></label>
+      <div class="field field--wide"><button class="btn btn--primary">${icon('plus')}${L(lang, 'إضافة', 'Add')}</button></div>
+    </form>
+  </section>
+  <section class="card">
+    <div class="card__head"><h3>${L(lang, 'المدرسون', 'Teachers')}</h3><span class="tiny">${data.teachers.length}</span></div>
+    <div class="table-wrap"><table class="table"><thead><tr><th>${L(lang, 'المدرس', 'Teacher')}</th><th>${L(lang, 'القناة', 'Channel')}</th><th></th></tr></thead><tbody>${rows || `<tr><td colspan="3"><p class="empty-inline">${L(lang, 'مفيش مدرسين مضافين.', 'No teachers yet.')}</p></td></tr>`}</tbody></table></div>
+  </section>`);
+  return layout(ctx, { title: L(lang, 'المدرسون', 'Teachers'), active: 'admin', body });
+}
+
+/* ── students ─────────────────────────────────────────────────────── */
+function studentsPage(ctx, users) {
+  const { lang } = ctx;
+  const rows = users.map((u) => `<tr>
+    <td><div class="tcell"><span class="avatar" style="--av:${esc(u.avatar_color)}">${esc(u.name.charAt(0))}</span><div><strong>${esc(u.name)}</strong><small>${esc(u.email)}</small></div></div></td>
+    <td>${u.role === 'admin' ? badge(L(lang, 'مشرف', 'Admin'), 'brand') : badge(L(lang, 'طالب', 'Student'), 'muted')}</td>
+    <td>${u.blocked ? badge(L(lang, 'محظور', 'Blocked'), 'warn') : badge(L(lang, 'نشط', 'Active'), 'ok')}</td>
+    <td>${fmtDate(u.created_at, lang)}</td>
+    <td class="t-actions">
+      ${u.role === 'admin' ? `<span class="tiny">${L(lang, 'حساب المشرف محمي', 'admin account protected')}</span>` : `
+      <form method="post" action="/admin/students">
+        <input type="hidden" name="action" value="${u.blocked ? 'user.unblock' : 'user.block'}"><input type="hidden" name="id" value="${u.id}">
+        <button class="btn btn--sm ${u.blocked ? 'btn--ghost' : 'btn--danger'}">${u.blocked ? L(lang, 'فك الحظر', 'Unblock') : L(lang, 'حظر', 'Block')}</button>
+      </form>`}
+    </td>
+  </tr>`).join('');
+  const body = adminShell(ctx, 'students', `
+  <section class="card">
+    <div class="card__head"><h3>${L(lang, 'حسابات الطلاب', 'Student accounts')}</h3><span class="tiny">${users.length}</span></div>
+    <p class="hint">${L(lang, 'الصلاحيات مش بتتغير من هنا: المشرف الوحيد هو البريد المحدد في ADMIN_EMAIL، ومفيش أي طريق في الموقع يرفّع حساب لصلاحية مشرف.', 'Roles cannot be changed here: the only admin is the address in ADMIN_EMAIL, and no route in the site can promote an account.')}</p>
+    <div class="table-wrap"><table class="table"><thead><tr><th>${L(lang, 'الحساب', 'Account')}</th><th>${L(lang, 'الصلاحية', 'Role')}</th><th>${L(lang, 'الحالة', 'Status')}</th><th>${L(lang, 'الانضمام', 'Joined')}</th><th></th></tr></thead><tbody>${rows}</tbody></table></div>
+  </section>`);
+  return layout(ctx, { title: L(lang, 'الطلاب', 'Students'), active: 'admin', body });
+}
+
+/* ── site settings ────────────────────────────────────────────────── */
+function settingsPage(ctx, settings) {
+  const { lang } = ctx;
+  const body = adminShell(ctx, 'settings', `
+  <section class="card">
+    <div class="card__head"><h3>${L(lang, 'إعدادات الموقع', 'Site settings')}</h3></div>
+    <form method="post" action="/admin/settings" class="form form--grid">
+      <input type="hidden" name="action" value="settings.save">
+      <label class="field"><span>${L(lang, 'اسم الموقع', 'Site name')}</span><input class="input" name="site_name" value="${esc(settings.site_name)}" required></label>
+      <label class="field"><span>${L(lang, 'اللون الأساسي', 'Accent colour')}</span><input class="input input--color" type="color" name="accent" value="${esc(settings.accent)}"></label>
+      <label class="field"><span>${L(lang, 'الشعار (عربي)', 'Tagline (AR)')}</span><input class="input" name="site_tagline_ar" value="${esc(settings.site_tagline_ar)}"></label>
+      <label class="field"><span>${L(lang, 'الشعار (إنجليزي)', 'Tagline (EN)')}</span><input class="input" name="site_tagline_en" value="${esc(settings.site_tagline_en)}"></label>
+      <label class="field"><span>${L(lang, 'بريد الدعم', 'Support email')}</span><input class="input" name="support_email" value="${esc(settings.support_email)}" dir="ltr"></label>
+      <div class="field check-row"><label class="switch"><input type="checkbox" name="allow_signups" value="1" ${settings.allow_signups === '1' ? 'checked' : ''}><span></span>${L(lang, 'افتح التسجيل للطلاب', 'Allow student sign-ups')}</label></div>
+      <div class="field field--wide"><button class="btn btn--primary">${L(lang, 'حفظ الإعدادات', 'Save settings')}</button></div>
+    </form>
+    <div class="callout">
+      <strong>${L(lang, 'بريد المشرف', 'Admin email')}</strong>
+      <p>${L(lang, 'البريد اللي بياخد صلاحية المشرف بيتحدد من ملف السيرفر (ADMIN_EMAIL) مش من الموقع. السبب إن أي حد يقدر يغيّر الإعدادات من الويب هيقدر يرقّي نفسه.', 'The address that gets admin rights is set in the server file (ADMIN_EMAIL), not here. Otherwise anyone who could edit settings could promote themselves.')}</p>
+      <code dir="ltr">ADMIN_EMAIL=${esc(config.adminEmail || '')}</code>
+    </div>
+  </section>`);
+  return layout(ctx, { title: L(lang, 'إعدادات الموقع', 'Site settings'), active: 'admin', body });
+}
+
+function auditPage(ctx, rows) {
+  const { lang } = ctx;
+  const body = adminShell(ctx, 'audit', `
+  <section class="card">
+    <div class="card__head"><h3>${L(lang, 'سجل العمليات الإدارية', 'Admin audit log')}</h3><span class="tiny">${rows.length}</span></div>
+    <div class="table-wrap"><table class="table">
+      <thead><tr><th>${L(lang, 'الوقت', 'Time')}</th><th>${L(lang, 'العملية', 'Action')}</th><th>${L(lang, 'الحساب', 'Actor')}</th><th>${L(lang, 'التفاصيل', 'Detail')}</th></tr></thead>
+      <tbody>${rows.map((r) => `<tr><td class="tiny">${fmtDate(r.created_at, lang)} ${new Date(r.created_at).toLocaleTimeString(lang === 'en' ? 'en-GB' : 'ar-EG', { hour: '2-digit', minute: '2-digit' })}</td><td><code>${esc(r.action)}</code></td><td>${esc(r.actor_email || '—')}</td><td class="tiny">${esc(r.detail || '')}</td></tr>`).join('') || `<tr><td colspan="4"><p class="empty-inline">${L(lang, 'مفيش عمليات.', 'No actions yet.')}</p></td></tr>`}</tbody>
+    </table></div>
+  </section>`);
+  return layout(ctx, { title: L(lang, 'سجل العمليات', 'Audit log'), active: 'admin', body });
+}
+
+module.exports = { dashboard, libraryPage, filesPage, lecturesPage, teachersPage, studentsPage, settingsPage, auditPage };

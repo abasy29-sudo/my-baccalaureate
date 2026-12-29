@@ -1,0 +1,372 @@
+'use strict';
+const fs = require('fs');
+const path = require('path');
+const crypto = require('crypto');
+const { config } = require('../config');
+const { db, now } = require('../db');
+const A = require('../auth');
+const { safeFileName } = require('../http');
+
+const FILE_MIME_OK = [
+  'application/pdf',
+  'image/png', 'image/jpeg', 'image/webp', 'image/gif',
+  'application/msword',
+  'application/vnd.openxmlformats-officedocument.wordprocessingml.document',
+  'application/vnd.ms-powerpoint',
+  'application/vnd.openxmlformats-officedocument.presentationml.presentation',
+  'application/zip', 'text/plain',
+];
+const VIDEO_MIME_OK = ['video/mp4', 'video/webm', 'video/quicktime', 'video/x-matroska'];
+
+function fail(ctx, ar, en) {
+  const err = new Error(ar);
+  err.userMessage = ctx.lang === 'en' ? en : ar;
+  throw err;
+}
+
+function storeUpload(file, subdir, ext) {
+  const dir = path.join(config.uploadsDir, subdir);
+  fs.mkdirSync(dir, { recursive: true });
+  const name = `${Date.now().toString(36)}-${crypto.randomBytes(6).toString('hex')}${ext}`;
+  fs.writeFileSync(path.join(dir, name), file.data);
+  return { rel: path.join('uploads', subdir, name), size: file.data.length };
+}
+
+function extFor(file) {
+  const fromName = path.extname(file.filename || '').toLowerCase();
+  if (fromName && fromName.length <= 6) return fromName;
+  const map = { 'application/pdf': '.pdf', 'image/png': '.png', 'image/jpeg': '.jpg', 'video/mp4': '.mp4', 'video/webm': '.webm' };
+  return map[file.mime] || '.bin';
+}
+
+function parseYouTubeId(input) {
+  const s = String(input || '').trim();
+  if (!s) return null;
+  if (/^[A-Za-z0-9_-]{11}$/.test(s)) return s;
+  const patterns = [
+    /(?:youtube\.com\/watch\?(?:.*&)?v=)([A-Za-z0-9_-]{11})/,
+    /(?:youtu\.be\/)([A-Za-z0-9_-]{11})/,
+    /(?:youtube\.com\/embed\/)([A-Za-z0-9_-]{11})/,
+    /(?:youtube\.com\/shorts\/)([A-Za-z0-9_-]{11})/,
+    /(?:youtube\.com\/live\/)([A-Za-z0-9_-]{11})/,
+  ];
+  for (const re of patterns) {
+    const m = s.match(re);
+    if (m) return m[1];
+  }
+  return null;
+}
+
+/* ── reads for the admin pages ────────────────────────────────────── */
+function libraryTree() {
+  const subjects = db.prepare('SELECT * FROM subjects ORDER BY sort, id').all();
+  const terms = db.prepare('SELECT * FROM terms ORDER BY sort, id').all();
+  const units = db.prepare('SELECT * FROM units ORDER BY sort, id').all();
+  const lessons = db.prepare(`
+    SELECT l.*,
+      (SELECT COUNT(*) FROM files f WHERE f.lesson_id = l.id) AS files,
+      (SELECT COUNT(*) FROM lectures le WHERE le.lesson_id = l.id) AS lectures
+    FROM lessons l ORDER BY l.sort, l.id`).all();
+  return subjects.map((s) => ({
+    ...s,
+    terms: terms.filter((t) => t.subject_id === s.id).map((t) => ({
+      ...t,
+      units: units.filter((u) => u.term_id === t.id).map((u) => ({
+        ...u,
+        lessons: lessons.filter((l) => l.unit_id === u.id),
+      })),
+    })),
+  }));
+}
+
+function lessonOptions() {
+  return db.prepare(`
+    SELECT l.id, l.name_ar, u.name_ar AS unit_ar, t.name_ar AS term_ar, s.name_ar AS subject_ar
+    FROM lessons l
+    JOIN units u ON l.unit_id = u.id
+    JOIN terms t ON u.term_id = t.id
+    JOIN subjects s ON s.id = t.subject_id
+    ORDER BY s.sort, t.sort, u.sort, l.sort`).all();
+}
+
+function filesList() {
+  return db.prepare(`
+    SELECT f.*, l.name_ar AS lesson_ar, s.name_ar AS subject_ar
+    FROM files f
+    LEFT JOIN lessons l ON l.id = f.lesson_id
+    LEFT JOIN subjects s ON s.id = f.subject_id
+    ORDER BY f.created_at DESC`).all();
+}
+
+function lecturesList() {
+  return db.prepare(`
+    SELECT le.*, s.name_ar AS subject_ar, t.name AS teacher_name
+    FROM lectures le
+    LEFT JOIN subjects s ON s.id = le.subject_id
+    LEFT JOIN teachers t ON t.id = le.teacher_id
+    ORDER BY le.created_at DESC`).all();
+}
+
+/* ── actions ──────────────────────────────────────────────────────── */
+async function handle(ctx, area, body, files) {
+  const action = String(body.action || '');
+  const actor = ctx.user;
+
+  if (area === 'library') {
+    const sid = Number(body.id);
+    switch (action) {
+      case 'subject.create': {
+        const nameAr = String(body.name_ar || '').trim();
+        if (!nameAr) fail(ctx, 'اسم المادة مطلوب', 'Subject name is required');
+        let slug = String(body.slug || '').trim().toLowerCase().replace(/[^a-z0-9-]/g, '-').replace(/-+/g, '-');
+        if (!slug) slug = `subject-${Date.now().toString(36)}`;
+        if (db.prepare('SELECT 1 FROM subjects WHERE slug = ?').get(slug)) slug = `${slug}-${Date.now().toString(36).slice(-4)}`;
+        const color = /^#[0-9a-fA-F]{6}$/.test(body.color || '') ? body.color : '#2f6bff';
+        const icon = String(body.icon || 'book').replace(/[^a-z]/g, '');
+        const res = db.prepare('INSERT INTO subjects(slug, name_ar, name_en, color, icon, sort) VALUES(?,?,?,?,?,?)')
+          .run(slug, nameAr, String(body.name_en || '').trim() || nameAr, color, icon, db.prepare('SELECT COUNT(*) AS c FROM subjects').get().c);
+        const subjectId = Number(res.lastInsertRowid);
+        db.prepare('INSERT INTO terms(subject_id, name_ar, name_en, sort) VALUES(?,?,?,0)').run(subjectId, 'الترم الأول', 'Term 1');
+        db.prepare('INSERT INTO terms(subject_id, name_ar, name_en, sort) VALUES(?,?,?,1)').run(subjectId, 'الترم الثاني', 'Term 2');
+        A.audit(actor, 'subject.create', nameAr);
+        return { redirect: '/admin/library' };
+      }
+      case 'subject.rename': {
+        const color = /^#[0-9a-fA-F]{6}$/.test(body.color || '') ? body.color : null;
+        if (color) {
+          db.prepare('UPDATE subjects SET name_ar = ?, name_en = ?, color = ? WHERE id = ?')
+            .run(String(body.name_ar || '').trim(), String(body.name_en || '').trim(), color, sid);
+        } else {
+          db.prepare('UPDATE subjects SET name_ar = ?, name_en = ? WHERE id = ?')
+            .run(String(body.name_ar || '').trim(), String(body.name_en || '').trim(), sid);
+        }
+        A.audit(actor, 'subject.rename', `#${sid}`);
+        return { redirect: '/admin/library' };
+      }
+      case 'subject.delete': {
+        db.prepare('DELETE FROM subjects WHERE id = ?').run(sid);
+        A.audit(actor, 'subject.delete', `#${sid}`);
+        return { redirect: '/admin/library' };
+      }
+      case 'term.create': {
+        db.prepare('INSERT INTO terms(subject_id, name_ar, name_en, sort) VALUES(?,?,?,?)')
+          .run(Number(body.subject_id), String(body.name_ar || '').trim(), String(body.name_en || '').trim(), 99);
+        A.audit(actor, 'term.create', body.name_ar || '');
+        return { redirect: '/admin/library' };
+      }
+      case 'term.delete': {
+        db.prepare('DELETE FROM terms WHERE id = ?').run(sid);
+        A.audit(actor, 'term.delete', `#${sid}`);
+        return { redirect: '/admin/library' };
+      }
+      case 'unit.create': {
+        const nameAr = String(body.name_ar || '').trim();
+        if (!nameAr) fail(ctx, 'اسم الوحدة مطلوب', 'Unit name is required');
+        db.prepare('INSERT INTO units(term_id, name_ar, name_en, sort) VALUES(?,?,?,?)')
+          .run(Number(body.term_id), nameAr, String(body.name_en || '').trim() || nameAr, db.prepare('SELECT COUNT(*) AS c FROM units WHERE term_id = ?').get(Number(body.term_id)).c);
+        A.audit(actor, 'unit.create', nameAr);
+        return { redirect: '/admin/library' };
+      }
+      case 'unit.delete': {
+        db.prepare('DELETE FROM units WHERE id = ?').run(sid);
+        A.audit(actor, 'unit.delete', `#${sid}`);
+        return { redirect: '/admin/library' };
+      }
+      case 'lesson.create': {
+        const nameAr = String(body.name_ar || '').trim();
+        if (!nameAr) fail(ctx, 'اسم الدرس مطلوب', 'Lesson name is required');
+        const unitId = Number(body.unit_id);
+        db.prepare('INSERT INTO lessons(unit_id, name_ar, name_en, sort) VALUES(?,?,?,?)')
+          .run(unitId, nameAr, String(body.name_en || '').trim() || nameAr, db.prepare('SELECT COUNT(*) AS c FROM lessons WHERE unit_id = ?').get(unitId).c);
+        A.audit(actor, 'lesson.create', nameAr);
+        return { redirect: '/admin/library' };
+      }
+      case 'lesson.rename': {
+        db.prepare('UPDATE lessons SET name_ar = ?, name_en = ? WHERE id = ?')
+          .run(String(body.name_ar || '').trim(), String(body.name_en || '').trim(), sid);
+        A.audit(actor, 'lesson.rename', `#${sid}`);
+        return { redirect: '/admin/library' };
+      }
+      case 'lesson.delete': {
+        db.prepare('DELETE FROM lessons WHERE id = ?').run(sid);
+        A.audit(actor, 'lesson.delete', `#${sid}`);
+        return { redirect: '/admin/library' };
+      }
+      default:
+        fail(ctx, 'عملية غير معروفة', 'Unknown action');
+    }
+  }
+
+  if (area === 'files') {
+    const id = Number(body.id);
+    switch (action) {
+      case 'file.upload': {
+        const upload = (files || []).find((f) => f.field === 'file');
+        if (!upload || !upload.data || !upload.data.length) fail(ctx, 'اختار ملف', 'Choose a file');
+        if (!FILE_MIME_OK.includes(upload.mime) && !upload.mime.startsWith('image/')) {
+          fail(ctx, 'نوع الملف مش مسموح. ارفع PDF أو صورة أو مستند.', 'That file type is not allowed. Upload a PDF, image or document.');
+        }
+        const lessonId = Number(body.lesson_id);
+        const lesson = db.prepare('SELECT l.*, u.term_id FROM lessons l JOIN units u ON l.unit_id = u.id WHERE l.id = ?').get(lessonId);
+        if (!lesson) fail(ctx, 'اختار درس صحيح', 'Choose a valid lesson');
+        const term = db.prepare('SELECT * FROM terms WHERE id = ?').get(lesson.term_id);
+        const stored = storeUpload(upload, 'files', extFor(upload));
+        const res = db.prepare(`INSERT INTO files(lesson_id, subject_id, title_ar, title_en, kind, stored_path, original_name, mime, size, published, allow_download, uploaded_by, created_at)
+          VALUES(?,?,?,?,?,?,?,?,?,?,?,?,?)`).run(
+          lessonId, term.subject_id,
+          String(body.title_ar || '').trim() || upload.filename,
+          String(body.title_en || '').trim(),
+          String(body.kind || 'explanation'),
+          stored.rel, safeFileName(upload.filename), upload.mime, stored.size,
+          body.published ? 1 : 0, body.allow_download ? 1 : 0, actor.id, now());
+        A.audit(actor, 'file.upload', `${body.title_ar || upload.filename} (${(stored.size / 1048576).toFixed(1)} MB)`);
+        return { redirect: `/admin/files?uploaded=${Number(res.lastInsertRowid)}` };
+      }
+      case 'file.update': {
+        const row = db.prepare('SELECT * FROM files WHERE id = ?').get(id);
+        if (!row) fail(ctx, 'الملف مش موجود', 'File not found');
+        db.prepare('UPDATE files SET published = ?, allow_download = ? WHERE id = ?')
+          .run(body.published ? 1 : 0, body.allow_download ? 1 : 0, id);
+        A.audit(actor, 'file.update', `#${id} published=${body.published ? 1 : 0}`);
+        return { redirect: '/admin/files' };
+      }
+      case 'file.rename': {
+        db.prepare('UPDATE files SET title_ar = ? WHERE id = ?').run(String(body.title_ar || '').trim(), id);
+        A.audit(actor, 'file.rename', `#${id}`);
+        return { redirect: '/admin/files' };
+      }
+      case 'file.delete': {
+        const row = db.prepare('SELECT * FROM files WHERE id = ?').get(id);
+        if (row) {
+          try { fs.unlinkSync(path.join(config.dataDir, row.stored_path)); } catch { /* file already gone */ }
+          db.prepare('DELETE FROM files WHERE id = ?').run(id);
+          A.audit(actor, 'file.delete', row.title_ar);
+        }
+        return { redirect: '/admin/files' };
+      }
+      default:
+        fail(ctx, 'عملية غير معروفة', 'Unknown action');
+    }
+  }
+
+  if (area === 'lectures') {
+    const id = Number(body.id);
+    switch (action) {
+      case 'lecture.create': {
+        const title = String(body.title || '').trim();
+        if (!title) fail(ctx, 'عنوان المحاضرة مطلوب', 'Lecture title is required');
+        const yt = parseYouTubeId(body.youtube);
+        const upload = (files || []).find((f) => f.field === 'video');
+        let videoPath = null;
+        if (upload && upload.data && upload.data.length) {
+          if (!VIDEO_MIME_OK.includes(upload.mime)) fail(ctx, 'صيغة الفيديو مش مدعومة (MP4 أو WebM)', 'Unsupported video format (MP4 or WebM)');
+          const stored = storeUpload(upload, 'videos', extFor(upload));
+          videoPath = stored.rel;
+        }
+        if (!yt && !videoPath) fail(ctx, 'حط رابط يوتيوب أو ارفع فيديو', 'Add a YouTube link or upload a video');
+        const res = db.prepare(`INSERT INTO lectures(teacher_id, subject_id, lesson_id, title, description, youtube_id, video_path, published, created_by, created_at)
+          VALUES(?,?,?,?,?,?,?,?,?,?)`).run(
+          body.teacher_id ? Number(body.teacher_id) : null,
+          body.subject_id ? Number(body.subject_id) : null,
+          body.lesson_id ? Number(body.lesson_id) : null,
+          title, String(body.description || '').trim(),
+          yt, videoPath, body.published ? 1 : 0, actor.id, now());
+        A.audit(actor, 'lecture.create', title);
+        return { redirect: `/admin/lectures?created=${Number(res.lastInsertRowid)}` };
+      }
+      case 'lecture.publish': {
+        db.prepare('UPDATE lectures SET published = ? WHERE id = ?').run(body.published ? 1 : 0, id);
+        A.audit(actor, 'lecture.publish', `#${id}`);
+        return { redirect: '/admin/lectures' };
+      }
+      case 'lecture.attach': {
+        const fileId = Number(body.file_id);
+        if (fileId) {
+          db.prepare('INSERT OR IGNORE INTO lecture_files(lecture_id, file_id) VALUES(?,?)').run(id, fileId);
+          A.audit(actor, 'lecture.attach', `lecture #${id} file #${fileId}`);
+        }
+        return { redirect: '/admin/lectures' };
+      }
+      case 'lecture.delete': {
+        const row = db.prepare('SELECT * FROM lectures WHERE id = ?').get(id);
+        if (row) {
+          if (row.video_path) { try { fs.unlinkSync(path.join(config.dataDir, row.video_path)); } catch { /* gone */ } }
+          db.prepare('DELETE FROM lectures WHERE id = ?').run(id);
+          A.audit(actor, 'lecture.delete', row.title);
+        }
+        return { redirect: '/admin/lectures' };
+      }
+      default:
+        fail(ctx, 'عملية غير معروفة', 'Unknown action');
+    }
+  }
+
+  if (area === 'teachers') {
+    const id = Number(body.id);
+    switch (action) {
+      case 'teacher.create': {
+        const name = String(body.name || '').trim();
+        if (!name) fail(ctx, 'اسم المدرس مطلوب', 'Teacher name is required');
+        const photo = (files || []).find((f) => f.field === 'photo');
+        let photoPath = null;
+        if (photo && photo.data && photo.data.length && photo.mime.startsWith('image/')) {
+          photoPath = storeUpload(photo, 'images', extFor(photo)).rel;
+        }
+        db.prepare('INSERT INTO teachers(name, subject_id, channel_url, image_path, grade, term, created_at) VALUES(?,?,?,?,?,?,?)')
+          .run(name, body.subject_id ? Number(body.subject_id) : null, String(body.channel_url || '').trim(), photoPath,
+            String(body.grade || '2 Bac'), String(body.term || 'term1'), now());
+        A.audit(actor, 'teacher.create', name);
+        return { redirect: '/admin/teachers' };
+      }
+      case 'teacher.delete': {
+        db.prepare('DELETE FROM teachers WHERE id = ?').run(id);
+        A.audit(actor, 'teacher.delete', `#${id}`);
+        return { redirect: '/admin/teachers' };
+      }
+      default:
+        fail(ctx, 'عملية غير معروفة', 'Unknown action');
+    }
+  }
+
+  if (area === 'students') {
+    const id = Number(body.id);
+    const target = db.prepare('SELECT * FROM users WHERE id = ?').get(id);
+    if (!target) fail(ctx, 'الحساب مش موجود', 'Account not found');
+    if (target.role === 'admin' || target.email.toLowerCase() === config.adminEmail.toLowerCase()) {
+      fail(ctx, 'حساب المشرف محمي', 'The admin account is protected');
+    }
+    if (action === 'user.block') {
+      db.prepare('UPDATE users SET blocked = 1 WHERE id = ?').run(id);
+      db.prepare('DELETE FROM sessions WHERE user_id = ?').run(id);
+      A.audit(actor, 'user.block', target.email);
+      return { redirect: '/admin/students' };
+    }
+    if (action === 'user.unblock') {
+      db.prepare('UPDATE users SET blocked = 0 WHERE id = ?').run(id);
+      A.audit(actor, 'user.unblock', target.email);
+      return { redirect: '/admin/students' };
+    }
+    fail(ctx, 'عملية غير معروفة', 'Unknown action');
+  }
+
+  if (area === 'settings') {
+    if (action !== 'settings.save') fail(ctx, 'عملية غير معروفة', 'Unknown action');
+    const pairs = {
+      site_name: String(body.site_name || 'My Baccalaureate').trim().slice(0, 60),
+      site_tagline_ar: String(body.site_tagline_ar || '').trim().slice(0, 120),
+      site_tagline_en: String(body.site_tagline_en || '').trim().slice(0, 120),
+      accent: /^#[0-9a-fA-F]{6}$/.test(body.accent || '') ? body.accent : '#2f6bff',
+      support_email: String(body.support_email || '').trim().slice(0, 120),
+      allow_signups: body.allow_signups ? '1' : '0',
+    };
+    for (const [k, v] of Object.entries(pairs)) {
+      db.prepare('INSERT INTO settings(key, value) VALUES(?,?) ON CONFLICT(key) DO UPDATE SET value = excluded.value').run(k, v);
+    }
+    A.audit(actor, 'settings.save', JSON.stringify({ allow_signups: pairs.allow_signups, accent: pairs.accent }));
+    return { redirect: '/admin/settings' };
+  }
+
+  fail(ctx, 'عملية غير معروفة', 'Unknown action');
+}
+
+module.exports = { handle, libraryTree, filesList, lecturesList, lessonOptions, parseYouTubeId };

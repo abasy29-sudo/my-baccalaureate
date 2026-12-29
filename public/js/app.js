@@ -1,0 +1,50 @@
+/* My Baccalaureate — shell behaviour (theme, drawer, prefs) */
+(function () {
+  const root = document.documentElement;
+  const themeBtn = document.querySelector('[data-theme-toggle]');
+  const menuBtn = document.getElementById('menuBtn');
+  const sidebar = document.getElementById('sidebar');
+  const scrim = document.getElementById('scrim');
+
+  function applyTheme(theme) {
+    root.dataset.theme = theme;
+    try { localStorage.setItem('mb-theme', theme); } catch (e) {}
+    const meta = document.querySelector('meta[name="theme-color"]');
+    if (meta) meta.setAttribute('content', theme === 'dark' ? '#05070f' : '#f4f6fc');
+    if (themeBtn) themeBtn.innerHTML = theme === 'dark'
+      ? '<svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"><circle cx="12" cy="12" r="4"/><path d="M12 2.5v2M12 19.5v2M2.5 12h2M19.5 12h2M5.2 5.2l1.4 1.4M17.4 17.4l1.4 1.4M18.8 5.2l-1.4 1.4M6.6 17.4l-1.4 1.4"/></svg>'
+      : '<svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"><path d="M20 14.5A8.5 8.5 0 0 1 9.5 4 8.5 8.5 0 1 0 20 14.5z"/></svg>';
+  }
+
+  if (themeBtn) {
+    themeBtn.addEventListener('click', () => {
+      const next = root.dataset.theme === 'dark' ? 'light' : 'dark';
+      applyTheme(next);
+      fetch('/api/prefs', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ theme: next }),
+      }).catch(() => {});
+    });
+  }
+
+  function closeDrawer() {
+    if (sidebar) sidebar.classList.remove('is-open');
+    if (scrim) scrim.hidden = true;
+  }
+  if (menuBtn) {
+    menuBtn.addEventListener('click', () => {
+      const open = sidebar.classList.toggle('is-open');
+      scrim.hidden = !open;
+    });
+  }
+  if (scrim) scrim.addEventListener('click', closeDrawer);
+  document.addEventListener('keydown', (e) => { if (e.key === 'Escape') closeDrawer(); });
+
+  // flash messages that came back in the URL get cleaned up
+  if (location.search.includes('notice=') || location.search.includes('error=') || location.search.includes('err=')) {
+    const url = new URL(location.href);
+    ['notice', 'error', 'err'].forEach((k) => url.searchParams.delete(k));
+    history.replaceState({}, '', url.pathname + (url.searchParams.toString() ? '?' + url.searchParams : ''));
+  }
+})();

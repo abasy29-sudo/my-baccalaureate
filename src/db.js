@@ -1,0 +1,231 @@
+'use strict';
+const fs = require('fs');
+const path = require('path');
+const { DatabaseSync } = require('node:sqlite');
+const { config } = require('./config');
+
+fs.mkdirSync(config.dataDir, { recursive: true });
+fs.mkdirSync(path.join(config.uploadsDir, 'files'), { recursive: true });
+fs.mkdirSync(path.join(config.uploadsDir, 'videos'), { recursive: true });
+fs.mkdirSync(path.join(config.uploadsDir, 'images'), { recursive: true });
+
+const db = new DatabaseSync(path.join(config.dataDir, 'app.db'));
+db.exec('PRAGMA journal_mode = WAL;');
+db.exec('PRAGMA foreign_keys = ON;');
+
+db.exec(`
+CREATE TABLE IF NOT EXISTS users (
+  id INTEGER PRIMARY KEY AUTOINCREMENT,
+  email TEXT NOT NULL UNIQUE COLLATE NOCASE,
+  name TEXT NOT NULL,
+  password_hash TEXT,
+  provider TEXT NOT NULL DEFAULT 'local',
+  google_sub TEXT,
+  role TEXT NOT NULL DEFAULT 'student',
+  avatar_color TEXT NOT NULL DEFAULT '#2f6bff',
+  lang TEXT NOT NULL DEFAULT 'ar',
+  theme TEXT NOT NULL DEFAULT 'dark',
+  blocked INTEGER NOT NULL DEFAULT 0,
+  created_at TEXT NOT NULL,
+  last_seen_at TEXT
+);
+
+CREATE TABLE IF NOT EXISTS sessions (
+  token TEXT PRIMARY KEY,
+  user_id INTEGER NOT NULL REFERENCES users(id) ON DELETE CASCADE,
+  created_at TEXT NOT NULL,
+  expires_at TEXT NOT NULL,
+  user_agent TEXT
+);
+
+CREATE TABLE IF NOT EXISTS subjects (
+  id INTEGER PRIMARY KEY AUTOINCREMENT,
+  slug TEXT NOT NULL UNIQUE,
+  name_ar TEXT NOT NULL,
+  name_en TEXT NOT NULL,
+  color TEXT NOT NULL DEFAULT '#2f6bff',
+  icon TEXT NOT NULL DEFAULT 'book',
+  sort INTEGER NOT NULL DEFAULT 0
+);
+
+CREATE TABLE IF NOT EXISTS terms (
+  id INTEGER PRIMARY KEY AUTOINCREMENT,
+  subject_id INTEGER NOT NULL REFERENCES subjects(id) ON DELETE CASCADE,
+  name_ar TEXT NOT NULL,
+  name_en TEXT NOT NULL,
+  sort INTEGER NOT NULL DEFAULT 0
+);
+
+CREATE TABLE IF NOT EXISTS units (
+  id INTEGER PRIMARY KEY AUTOINCREMENT,
+  term_id INTEGER NOT NULL REFERENCES terms(id) ON DELETE CASCADE,
+  name_ar TEXT NOT NULL,
+  name_en TEXT NOT NULL,
+  sort INTEGER NOT NULL DEFAULT 0
+);
+
+CREATE TABLE IF NOT EXISTS lessons (
+  id INTEGER PRIMARY KEY AUTOINCREMENT,
+  unit_id INTEGER NOT NULL REFERENCES units(id) ON DELETE CASCADE,
+  name_ar TEXT NOT NULL,
+  name_en TEXT NOT NULL,
+  description TEXT NOT NULL DEFAULT '',
+  sort INTEGER NOT NULL DEFAULT 0
+);
+
+CREATE TABLE IF NOT EXISTS files (
+  id INTEGER PRIMARY KEY AUTOINCREMENT,
+  lesson_id INTEGER REFERENCES lessons(id) ON DELETE SET NULL,
+  subject_id INTEGER REFERENCES subjects(id) ON DELETE SET NULL,
+  title_ar TEXT NOT NULL,
+  title_en TEXT NOT NULL DEFAULT '',
+  kind TEXT NOT NULL DEFAULT 'explanation',
+  stored_path TEXT NOT NULL,
+  original_name TEXT NOT NULL,
+  mime TEXT NOT NULL,
+  size INTEGER NOT NULL DEFAULT 0,
+  published INTEGER NOT NULL DEFAULT 1,
+  allow_download INTEGER NOT NULL DEFAULT 1,
+  uploaded_by INTEGER REFERENCES users(id) ON DELETE SET NULL,
+  created_at TEXT NOT NULL
+);
+
+CREATE TABLE IF NOT EXISTS teachers (
+  id INTEGER PRIMARY KEY AUTOINCREMENT,
+  name TEXT NOT NULL,
+  subject_id INTEGER REFERENCES subjects(id) ON DELETE SET NULL,
+  channel_url TEXT NOT NULL DEFAULT '',
+  image_path TEXT,
+  grade TEXT NOT NULL DEFAULT '2 Bac',
+  term TEXT NOT NULL DEFAULT 'term1',
+  created_at TEXT NOT NULL
+);
+
+CREATE TABLE IF NOT EXISTS lectures (
+  id INTEGER PRIMARY KEY AUTOINCREMENT,
+  teacher_id INTEGER REFERENCES teachers(id) ON DELETE SET NULL,
+  subject_id INTEGER REFERENCES subjects(id) ON DELETE SET NULL,
+  lesson_id INTEGER REFERENCES lessons(id) ON DELETE SET NULL,
+  title TEXT NOT NULL,
+  description TEXT NOT NULL DEFAULT '',
+  youtube_id TEXT,
+  video_path TEXT,
+  duration_sec INTEGER NOT NULL DEFAULT 0,
+  published INTEGER NOT NULL DEFAULT 1,
+  created_by INTEGER REFERENCES users(id) ON DELETE SET NULL,
+  created_at TEXT NOT NULL
+);
+
+CREATE TABLE IF NOT EXISTS lecture_files (
+  lecture_id INTEGER NOT NULL REFERENCES lectures(id) ON DELETE CASCADE,
+  file_id INTEGER NOT NULL REFERENCES files(id) ON DELETE CASCADE,
+  PRIMARY KEY (lecture_id, file_id)
+);
+
+CREATE TABLE IF NOT EXISTS lecture_progress (
+  user_id INTEGER NOT NULL REFERENCES users(id) ON DELETE CASCADE,
+  lecture_id INTEGER NOT NULL REFERENCES lectures(id) ON DELETE CASCADE,
+  position_sec REAL NOT NULL DEFAULT 0,
+  duration_sec REAL NOT NULL DEFAULT 0,
+  completed INTEGER NOT NULL DEFAULT 0,
+  favorite INTEGER NOT NULL DEFAULT 0,
+  updated_at TEXT NOT NULL,
+  PRIMARY KEY (user_id, lecture_id)
+);
+
+CREATE TABLE IF NOT EXISTS lecture_notes (
+  id INTEGER PRIMARY KEY AUTOINCREMENT,
+  user_id INTEGER NOT NULL REFERENCES users(id) ON DELETE CASCADE,
+  lecture_id INTEGER NOT NULL REFERENCES lectures(id) ON DELETE CASCADE,
+  at_sec REAL NOT NULL DEFAULT 0,
+  body TEXT NOT NULL,
+  created_at TEXT NOT NULL
+);
+
+CREATE TABLE IF NOT EXISTS file_opens (
+  id INTEGER PRIMARY KEY AUTOINCREMENT,
+  user_id INTEGER NOT NULL REFERENCES users(id) ON DELETE CASCADE,
+  file_id INTEGER NOT NULL REFERENCES files(id) ON DELETE CASCADE,
+  opened_at TEXT NOT NULL
+);
+
+CREATE TABLE IF NOT EXISTS notifications (
+  id INTEGER PRIMARY KEY AUTOINCREMENT,
+  user_id INTEGER REFERENCES users(id) ON DELETE CASCADE,
+  title TEXT NOT NULL,
+  body TEXT NOT NULL DEFAULT '',
+  href TEXT,
+  read_at TEXT,
+  created_at TEXT NOT NULL
+);
+
+CREATE TABLE IF NOT EXISTS settings (
+  key TEXT PRIMARY KEY,
+  value TEXT NOT NULL
+);
+
+CREATE TABLE IF NOT EXISTS audit_log (
+  id INTEGER PRIMARY KEY AUTOINCREMENT,
+  actor_id INTEGER REFERENCES users(id) ON DELETE SET NULL,
+  actor_email TEXT,
+  action TEXT NOT NULL,
+  detail TEXT NOT NULL DEFAULT '',
+  created_at TEXT NOT NULL
+);
+
+CREATE INDEX IF NOT EXISTS idx_terms_subject ON terms(subject_id);
+CREATE INDEX IF NOT EXISTS idx_units_term ON units(term_id);
+CREATE INDEX IF NOT EXISTS idx_lessons_unit ON lessons(unit_id);
+CREATE INDEX IF NOT EXISTS idx_files_lesson ON files(lesson_id);
+CREATE INDEX IF NOT EXISTS idx_lectures_subject ON lectures(subject_id);
+CREATE INDEX IF NOT EXISTS idx_progress_user ON lecture_progress(user_id);
+CREATE INDEX IF NOT EXISTS idx_notifications_user ON notifications(user_id);
+`);
+
+const now = () => new Date().toISOString();
+
+/* ── settings helpers ─────────────────────────────────────────────── */
+function getSetting(key, fallback = '') {
+  const row = db.prepare('SELECT value FROM settings WHERE key = ?').get(key);
+  return row ? row.value : fallback;
+}
+function setSetting(key, value) {
+  db.prepare('INSERT INTO settings(key, value) VALUES(?,?) ON CONFLICT(key) DO UPDATE SET value = excluded.value')
+    .run(key, String(value));
+}
+const defaultSettings = {
+  site_name: 'My Baccalaureate',
+  site_tagline_ar: 'كل مذاكرتك في مكان واحد',
+  site_tagline_en: 'All your studying in one place',
+  accent: '#2f6bff',
+  allow_signups: '1',
+  support_email: '',
+};
+
+function seed() {
+  for (const [k, v] of Object.entries(defaultSettings)) {
+    if (db.prepare('SELECT 1 FROM settings WHERE key = ?').get(k) === undefined) setSetting(k, v);
+  }
+
+  const count = db.prepare('SELECT COUNT(*) AS c FROM subjects').get().c;
+  if (count > 0) return;
+
+  const subjects = [
+    { slug: 'arabic', ar: 'اللغة العربية', en: 'Arabic', color: '#3b82f6', icon: 'pen' },
+    { slug: 'history', ar: 'التاريخ', en: 'History', color: '#6366f1', icon: 'history' },
+    { slug: 'english', ar: 'اللغة الإنجليزية', en: 'English', color: '#06b6d4', icon: 'globe' },
+    { slug: 'physics', ar: 'الفيزياء', en: 'Physics', color: '#0ea5e9', icon: 'atom' },
+  ];
+  const insSub = db.prepare('INSERT INTO subjects(slug, name_ar, name_en, color, icon, sort) VALUES(?,?,?,?,?,?)');
+  const insTerm = db.prepare('INSERT INTO terms(subject_id, name_ar, name_en, sort) VALUES(?,?,?,?)');
+  subjects.forEach((s, i) => {
+    const res = insSub.run(s.slug, s.ar, s.en, s.color, s.icon, i);
+    const sid = Number(res.lastInsertRowid);
+    insTerm.run(sid, 'الترم الأول', 'Term 1', 0);
+    insTerm.run(sid, 'الترم الثاني', 'Term 2', 1);
+  });
+}
+
+seed();
+
+module.exports = { db, now, getSetting, setSetting };
