@@ -2,7 +2,40 @@
 /* The audio library. Reciters, their recordings and the anthems all live in the database now,
    so the admin panel can add, hide and delete them without a deploy. Nothing is re-hosted:
    recitations stream from the reciter's own server, anthems from the artist's YouTube upload. */
+const fs = require('fs');
+const path = require('path');
 const { db } = require('./db');
+
+/* Cover art. Every picture is a small file shipped with the site, never a hotlink:
+   a reciter's own photo, or the exact thumbnail of the YouTube upload an anthem plays from. */
+const IMG_ROOT = path.join(__dirname, '..', 'public');
+const fileCache = new Map();
+function publicFile(rel) {
+  if (fileCache.has(rel)) return fileCache.get(rel);
+  let ok = false;
+  try { ok = fs.existsSync(path.join(IMG_ROOT, rel)); } catch (e) { ok = false; }
+  const url = ok ? '/static/' + rel : '';
+  fileCache.set(rel, url);
+  return url;
+}
+function reciterPhoto(r) {
+  if (!r) return '';
+  const own = String(r.photo_url || '').trim();
+  if (own) return own;
+  return r.slug ? publicFile('img/reciters/' + String(r.slug).replace(/[^a-z0-9_-]/gi, '') + '.jpg') : '';
+}
+function anthemCover(a) {
+  if (!a) return '';
+  const own = String(a.image_url || '').trim();
+  if (own) return own;
+  const yt = String(a.youtube_id || '').trim();
+  return yt ? publicFile('img/anthems/' + yt.replace(/[^a-zA-Z0-9_-]/g, '') + '.jpg') : '';
+}
+/* First letter for the fallback card, so a missing photo still reads as that person. */
+function initial(name) {
+  const s = String(name || '').trim();
+  return s ? s.replace(/^(ال|أل)/, '').charAt(0) || s.charAt(0) : '؟';
+}
 
 const SURAHS = [
   'الفاتحة', // 1
@@ -153,4 +186,5 @@ function listAnthems() {
 module.exports = {
   SURAHS, surahName, surahUrl, missingList,
   listReciters, getReciter, listTracks, listAnthems,
+  reciterPhoto, anthemCover, initial,
 };

@@ -12,6 +12,7 @@ function adminNav(ctx, active) {
     { k: 'teachers', href: '/admin/teachers', ar: 'المدرسون', en: 'Teachers', ic: 'user' },
     { k: 'audio', href: '/admin/audio', ar: 'المكتبة الصوتية', en: 'Audio library', ic: 'audio' },
     { k: 'questions', href: '/admin/questions', ar: 'بنك الأسئلة', en: 'Question bank', ic: 'bank' },
+    { k: 'mindmaps', href: '/admin/mindmaps', ar: 'الخرائط الذهنية', en: 'Mind maps', ic: 'map' },
     { k: 'community', href: '/admin/community', ar: 'المجتمع', en: 'Community', ic: 'chat' },
     { k: 'students', href: '/admin/students', ar: 'الطلاب', en: 'Students', ic: 'user' },
     { k: 'settings', href: '/admin/settings', ar: 'إعدادات الموقع', en: 'Site settings', ic: 'gear' },
@@ -312,6 +313,61 @@ function teachersPage(ctx, data) {
   return layout(ctx, { title: L(lang, 'المدرسون', 'Teachers'), active: 'admin', body });
 }
 
+/* ── mind maps ────────────────────────────────────────────────────── */
+function mindmapsPage(ctx, data) {
+  const { lang } = ctx;
+  const subjectOf = (id) => {
+    const s = data.subjects.find((x) => Number(x.id) === Number(id));
+    return s ? subjectName(s, lang) : L(lang, 'بدون مادة', 'No subject');
+  };
+  const subjectOpts = (sel) => data.subjects.map((s) => `<option value="${s.id}" ${Number(sel) === Number(s.id) ? 'selected' : ''}>${esc(subjectName(s, lang))}</option>`).join('');
+  const termOpts = (sel) => ['term1', 'term2'].map((t) => `<option value="${t}" ${sel === t ? 'selected' : ''}>${t === 'term2' ? L(lang, 'الترم الثاني', 'Term 2') : L(lang, 'الترم الأول', 'Term 1')}</option>`).join('');
+  const rows = data.maps.map((m) => {
+    const isPdf = m.kind === 'pdf';
+    return `<tr>
+      <td><div class="tcell">${isPdf ? `<span class="avatar">${icon('pdf')}</span>` : `<img class="mm-thumb" src="/${esc(m.image_path)}" alt="" loading="lazy">`}
+        <div><strong>${esc(m.title_ar)}</strong><small>${esc(m.lesson || '—')}</small></div></div></td>
+      <td>${esc(subjectOf(m.subject_id))}</td>
+      <td>${m.term === 'term2' ? L(lang, 'الثاني', 'T2') : L(lang, 'الأول', 'T1')}</td>
+      <td>${m.hidden ? badge(L(lang, 'مخفي', 'Hidden'), 'warn') : badge(L(lang, 'ظاهر', 'Visible'), 'ok')}</td>
+      <td class="t-actions">
+        <form method="post" action="/admin/mindmaps">
+          <input type="hidden" name="action" value="mm.toggle"><input type="hidden" name="id" value="${m.id}">
+          <button class="iconbtn" aria-label="${L(lang, 'إظهار/إخفاء', 'Show/hide')}">${icon(m.hidden ? 'eye' : 'lock')}</button>
+        </form>
+        <form method="post" action="/admin/mindmaps" onsubmit="return confirm('${L(lang, 'حذف الخريطة؟', 'Delete this map?')}')">
+          <input type="hidden" name="action" value="mm.delete"><input type="hidden" name="id" value="${m.id}">
+          <button class="iconbtn iconbtn--danger">${icon('trash')}</button>
+        </form>
+      </td>
+    </tr>`;
+  }).join('');
+
+  const body = adminShell(ctx, 'mindmaps', `
+  ${ctx.query.err ? `<div class="alert alert--error">${esc(ctx.query.err)}</div>` : ''}
+  <section class="card">
+    <div class="card__head"><h3>${L(lang, 'إضافة خريطة ذهنية', 'Add a mind map')}</h3></div>
+    <form method="post" action="/admin/mindmaps" enctype="multipart/form-data" class="form form--grid">
+      <input type="hidden" name="action" value="mm.create">
+      <label class="field field--wide"><span>${L(lang, 'العنوان', 'Title')}</span><input class="input" name="title_ar" required maxlength="120" placeholder="${L(lang, 'مثلاً: خريطة الوحدة الأولى — الكيمياء العضوية', 'e.g. Unit 1 map — organic chemistry')}"></label>
+      <label class="field"><span>${L(lang, 'المادة', 'Subject')}</span><select class="input" name="subject_id">${subjectOpts(null)}</select></label>
+      <label class="field"><span>${L(lang, 'الترم', 'Term')}</span><select class="input" name="term">${termOpts('term1')}</select></label>
+      <label class="field"><span>${L(lang, 'الدرس / الوحدة', 'Lesson / unit')}</span><input class="input" name="lesson" maxlength="120" placeholder="${L(lang, 'الوحدة الأولى', 'Unit 1')}"></label>
+      <label class="field"><span>${L(lang, 'الترتيب', 'Order')}</span><input class="input" type="number" name="sort" value="0" min="0" max="9999"></label>
+      <label class="field field--wide"><span>${L(lang, 'الصورة أو ملف PDF (PNG / JPG / PDF، أقصى حجم مسموح)', 'Image or PDF (PNG / JPG / PDF, within the upload limit)')}</span>
+        <input class="input input--file" type="file" name="file" accept="image/png,image/jpeg,image/webp,application/pdf" required></label>
+      <div class="field field--wide"><button class="btn btn--primary">${icon('plus')}${L(lang, 'إضافة', 'Add')}</button></div>
+    </form>
+    <p class="hint">${L(lang, 'الملفات بتتحوّل لصور مصغرة على الصفحة (lazy loading)، والضغط على الخريطة بيفتحها في عارض بزوم. خلّي مقاس الصورة معقول عشان الصفحة تفضل خفيفة.', 'Files show as thumbnails on the page (lazy loaded), and tapping a map opens it in a zoomable viewer. Keep images reasonably sized so the page stays light.')}</p>
+  </section>
+  <section class="card">
+    <div class="card__head"><h3>${L(lang, 'الخرائط', 'Maps')}</h3><span class="tiny">${data.maps.length}</span></div>
+    ${data.maps.length ? `<div class="table-wrap"><table class="table"><thead><tr><th>${L(lang, 'الخريطة', 'Map')}</th><th>${L(lang, 'المادة', 'Subject')}</th><th>${L(lang, 'الترم', 'Term')}</th><th>${L(lang, 'الحالة', 'Status')}</th><th></th></tr></thead><tbody>${rows}</tbody></table></div>`
+      : `<p class="empty-inline">${L(lang, 'مفيش خرائط مضافة لسه.', 'No maps added yet.')}</p>`}
+  </section>`);
+  return layout(ctx, { title: L(lang, 'الخرائط الذهنية', 'Mind maps'), active: 'admin', body });
+}
+
 /* ── students ─────────────────────────────────────────────────────── */
 function studentsPage(ctx, users) {
   const { lang } = ctx;
@@ -350,6 +406,8 @@ function settingsPage(ctx, settings) {
       <label class="field"><span>${L(lang, 'الشعار (عربي)', 'Tagline (AR)')}</span><input class="input" name="site_tagline_ar" value="${esc(settings.site_tagline_ar)}"></label>
       <label class="field"><span>${L(lang, 'الشعار (إنجليزي)', 'Tagline (EN)')}</span><input class="input" name="site_tagline_en" value="${esc(settings.site_tagline_en)}"></label>
       <label class="field"><span>${L(lang, 'بريد الدعم', 'Support email')}</span><input class="input" name="support_email" value="${esc(settings.support_email)}" dir="ltr"></label>
+      <label class="field"><span>${L(lang, 'تاريخ امتحان البكالوريا', 'Baccalaureate exam date')}</span><input class="input" type="date" name="exam_date" value="${esc(settings.exam_date || '2027-05-01')}" required></label>
+      <label class="field"><span>${L(lang, 'ساعة بدء الامتحان', 'Exam start time')}</span><input class="input" type="time" name="exam_time" value="${esc(settings.exam_time || '09:00')}" required></label>
       <div class="field check-row"><label class="switch"><input type="checkbox" name="allow_signups" value="1" ${settings.allow_signups === '1' ? 'checked' : ''}><span></span>${L(lang, 'افتح التسجيل للطلاب', 'Allow student sign-ups')}</label></div>
       <div class="field field--wide"><button class="btn btn--primary">${L(lang, 'حفظ الإعدادات', 'Save settings')}</button></div>
     </form>
@@ -500,4 +558,4 @@ function communityPage(ctx, data) {
   return layout(ctx, { title: L(lang, 'المجتمع', 'Community'), active: 'admin', body });
 }
 
-module.exports = { dashboard, libraryPage, filesPage, lecturesPage, teachersPage, audioPage, communityPage, studentsPage, settingsPage, auditPage };
+module.exports = { dashboard, libraryPage, filesPage, lecturesPage, teachersPage, audioPage, communityPage, studentsPage, settingsPage, auditPage, mindmapsPage };

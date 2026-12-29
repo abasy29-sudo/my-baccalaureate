@@ -16,13 +16,16 @@
   var QKEY = 'mb-quran', FKEY = 'mb-focus';
 
   /* ── tabs ─────────────────────────────────────────────────────── */
+  function activateTab(name) {
+    $$('.audio-tab').forEach(function (b) { b.classList.toggle('is-active', b.getAttribute('data-tab') === name); });
+    $$('.audio-panel').forEach(function (p) { p.hidden = p.id !== 'panel-' + name; p.classList.toggle('is-active', !p.hidden); });
+  }
   $$('.audio-tab').forEach(function (btn) {
-    btn.addEventListener('click', function () {
-      var name = btn.getAttribute('data-tab');
-      $$('.audio-tab').forEach(function (b) { b.classList.toggle('is-active', b === btn); });
-      $$('.audio-panel').forEach(function (p) { p.hidden = p.id !== 'panel-' + name; p.classList.toggle('is-active', !p.hidden); });
-    });
+    btn.addEventListener('click', function () { activateTab(btn.getAttribute('data-tab')); });
   });
+  /* ?tab=quran|nasheed|focus opens that panel straight away, so a link can point at one. */
+  var wanted = new URLSearchParams(location.search).get('tab') || (location.hash || '').replace('#', '');
+  if (wanted && document.getElementById('panel-' + wanted)) activateTab(wanted);
 
   /* ── player bar ───────────────────────────────────────────────── */
   var bar = $('#playerBar'), audio = $('#pbAudio'), pbTitle = $('#pbTitle'), pbKicker = $('#pbKicker'),

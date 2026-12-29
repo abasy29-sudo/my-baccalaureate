@@ -95,6 +95,7 @@ const ICONS = {
   eye: '<path d="M2.5 12S6 6.5 12 6.5 21.5 12 21.5 12 18 17.5 12 17.5 2.5 12 2.5 12z"/><circle cx="12" cy="12" r="3"/>',
   clock: '<circle cx="12" cy="12" r="8.5"/><path d="M12 7.5V12l3 2"/>',
   star: '<path d="m12 4 2.5 5.2 5.5.8-4 3.9 1 5.6L12 16.9 7 19.5l1-5.6-4-3.9 5.5-.8z"/>',
+  map: '<rect x="8.5" y="3.5" width="7" height="5" rx="1.4"/><rect x="2.5" y="15.5" width="7" height="5" rx="1.4"/><rect x="14.5" y="15.5" width="7" height="5" rx="1.4"/><path d="M12 8.5V12M12 12H6v3.5M12 12h6v3.5"/>',
   dot: '<circle cx="12" cy="12" r="3"/>',
 };
 function icon(name, cls) {
@@ -110,6 +111,7 @@ const NAV = [
   { key: 'study', href: '/hall', ar: 'ركن المذاكرة', en: 'Study Room', icon: 'room' },
   { key: 'nexora', href: '/soon/nexora', ar: 'Nexora AI', en: 'Nexora AI', icon: 'spark', phase: 3 },
   { key: 'notebook', href: '/notebook', ar: 'كشكول الملاحظات', en: 'Notebook', icon: 'pen' },
+  { key: 'mindmaps', href: '/mindmaps', ar: 'خرائط ذهنية', en: 'Mind Maps', icon: 'map' },
   { key: 'qbank', href: '/questions', ar: 'بنك الأسئلة', en: 'Question Bank', icon: 'bank' },
   { key: 'exams', href: '/exams', ar: 'الامتحانات', en: 'Exams', icon: 'exam' },
   { key: 'mistakes', href: '/mistakes', ar: 'أخطائي', en: 'My Mistakes', icon: 'flag' },
@@ -119,6 +121,39 @@ const NAV = [
   { key: 'stats', href: '/stats', ar: 'الإحصائيات', en: 'Statistics', icon: 'chart' },
   { key: 'settings', href: '/settings', ar: 'الإعدادات', en: 'Settings', icon: 'gear' },
 ];
+
+/* ── exam countdown ───────────────────────────────────────────────── */
+function examTarget() {
+  const { getSetting } = require('./db');
+  const date = String(getSetting('exam_date', '2027-05-01') || '').trim() || '2027-05-01';
+  const time = String(getSetting('exam_time', '09:00') || '').trim() || '09:00';
+  const ok = /^\d{4}-\d{2}-\d{2}$/.test(date) ? date : '2027-05-01';
+  const okTime = /^\d{2}:\d{2}$/.test(time) ? time : '09:00';
+  return { date: ok, time: okTime };
+}
+
+function countdownCard(ctx, opts) {
+  const { lang } = ctx;
+  const { date, time } = examTarget();
+  const [y, m, d] = date.split('-').map(Number);
+  const [hh, mm] = time.split(':').map(Number);
+  const when = new Date(y, m - 1, d, hh, mm, 0, 0);
+  const label = (opts && opts.label) || L(lang, 'امتحان تانية بكالوريا', 'Second-year Baccalaureate exam');
+  const dateLabel = when.toLocaleDateString(lang === 'en' ? 'en-GB' : 'ar-EG', { day: 'numeric', month: 'long', year: 'numeric' })
+    + ' · ' + when.toLocaleTimeString(lang === 'en' ? 'en-GB' : 'ar-EG', { hour: '2-digit', minute: '2-digit' });
+  const unit = (key, ar, en) => `<div class="cd-unit"><b data-cd="${key}">—</b><small>${L(lang, ar, en)}</small></div>`;
+  return `<section class="card cd-card" data-countdown="${esc(date)}T${esc(time)}" data-cd-label="${esc(label)}">
+    <div class="cd-card__head">
+      <span class="cd-card__kicker">${icon('clock')}${L(lang, 'فاضل على الامتحان', 'Countdown to the exam')}</span>
+      <h3>${esc(label)}</h3>
+      <span class="cd-card__date">${esc(dateLabel)}</span>
+    </div>
+    <div class="cd-grid" data-cd-grid>
+      ${unit('d', 'يوم', 'days')}${unit('h', 'ساعة', 'hours')}${unit('m', 'دقيقة', 'minutes')}${unit('s', 'ثانية', 'seconds')}
+    </div>
+    <p class="cd-done" data-cd-done hidden>${L(lang, 'بدأ الامتحان — ربنا يوفقك ويسهّلك.', 'The exam has started. Wishing you the best.')}</p>
+  </section>`;
+}
 
 function avatar(user, size) {
   const color = (user && user.avatar_color) || '#2f6bff';
@@ -168,6 +203,7 @@ function layout(ctx, opts) {
     return `${head}
 <main class="auth-wrap">${opts.body}</main>
 <script src="/static/js/app.js?v=${config.assetVersion}" defer></script>
+<script src="/static/js/countdown.js?v=${config.assetVersion}" defer></script>
 </body></html>`;
   }
 
@@ -216,6 +252,7 @@ function layout(ctx, opts) {
   </div>
 </div>
 <script src="/static/js/app.js?v=${config.assetVersion}" defer></script>
+<script src="/static/js/countdown.js?v=${config.assetVersion}" defer></script>
 ${opts.scripts || ''}
 </body></html>`;
 }
@@ -260,7 +297,7 @@ function kindLabel(kind, lang) {
 function kindIcon(kind) { return (FILE_KINDS[kind] || FILE_KINDS.other).icon; }
 
 module.exports = {
-  esc, L, n, fmtDuration, fmtSize, fmtDate, fmtRelative, icon, ICONS, NAV,
+  esc, L, n, fmtDuration, fmtSize, fmtDate, fmtRelative, icon, ICONS, NAV, countdownCard, examTarget,
   layout, navLinks, avatar, pageHead, empty, progressBar, badge, subjectName,
   FILE_KINDS, kindLabel, kindIcon, avatarInitial: (u) => ((u && u.name) || '?').charAt(0),
 };

@@ -1,6 +1,6 @@
 'use strict';
 const { config } = require('../config');
-const { SURAHS, surahUrl, missingList, listReciters, getReciter, listTracks, listAnthems } = require('../audio');
+const { SURAHS, surahUrl, missingList, listReciters, getReciter, listTracks, listAnthems, reciterPhoto, anthemCover, initial } = require('../audio');
 const { esc, L, icon, layout, pageHead, badge } = require('../views');
 
 const FOCUS = [
@@ -20,11 +20,17 @@ function audioPage(ctx, opts) {
   const reciter = getReciter(opts.reciter) || { slug: '', name_ar: '—', name_en: '—', style_ar: '', style_en: '', base_url: '', missing: '' };
   const active = reciter.slug;
 
-  const chips = reciters.map((r) => `
+  const chips = reciters.map((r) => {
+    const photo = reciterPhoto(r);
+    const face = photo
+      ? `<img class="chip__photo" src="${esc(photo)}" alt="" width="28" height="28" loading="lazy" decoding="async">`
+      : `<span class="chip__avatar" aria-hidden="true">${esc(initial(L(lang, r.name_ar, r.name_en || r.name_ar)))}</span>`;
+    return `
     <a class="chip ${r.slug === active ? 'is-active' : ''}" href="/audio/${esc(r.slug)}">
-      ${r.photo_url ? `<img class="chip__photo" src="${esc(r.photo_url)}" alt="" loading="lazy">` : '<span class="chip__dot"></span>'}${esc(L(lang, r.name_ar, r.name_en || r.name_ar))}
+      ${face}${esc(L(lang, r.name_ar, r.name_en || r.name_ar))}
       <small>${esc(L(lang, r.style_ar, r.style_en || r.style_ar))}</small>
-    </a>`).join('');
+    </a>`;
+  }).join('');
 
   const missing = missingList(reciter);
   const fullQuran = String(reciter.base_url || '').trim() ? SURAHS.map((name, i) => {
@@ -43,10 +49,16 @@ function audioPage(ctx, opts) {
 
   const focus = FOCUS.map((f) => `
     <button class="focus" type="button" data-focus="${f.id}">
-      <span class="focus__ic">${icon('audio')}</span>
+      <img class="focus__art" src="/static/img/focus/${f.id}.svg" alt="" width="240" height="160" loading="lazy" decoding="async">
       <span class="focus__label">${esc(L(lang, f.ar, f.en))}</span>
       <span class="focus__state" data-state="${f.id}"></span>
     </button>`).join('');
+
+  const reciterPhotoUrl = reciterPhoto(reciter);
+  const reciterName = L(lang, reciter.name_ar, reciter.name_en || reciter.name_ar);
+  const reciterFace = reciterPhotoUrl
+    ? `<img class="reciter-head__photo" src="${esc(reciterPhotoUrl)}" alt="${esc(reciterName)}" width="112" height="112" loading="lazy" decoding="async">`
+    : `<span class="reciter-head__card" aria-hidden="true"><b>${esc(initial(reciterName))}</b></span>`;
 
   const body = `
   ${pageHead(ctx, L(lang, 'المكتبة الصوتية', 'Audio library'), L(lang, 'تلاوات تتذاع من سيرفراتها الأصلية، وأصوات تركيز بتتولّد في المتصفح نفسه — مفيش أي ملف صوتي محفوظ على سيرفر الموقع.', 'Recitations streamed from their original servers, and focus sounds generated in your own browser — no audio files are stored on this server.'))}
@@ -59,9 +71,18 @@ function audioPage(ctx, opts) {
 
   <section class="audio-panel is-active" id="panel-quran">
     <div class="card">
+      <div class="reciter-head">
+        ${reciterFace}
+        <div class="reciter-head__meta">
+          <strong>${esc(reciterName)}</strong>
+          <small>${esc(L(lang, reciter.style_ar, reciter.style_en || reciter.style_ar))}</small>
+          <span class="reciter-head__count">${SURAHS.length} ${L(lang, 'سورة', 'surahs')}</span>
+        </div>
+      </div>
       <div class="card__head"><h3>${L(lang, 'القرّاء', 'Reciters')}</h3><span class="badge badge--muted">${reciters.length}</span></div>
       <div class="chips">${chips}</div>
       <p class="hint">${L(lang, 'التلاوات من MP3Quran وتُبَث من سيرفراتهم مباشرة، مش من سيرفر الموقع.', 'Recitations come from MP3Quran and stream from their servers, not from this site.')}</p>
+      <p class="hint hint--tiny">${L(lang, 'صور القرّاء صور حقيقية من ويكيميديا كومنز برخص المشاع الإبداعي (المينشاوي: ملكية عامة، المعيقلي: CC BY-SA 3.0 — هيثم الدخين، العفاسي: CC BY-SA 4.0)، ومحفوظة عندنا بحجم صغير. القارئ اللي مفيش له صورة متاحة بيظهر بكارت باسمه بدل صورة مش بتاعته.', 'Reciter photos are real pictures from Wikimedia Commons under free licences (Al-Minshawi: public domain, Al-Muaiqly: CC BY-SA 3.0 — Haitham Al-Dukhayn, Alafasy: CC BY-SA 4.0), stored here as small files. A reciter with no available photo gets a name card instead of a photo that is not theirs.')}</p>
       ${!reciters.length ? `<p class="hint">${L(lang, 'مفيش قرّاء مضافين لسه. المشرف بيضيفهم من لوحة التحكم.', 'No reciters yet. The admin adds them from the admin panel.')}</p>` : ''}
     </div>
 
@@ -103,6 +124,9 @@ function audioPage(ctx, opts) {
       <div class="nasheed-grid">
         ${anthems.length ? anthems.map((n, i) => `
         <article class="nasheed" data-yt="${esc(n.youtube_id)}" data-audio="${esc(n.audio_url || '')}" data-title="${esc(L(lang, n.title_ar, n.title_en || n.title_ar))}">
+          ${anthemCover(n)
+            ? `<div class="nasheed__cover"><img src="${esc(anthemCover(n))}" alt="${esc(L(lang, n.title_ar, n.title_en || n.title_ar))}" width="480" height="270" loading="lazy" decoding="async"></div>`
+            : `<div class="nasheed__cover nasheed__cover--card"><span>${esc(L(lang, n.artist_ar, n.artist_en || n.artist_ar))}</span><b>${esc(L(lang, n.title_ar, n.title_en || n.title_ar))}</b></div>`}
           <div class="nasheed__body">
             <strong>${esc(L(lang, n.title_ar, n.title_en || n.title_ar))}</strong>
             <small>${esc(L(lang, n.artist_ar, n.artist_en || n.artist_ar))}</small>

@@ -23,6 +23,7 @@ const cardPages = require('./src/pages/cards');
 const schPages = require('./src/pages/schedule');
 const commPages = require('./src/pages/community');
 const statsPages = require('./src/pages/stats');
+const mmPages = require('./src/pages/mindmaps');
 const G = require('./src/grading');
 const hall = require('./src/hall');
 const adminPages = require('./src/admin/pages');
@@ -56,6 +57,8 @@ function settingsObj() {
     accent: getSetting('accent', '#2f6bff'),
     allow_signups: getSetting('allow_signups', '1'),
     support_email: getSetting('support_email', ''),
+    exam_date: getSetting('exam_date', '2027-05-01'),
+    exam_time: getSetting('exam_time', '09:00'),
   };
 }
 
@@ -620,6 +623,24 @@ post('/schedule/move-unfinished', (ctx) => {
   late.forEach((t) => upd.run(today, t.id));
   A.audit(ctx.user, 'schedule.move', `${late.length} tasks`);
   H.redirect(ctx.res, `/schedule?date=${today}`);
+});
+
+/* ── mind maps ────────────────────────────────────────────────────── */
+get('/mindmaps', (ctx) => {
+  if (!needUser(ctx)) return;
+  const subjectId = Number(ctx.query.subject) || 0;
+  const term = String(ctx.query.term || '').trim();
+  let sql = 'SELECT * FROM mindmaps WHERE hidden = 0';
+  const params = [];
+  if (subjectId) { sql += ' AND subject_id = ?'; params.push(subjectId); }
+  if (term === 'term1' || term === 'term2') { sql += ' AND term = ?'; params.push(term); }
+  sql += ' ORDER BY sort, id DESC';
+  const maps = db.prepare(sql).all(...params);
+  const counts = {};
+  db.prepare('SELECT subject_id, COUNT(*) AS c FROM mindmaps WHERE hidden = 0 GROUP BY subject_id').all()
+    .forEach((r) => { counts[r.subject_id || 0] = r.c; });
+  const total = db.prepare('SELECT COUNT(*) AS c FROM mindmaps WHERE hidden = 0').get().c;
+  H.html(ctx.res, 200, mmPages.mindmapsPage(ctx, { maps, subjects: subjectList(), subjectId, term, counts, total }));
 });
 
 /* ── community ────────────────────────────────────────────────────── */
@@ -1285,7 +1306,7 @@ get('/uploads/:kind/:name', (ctx) => {
   if (!ctx.user) return H.send(ctx.res, 403, 'forbidden');
   const kind = String(ctx.params.kind || '');
   const name = path.basename(String(ctx.params.name || ''));
-  if (!['images', 'files', 'videos'].includes(kind)) return H.send(ctx.res, 404, 'not found');
+  if (!['images', 'files', 'videos', 'mindmaps'].includes(kind)) return H.send(ctx.res, 404, 'not found');
   return H.serveFile(ctx.req, ctx.res, path.join(config.uploadsDir, kind, name));
 });
 
@@ -1575,13 +1596,17 @@ get('/admin/audio', adminPage((ctx) => adminPages.audioPage(ctx, {
   tracks: db.prepare('SELECT t.*, r.name_ar AS reciter_name FROM reciter_tracks t LEFT JOIN reciters r ON r.id = t.reciter_id ORDER BY t.id DESC').all(),
   anthems: db.prepare('SELECT * FROM anthems ORDER BY sort, id').all(),
 })));
+get('/admin/mindmaps', adminPage((ctx) => adminPages.mindmapsPage(ctx, {
+  maps: db.prepare('SELECT * FROM mindmaps ORDER BY sort, id DESC').all(),
+  subjects: db.prepare('SELECT * FROM subjects ORDER BY sort, id').all(),
+})));
 get('/admin/students', adminPage((ctx) => adminPages.studentsPage(ctx,
   db.prepare('SELECT * FROM users ORDER BY created_at DESC').all())));
 get('/admin/settings', adminPage((ctx) => adminPages.settingsPage(ctx, settingsObj())));
 get('/admin/audit', adminPage((ctx) => adminPages.auditPage(ctx,
   db.prepare('SELECT * FROM audit_log ORDER BY id DESC LIMIT 200').all())));
 
-for (const area of ['library', 'files', 'lectures', 'teachers', 'audio', 'students', 'settings']) {
+for (const area of ['library', 'files', 'lectures', 'teachers', 'audio', 'students', 'settings', 'mindmaps']) {
   post(`/admin/${area}`, async (ctx) => {
     if (!needAdmin(ctx)) return;
     try {

@@ -313,6 +313,21 @@ CREATE TABLE IF NOT EXISTS cards (
   last_at TEXT
 );
 
+CREATE TABLE IF NOT EXISTS mindmaps (
+  id INTEGER PRIMARY KEY AUTOINCREMENT,
+  title_ar TEXT NOT NULL,
+  title_en TEXT NOT NULL DEFAULT '',
+  subject_id INTEGER,
+  term TEXT NOT NULL DEFAULT 'term1',
+  lesson TEXT NOT NULL DEFAULT '',
+  image_path TEXT,
+  kind TEXT NOT NULL DEFAULT 'image',
+  hidden INTEGER NOT NULL DEFAULT 0,
+  sort INTEGER NOT NULL DEFAULT 0,
+  created_by INTEGER,
+  created_at TEXT NOT NULL
+);
+
 CREATE TABLE IF NOT EXISTS schedule_tasks (
   id INTEGER PRIMARY KEY AUTOINCREMENT,
   user_id INTEGER NOT NULL REFERENCES users(id) ON DELETE CASCADE,
@@ -456,6 +471,7 @@ ensureColumn('mistakes', 'type', "TEXT NOT NULL DEFAULT 'mcq'");
 ensureColumn('lectures', 'term', "TEXT NOT NULL DEFAULT 'term1'");
 ensureColumn('files', 'term', "TEXT NOT NULL DEFAULT 'term1'");
 ensureColumn('questions', 'term', "TEXT NOT NULL DEFAULT 'term1'");
+ensureColumn('anthems', 'image_url', 'TEXT');
 
 /* Fill the audio library once, so nothing disappears when it becomes editable. */
 function seedAudio() {

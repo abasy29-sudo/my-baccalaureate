@@ -303,6 +303,46 @@ async function handle(ctx, area, body, files) {
     }
   }
 
+  if (area === 'mindmaps') {
+    const id = Number(body.id);
+    switch (action) {
+      case 'mm.create': {
+        const title = String(body.title_ar || '').trim();
+        if (!title) fail(ctx, 'عنوان الخريطة مطلوب', 'A title is required');
+        const file = (files || []).find((f) => f.field === 'file');
+        if (!file || !file.data || !file.data.length) fail(ctx, 'ارفع صورة أو PDF للخريطة', 'Upload an image or a PDF');
+        const isPdf = file.mime === 'application/pdf' || /\.pdf$/i.test(file.filename || '');
+        if (!isPdf && !String(file.mime || '').startsWith('image/')) fail(ctx, 'الملف لازم يكون صورة أو PDF', 'The file must be an image or a PDF');
+        const stored = storeUpload(file, 'mindmaps', extFor(file));
+        db.prepare('INSERT INTO mindmaps(title_ar, title_en, subject_id, term, lesson, image_path, kind, sort, created_by, created_at) VALUES(?,?,?,?,?,?,?,?,?,?)')
+          .run(title, String(body.title_en || '').trim(), body.subject_id ? Number(body.subject_id) : null,
+            body.term === 'term2' ? 'term2' : 'term1', String(body.lesson || '').trim(), stored.rel,
+            isPdf ? 'pdf' : 'image', Number(body.sort) || 0, actor.id, now());
+        A.audit(actor, 'mindmap.create', title);
+        return { redirect: '/admin/mindmaps' };
+      }
+      case 'mm.toggle': {
+        const row = db.prepare('SELECT * FROM mindmaps WHERE id = ?').get(id);
+        if (row) {
+          db.prepare('UPDATE mindmaps SET hidden = ? WHERE id = ?').run(row.hidden ? 0 : 1, id);
+          A.audit(actor, 'mindmap.toggle', row.title_ar);
+        }
+        return { redirect: '/admin/mindmaps' };
+      }
+      case 'mm.delete': {
+        const row = db.prepare('SELECT * FROM mindmaps WHERE id = ?').get(id);
+        if (row) {
+          if (row.image_path) { try { fs.unlinkSync(path.join(config.dataDir, row.image_path)); } catch { /* gone */ } }
+          db.prepare('DELETE FROM mindmaps WHERE id = ?').run(id);
+          A.audit(actor, 'mindmap.delete', row.title_ar);
+        }
+        return { redirect: '/admin/mindmaps' };
+      }
+      default:
+        fail(ctx, 'عملية غير معروفة', 'Unknown action');
+    }
+  }
+
   if (area === 'teachers') {
     const id = Number(body.id);
     switch (action) {
@@ -439,6 +479,8 @@ async function handle(ctx, area, body, files) {
       accent: /^#[0-9a-fA-F]{6}$/.test(body.accent || '') ? body.accent : '#2f6bff',
       support_email: String(body.support_email || '').trim().slice(0, 120),
       allow_signups: body.allow_signups ? '1' : '0',
+      exam_date: /^\d{4}-\d{2}-\d{2}$/.test(String(body.exam_date || '')) ? body.exam_date : '2027-05-01',
+      exam_time: /^\d{2}:\d{2}$/.test(String(body.exam_time || '')) ? body.exam_time : '09:00',
     };
     for (const [k, v] of Object.entries(pairs)) {
       db.prepare('INSERT INTO settings(key, value) VALUES(?,?) ON CONFLICT(key) DO UPDATE SET value = excluded.value').run(k, v);
