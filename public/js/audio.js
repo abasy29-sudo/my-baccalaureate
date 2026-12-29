@@ -460,7 +460,8 @@
   }
 })();
 
-/* Nasheeds play in YouTube's own player, loaded only when someone taps play. */
+/* Nasheeds play in Apple Music's or Spotify's own audio player, inside this page,
+   loaded only when someone taps play. No video, nothing re-hosted. */
 (function () {
   'use strict';
   var cards = document.querySelectorAll('.nasheed');
@@ -483,18 +484,19 @@
       var title = document.getElementById('anthemTitle');
       if (!panel || !slot) return;
       var sp = card.getAttribute('data-spotify');
-      var yt = card.getAttribute('data-yt');
+      var apAlbum = card.getAttribute('data-apple-album');
+      var apTrack = card.getAttribute('data-apple-track');
       var frame = document.createElement('iframe');
       frame.title = card.getAttribute('data-title') || 'nasheed';
-      if (sp) {
+      if (apAlbum && apTrack) {
+        frame.className = 'nasheed__frame nasheed__frame--audio';
+        frame.src = 'https://embed.music.apple.com/eg/album/' + encodeURIComponent(apAlbum) +
+          '?i=' + encodeURIComponent(apTrack) + '&theme=dark';
+        frame.allow = 'autoplay; encrypted-media';
+      } else if (sp) {
         frame.className = 'nasheed__frame nasheed__frame--audio';
         frame.src = 'https://open.spotify.com/embed/track/' + encodeURIComponent(sp) + '?theme=0';
         frame.allow = 'autoplay; clipboard-write; encrypted-media; fullscreen; picture-in-picture';
-      } else if (yt) {
-        frame.className = 'nasheed__frame';
-        frame.src = 'https://www.youtube-nocookie.com/embed/' + encodeURIComponent(yt) + '?autoplay=1&rel=0';
-        frame.allow = 'accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture';
-        frame.setAttribute('allowfullscreen', '');
       } else {
         return;
       }

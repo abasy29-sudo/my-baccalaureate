@@ -1,6 +1,6 @@
 'use strict';
 const { config } = require('../config');
-const { RECITERS, SURAHS, NASHEEDS, SOBHI_ANTHEMS, reciterById, surahUrl } = require('../audio');
+const { RECITERS, SURAHS, NASHEEDS, reciterById, surahUrl } = require('../audio');
 const { esc, L, icon, layout, pageHead, badge } = require('../views');
 
 const FOCUS = [
@@ -81,29 +81,19 @@ function audioPage(ctx, opts) {
         </div>
         <div class="anthem-player__slot" id="anthemSlot"></div>
       </div>
-      <p class="page-sub">${L(lang, 'مفيش مصدر صوتي مرخّص للتلاوات دي، فبتتذاع من مشغل يوتيوب الرسمي بتاع صاحبها — مفيش أي ملف محفوظ عندنا، والحقوق لأصحابها.', 'There is no licensed audio stream for these, so they play in the artist official YouTube player — nothing is stored on this site and the rights stay with the artists.')}</p>
-
-      <div class="card__head card__head--sub"><h3>${L(lang, 'أناشيد إسلام صبحي — صوت', 'Islam Sobhi anthems — audio')}</h3><span class="badge badge--muted">${SOBHI_ANTHEMS.length}</span></div>
-      <p class="hint">${L(lang, 'بتتذاع جوه الصفحة من مشغل Spotify الرسمي — صوت بس، مفيش فيديو، ومفيش أي ملف عندنا. Spotify بيشغّل المقطع كامل لو داخل بحسابك، وغير كده بيشغّل جزء تجريبي؛ دي قاعدة عندهم مش عندنا.', 'They play inside this page in Spotify official player — audio only, no video, nothing stored here. Spotify plays the whole track if you are signed in there, otherwise a preview; that rule is theirs, not ours.')}</p>
-      <div class="nasheed-grid">
-        ${SOBHI_ANTHEMS.map((n) => `
-        <article class="nasheed" data-spotify="${esc(n.spotify)}" data-title="${esc(L(lang, n.titleAr, n.titleEn))}">
-          <div class="nasheed__body">
-            <strong>${esc(L(lang, n.titleAr, n.titleEn))}</strong>
-            <small>${L(lang, 'إسلام صبحي · Spotify', 'Islam Sobhi · Spotify')}</small>
-          </div>
-          <button class="btn btn--ghost btn--sm nasheed__play" type="button">${icon('play')} ${L(lang, 'تشغيل', 'Play')}</button>
-        </article>`).join('')}
-      </div>
+      <p class="page-sub">${L(lang, 'كل الأناشيد هنا صوت بس: بتتذاع جوه الصفحة من مشغّل Apple Music أو Spotify الرسمي بتاع صاحب الشغل. مفيش فيديو، مفيش أي ملف محفوظ عندنا، والحقوق لأصحابها.', 'Every nasheed here is audio only: it plays inside this page in the artist official Apple Music or Spotify player. No video, no file stored on this site, and the rights stay with the artists.')}</p>
+      <p class="hint">${L(lang, 'المشغّل بيشغّل المقطع كامل لو انت داخل بحسابك في الخدمة، وغير كده بيشغّل جزء تجريبي — دي قاعدة عندهم مش عندنا.', 'The player plays the whole track if you are signed in to that service, otherwise a preview — that rule is theirs, not ours.')}</p>
 
       <div class="nasheed-grid">
         ${NASHEEDS.map((n) => `
-        <article class="nasheed" data-yt="${esc(n.yt)}" data-title="${esc(L(lang, n.titleAr, n.titleEn))}">
+        <article class="nasheed${n.videoOnly ? ' nasheed--off' : ''}"${n.apple ? ` data-apple-album="${esc(n.apple.album)}" data-apple-track="${esc(n.apple.track)}"` : ''}${n.spotify ? ` data-spotify="${esc(n.spotify)}"` : ''} data-title="${esc(L(lang, n.titleAr, n.titleEn))}">
           <div class="nasheed__body">
             <strong>${esc(L(lang, n.titleAr, n.titleEn))}</strong>
-            <small>${esc(L(lang, n.artistAr, n.artistEn))}</small>
+            <small>${esc(L(lang, n.artistAr, n.artistEn))}${n.apple ? ' · Apple Music' : n.spotify ? ' · Spotify' : ''}</small>
           </div>
-          <button class="btn btn--ghost btn--sm nasheed__play" type="button">${icon('play')} ${L(lang, 'تشغيل', 'Play')}</button>
+          ${n.videoOnly
+            ? `<small class="nasheed__off">${L(lang, 'موجودة على يوتيوب كفيديو بس — مفيش نسخة صوت مرخّصة تتشغّل جوه الصفحة، فمش هنحطّها هنا.', 'Exists on YouTube as video only — no licensed audio version to play inside this page, so it is not in the player.')}</small>`
+            : `<button class="btn btn--ghost btn--sm nasheed__play" type="button">${icon('play')} ${L(lang, 'تشغيل', 'Play')}</button>`}
         </article>`).join('')}
       </div>
     </div>

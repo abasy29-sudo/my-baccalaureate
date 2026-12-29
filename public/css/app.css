@@ -920,7 +920,9 @@ body.has-player { padding-bottom: 84px; }
 .teacher__meta strong { font-size: 15px; }
 .teacher__meta small { color: var(--muted); font-size: 12px; }
 .teacher__foot { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
-.nasheed__frame--audio { aspect-ratio: auto; height: 152px; }
+.nasheed__frame--audio { aspect-ratio: auto; height: 175px; border-radius: 12px; background: #111; }
+.nasheed--off { opacity: .92; }
+.nasheed__off { color: var(--muted, #8a8a8a); font-size: 12px; line-height: 1.6; display: block; padding: 2px 0 4px; }
 .surah.is-off { opacity: .38; cursor: not-allowed; }
 
 /* ── in-page anthem player ───────────────────────────────────────── */
