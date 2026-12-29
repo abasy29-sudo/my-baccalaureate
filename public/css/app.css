@@ -1092,3 +1092,6 @@ body.has-player { padding-bottom: 84px; }
   border: 1px solid var(--line, rgba(255,255,255,.10)); opacity: .45; }
 .xp-badge.is-on { opacity: 1; border-color: var(--accent, #2f6fed); color: var(--accent, #2f6fed); }
 .chip--warn { border-color: #ef4444; color: #ef4444; }
+
+/* A hidden element must stay hidden even inside a flex container. */
+[hidden] { display: none !important; }
