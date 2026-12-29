@@ -16,6 +16,8 @@ const lec = require('./src/pages/lectures');
 const misc = require('./src/pages/misc');
 const audioPages = require('./src/pages/audio');
 const hallPages = require('./src/pages/hall');
+const nbPages = require('./src/pages/notebook');
+const qPages = require('./src/pages/questions');
 const hall = require('./src/hall');
 const adminPages = require('./src/admin/pages');
 const adminActions = require('./src/admin/actions');
@@ -458,6 +460,279 @@ get('/auth/google/callback', async (ctx) => {
     console.error('google oauth failed', err.message);
     H.redirect(ctx.res, '/login?error=' + encodeURIComponent(ctx.lang === 'en' ? 'Google sign-in failed. Try again.' : 'الدخول بجوجل فشل. جرّب تاني.'));
   }
+});
+
+
+/* ── notebook: pages of typed text plus ink, autosaved ────────────── */
+function cleanNotebookHtml(html) {
+  return String(html || '')
+    .replace(/<\s*(script|style|iframe|object|embed)[\s\S]*?<\s*\/\s*\1\s*>/gi, '')
+    .replace(/<\s*(script|style|iframe|object|embed)[^>]*>/gi, '')
+    .replace(/\son\w+\s*=\s*("[^"]*"|'[^']*'|[^\s>]+)/gi, '')
+    .replace(/javascript:/gi, '')
+    .slice(0, 200000);
+}
+
+get('/notebook', (ctx) => {
+  if (!needUser(ctx)) return;
+  const notebooks = db.prepare(`
+    SELECT n.*, (SELECT COUNT(*) FROM notebook_pages p WHERE p.notebook_id = n.id) AS page_count
+    FROM notebooks n WHERE n.user_id = ? ORDER BY n.updated_at DESC`).all(ctx.user.id);
+  H.html(ctx.res, 200, nbPages.notebooksPage(ctx, {
+    notebooks,
+    subjects: db.prepare('SELECT * FROM subjects ORDER BY sort, id').all(),
+    error: ctx.query.error ? String(ctx.query.error) : '',
+  }));
+});
+
+post('/notebook', (ctx) => {
+  if (!needUser(ctx)) return;
+  const title = String(ctx.body.title || '').trim().slice(0, 80);
+  if (!title) return H.redirect(ctx.res, '/notebook?error=' + encodeURIComponent(ctx.lang === 'en' ? 'Give the notebook a name.' : 'اكتب اسم الكشكول.'));
+  const subjectId = Number(ctx.body.subject_id) || null;
+  const res = db.prepare('INSERT INTO notebooks(user_id, subject_id, title, created_at, updated_at) VALUES(?,?,?,?,?)')
+    .run(ctx.user.id, subjectId, title, now(), now());
+  const id = Number(res.lastInsertRowid);
+  db.prepare('INSERT INTO notebook_pages(notebook_id, position, paper, updated_at) VALUES(?,?,?,?)').run(id, 0, 'ruled', now());
+  A.audit(ctx.user, 'notebook.create', title);
+  H.redirect(ctx.res, `/notebook/${id}`);
+});
+
+get('/notebook/:id', (ctx) => {
+  if (!needUser(ctx)) return;
+  const nb = db.prepare('SELECT * FROM notebooks WHERE id = ? AND user_id = ?').get(Number(ctx.params.id), ctx.user.id);
+  if (!nb) return H.html(ctx.res, 404, authPages.errorPage(ctx, 404, ctx.lang === 'en' ? 'Notebook not found.' : 'الكشكول مش موجود.'));
+  let pages = db.prepare('SELECT * FROM notebook_pages WHERE notebook_id = ? ORDER BY position, id').all(nb.id);
+  if (!pages.length) {
+    db.prepare('INSERT INTO notebook_pages(notebook_id, position, paper, updated_at) VALUES(?,?,?,?)').run(nb.id, 0, 'ruled', now());
+    pages = db.prepare('SELECT * FROM notebook_pages WHERE notebook_id = ? ORDER BY position, id').all(nb.id);
+  }
+  H.html(ctx.res, 200, nbPages.notebookEditorPage(ctx, {
+    notebook: nb,
+    pages,
+    scripts: '<script src="/static/js/notebook.js?v=' + config.siteVersion + '" defer></script>',
+  }));
+});
+
+post('/notebook/:id/delete', (ctx) => {
+  if (!needUser(ctx)) return;
+  const id = Number(ctx.params.id);
+  const nb = db.prepare('SELECT * FROM notebooks WHERE id = ? AND user_id = ?').get(id, ctx.user.id);
+  if (nb) {
+    db.prepare('DELETE FROM notebooks WHERE id = ?').run(id);
+    A.audit(ctx.user, 'notebook.delete', nb.title);
+  }
+  H.redirect(ctx.res, '/notebook');
+});
+
+get('/whiteboard', (ctx) => {
+  if (!needUser(ctx)) return;
+  H.html(ctx.res, 200, nbPages.whiteboardPage(ctx, {}), {
+    'X-Content-Type-Options': 'nosniff',
+  });
+});
+
+post('/api/notebook/page', (ctx) => {
+  if (!ctx.user) return H.json(ctx.res, 401, { error: 'auth' });
+  const id = Number(ctx.body.id);
+  const page = db.prepare(`SELECT p.* FROM notebook_pages p JOIN notebooks n ON n.id = p.notebook_id WHERE p.id = ? AND n.user_id = ?`).get(id, ctx.user.id);
+  if (!page) return H.json(ctx.res, 404, { error: 'not found' });
+  const html = cleanNotebookHtml(ctx.body.html);
+  const ink = String(ctx.body.ink || '').slice(0, 400000);
+  const paper = ['ruled', 'grid', 'dotted', 'plain'].indexOf(String(ctx.body.paper)) !== -1 ? String(ctx.body.paper) : page.paper;
+  db.prepare('UPDATE notebook_pages SET html = ?, ink = ?, paper = ?, updated_at = ? WHERE id = ?').run(html, ink, paper, now(), id);
+  db.prepare('UPDATE notebooks SET updated_at = ? WHERE id = ?').run(now(), page.notebook_id);
+  H.json(ctx.res, 200, { ok: true, at: now() });
+});
+
+post('/api/notebook/page/add', (ctx) => {
+  if (!ctx.user) return H.json(ctx.res, 401, { error: 'auth' });
+  const notebookId = Number(ctx.body.notebook);
+  const nb = db.prepare('SELECT * FROM notebooks WHERE id = ? AND user_id = ?').get(notebookId, ctx.user.id);
+  if (!nb) return H.json(ctx.res, 404, { error: 'not found' });
+  const count = db.prepare('SELECT COUNT(*) AS c FROM notebook_pages WHERE notebook_id = ?').get(notebookId).c;
+  const res = db.prepare('INSERT INTO notebook_pages(notebook_id, position, paper, updated_at) VALUES(?,?,?,?)').run(notebookId, count, 'ruled', now());
+  H.json(ctx.res, 200, { id: Number(res.lastInsertRowid) });
+});
+
+post('/api/notebook/page/delete', (ctx) => {
+  if (!ctx.user) return H.json(ctx.res, 401, { error: 'auth' });
+  const id = Number(ctx.body.id);
+  const page = db.prepare(`SELECT p.* FROM notebook_pages p JOIN notebooks n ON n.id = p.notebook_id WHERE p.id = ? AND n.user_id = ?`).get(id, ctx.user.id);
+  if (!page) return H.json(ctx.res, 404, { error: 'not found' });
+  db.prepare('DELETE FROM notebook_pages WHERE id = ?').run(id);
+  H.json(ctx.res, 200, { ok: true });
+});
+
+post('/api/notebook/image', (ctx) => {
+  if (!ctx.user) return H.json(ctx.res, 401, { error: 'auth' });
+  const file = (ctx.files || []).find((f) => f.field === 'image');
+  if (!file || !file.data || !file.data.length) return H.json(ctx.res, 400, { error: 'no file' });
+  if (!/^image\//.test(file.mime)) return H.json(ctx.res, 400, { error: 'not an image' });
+  if (file.data.length > 8 * 1024 * 1024) return H.json(ctx.res, 413, { error: 'too large' });
+  const ext = (path.extname(file.filename || '').toLowerCase() || '').slice(0, 6) || '.png';
+  const dir = path.join(config.uploadsDir, 'images');
+  fs.mkdirSync(dir, { recursive: true });
+  const name = `${Date.now().toString(36)}-${crypto.randomBytes(6).toString('hex')}${ext}`;
+  fs.writeFileSync(path.join(dir, name), file.data);
+  H.json(ctx.res, 200, { url: `/uploads/images/${name}` });
+});
+
+
+/* ── question bank, answers and mistakes ──────────────────────────── */
+function questionRows(where, params) {
+  return db.prepare(`
+    SELECT q.*, s.name_ar AS subject_name, l.name_ar AS lesson_name
+    FROM questions q
+    LEFT JOIN subjects s ON s.id = q.subject_id
+    LEFT JOIN lessons l ON l.id = q.lesson_id
+    WHERE q.hidden = 0 ${where} ORDER BY q.id DESC LIMIT 200`).all(...params);
+}
+
+function saveMistake(userId, q, given) {
+  const existing = db.prepare('SELECT * FROM mistakes WHERE user_id = ? AND question_id = ?').get(userId, q.id);
+  if (existing) {
+    db.prepare('UPDATE mistakes SET given = ?, correct = ?, explanation = ?, times = times + 1, last_at = ? WHERE id = ?')
+      .run(given, q.answer, q.explanation, now(), existing.id);
+  } else {
+    db.prepare('INSERT INTO mistakes(user_id, question_id, subject_id, lesson_id, prompt, type, options, given, correct, explanation, times, first_at, last_at) VALUES(?,?,?,?,?,?,?,?,?,?,1,?,?)')
+      .run(userId, q.id, q.subject_id, q.lesson_id, q.prompt, q.type, q.options, given, q.answer, q.explanation, now(), now());
+  }
+}
+function sameAnswer(a, b) {
+  const norm = (x) => String(x == null ? '' : x).trim().toLowerCase().replace(/[أإآ]/g, 'ا').replace(/[ًٌٍَُِّْـ]/g, '').replace(/\s+/g, ' ');
+  return norm(a) === norm(b);
+}
+
+get('/questions', (ctx) => {
+  if (!needUser(ctx)) return;
+  const subjectId = Number(ctx.query.subject) || 0;
+  const lessonId = Number(ctx.query.lesson) || 0;
+  let where = '';
+  const params = [];
+  if (subjectId) { where += ' AND q.subject_id = ?'; params.push(subjectId); }
+  if (lessonId) { where += ' AND q.lesson_id = ?'; params.push(lessonId); }
+  H.html(ctx.res, 200, qPages.questionsPage(ctx, {
+    questions: questionRows(where, params),
+    subjects: db.prepare('SELECT * FROM subjects ORDER BY sort, id').all(),
+    lessons: db.prepare(`
+      SELECT l.id, l.name_ar, l.name_en, t.subject_id
+      FROM lessons l JOIN units u ON u.id = l.unit_id JOIN terms t ON t.id = u.term_id
+      ORDER BY t.subject_id, l.id`).all(),
+    subjectId, lessonId,
+    scripts: '<script src="/static/js/questions.js?v=' + config.siteVersion + '" defer></script>',
+  }));
+});
+
+post('/api/answer', (ctx) => {
+  if (!ctx.user) return H.json(ctx.res, 401, { error: 'auth' });
+  const q = db.prepare('SELECT * FROM questions WHERE id = ? AND hidden = 0').get(Number(ctx.body.id));
+  if (!q) return H.json(ctx.res, 404, { error: 'not found' });
+  const given = String(ctx.body.given || '').slice(0, 500);
+  const correct = sameAnswer(given, q.answer);
+  if (!correct) saveMistake(ctx.user.id, q, given);
+  H.json(ctx.res, 200, { correct, answer: q.answer, explanation: q.explanation || '' });
+});
+
+get('/mistakes', (ctx) => {
+  if (!needUser(ctx)) return;
+  const rows = db.prepare(`
+    SELECT m.*, s.name_ar AS subject_name, l.name_ar AS lesson_name
+    FROM mistakes m
+    LEFT JOIN subjects s ON s.id = m.subject_id
+    LEFT JOIN lessons l ON l.id = m.lesson_id
+    WHERE m.user_id = ? ORDER BY m.last_at DESC LIMIT 300`).all(ctx.user.id);
+  H.html(ctx.res, 200, qPages.mistakesPage(ctx, rows));
+});
+
+get('/exam/mistakes', (ctx) => {
+  if (!needUser(ctx)) return;
+  const rows = db.prepare('SELECT * FROM mistakes WHERE user_id = ? ORDER BY last_at DESC LIMIT 60').all(ctx.user.id);
+  H.html(ctx.res, 200, qPages.mistakesExamPage(ctx, rows));
+});
+
+post('/exam/mistakes', (ctx) => {
+  if (!needUser(ctx)) return;
+  const rows = db.prepare('SELECT * FROM mistakes WHERE user_id = ? ORDER BY last_at DESC LIMIT 60').all(ctx.user.id);
+  let correct = 0;
+  let wrong = 0;
+  rows.forEach((m) => {
+    const given = String(ctx.body['q' + m.id] || '').trim();
+    if (!given) { wrong += 1; return; }
+    if (sameAnswer(given, m.correct)) {
+      correct += 1;
+      db.prepare('DELETE FROM mistakes WHERE id = ?').run(m.id);
+    } else {
+      wrong += 1;
+      db.prepare('UPDATE mistakes SET given = ?, times = times + 1, last_at = ? WHERE id = ?').run(given, now(), m.id);
+    }
+  });
+  A.audit(ctx.user, 'exam.mistakes', `${correct}/${rows.length}`);
+  H.html(ctx.res, 200, qPages.mistakesExamResultPage(ctx, { correct, wrong, total: rows.length }));
+});
+
+get('/admin/questions', adminPage((ctx) => qPages.adminQuestionsPage(ctx, {
+  questions: db.prepare(`
+    SELECT q.*, s.name_ar AS subject_name, l.name_ar AS lesson_name
+    FROM questions q LEFT JOIN subjects s ON s.id = q.subject_id LEFT JOIN lessons l ON l.id = q.lesson_id
+    ORDER BY q.id DESC LIMIT 300`).all(),
+  subjects: db.prepare('SELECT * FROM subjects ORDER BY sort, id').all(),
+  lessons: db.prepare(`
+    SELECT l.id, l.name_ar, l.name_en, t.subject_id
+    FROM lessons l JOIN units u ON u.id = l.unit_id JOIN terms t ON t.id = u.term_id
+    ORDER BY t.subject_id, l.id`).all(),
+})));
+
+post('/admin/questions', (ctx) => {
+  if (!needAdmin(ctx)) return;
+  const b = ctx.body;
+  const action = String(b.action || '');
+  const subjectId = Number(b.subject_id) || null;
+  const lessonId = Number(b.lesson_id) || null;
+  if (action === 'question.create') {
+    const prompt = String(b.prompt || '').trim();
+    const answer = String(b.answer || '').trim();
+    if (!prompt || !answer) return H.redirect(ctx.res, '/admin/questions?err=' + encodeURIComponent(ctx.lang === 'en' ? 'Question and answer are required.' : 'السؤال والإجابة مطلوبين.'));
+    const options = String(b.options || '').split('\n').map((x) => x.trim()).filter(Boolean);
+    const type = ['mcq', 'tf', 'fill', 'essay'].indexOf(String(b.type)) !== -1 ? String(b.type) : 'mcq';
+    db.prepare('INSERT INTO questions(subject_id, lesson_id, type, difficulty, prompt, options, answer, explanation, created_by, created_at) VALUES(?,?,?,?,?,?,?,?,?,?)')
+      .run(subjectId, lessonId, type, String(b.difficulty || 'medium'), prompt, JSON.stringify(options), answer, String(b.explanation || ''), ctx.user.id, now());
+    A.audit(ctx.user, 'question.create', prompt.slice(0, 80));
+    return H.redirect(ctx.res, '/admin/questions?notice=' + encodeURIComponent(ctx.lang === 'en' ? 'Question added.' : 'السؤال اتضاف.'));
+  }
+  if (action === 'question.import') {
+    const lines = String(b.bulk || '').split('\n').map((x) => x.trim()).filter(Boolean);
+    let added = 0;
+    const ins = db.prepare('INSERT INTO questions(subject_id, lesson_id, type, difficulty, prompt, options, answer, explanation, created_by, created_at) VALUES(?,?,?,?,?,?,?,?,?,?)');
+    lines.forEach((line) => {
+      let type = 'mcq';
+      let rest = line;
+      const pre = /^(mcq|tf|fill|essay)\s*:\s*/i.exec(line);
+      if (pre) { type = pre[1].toLowerCase(); rest = line.slice(pre[0].length); }
+      const parts = rest.split('|').map((x) => x.trim());
+      if (parts.length < 2) return;
+      const prompt = parts[0];
+      const options = parts[1] ? parts[1].split(';').map((x) => x.trim()).filter(Boolean) : [];
+      const answer = parts[2] || '';
+      const explanation = parts[3] || '';
+      if (!prompt || !answer) return;
+      if (!options.length && type === 'tf') options.push('صح', 'غلط');
+      ins.run(subjectId, lessonId, type, 'medium', prompt, JSON.stringify(options), answer, explanation, ctx.user.id, now());
+      added += 1;
+    });
+    A.audit(ctx.user, 'question.import', `${added} questions`);
+    return H.redirect(ctx.res, '/admin/questions?notice=' + encodeURIComponent(ctx.lang === 'en' ? `${added} questions imported.` : `${added} سؤال اتضافوا.`));
+  }
+  if (action === 'question.toggle') {
+    db.prepare('UPDATE questions SET hidden = ? WHERE id = ?').run(b.hidden === '1' ? 1 : 0, Number(b.id));
+    return H.redirect(ctx.res, '/admin/questions');
+  }
+  if (action === 'question.delete') {
+    db.prepare('DELETE FROM questions WHERE id = ?').run(Number(b.id));
+    A.audit(ctx.user, 'question.delete', `#${b.id}`);
+    return H.redirect(ctx.res, '/admin/questions');
+  }
+  H.redirect(ctx.res, '/admin/questions');
 });
 
 /* ── app pages ────────────────────────────────────────────────────── */

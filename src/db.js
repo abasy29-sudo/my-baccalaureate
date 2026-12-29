@@ -198,6 +198,57 @@ CREATE TABLE IF NOT EXISTS anthems (
   created_at TEXT NOT NULL
 );
 
+CREATE TABLE IF NOT EXISTS notebooks (
+  id INTEGER PRIMARY KEY AUTOINCREMENT,
+  user_id INTEGER NOT NULL REFERENCES users(id) ON DELETE CASCADE,
+  subject_id INTEGER REFERENCES subjects(id) ON DELETE SET NULL,
+  title TEXT NOT NULL,
+  created_at TEXT NOT NULL,
+  updated_at TEXT NOT NULL
+);
+
+CREATE TABLE IF NOT EXISTS notebook_pages (
+  id INTEGER PRIMARY KEY AUTOINCREMENT,
+  notebook_id INTEGER NOT NULL REFERENCES notebooks(id) ON DELETE CASCADE,
+  position INTEGER NOT NULL DEFAULT 0,
+  paper TEXT NOT NULL DEFAULT 'ruled',
+  html TEXT NOT NULL DEFAULT '',
+  ink TEXT NOT NULL DEFAULT '',
+  updated_at TEXT NOT NULL
+);
+
+CREATE TABLE IF NOT EXISTS questions (
+  id INTEGER PRIMARY KEY AUTOINCREMENT,
+  subject_id INTEGER REFERENCES subjects(id) ON DELETE SET NULL,
+  lesson_id INTEGER REFERENCES lessons(id) ON DELETE SET NULL,
+  type TEXT NOT NULL DEFAULT 'mcq',
+  difficulty TEXT NOT NULL DEFAULT 'medium',
+  prompt TEXT NOT NULL,
+  options TEXT NOT NULL DEFAULT '',
+  answer TEXT NOT NULL DEFAULT '',
+  explanation TEXT NOT NULL DEFAULT '',
+  hidden INTEGER NOT NULL DEFAULT 0,
+  created_by INTEGER,
+  created_at TEXT NOT NULL
+);
+
+CREATE TABLE IF NOT EXISTS mistakes (
+  id INTEGER PRIMARY KEY AUTOINCREMENT,
+  user_id INTEGER NOT NULL REFERENCES users(id) ON DELETE CASCADE,
+  question_id INTEGER,
+  subject_id INTEGER,
+  lesson_id INTEGER,
+  prompt TEXT NOT NULL,
+  type TEXT NOT NULL DEFAULT 'mcq',
+  options TEXT NOT NULL DEFAULT '',
+  given TEXT NOT NULL DEFAULT '',
+  correct TEXT NOT NULL DEFAULT '',
+  explanation TEXT NOT NULL DEFAULT '',
+  times INTEGER NOT NULL DEFAULT 1,
+  first_at TEXT NOT NULL,
+  last_at TEXT NOT NULL
+);
+
 CREATE TABLE IF NOT EXISTS settings (
   key TEXT PRIMARY KEY,
   value TEXT NOT NULL
@@ -272,6 +323,7 @@ function ensureColumn(table, column, type) {
 }
 ensureColumn('users', 'recovery_hash', 'TEXT');
 ensureColumn('users', 'recovery_at', 'TEXT');
+ensureColumn('mistakes', 'type', "TEXT NOT NULL DEFAULT 'mcq'");
 
 /* Fill the audio library once, so nothing disappears when it becomes editable. */
 function seedAudio() {
