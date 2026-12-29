@@ -213,7 +213,7 @@ function statusPage(ctx, info) {
   const phases = [
     { n: 1, ar: 'الهوية، الرئيسية، الحسابات، لوحة المشرف، المكتبة، رفع الملفات، مشغل المحاضرات', en: 'Identity, home, accounts, admin panel, library, uploads, lecture player', done: true },
     { n: 2, ar: 'المكتبة الصوتية، كشكول الملاحظات، الأناشيد — كلها شغالة', en: 'Audio library, notebook, anthems — all live', done: true },
-    { n: 3, ar: 'بنك الأسئلة، الامتحانات، أخطائي، بطاقات المراجعة — شغالة. الناقص: Nexora AI', en: 'Question bank, exams, mistakes, flashcards — live. Still missing: Nexora AI', done: false },
+    { n: 3, ar: 'بنك الأسئلة، الامتحانات، أخطائي، بطاقات المراجعة، وNexora AI — كلهم شغالين', en: 'Question bank, exams, mistakes, flashcards, and Nexora AI — all live', done: true },
     { n: 4, ar: 'جدول المذاكرة والإحصائيات والإنجازات — شغالة', en: 'Study schedule, statistics and badges — live', done: true },
     { n: 5, ar: 'المجتمع — شغال. الناقص: المسابقات وتقسيم المحاضرات وقارئ PDF', en: 'Community — live. Still missing: competitions, lecture segmentation, PDF reader', done: false },
   ];
@@ -229,7 +229,7 @@ function statusPage(ctx, info) {
           ${row(L(lang, 'بريد المشرف (ADMIN_EMAIL)', 'Admin email (ADMIN_EMAIL)'), info.adminConfigured, L(lang, 'محدد', 'set'), L(lang, 'لسه placeholder', 'still a placeholder'))}
           ${row(L(lang, 'الدخول بجوجل', 'Google sign-in'), info.google, L(lang, 'مفعّل', 'enabled'), L(lang, 'محتاج مفاتيح', 'needs keys'))}
           ${row(L(lang, 'مفتاح Gemini (GEMINI_API_KEY)', 'Gemini key (GEMINI_API_KEY)'), info.aiKey, L(lang, 'متصل', 'set'), L(lang, 'مش مضبوط', 'not set'))}
-          ${row(L(lang, 'Nexora AI', 'Nexora AI'), info.ai, L(lang, 'مفعّل', 'enabled'), L(lang, 'محتاج عنوان وموديل كمان', 'needs a base URL and model too'))}
+          ${row(L(lang, 'Nexora AI', 'Nexora AI'), info.ai, L(lang, 'شغال', 'live'), L(lang, 'محتاج مفتاح', 'needs a key'))}
         </tbody>
       </table>
       <p class="hint">${L(lang, 'الدخول بالبريد وكلمة المرور شغال دايماً كبديل محلي للدخول بجوجل.', 'Email and password sign-in always works as a local alternative to Google.')}</p>

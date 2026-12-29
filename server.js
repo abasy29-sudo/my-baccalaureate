@@ -29,6 +29,8 @@ const mmPages = require('./src/pages/mindmaps');
 const dictPages = require('./src/pages/dictionary');
 const calcPages = require('./src/pages/calculator');
 const contentPages = require('./src/pages/content');
+const nexoraPages = require('./src/pages/nexora');
+const AI = require('./src/ai');
 const motivPages = require('./src/pages/motivations');
 const push = require('./src/push');
 const prayer = require('./src/prayer');
@@ -1035,6 +1037,75 @@ post('/api/cards/review', (ctx) => {
 
 /* ── word dictionary ─────────────────────────────────────────────── */
 const dictMsg = (ctx, ar, en) => encodeURIComponent(ctx.lang === 'en' ? en : ar);
+
+/* ── Nexora: the study assistant ─────────────────────────────────── */
+const aiHits = new Map();
+function aiLimited(userId) {
+  const nowMs = Date.now();
+  const rec = aiHits.get(userId) || { count: 0, reset: nowMs + 60 * 60 * 1000 };
+  if (nowMs > rec.reset) { rec.count = 0; rec.reset = nowMs + 60 * 60 * 1000; }
+  rec.count += 1;
+  aiHits.set(userId, rec);
+  return rec.count > 40;
+}
+function aiError(ctx, err) {
+  const lang = ctx.lang;
+  const L = V.L;
+  if (!err || err.code === 'NO_KEY') return L(lang, 'المساعد مش مفعّل على السيرفر.', 'The assistant is not enabled on the server.');
+  if (err.status === 429) return L(lang, 'الحد المسموح من Gemini خلص دلوقتي. جرّب بعد شوية.', 'Gemini’s quota is used up right now. Try again shortly.');
+  if (err.status === 504) return L(lang, 'الموديل اتأخر في الرد. جرّب تاني.', 'The model took too long. Try again.');
+  if (err.status === 400 || err.status === 403) return L(lang, 'مفتاح Gemini مرفوض. راجع المفتاح في إعدادات السيرفر.', 'The Gemini key was rejected. Check it in the server settings.');
+  return L(lang, 'حصلت مشكلة في المساعد. جرّب تاني.', 'The assistant hit a problem. Try again.');
+}
+
+get('/nexora', (ctx) => {
+  if (!needUser(ctx)) return;
+  H.html(ctx.res, 200, nexoraPages.nexoraPage(ctx, {
+    messages: AI.history(ctx.user.id, 30),
+    ready: AI.isConfigured(),
+    model: AI.models()[0] || 'gemini-flash',
+  }));
+});
+
+post('/api/nexora', async (ctx) => {
+  if (!ctx.user) return H.json(ctx.res, 401, { error: 'auth' });
+  const message = String(ctx.body.message || '').trim().slice(0, 2000);
+  if (!message) return H.json(ctx.res, 400, { error: ctx.lang === 'en' ? 'Type a question first.' : 'اكتب سؤالك الأول.' });
+  if (aiLimited(ctx.user.id)) {
+    return H.json(ctx.res, 429, { error: ctx.lang === 'en' ? 'That is a lot of questions in one hour. Take a short break.' : 'أسئلة كتير في ساعة. خد بريك صغير.' });
+  }
+  try {
+    const reply = await AI.ask(ctx.user.id, message);
+    H.json(ctx.res, 200, { reply });
+  } catch (err) {
+    console.error('nexora ask failed', err && err.status, err && err.message);
+    H.json(ctx.res, 502, { error: aiError(ctx, err) });
+  }
+});
+
+post('/api/nexora/check', async (ctx) => {
+  if (!ctx.user) return H.json(ctx.res, 401, { error: 'auth' });
+  const question = String(ctx.body.question || '').trim().slice(0, 1200);
+  const answer = String(ctx.body.answer || '').trim().slice(0, 2000);
+  const correct = String(ctx.body.correct || '').trim().slice(0, 800);
+  if (!question || !answer) return H.json(ctx.res, 400, { error: ctx.lang === 'en' ? 'Write the question and your answer.' : 'اكتب السؤال وإجابتك.' });
+  if (aiLimited(ctx.user.id)) {
+    return H.json(ctx.res, 429, { error: ctx.lang === 'en' ? 'That is a lot of questions in one hour. Take a short break.' : 'أسئلة كتير في ساعة. خد بريك صغير.' });
+  }
+  try {
+    const result = await AI.checkAnswer(ctx.user.id, { question, answer, correct });
+    H.json(ctx.res, 200, result);
+  } catch (err) {
+    console.error('nexora check failed', err && err.status, err && err.message);
+    H.json(ctx.res, 502, { error: aiError(ctx, err) });
+  }
+});
+
+post('/nexora/clear', (ctx) => {
+  if (!needUser(ctx)) return;
+  AI.clearHistory(ctx.user.id);
+  H.redirect(ctx.res, '/nexora');
+});
 
 /* ── admin-made sections ─────────────────────────────────────────── */
 get('/s/:slug', (ctx) => {

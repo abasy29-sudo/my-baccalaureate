@@ -112,7 +112,7 @@ const NAV = [
   { key: 'lectures', href: '/lectures', ar: 'المحاضرات', en: 'Lectures', icon: 'play' },
   { key: 'audio', href: '/audio', ar: 'المكتبة الصوتية', en: 'Audio Library', icon: 'audio' },
   { key: 'study', href: '/hall', ar: 'ركن المذاكرة', en: 'Study Room', icon: 'room' },
-  { key: 'nexora', href: '/soon/nexora', ar: 'Nexora AI', en: 'Nexora AI', icon: 'spark', phase: 3 },
+  { key: 'nexora', href: '/nexora', ar: 'Nexora AI', en: 'Nexora AI', icon: 'spark' },
   { key: 'notebook', href: '/notebook', ar: 'كشكول الملاحظات', en: 'Notebook', icon: 'pen' },
   { key: 'mindmaps', href: '/mindmaps', ar: 'خرائط ذهنية', en: 'Mind Maps', icon: 'map' },
   { key: 'qbank', href: '/questions', ar: 'بنك الأسئلة', en: 'Question Bank', icon: 'bank' },

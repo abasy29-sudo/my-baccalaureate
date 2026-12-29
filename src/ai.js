@@ -1,0 +1,183 @@
+'use strict';
+/* Nexora — المساعد الدراسي. كل الاتصال بموديل Gemini من السيرفر، المفتاح ما بيخرجش للمتصفح. */
+const { config } = require('./config');
+const { db, now } = require('./db');
+
+const DEFAULT_BASE = 'https://generativelanguage.googleapis.com/v1beta';
+const MODEL_CHAIN = ['gemini-flash-latest', 'gemini-2.5-flash', 'gemini-2.0-flash', 'gemini-1.5-flash'];
+let workingModel = '';
+
+function models() {
+  const configured = String(config.aiModel || '').trim();
+  const list = configured ? [configured, ...MODEL_CHAIN] : MODEL_CHAIN.slice();
+  return [...new Set(list.filter(Boolean))];
+}
+
+function baseUrl() {
+  return String(config.aiBaseUrl || DEFAULT_BASE).replace(/\/+$/, '');
+}
+
+/* ── what the site actually holds, so answers stay inside the curriculum ── */
+function curriculumContext() {
+  const lines = [];
+  try {
+    const subjects = db.prepare('SELECT id, name_ar FROM subjects ORDER BY sort, id').all();
+    for (const s of subjects) {
+      let chapters = [];
+      try {
+        chapters = db.prepare("SELECT chapter, COUNT(*) AS n FROM lectures WHERE subject_id = ? AND hidden = 0 AND chapter IS NOT NULL AND chapter <> '' GROUP BY chapter ORDER BY chapter LIMIT 8").all(s.id);
+      } catch (e) { chapters = []; }
+      if (chapters.length) {
+        lines.push(`- ${s.name_ar}: ${chapters.map((c) => `${c.chapter} (${c.n} محاضرة)`).join(' · ')}`);
+      } else {
+        lines.push(`- ${s.name_ar}`);
+      }
+    }
+  } catch (e) { /* empty database */ }
+  let teachers = [];
+  try { teachers = db.prepare('SELECT name FROM teachers ORDER BY id LIMIT 12').all().map((t) => t.name); } catch (e) { teachers = []; }
+  const head = 'المواد المتاحة على الموقع وطريقة تقسيمها:';
+  return `${head}\n${lines.join('\n') || '- (لسه مفيش مواد)'}${teachers.length ? `\nالمدرسون المتاحون: ${teachers.join('، ')}` : ''}`;
+}
+
+function systemPrompt() {
+  return [
+    'أنت «Nexora»، مساعد دراسي جوه موقع My Baccalaureate لطلاب تانية بكالوريا (ثانية ثانوي) في مصر.',
+    'اتكلم بالعامية المصرية البسيطة وبإيجاز. اشرح خطوة بخطوة، ولو المسألة حسابية اكتب الخطوات بالأرقام.',
+    'التزم بمنهج البكالوريا المصري. لو السؤال بعيد عن المنهج قول كده في سطر وجاوب بإيجاز.',
+    'استخدم وحدات SI واكتب الوحدة في الناتج. متخترعش مصادر أو أرقام صفحات، ولو مش متأكد قول إنك مش متأكد.',
+    'خلي الرد أقل من ٢٠٠ كلمة إلا لو الطالب طلب تفصيل أكتر. مفيش ماركداون معقد: نص عادي وقوايم بسيطة.',
+    curriculumContext(),
+  ].join('\n');
+}
+
+/* ── the model call ───────────────────────────────────────────────── */
+async function callGemini({ system, messages, maxTokens = 900, jsonMode = false, temperature = 0.6 }) {
+  if (!config.aiApiKey) {
+    const err = new Error('no key');
+    err.code = 'NO_KEY';
+    throw err;
+  }
+  const contents = messages.map((m) => ({
+    role: m.role === 'assistant' || m.role === 'model' ? 'model' : 'user',
+    parts: [{ text: String(m.content || '') }],
+  }));
+  const body = {
+    contents,
+    generationConfig: {
+      temperature,
+      maxOutputTokens: maxTokens,
+      ...(jsonMode ? { responseMimeType: 'application/json' } : {}),
+    },
+  };
+  if (system) body.systemInstruction = { parts: [{ text: system }] };
+
+  const chain = workingModel ? [workingModel] : models();
+  let lastErr = null;
+  for (const model of chain) {
+    const url = `${baseUrl()}/models/${encodeURIComponent(model)}:generateContent`;
+    try {
+      const res = await fetch(url, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json', 'x-goog-api-key': config.aiApiKey },
+        body: JSON.stringify(body),
+        signal: AbortSignal.timeout(35000),
+      });
+      const data = await res.json().catch(() => null);
+      if (!res.ok) {
+        const msg = (data && data.error && data.error.message) || `HTTP ${res.status}`;
+        lastErr = Object.assign(new Error(msg), { status: res.status, model });
+        if (res.status === 404 || /not found|not supported|not available/i.test(msg)) continue;
+        throw lastErr;
+      }
+      const parts = (data && data.candidates && data.candidates[0] && data.candidates[0].content && data.candidates[0].content.parts) || [];
+      const text = parts.map((p) => p.text || '').join('').trim();
+      if (!text) {
+        lastErr = Object.assign(new Error('empty reply'), { status: 502, model });
+        continue;
+      }
+      workingModel = model;
+      return { text, model };
+    } catch (err) {
+      lastErr = err;
+      if (err && err.status === 404) continue;
+      if (err && (err.name === 'TimeoutError' || err.name === 'AbortError')) {
+        throw Object.assign(new Error('timeout'), { status: 504 });
+      }
+      throw err;
+    }
+  }
+  throw lastErr || Object.assign(new Error('no model'), { status: 502 });
+}
+
+/* ── chat history ─────────────────────────────────────────────────── */
+function history(userId, limit = 12) {
+  const rows = db.prepare('SELECT role, content, created_at FROM ai_messages WHERE user_id = ? ORDER BY id DESC LIMIT ?').all(userId, limit);
+  return rows.reverse();
+}
+function remember(userId, role, content) {
+  db.prepare('INSERT INTO ai_messages(user_id, role, content, created_at) VALUES(?,?,?,?)').run(userId, role, String(content).slice(0, 8000), now());
+}
+function clearHistory(userId) {
+  db.prepare('DELETE FROM ai_messages WHERE user_id = ?').run(userId);
+}
+
+/* ── the two things the student can do ────────────────────────────── */
+async function ask(userId, message) {
+  const prior = history(userId, 8);
+  const messages = prior.concat([{ role: 'user', content: message }]).map((m) => ({ role: m.role, content: m.content }));
+  const { text } = await callGemini({ system: systemPrompt(), messages });
+  remember(userId, 'user', message);
+  remember(userId, 'assistant', text);
+  return text;
+}
+
+async function checkAnswer(userId, { question, answer, correct }) {
+  const prompt = [
+    `السؤال: ${question}`,
+    `إجابة الطالب: ${answer}`,
+    correct ? `الإجابة الصح المعروفة: ${correct}` : '',
+    'قيّم إجابة الطالب. لو الإجابة ناقصة أو فيها خطأ اعتبرها غلط.',
+    'رجّع JSON بس بالشكل ده من غير أي كلام تاني:',
+    '{"correct": true أو false, "correct_answer": "الإجابة الصح في سطرين", "explanation": "ليه، وإيه اللي ناقص في إجابة الطالب — بالعامية وبإيجاز"}',
+  ].filter(Boolean).join('\n');
+
+  const { text } = await callGemini({
+    system: systemPrompt(),
+    messages: [{ role: 'user', content: prompt }],
+    jsonMode: true,
+    maxTokens: 600,
+    temperature: 0.2,
+  });
+
+  let verdict = null;
+  try {
+    const clean = text.replace(/^```(?:json)?/i, '').replace(/```$/, '').trim();
+    verdict = JSON.parse(clean);
+  } catch (e) {
+    const m = text.match(/\{[\s\S]*\}/);
+    if (m) { try { verdict = JSON.parse(m[0]); } catch (e2) { verdict = null; } }
+  }
+  if (!verdict || typeof verdict.correct !== 'boolean') {
+    verdict = { correct: false, correct_answer: correct || '', explanation: text.slice(0, 600) };
+  }
+  const correctAnswer = String(verdict.correct_answer || correct || '').slice(0, 2000);
+  const explanation = String(verdict.explanation || '').slice(0, 2000);
+
+  if (!verdict.correct) {
+    const stamp = now();
+    const existing = db.prepare('SELECT id FROM mistakes WHERE user_id = ? AND prompt = ?').get(userId, String(question).slice(0, 2000));
+    if (existing) {
+      db.prepare('UPDATE mistakes SET given = ?, correct = ?, explanation = ?, times = times + 1, last_at = ? WHERE id = ?')
+        .run(String(answer).slice(0, 2000), correctAnswer, explanation, stamp, existing.id);
+    } else {
+      db.prepare('INSERT INTO mistakes(user_id, question_id, subject_id, lesson_id, prompt, type, options, given, correct, explanation, times, first_at, last_at) VALUES(?,?,?,?,?,?,?,?,?,?,1,?,?)')
+        .run(userId, null, null, null, String(question).slice(0, 2000), 'essay', '', String(answer).slice(0, 2000), correctAnswer, explanation, stamp, stamp);
+    }
+  }
+  remember(userId, 'user', `صحّح إجابتي — ${String(question).slice(0, 300)}`);
+  remember(userId, 'assistant', `${verdict.correct ? 'إجابتك صح.' : 'إجابتك مش مظبوطة.'} ${explanation}`.slice(0, 4000));
+  return { correct: verdict.correct, correct_answer: correctAnswer, explanation, saved: !verdict.correct };
+}
+
+module.exports = { callGemini, systemPrompt, curriculumContext, history, remember, clearHistory, ask, checkAnswer, models, baseUrl, isConfigured: () => Boolean(config.aiApiKey) };
