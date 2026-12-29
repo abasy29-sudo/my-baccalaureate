@@ -650,7 +650,29 @@ seedAudio();
 seed();
 seedLectures();
 seedMotivations();
+fixChapterTerms();
 ensureOwnerAdmin();
+
+/* The baccalaureate physics terms: term 1 is chapters 1 and 2, term 2 starts at chapter 3.
+   One-time repair for chapters that were filed under the wrong term. */
+function fixChapterTerms() {
+  if (getSetting('terms_chapters_fixed') === '1') return;
+  const termRows = db.prepare('SELECT t.id, t.sort FROM terms t JOIN subjects s ON s.id = t.subject_id WHERE s.slug = ? ORDER BY t.sort, t.id').all('physics');
+  if (!termRows.length) return;
+  const term1 = (termRows.find((t) => t.sort === 0) || termRows[0]).id;
+  const term2 = (termRows.find((t) => t.sort === 1) || termRows[0]).id;
+  const chapters = db.prepare('SELECT id, name_ar, term_id FROM units').all();
+  chapters.forEach((c) => {
+    const name = String(c.name_ar || '');
+    const isEarly = /الأول|الاول|الثاني|التاني/.test(name);
+    const isLate = /الثالث|الرابع|الخامس|السادس/.test(name);
+    if (!isEarly && !isLate) return;
+    const want = isEarly ? term1 : term2;
+    if (c.term_id !== want) db.prepare('UPDATE units SET term_id = ? WHERE id = ?').run(want, c.id);
+    db.prepare('UPDATE lectures SET term = ? WHERE chapter_id = ?').run(isEarly ? 'term1' : 'term2', c.id);
+  });
+  setSetting('terms_chapters_fixed', '1');
+}
 
 /* The site owner is the admin. Runs on every boot, idempotent, and never
    promotes the test account. */

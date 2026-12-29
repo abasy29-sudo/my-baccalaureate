@@ -290,9 +290,15 @@ async function handle(ctx, area, body, files) {
             A.audit(actor, 'chapter.create', newChapter);
           }
         }
+        let chapterTerm = null;
         if (chapterId) {
-          const ch = db.prepare(`SELECT s.id AS subject_id FROM units u JOIN terms tm ON tm.id = u.term_id JOIN subjects s ON s.id = tm.subject_id WHERE u.id = ?`).get(chapterId);
+          const ch = db.prepare(`SELECT s.id AS subject_id, u.name_ar FROM units u JOIN terms tm ON tm.id = u.term_id JOIN subjects s ON s.id = tm.subject_id WHERE u.id = ?`).get(chapterId);
           if (ch && ch.subject_id) subjectId = ch.subject_id;
+          /* the term follows the chapter: chapter 1 and 2 are term 1, later chapters are term 2 */
+          if (ch && ch.name_ar) {
+            if (/الأول|الاول|الثاني|التاني/.test(ch.name_ar)) chapterTerm = 'term1';
+            else if (/الثالث|الرابع|الخامس|السادس/.test(ch.name_ar)) chapterTerm = 'term2';
+          }
         }
         const durRaw = String(body.duration || '').trim();
         let duration = 0;
@@ -304,6 +310,7 @@ async function handle(ctx, area, body, files) {
           }
         }
         const sort = Math.max(0, Number(body.sort) || 0);
+        const finalTerm = chapterTerm || lectureTerm;
         const res = db.prepare(`INSERT INTO lectures(teacher_id, subject_id, chapter_id, lesson_id, title, description, youtube_id, video_path, duration_sec, sort, published, term, created_by, created_at)
           VALUES(?,?,?,?,?,?,?,?,?,?,?,?,?,?)`).run(
           body.teacher_id ? Number(body.teacher_id) : null,
@@ -311,7 +318,7 @@ async function handle(ctx, area, body, files) {
           chapterId,
           body.lesson_id ? Number(body.lesson_id) : null,
           title, String(body.description || '').trim(),
-          yt, null, duration, sort, body.published ? 1 : 0, lectureTerm, actor.id, now());
+          yt, null, duration, sort, body.published ? 1 : 0, finalTerm, actor.id, now());
         A.audit(actor, 'lecture.create', title);
         return { redirect: `/admin/lectures?created=${Number(res.lastInsertRowid)}` };
       }
