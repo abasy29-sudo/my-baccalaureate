@@ -139,9 +139,6 @@ function audioPage(ctx, opts) {
       <button class="iconbtn" type="button" id="pbNext" aria-label="${L(lang, 'التالي', 'Next')}">${icon('next')}</button>
       <span class="player-bar__time" id="pbTime">0:00</span>
       <input class="player-bar__seek" id="pbSeek" type="range" min="0" max="1000" value="0" aria-label="${L(lang, 'موضع التشغيل', 'Seek')}">
-      <select class="input input--tiny" id="pbSpeed" aria-label="${L(lang, 'السرعة', 'Speed')}">
-        <option value="0.75">0.75×</option><option value="1" selected>1×</option><option value="1.25">1.25×</option><option value="1.5">1.5×</option>
-      </select>
       <button class="iconbtn" type="button" id="pbClose" aria-label="${L(lang, 'إغلاق المشغل', 'Close player')}">${icon('close')}</button>
     </div>
     <audio id="pbAudio" preload="none" crossorigin="anonymous"></audio>

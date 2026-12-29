@@ -27,7 +27,7 @@
   /* ── player bar ───────────────────────────────────────────────── */
   var bar = $('#playerBar'), audio = $('#pbAudio'), pbTitle = $('#pbTitle'), pbKicker = $('#pbKicker'),
       pbPlay = $('#pbPlay'), pbPrev = $('#pbPrev'), pbNext = $('#pbNext'), pbSeek = $('#pbSeek'),
-      pbTime = $('#pbTime'), pbSpeed = $('#pbSpeed'), pbClose = $('#pbClose');
+      pbTime = $('#pbTime'), pbClose = $('#pbClose');
   var mode = null; /* 'quran' | 'focus' */
 
   function showBar() { if (bar) bar.hidden = false; document.body.classList.add('has-player'); }
@@ -56,7 +56,6 @@
     mode = 'focus' === mode ? mode : 'quran';
     mode = 'quran';
     audio.src = server + pad(n) + '.mp3';
-    audio.playbackRate = Number(pbSpeed.value) || 1;
     current = { reciter: reciterId, surah: Number(n), name: name, time: resumeAt || 0, at: Date.now() };
     store.set(QKEY, current);
     markSurah(n);
@@ -161,7 +160,6 @@
   if (pbSeek) pbSeek.addEventListener('input', function () {
     if (mode === 'quran' && audio.duration) audio.currentTime = (Number(pbSeek.value) / 1000) * audio.duration;
   });
-  if (pbSpeed) pbSpeed.addEventListener('change', function () { audio.playbackRate = Number(pbSpeed.value) || 1; });
   if (pbClose) pbClose.addEventListener('click', function () {
     if (mode === 'quran') { if (audio) { audio.pause(); audio.removeAttribute('src'); audio.load(); } }
     else stopFocus();
