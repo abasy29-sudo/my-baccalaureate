@@ -228,7 +228,8 @@ function statusPage(ctx, info) {
           ${row(L(lang, 'تخزين الملفات (مجلد السيرفر)', 'File storage (server folder)'), true, L(lang, 'شغال', 'running'), '')}
           ${row(L(lang, 'بريد المشرف (ADMIN_EMAIL)', 'Admin email (ADMIN_EMAIL)'), info.adminConfigured, L(lang, 'محدد', 'set'), L(lang, 'لسه placeholder', 'still a placeholder'))}
           ${row(L(lang, 'الدخول بجوجل', 'Google sign-in'), info.google, L(lang, 'مفعّل', 'enabled'), L(lang, 'محتاج مفاتيح', 'needs keys'))}
-          ${row(L(lang, 'مفتاح Gemini (GEMINI_API_KEY)', 'Gemini key (GEMINI_API_KEY)'), info.aiKey, L(lang, 'متصل', 'set'), L(lang, 'مش مضبوط', 'not set'))}
+          ${row(L(lang, 'مفاتيح Gemini', 'Gemini keys'), info.aiKey, L(lang, 'متصل', 'set'), L(lang, 'مش مضبوط', 'not set'))}
+          <tr><td>${L(lang, 'عدد المفاتيح', 'Keys configured')}</td><td>${Number(info.aiKeys) || 0}</td></tr>
           ${row(L(lang, 'Nexora AI', 'Nexora AI'), info.ai, L(lang, 'شغال', 'live'), L(lang, 'محتاج مفتاح', 'needs a key'))}
         </tbody>
       </table>

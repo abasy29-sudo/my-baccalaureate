@@ -2084,6 +2084,8 @@ get('/status', (ctx) => {
     google: config.googleEnabled,
     ai: config.aiEnabled,
     aiKey: Boolean(config.aiApiKey),
+    aiKeys: AI.geminiKeys().length,
+    groqKeys: (AI.groqKeys ? AI.groqKeys().length : 0),
   }));
 });
 

@@ -367,4 +367,4 @@ async function imagePrompt(arabicText) {
   }
 }
 
-module.exports = { callGemini, callGroq, GROQ_MODEL, systemPrompt, curriculumContext, history, remember, clearHistory, ask, checkAnswer, models, baseUrl, liveSession, LIVE_MODEL, imagePrompt, isConfigured: () => Boolean(geminiKeys().length || groqKey()), geminiKeys, hasGroq: () => Boolean(groqKey()) };
+module.exports = { callGemini, callGroq, GROQ_MODEL, systemPrompt, curriculumContext, history, remember, clearHistory, ask, checkAnswer, models, baseUrl, liveSession, LIVE_MODEL, imagePrompt, isConfigured: () => Boolean(geminiKeys().length || groqKey()), geminiKeys, groqKeys, hasGroq: () => Boolean(groqKey()) };
