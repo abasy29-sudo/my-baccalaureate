@@ -117,7 +117,7 @@
     timeLabel.textContent = fmt(cur) + ' / ' + fmt(len);
     noteTimeEl.textContent = fmt(cur);
     playBtn.innerHTML = adapter.playing() ? ICON_PAUSE : ICON_PLAY;
-    overlay.hidden = adapter.playing() || seeking;
+    if (overlay) overlay.hidden = adapter.playing() || seeking;
     if (adapter.muted() || adapter.volume() === 0) muteBtn.innerHTML = ICON_MUTE;
     else muteBtn.innerHTML = ICON_VOL;
   }
@@ -472,16 +472,8 @@
   } else if (kind === 'youtube') {
     const ytId = root.dataset.yt;
     const host = document.getElementById('ytHost');
-    const stage = document.getElementById('stage');
-    let booting = false;
     let booted = false;
-
-    /* facade: a poster and a play button. No iframe, no YouTube script, until the student presses play. */
-    if (host) {
-      host.innerHTML = `<img class="yt-poster" alt="" loading="lazy"
-        src="https://i.ytimg.com/vi/${encodeURIComponent(ytId)}/maxresdefault.jpg"
-        onerror="this.onerror=null;this.src='https://i.ytimg.com/vi/${encodeURIComponent(ytId)}/hqdefault.jpg'">`;
-    }
+    let ytFailed = false;
 
     const PARAMS = {
       rel: 0,
@@ -490,27 +482,24 @@
       cc_load_policy: 0,
       cc_lang_pref: 'ar',
       playsinline: 1,
-      autoplay: 1,
+      controls: 1,
       origin: location.origin,
       enablejsapi: 1,
       hl: 'ar',
     };
 
-    let ytFailed = false;
     function showFallback(code) {
       ytFailed = true;
-      const stage = document.getElementById('stage');
       const box = document.getElementById('ytFail');
-      if (!stage || !box) return;
+      if (!box) return;
       box.hidden = false;
-      if (overlay) overlay.hidden = true;
-      const reason = document.getElementById('ytFailWhy');
-      if (reason) {
-        reason.textContent = code === 101 || code === 150
+      const why = document.getElementById('ytFailWhy');
+      if (why) {
+        why.textContent = (code === 101 || code === 150)
           ? 'صاحب الفيديو قافل التشغيل على مواقع تانية.'
           : code === 100
             ? 'الفيديو مش موجود أو اتحذف.'
-            : 'المتصفح منع التشغيل التلقائي أو الفيديو مش متاح دلوقتي.';
+            : 'المتصفح منع التشغيل أو الفيديو مش متاح دلوقتي.';
       }
     }
 
@@ -531,54 +520,47 @@
           onReady: () => {
             adapter = youtubeAdapter();
             try { yt.getIframe().classList.add('player__yt'); } catch (e) {}
-            const v = Number(volInput.value);
-            adapter.setVolume(v);
-            adapter.rate(rate);
+            const skel = document.getElementById('ytSkel');
+            if (skel) skel.remove();
             killCaptions();
-            /* our cover would swallow taps meant for YouTube's own play button */
-            if (overlay) overlay.hidden = true;
-            try { adapter.play(); } catch (e) {}
             afterReady();
-            /* if nothing plays after a few seconds, say so instead of showing a dead frame */
-            setTimeout(() => {
-              if (adapter && !adapter.playing() && !ytFailed) showFallback();
-            }, 7000);
+            [800, 2000, 4000].forEach((ms) => setTimeout(killCaptions, ms));
           },
-          onError: (ev) => { ytFailed = true; showFallback(ev && ev.data); },
+          onError: (ev) => showFallback(ev && ev.data),
           onStateChange: (ev) => {
             paint();
             if (ev.data === 1) {
-              showControls();
               killCaptions();
-              if (overlay) overlay.hidden = true;
-              if (startAt > 5 && !resumed) { resumed = true; adapter.seek(startAt); flash(fmt(startAt)); }
-            }
-            if (ev.data === 5) { if (overlay) overlay.hidden = true; }
-            if (ev.data === 0) {
-              if (doneBtn && doneBtn.dataset.done !== '1') doneBtn.click();
-              saveProgress(true);
+              if (startAt > 5 && !resumed) { resumed = true; adapter.seek(startAt); }
             }
           },
         },
       });
-      [600, 1600, 3200].forEach((ms) => setTimeout(killCaptions, ms));
     }
 
-    bootHook = function () {
-      if (booting || booted) return;
-      booting = true;
-      const start = () => { booted = true; createPlayer(); };
-      if (window.YT && window.YT.Player) return start();
-      window.onYouTubeIframeAPIReady = start;
+    /* the iframe loads when the player comes near the screen, not on a click */
+    function boot() {
+      if (booted) return;
+      booted = true;
+      const create = () => createPlayer();
+      if (window.YT && window.YT.Player) return create();
+      window.onYouTubeIframeAPIReady = create;
       if (!document.getElementById('yt-api')) {
         const tag = document.createElement('script');
         tag.id = 'yt-api';
         tag.src = 'https://www.youtube.com/iframe_api';
-        tag.onerror = () => { flash('⚠ YouTube'); if (overlay) overlay.hidden = false; booting = false; };
+        tag.onerror = () => showFallback(0);
         document.head.appendChild(tag);
       }
-    };
+    }
 
-    if (stage) stage.addEventListener('click', (ev) => { if (!adapter) { ev.preventDefault(); bootHook(); } });
+    if (host && 'IntersectionObserver' in window) {
+      const io = new IntersectionObserver((entries) => {
+        entries.forEach((e) => { if (e.isIntersecting) { io.disconnect(); boot(); } });
+      }, { rootMargin: '400px 0px' });
+      io.observe(host);
+    } else {
+      boot();
+    }
   }
 })();

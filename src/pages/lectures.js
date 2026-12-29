@@ -282,8 +282,8 @@ function lecturePage(ctx, data) {
            data-fav="${state && state.favorite ? 1 : 0}"
            data-completed="${state && state.completed ? 1 : 0}">
         <div class="player__stage" id="stage">
-          ${isYouTube ? `<div class="player__embed" id="ytHost"></div>` : `<video id="video" class="player__video" playsinline preload="metadata"></video>`}
-          <div class="player__overlay" id="overlay"><button class="player__bigplay" id="bigPlay" aria-label="${L(lang, 'تشغيل', 'Play')}">${icon('play')}</button></div>
+          ${isYouTube ? `<div class="player__embed" id="ytHost"><div class="yt-skel" id="ytSkel"></div></div>` : `<video id="video" class="player__video" playsinline preload="metadata"></video>`}
+          ${isYouTube ? '' : `<div class="player__overlay" id="overlay"><button class="player__bigplay" id="bigPlay" aria-label="${L(lang, 'تشغيل', 'Play')}">${icon('play')}</button></div>`}
           <div class="player__flash" id="flash" aria-live="polite"></div>
           <div class="player__fail" id="ytFail" hidden>
             ${icon('video')}
@@ -292,7 +292,7 @@ function lecturePage(ctx, data) {
             ${isYouTube ? `<a class="btn btn--primary btn--sm" href="https://www.youtube.com/watch?v=${esc(lecture.youtube_id)}" target="_blank" rel="noopener">${icon('external')}${L(lang, 'افتحه على يوتيوب', 'Open it on YouTube')}</a>` : ''}
           </div>
           <div class="player__locked" id="lockedBadge" hidden>${icon('lock')}${L(lang, 'الأدوات مقفولة', 'Controls locked')}</div>
-          <div class="player__controls" id="controls">
+          <div class="player__controls" id="controls"${isYouTube ? ' hidden' : ''}>
             <div class="player__seek" id="seek" role="slider" tabindex="0" aria-label="${L(lang, 'شريط التقدم', 'Seek')}" aria-valuemin="0" aria-valuemax="100" aria-valuenow="${Math.round(pct)}">
               <div class="player__track"><div class="player__played" id="played"></div><div class="player__knob" id="knob"></div></div>
             </div>
@@ -319,6 +319,7 @@ function lecturePage(ctx, data) {
           </div>
         </div>
       </div>
+      ${isYouTube ? `<p class="player-meta"><span class="player-meta__t">${esc(lecture.title)}</span><span class="player-meta__dot">·</span><span>${esc(teacher ? teacher.name : L(lang, 'بدون مدرس', 'No teacher'))}</span><span class="player-meta__dot">·</span><span>${fmtDuration(dur)}</span></p>` : ''}
 
       <div class="watch__info">
         <div class="watch__head">

@@ -1610,3 +1610,17 @@ body.no-scroll { overflow: hidden; }
 .player__fail .ic { width: 34px; height: 34px; color: var(--muted); }
 .player__fail p { margin: 0; font-size: 15px; }
 .player__fail small { color: var(--muted); font-size: 12.5px; max-width: 420px; }
+
+/* ── the video frame: glass border, 16:9, nothing on top of it ──── */
+.watch__main .player { border-radius: 18px; border: 1px solid var(--stroke); background: color-mix(in srgb, var(--panel) 80%, transparent); box-shadow: 0 18px 50px rgba(0, 0, 0, .35); padding: 8px; }
+.watch__main .player__stage { border-radius: 12px; overflow: hidden; aspect-ratio: 16 / 9; position: relative; background: #05080f; }
+.watch__main .player__stage iframe, .watch__main .player__yt { position: absolute; inset: 0; width: 100%; height: 100%; border: 0; pointer-events: auto; }
+.yt-skel { position: absolute; inset: 0; background: linear-gradient(100deg, #0d1424 30%, #131c30 50%, #0d1424 70%); background-size: 200% 100%; animation: yt-skel 1.4s ease-in-out infinite; }
+@keyframes yt-skel { from { background-position: 120% 0; } to { background-position: -20% 0; } }
+.player-meta { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; margin: 10px 2px 0; font-size: 13px; color: var(--muted); }
+.player-meta__t { color: var(--text); font-weight: 600; }
+.player-meta__dot { opacity: .5; }
+@media (max-width: 620px) {
+  .watch__main .player { padding: 4px; border-radius: 14px; }
+  .player-meta { font-size: 12px; }
+}
