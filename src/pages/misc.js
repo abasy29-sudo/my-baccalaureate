@@ -228,7 +228,8 @@ function statusPage(ctx, info) {
           ${row(L(lang, 'تخزين الملفات (مجلد السيرفر)', 'File storage (server folder)'), true, L(lang, 'شغال', 'running'), '')}
           ${row(L(lang, 'بريد المشرف (ADMIN_EMAIL)', 'Admin email (ADMIN_EMAIL)'), info.adminConfigured, L(lang, 'محدد', 'set'), L(lang, 'لسه placeholder', 'still a placeholder'))}
           ${row(L(lang, 'الدخول بجوجل', 'Google sign-in'), info.google, L(lang, 'مفعّل', 'enabled'), L(lang, 'محتاج مفاتيح', 'needs keys'))}
-          ${row(L(lang, 'Nexora AI', 'Nexora AI'), info.ai, L(lang, 'مفعّل', 'enabled'), L(lang, 'محتاج مفتاح', 'needs a key'))}
+          ${row(L(lang, 'مفتاح Gemini (GEMINI_API_KEY)', 'Gemini key (GEMINI_API_KEY)'), info.aiKey, L(lang, 'متصل', 'set'), L(lang, 'مش مضبوط', 'not set'))}
+          ${row(L(lang, 'Nexora AI', 'Nexora AI'), info.ai, L(lang, 'مفعّل', 'enabled'), L(lang, 'محتاج عنوان وموديل كمان', 'needs a base URL and model too'))}
         </tbody>
       </table>
       <p class="hint">${L(lang, 'الدخول بالبريد وكلمة المرور شغال دايماً كبديل محلي للدخول بجوجل.', 'Email and password sign-in always works as a local alternative to Google.')}</p>

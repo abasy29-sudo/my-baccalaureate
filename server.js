@@ -1887,6 +1887,7 @@ get('/status', (ctx) => {
     adminConfigured: isAdminEmail(config.adminEmail) || (config.adminEmail.includes('@') && !/[^\x00-\x7f]/.test(config.adminEmail)),
     google: config.googleEnabled,
     ai: config.aiEnabled,
+    aiKey: Boolean(config.aiApiKey),
   }));
 });
 
