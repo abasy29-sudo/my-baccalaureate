@@ -4,6 +4,14 @@ const { config } = require('./config');
 const { db, now } = require('./db');
 
 const DEFAULT_BASE = 'https://generativelanguage.googleapis.com/v1beta';
+
+/* Several keys, each from its own Google project, so one project's daily cap is not the site's cap. */
+function geminiKeys() {
+  return [config.aiApiKey, process.env.GEMINI_API_KEY_2, process.env.GEMINI_API_KEY_3]
+    .map((k) => String(k || '').trim())
+    .filter(Boolean)
+    .filter((k, i, all) => all.indexOf(k) === i);
+}
 const MODEL_CHAIN = ['gemini-flash-latest', 'gemini-2.5-flash', 'gemini-2.0-flash'];
 let workingModel = '';
 
@@ -55,11 +63,29 @@ function systemPrompt() {
 /* ── Groq as the second provider: same prompt, same shape, used when Gemini is out of quota ── */
 const GROQ_BASE = (process.env.GROQ_BASE_URL || 'https://api.groq.com/openai/v1').replace(/\/+$/, '');
 const GROQ_MODEL = (process.env.GROQ_MODEL || 'openai/gpt-oss-120b').trim();
-function groqKey() { return String(process.env.GROQ_API_KEY || '').trim(); }
+function groqKeys() {
+  return [process.env.GROQ_API_KEY, process.env.GROQ_API_KEY_2]
+    .map((k) => String(k || '').trim()).filter(Boolean);
+}
+function groqKey() { return groqKeys()[0] || ''; }
 
 async function callGroq({ system, messages, maxTokens = 900, jsonMode = false, temperature = 0.6 }) {
-  const key = groqKey();
-  if (!key) throw Object.assign(new Error('no groq key'), { status: 501, provider: 'groq' });
+  const keys = groqKeys();
+  if (!keys.length) throw Object.assign(new Error('no groq key'), { status: 501, provider: 'groq' });
+  let lastGroqErr = null;
+  for (const key of keys) {
+  try {
+    return await callGroqOnce({ key, system, messages, maxTokens, jsonMode, temperature });
+  } catch (e) {
+    lastGroqErr = e;
+    if (e && e.status === 429) continue;
+    throw e;
+  }
+  }
+  throw lastGroqErr || Object.assign(new Error('groq failed'), { status: 502, provider: 'groq' });
+}
+
+async function callGroqOnce({ key, system, messages, maxTokens = 900, jsonMode = false, temperature = 0.6 }) {
   const body = {
     model: GROQ_MODEL,
     messages: [
@@ -90,7 +116,7 @@ async function callGroq({ system, messages, maxTokens = 900, jsonMode = false, t
 const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
 
 async function callGemini({ system, messages, maxTokens = 900, jsonMode = false, temperature = 0.6 }) {
-  if (!config.aiApiKey) {
+  if (!geminiKeys().length) {
     const err = new Error('no key');
     err.code = 'NO_KEY';
     throw err;
@@ -112,15 +138,17 @@ async function callGemini({ system, messages, maxTokens = 900, jsonMode = false,
   const chain = workingModel ? [workingModel, ...models().filter((m) => m !== workingModel)] : models();
   let lastErr = null;
   let quotaErr = null;
+  const keys = geminiKeys();
   /* a busy model (503) or a per-model quota (429) is worth one short wait and then the next model */
   const RETRYABLE = (status) => status === 429 || status === 500 || status === 502 || status === 503 || status === 504;
+  for (const key of keys) {
   for (const model of chain) {
     const url = `${baseUrl()}/models/${encodeURIComponent(model)}:generateContent`;
     for (let attempt = 0; attempt < 3; attempt++) {
       try {
         const res = await fetch(url, {
           method: 'POST',
-          headers: { 'Content-Type': 'application/json', 'x-goog-api-key': config.aiApiKey },
+          headers: { 'Content-Type': 'application/json', 'x-goog-api-key': key },
           body: JSON.stringify(body),
           signal: AbortSignal.timeout(60000),
         });
@@ -157,6 +185,8 @@ async function callGemini({ system, messages, maxTokens = 900, jsonMode = false,
       }
     }
   }
+  }
+
   /* Gemini said no (quota, busy or missing) — answer through Groq instead, same prompt, same shape */
   if (groqKey()) {
     try {
@@ -251,7 +281,8 @@ function liveBase() {
 }
 
 async function liveSession() {
-  if (!config.aiApiKey) {
+  const liveKey = geminiKeys()[0] || config.aiApiKey;
+  if (!liveKey) {
     const err = new Error('no key');
     err.code = 'NO_KEY';
     throw err;
@@ -268,7 +299,7 @@ async function liveSession() {
   };
   const res = await fetch(`${liveBase()}/auth_tokens?key=${encodeURIComponent(config.aiApiKey)}`, {
     method: 'POST',
-    headers: { 'Content-Type': 'application/json', 'x-goog-api-key': config.aiApiKey },
+    headers: { 'Content-Type': 'application/json', 'x-goog-api-key': liveKey },
     body: JSON.stringify(body),
     signal: AbortSignal.timeout(20000),
   });
@@ -336,4 +367,4 @@ async function imagePrompt(arabicText) {
   }
 }
 
-module.exports = { callGemini, callGroq, GROQ_MODEL, systemPrompt, curriculumContext, history, remember, clearHistory, ask, checkAnswer, models, baseUrl, liveSession, LIVE_MODEL, imagePrompt, isConfigured: () => Boolean(config.aiApiKey || groqKey()), hasGroq: () => Boolean(groqKey()) };
+module.exports = { callGemini, callGroq, GROQ_MODEL, systemPrompt, curriculumContext, history, remember, clearHistory, ask, checkAnswer, models, baseUrl, liveSession, LIVE_MODEL, imagePrompt, isConfigured: () => Boolean(geminiKeys().length || groqKey()), geminiKeys, hasGroq: () => Boolean(groqKey()) };
