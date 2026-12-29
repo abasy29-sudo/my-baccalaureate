@@ -555,7 +555,16 @@ ensureColumn('users', 'tz', "TEXT NOT NULL DEFAULT 'Africa/Cairo'");
 /* Physics lectures by Mr. Hossam Khalil: seeded once, idempotent on youtube_id
    (and on external_url for the platform card), so a re-deploy changes nothing. */
 function seedLectures() {
-  const { SUBJECT_SLUG, TEACHER, CHAPTER_ONE, CHAPTER_TWO, LECTURES, EXTERNAL } = require('./lectures-seed');
+  const { SUBJECT_SLUG, TEACHER, CHAPTER_ONE, LECTURES } = require('./lectures-seed');
+
+  /* one-off: the paid platform card is no longer wanted, and must not come back */
+  if (getSetting('lectures_platform_removed') !== '1') {
+    db.prepare("DELETE FROM lectures WHERE external_url IS NOT NULL AND external_url <> ''").run();
+    setSetting('lectures_platform_removed', '1');
+  }
+  /* the lectures are seeded once; after that the admin panel owns them, deletions included */
+  if (getSetting('lectures_seeded') === '1') return;
+
   const subject = db.prepare('SELECT * FROM subjects WHERE slug = ?').get(SUBJECT_SLUG);
   if (!subject) return;
 
@@ -577,7 +586,6 @@ function seedLectures() {
     return Number(res.lastInsertRowid);
   };
   const chapterOneId = chapter(CHAPTER_ONE, 0);
-  const chapterTwoId = chapter(CHAPTER_TWO, 1);
 
   const ins = db.prepare(`INSERT INTO lectures(teacher_id, subject_id, chapter_id, title, description, youtube_id, external_url, duration_sec, sort, published, term, created_at)
     VALUES(?,?,?,?,?,?,?,?,?,?,?,?)`);
@@ -587,12 +595,30 @@ function seedLectures() {
     ins.run(teacher.id, subject.id, chapterOneId, l.title, l.description || '', l.youtube_id, null, l.duration_sec || 0, l.sort, 1, TEACHER.term, now());
     added += 1;
   });
-  EXTERNAL.forEach((l) => {
-    if (db.prepare('SELECT 1 FROM lectures WHERE external_url = ?').get(l.external_url)) return;
-    ins.run(teacher.id, subject.id, chapterTwoId, l.title, l.description || '', null, l.external_url, l.duration_sec || 0, l.sort, 1, TEACHER.term, now());
-    added += 1;
-  });
   if (added) console.log(`[seed] added ${added} lecture(s) for ${TEACHER.name}`);
+  setSetting('lectures_seeded', '1');
+}
+
+/* The site owner is the admin. Runs on every boot, idempotent, and never
+   promotes the test account. */
+function ensureOwnerAdmin() {
+  const OWNER_EMAIL = 'aalabasy29@gmail.com';
+  const OWNER_NAME = 'أحمد العباسي';
+  const promote = (row) => {
+    if (!row || row.role === 'admin') return row;
+    db.prepare("UPDATE users SET role = 'admin' WHERE id = ?").run(row.id);
+    console.log(`[seed] owner is now admin: ${row.email || row.id}`);
+    return row;
+  };
+  let owner = db.prepare('SELECT * FROM users WHERE lower(email) = ? LIMIT 1').get(OWNER_EMAIL)
+    || db.prepare('SELECT * FROM users WHERE TRIM(name) = ? ORDER BY id LIMIT 1').get(OWNER_NAME);
+  if (!owner) {
+    const real = db.prepare("SELECT * FROM users WHERE lower(email) NOT LIKE '%@example.com' ORDER BY id").all();
+    if (real.length === 1) owner = real[0];
+  }
+  promote(owner);
+  /* the test account stays a student */
+  db.prepare("UPDATE users SET role = 'student' WHERE lower(email) = 'audio.check@example.com'").run();
 }
 
 /* Fill the audio library once, so nothing disappears when it becomes editable. */
@@ -612,8 +638,9 @@ seedAudio();
 seed();
 seedLectures();
 seedMotivations();
+ensureOwnerAdmin();
 
-module.exports = { db, now, getSetting, setSetting };
+module.exports = { db, now, getSetting, setSetting, ensureOwnerAdmin };
 
 /* The first motivational cards ship with the project, so the section is never empty. */
 function seedMotivations() {

@@ -1550,3 +1550,8 @@ body.no-scroll { overflow: hidden; }
 .orig-link a { display: inline-flex; align-items: center; gap: 5px; color: var(--muted); text-decoration: none; }
 .orig-link a:hover { color: var(--text); }
 .orig-link .ic { width: 13px; height: 13px; }
+
+/* admin delete on a lecture card */
+.lec-wrap { position: relative; }
+.lec-del { position: absolute; inset-block-start: 8px; inset-inline-end: 8px; z-index: 2; }
+.lec-del .iconbtn { background: rgba(8, 14, 30, .78); backdrop-filter: blur(4px); }

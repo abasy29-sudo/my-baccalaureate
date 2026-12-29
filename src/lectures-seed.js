@@ -5,7 +5,6 @@
 const SUBJECT_SLUG = 'physics';
 const TEACHER = { name: 'حسام خليل', channel_url: 'https://www.youtube.com/@HKhPhysics', term: 'term1' };
 const CHAPTER_ONE = 'الفصل الأول';
-const CHAPTER_TWO = 'الفصل الثاني';
 
 const LECTURES = [
   { sort: 1, title: 'متجهات السرعة والسرعة النسبية', youtube_id: 'mkGyk0QTQS0', duration_sec: 5351 },
@@ -24,15 +23,4 @@ const LECTURES = [
   { sort: 14, title: 'حل أسئلة التقييمات — مراجعة أكتوبر', youtube_id: 'lFvsF9eIUYo', duration_sec: 4602 },
 ];
 
-/* Chapter two is paid on the teacher's own platform: one card, no video. */
-const EXTERNAL = [
-  {
-    sort: 1,
-    title: 'الفصل الثاني — محاضرات على منصة المدرس',
-    external_url: 'https://hossamkhalil.online/lectures/2027-2-2-1',
-    duration_sec: 5220,
-    description: 'باقي الفصل على منصة المدرس بفلوس.',
-  },
-];
-
-module.exports = { SUBJECT_SLUG, TEACHER, CHAPTER_ONE, CHAPTER_TWO, LECTURES, EXTERNAL };
+module.exports = { SUBJECT_SLUG, TEACHER, CHAPTER_ONE, LECTURES };

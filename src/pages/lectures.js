@@ -66,7 +66,13 @@ function chapterCard(ctx, l, num) {
   const thumb = l.youtube_id
     ? `<img class="thumb__img" src="https://i.ytimg.com/vi/${esc(l.youtube_id)}/mqdefault.jpg" alt="" loading="lazy">`
     : `<span class="thumb__fallback">${icon('play')}</span>`;
-  return `<a class="lecture-card" href="/lectures/${l.id}" data-search="${esc(`${l.title} ${l.teacher_name || ''} ${l.chapter_ar || ''} ${l.subject_name || ''}`.toLowerCase())}">
+  const adminTools = ctx.user && ctx.user.role === 'admin'
+    ? `<form class="lec-del" method="post" action="/admin/lectures" onsubmit="return confirm('${L(lang, 'حذف المحاضرة دي نهائيًا؟', 'Delete this lecture for good?')}')">
+        <input type="hidden" name="action" value="lecture.delete"><input type="hidden" name="id" value="${l.id}">
+        <button class="iconbtn iconbtn--danger" title="${L(lang, 'حذف المحاضرة', 'Delete lecture')}">${icon('trash')}</button>
+      </form>`
+    : '';
+  return `<div class="lec-wrap"><a class="lecture-card" href="/lectures/${l.id}" data-search="${esc(`${l.title} ${l.teacher_name || ''} ${l.chapter_ar || ''} ${l.subject_name || ''}`.toLowerCase())}">
     <div class="thumb">
       ${thumb}
       <span class="lec-num">${num}</span>
@@ -79,7 +85,7 @@ function chapterCard(ctx, l, num) {
       <p>${l.duration_sec ? fmtDuration(l.duration_sec) : L(lang, 'المدة مش محددة', 'Length not set')}${l.teacher_name ? ` · ${esc(l.teacher_name)}` : ''}</p>
       ${l.pct ? progressBar(l.pct) : ''}
     </div>
-  </a>`;
+  </a>${adminTools}</div>`;
 }
 
 function lecturesIndex(ctx, data) {

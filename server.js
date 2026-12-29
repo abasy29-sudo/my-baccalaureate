@@ -355,6 +355,8 @@ post('/register', async (ctx) => {
   const res = db.prepare('INSERT INTO users(email, name, password_hash, provider, role, created_at) VALUES(?,?,?,?,?,?)')
     .run(email, name, A.hashPassword(password), 'local', role, now());
   const userId = Number(res.lastInsertRowid);
+  /* the site owner becomes admin as soon as the account exists */
+  try { require('./src/db').ensureOwnerAdmin(); } catch (e) { /* ignore */ }
   db.prepare('INSERT INTO notifications(user_id, title, body, href, created_at) VALUES(?,?,?,?,?)')
     .run(userId, ctx.lang === 'en' ? 'Welcome to My Baccalaureate' : 'أهلاً بيك في My Baccalaureate',
       ctx.lang === 'en' ? 'Your account is ready. Start with the library.' : 'حسابك جاهز. ابدأ من مكتبة البكالوريا.', '/library', now());
