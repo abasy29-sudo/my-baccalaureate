@@ -12,6 +12,7 @@ const MAX_MS = 5 * 60 * 1000;
 
 function wsUrl() {
   const base = String(config.aiBaseUrl || 'https://generativelanguage.googleapis.com/v1beta')
+    .replace(/\/v1(beta|alpha)$/, '')
     .replace(/^https:/, 'wss:')
     .replace(/\/+$/, '');
   return `${base}/ws/google.ai.generativelanguage.v1beta.GenerativeService.BidiGenerateContent?key=${encodeURIComponent(config.aiApiKey)}`;
