@@ -1452,20 +1452,40 @@ get('/lectures', (ctx) => {
   const slug = ctx.query.subject ? String(ctx.query.subject) : '';
   const subject = slug ? subjects.find((s) => s.slug === slug) : null;
   const term = ['term1', 'term2'].indexOf(String(ctx.query.term)) !== -1 ? String(ctx.query.term) : '';
+  const chapterId = Number(ctx.query.chapter) || 0;
+  const q = String(ctx.query.q || '').trim().slice(0, 80);
+  const params = [ctx.user.id];
+  let where = 'le.published = 1';
+  if (subject) { where += ' AND s.slug = ?'; params.push(subject.slug); }
+  if (term) { where += ' AND le.term = ?'; params.push(term); }
+  if (chapterId) { where += ' AND le.chapter_id = ?'; params.push(chapterId); }
+  if (q) { where += ' AND (le.title LIKE ? OR t.name LIKE ? OR u.name_ar LIKE ?)'; params.push(`%${q}%`, `%${q}%`, `%${q}%`); }
   const rows = db.prepare(`
     SELECT le.*, t.name AS teacher_name, s.name_ar AS subject_ar, s.name_en AS subject_en,
+           s.slug AS subject_slug, s.color AS subject_color,
+           u.name_ar AS chapter_ar, u.name_en AS chapter_en, tm.sort AS term_sort,
            p.position_sec, p.completed, p.duration_sec AS p_duration
     FROM lectures le
     LEFT JOIN teachers t ON t.id = le.teacher_id
     LEFT JOIN subjects s ON s.id = le.subject_id
+    LEFT JOIN units u ON u.id = le.chapter_id
+    LEFT JOIN terms tm ON tm.id = u.term_id
     LEFT JOIN lecture_progress p ON p.lecture_id = le.id AND p.user_id = ?
-    WHERE le.published = 1 ${subject ? 'AND s.slug = ?' : ''} ${term ? 'AND le.term = ?' : ''}
-    ORDER BY le.created_at DESC`).all(...(subject ? [ctx.user.id, subject.slug] : [ctx.user.id]).concat(term ? [term] : []))
+    WHERE ${where}
+    ORDER BY s.sort, tm.sort, u.sort, le.sort, le.created_at, le.id`).all(...params)
     .map((l) => ({
       ...l,
       subject_name: ctx.lang === 'en' ? l.subject_en : l.subject_ar,
       pct: (Number(l.p_duration) || Number(l.duration_sec)) ? Math.min(100, Math.round((Number(l.position_sec) || 0) / (Number(l.p_duration) || Number(l.duration_sec)) * 100)) : 0,
     }));
+  const chapterRows = db.prepare(`
+    SELECT u.id, u.name_ar, u.name_en, u.sort, s.name_ar AS subject_ar, s.slug AS subject_slug,
+           (SELECT COUNT(*) FROM lectures le WHERE le.chapter_id = u.id AND le.published = 1) AS lecture_count
+    FROM units u
+    JOIN terms tm ON tm.id = u.term_id
+    JOIN subjects s ON s.id = tm.subject_id
+    ${subject ? 'WHERE s.slug = ?' : ''}
+    ORDER BY s.sort, tm.sort, u.sort, u.id`).all(...(subject ? [subject.slug] : []));
   const teacherRows = db.prepare(`
     SELECT t.*, s.name_ar AS subject_ar, s.name_en AS subject_en, s.color AS subject_color,
            (SELECT COUNT(*) FROM lectures le2 WHERE le2.teacher_id = t.id AND le2.published = 1) AS lecture_count
@@ -1476,7 +1496,10 @@ get('/lectures', (ctx) => {
   db.prepare(`SELECT le.term, COUNT(*) AS c FROM lectures le LEFT JOIN subjects s ON s.id = le.subject_id
     WHERE le.published = 1 ${subject ? 'AND s.slug = ?' : ''} GROUP BY le.term`)
     .all(...(subject ? [subject.slug] : [])).forEach((r) => { termCounts[r.term || 'term1'] = r.c; });
-  H.html(ctx.res, 200, lec.lecturesIndex(ctx, { subjects, subject, lectures: rows, teachers: teacherRows, term, termCounts }));
+  H.html(ctx.res, 200, lec.lecturesIndex(ctx, {
+    subjects, subject, lectures: rows, teachers: teacherRows, term, termCounts,
+    chapters: chapterRows, chapterId, q,
+  }));
 });
 
 /* the service worker must live at the root, and it must never be served from a cache */
@@ -1516,6 +1539,11 @@ get('/uploads/:kind/:name', (ctx) => {
 
 get('/lectures/:id', (ctx) => {
   if (!needUser(ctx)) return;
+  const ext = db.prepare('SELECT external_url, youtube_id, video_path FROM lectures WHERE id = ?').get(Number(ctx.params.id));
+  if (ext && ext.external_url && !ext.youtube_id && !ext.video_path) {
+    ctx.res.writeHead(302, { Location: ext.external_url });
+    return ctx.res.end();
+  }
   const data = lectureDetail(ctx.params.id, ctx.user);
   if (!data) return H.html(ctx.res, 404, authPages.errorPage(ctx, 404, ctx.lang === 'en' ? 'Lecture not found.' : 'المحاضرة مش موجودة.'));
   H.html(ctx.res, 200, lec.lecturePage(ctx, data));
@@ -1845,6 +1873,7 @@ get('/admin/files', adminPage((ctx) => adminPages.filesPage(ctx, {
 get('/admin/lectures', adminPage((ctx) => adminPages.lecturesPage(ctx, {
   lectures: adminActions.lecturesList(),
   lessons: adminActions.lessonOptions(),
+  chapters: adminActions.chapterOptions(),
   teachers: db.prepare('SELECT * FROM teachers ORDER BY name').all(),
   subjects: db.prepare('SELECT * FROM subjects ORDER BY sort, id').all(),
   allFiles: db.prepare('SELECT id, title_ar FROM files ORDER BY created_at DESC LIMIT 200').all(),

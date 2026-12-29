@@ -229,9 +229,10 @@ function filesPage(ctx, data) {
 function lecturesPage(ctx, data) {
   const { lang } = ctx;
   const lessons = data.lessons.map((l) => `<option value="${l.id}">${esc(l.subject_ar)} — ${esc(l.name_ar)}</option>`).join('');
+  const chapters = (data.chapters || []).map((c) => `<option value="${c.id}" data-subject="${c.subject_id}">${esc(c.subject_ar)} · ${esc(c.term_ar)} · ${esc(c.name_ar)}${c.lecture_count ? ` (${c.lecture_count})` : ''}</option>`).join('');
   const teachers = data.teachers.map((t) => `<option value="${t.id}">${esc(t.name)}</option>`).join('');
   const rows = data.lectures.map((l) => `<tr>
-      <td><div class="tcell"><span class="file-dot">${icon('video')}</span><div><strong>${esc(l.title)}</strong><small>${esc(l.subject_ar || '—')} · ${esc(l.teacher_name || '—')} · ${l.youtube_id ? 'YouTube' : L(lang, 'ملف مرفوع', 'uploaded file')}</small></div></div></td>
+      <td><div class="tcell"><span class="file-dot">${icon('video')}</span><div><strong>${esc(l.title)}</strong><small>${esc(l.subject_ar || '—')} · ${esc(l.chapter_ar || L(lang, 'بدون فصل', 'no chapter'))} · ${esc(l.teacher_name || '—')} · ${l.youtube_id ? 'YouTube' : L(lang, 'ملف مرفوع', 'uploaded file')}</small></div></div></td>
       <td>${fmtDuration(l.duration_sec)}</td>
       <td>
         <form method="post" action="/admin/lectures" class="inline-form">
@@ -262,14 +263,35 @@ function lecturesPage(ctx, data) {
       <label class="field"><span>${L(lang, 'المادة', 'Subject')}</span><select class="input" name="subject_id">${data.subjects.map((s) => `<option value="${s.id}">${esc(subjectName(s, lang))}</option>`).join('')}</select></label>
       <label class="field"><span>${L(lang, 'المدرس', 'Teacher')}</span><select class="input" name="teacher_id"><option value="">—</option>${teachers}</select></label>
       <label class="field"><span>${L(lang, 'الترم', 'Term')}</span><select class="input" name="term"><option value="term1">${L(lang, 'الترم الأول', 'Term 1')}</option><option value="term2">${L(lang, 'الترم الثاني', 'Term 2')}</option></select></label>
-      <label class="field field--wide"><span>${L(lang, 'الدرس', 'Lesson')}</span><select class="input" name="lesson_id"><option value="">—</option>${lessons}</select></label>
-      <label class="field field--wide"><span>${L(lang, 'رابط يوتيوب', 'YouTube link')}</span><input class="input" name="youtube" placeholder="https://www.youtube.com/watch?v=…" dir="ltr"></label>
-      <div class="field field--wide"><span class="hint">${L(lang, 'أو ارفع فيديو من عندك:', 'Or upload a video:')}</span><input class="input input--file" type="file" name="video" accept="video/*"></div>
+      <label class="field"><span>${L(lang, 'الفصل', 'Chapter')}</span><select class="input" name="chapter_id" id="lecChapter"><option value="">${L(lang, '— بدون فصل —', '— No chapter —')}</option>${chapters}</select></label>
+      <label class="field"><span>${L(lang, 'أو فصل جديد', 'Or a new chapter')}</span><input class="input" name="new_chapter" placeholder="${L(lang, 'الفصل الأول', 'Chapter 1')}" maxlength="120"></label>
+      <label class="field field--wide"><span>${L(lang, 'رابط يوتيوب', 'YouTube link')}</span><input class="input" name="youtube" placeholder="https://www.youtube.com/watch?v=…" dir="ltr" required></label>
+      <label class="field"><span>${L(lang, 'المدة (د:ث)', 'Length (m:ss)')}</span><input class="input" name="duration" placeholder="12:30" dir="ltr"></label>
+      <label class="field"><span>${L(lang, 'الترتيب داخل الفصل', 'Order inside the chapter')}</span><input class="input" type="number" name="sort" min="0" step="1" value="0" dir="ltr"></label>
+      <label class="field field--wide"><span>${L(lang, 'الدرس في المكتبة (اختياري)', 'Library lesson (optional)')}</span><select class="input" name="lesson_id"><option value="">—</option>${lessons}</select></label>
       <label class="field field--wide"><span>${L(lang, 'الوصف', 'Description')}</span><textarea class="input input--area" name="description" rows="3"></textarea></label>
       <div class="field field--wide check-row"><label class="switch"><input type="checkbox" name="published" value="1" checked><span></span>${L(lang, 'انشر فوراً', 'Publish now')}</label></div>
       <div class="field field--wide"><button class="btn btn--primary">${icon('plus')}${L(lang, 'إضافة المحاضرة', 'Add lecture')}</button></div>
     </form>
-    <p class="hint">${L(lang, 'المتابعة التلقائية لقنوات المدرسين (اكتشاف فيديوهات جديدة وروابط الملازم من الوصف) محتاجة يوتيوب Data API ولسه في المرحلة ٢.', 'Automatic teacher-channel tracking (detecting new videos and booklet links from descriptions) needs the YouTube Data API and is phase 2.')}</p>
+    <p class="hint">${L(lang, 'المحاضرات بتتشغّل بـ embed من يوتيوب على قناة المدرس — مفيش تنزيل ولا رفع فيديو على السيرفر. لو كتبت اسم فصل جديد بيتضاف تحت المادة والترم اللي مختارهم.', 'Lectures are embedded from YouTube on the teacher’s channel — no video is downloaded or uploaded to the server. A new chapter name is created under the subject and term you picked.')}</p>
+    <script>
+      (function () {
+        var sub = document.querySelector('select[name="subject_id"]');
+        var ch = document.getElementById('lecChapter');
+        if (!sub || !ch) return;
+        function sync() {
+          var sid = sub.value;
+          Array.prototype.forEach.call(ch.options, function (o) {
+            if (!o.value) return;
+            var on = !sid || o.getAttribute('data-subject') === sid;
+            o.hidden = !on;
+            if (!on && o.selected) ch.value = '';
+          });
+        }
+        sub.addEventListener('change', sync);
+        sync();
+      })();
+    </script>
   </section>
   <section class="card">
     <div class="card__head"><h3>${L(lang, 'المحاضرات', 'Lectures')}</h3><span class="tiny">${data.lectures.length}</span></div>

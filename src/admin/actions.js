@@ -89,6 +89,17 @@ function lessonOptions() {
     ORDER BY s.sort, t.sort, u.sort, l.sort`).all();
 }
 
+function chapterOptions() {
+  return db.prepare(`
+    SELECT u.id, u.name_ar, u.name_en, u.sort, u.term_id, tm.name_ar AS term_ar, tm.sort AS term_sort,
+           s.id AS subject_id, s.name_ar AS subject_ar, s.sort AS subject_sort,
+           (SELECT COUNT(*) FROM lectures le WHERE le.chapter_id = u.id) AS lecture_count
+    FROM units u
+    JOIN terms tm ON tm.id = u.term_id
+    JOIN subjects s ON s.id = tm.subject_id
+    ORDER BY s.sort, tm.sort, u.sort, u.id`).all();
+}
+
 function filesList() {
   return db.prepare(`
     SELECT f.*, l.name_ar AS lesson_ar, s.name_ar AS subject_ar
@@ -100,11 +111,12 @@ function filesList() {
 
 function lecturesList() {
   return db.prepare(`
-    SELECT le.*, s.name_ar AS subject_ar, t.name AS teacher_name
+    SELECT le.*, s.name_ar AS subject_ar, t.name AS teacher_name, u.name_ar AS chapter_ar
     FROM lectures le
     LEFT JOIN subjects s ON s.id = le.subject_id
     LEFT JOIN teachers t ON t.id = le.teacher_id
-    ORDER BY le.created_at DESC`).all();
+    LEFT JOIN units u ON u.id = le.chapter_id
+    ORDER BY s.sort, u.sort, le.sort, le.created_at DESC`).all();
 }
 
 /* ── actions ──────────────────────────────────────────────────────── */
@@ -257,22 +269,49 @@ async function handle(ctx, area, body, files) {
         const title = String(body.title || '').trim();
         if (!title) fail(ctx, 'عنوان المحاضرة مطلوب', 'Lecture title is required');
         const yt = parseYouTubeId(body.youtube);
-        const upload = (files || []).find((f) => f.field === 'video');
-        let videoPath = null;
-        if (upload && upload.data && upload.data.length) {
-          if (!VIDEO_MIME_OK.includes(upload.mime)) fail(ctx, 'صيغة الفيديو مش مدعومة (MP4 أو WebM)', 'Unsupported video format (MP4 or WebM)');
-          const stored = storeUpload(upload, 'videos', extFor(upload));
-          videoPath = stored.rel;
-        }
-        if (!yt && !videoPath) fail(ctx, 'حط رابط يوتيوب أو ارفع فيديو', 'Add a YouTube link or upload a video');
+        if (!yt) fail(ctx, 'حط رابط يوتيوب صحيح — المحاضرات بتتشغّل بـ embed ومفيش رفع فيديو', 'Add a valid YouTube link — lectures play as an embed, there is no video upload');
         const lectureTerm = body.term === 'term2' ? 'term2' : 'term1';
-        const res = db.prepare(`INSERT INTO lectures(teacher_id, subject_id, lesson_id, title, description, youtube_id, video_path, published, term, created_by, created_at)
-          VALUES(?,?,?,?,?,?,?,?,?,?,?)`).run(
+        let subjectId = body.subject_id ? Number(body.subject_id) : null;
+        let chapterId = body.chapter_id ? Number(body.chapter_id) : null;
+        const newChapter = String(body.new_chapter || '').trim().slice(0, 120);
+        if (newChapter) {
+          if (!subjectId) fail(ctx, 'اختار المادة الأول عشان نضيف الفصل تحتها', 'Pick the subject first so the chapter can be created under it');
+          const termRow = db.prepare('SELECT id FROM terms WHERE subject_id = ? ORDER BY sort, id LIMIT 1 OFFSET ?')
+            .get(subjectId, lectureTerm === 'term2' ? 1 : 0);
+          if (!termRow) fail(ctx, 'المادة دي مفيهاش ترمات', 'This subject has no terms');
+          const existing = db.prepare('SELECT id FROM units WHERE term_id = ? AND TRIM(name_ar) = ? LIMIT 1').get(termRow.id, newChapter);
+          if (existing) {
+            chapterId = Number(existing.id);
+          } else {
+            const sortRow = db.prepare('SELECT COALESCE(MAX(sort), -1) + 1 AS n FROM units WHERE term_id = ?').get(termRow.id);
+            const ins = db.prepare('INSERT INTO units(term_id, name_ar, name_en, sort) VALUES(?,?,?,?)')
+              .run(termRow.id, newChapter, newChapter, sortRow.n);
+            chapterId = Number(ins.lastInsertRowid);
+            A.audit(actor, 'chapter.create', newChapter);
+          }
+        }
+        if (chapterId) {
+          const ch = db.prepare(`SELECT s.id AS subject_id FROM units u JOIN terms tm ON tm.id = u.term_id JOIN subjects s ON s.id = tm.subject_id WHERE u.id = ?`).get(chapterId);
+          if (ch && ch.subject_id) subjectId = ch.subject_id;
+        }
+        const durRaw = String(body.duration || '').trim();
+        let duration = 0;
+        if (durRaw) {
+          if (durRaw.indexOf(':') !== -1) {
+            duration = durRaw.split(':').map((n) => Number(n) || 0).reduce((a, n) => a * 60 + n, 0);
+          } else {
+            duration = Math.round((Number(durRaw) || 0) * 60);
+          }
+        }
+        const sort = Math.max(0, Number(body.sort) || 0);
+        const res = db.prepare(`INSERT INTO lectures(teacher_id, subject_id, chapter_id, lesson_id, title, description, youtube_id, video_path, duration_sec, sort, published, term, created_by, created_at)
+          VALUES(?,?,?,?,?,?,?,?,?,?,?,?,?,?)`).run(
           body.teacher_id ? Number(body.teacher_id) : null,
-          body.subject_id ? Number(body.subject_id) : null,
+          subjectId,
+          chapterId,
           body.lesson_id ? Number(body.lesson_id) : null,
           title, String(body.description || '').trim(),
-          yt, videoPath, body.published ? 1 : 0, lectureTerm, actor.id, now());
+          yt, null, duration, sort, body.published ? 1 : 0, lectureTerm, actor.id, now());
         A.audit(actor, 'lecture.create', title);
         return { redirect: `/admin/lectures?created=${Number(res.lastInsertRowid)}` };
       }
@@ -532,4 +571,4 @@ async function handle(ctx, area, body, files) {
   fail(ctx, 'عملية غير معروفة', 'Unknown action');
 }
 
-module.exports = { handle, libraryTree, filesList, lecturesList, lessonOptions, parseYouTubeId };
+module.exports = { handle, libraryTree, filesList, lecturesList, lessonOptions, chapterOptions, parseYouTubeId };

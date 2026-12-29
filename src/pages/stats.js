@@ -1,5 +1,5 @@
 'use strict';
-const { esc, L, icon, layout, pageHead, badge , countdownCard } = require('../views');
+const { esc, L, icon, layout, pageHead, badge, countdownCard, avatar } = require('../views');
 
 function barChart(labels, values, opts = {}) {
   const max = Math.max(1, ...values);
@@ -33,6 +33,14 @@ function statsPage(ctx, s) {
   const body = `
   ${pageHead(ctx, L(lang, 'الإحصائيات', 'Statistics'), L(lang, 'كل اللي عملته في مكان واحد: ساعات، محاضرات، ملازم، امتحانات، ونقاط قوتك وضعفك.', 'Everything you have done in one place: hours, lectures, booklets, exams, and where you are strong or weak.'))}
   ${countdownCard(ctx)}
+  <section class="card profile-strip">
+    ${avatar(ctx.user, 'avatar--lg')}
+    <div class="profile-strip__text">
+      <strong>${esc(ctx.user.name || '')}</strong>
+      <small>${L(lang, `المستوى ${level} · ${s.xp} نقطة`, `Level ${level} · ${s.xp} XP`)}</small>
+    </div>
+    <a class="btn btn--ghost btn--sm" href="/settings">${L(lang, 'غيّر صورتك', 'Change your photo')}</a>
+  </section>
   <div class="stats">
     <div class="stat"><div><div class="stat__value">${Math.round(s.hours * 10) / 10}</div><div class="stat__label">${L(lang, 'ساعة مذاكرة', 'study hours')}</div></div></div>
     <div class="stat"><div><div class="stat__value">${s.lecturesDone}</div><div class="stat__label">${L(lang, 'محاضرة خلصتها', 'lectures finished')}</div></div></div>

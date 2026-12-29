@@ -1505,3 +1505,39 @@ body.no-scroll { overflow: hidden; }
 @media (max-width: 560px) {
   .avatar-edit { gap: 12px; }
 }
+
+/* ── lectures: search, chapters, numbered cards ─────────────────── */
+.lec-tools { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; margin: 0 0 16px; }
+.lec-tools__q { position: relative; flex: 1 1 260px; display: flex; align-items: center; }
+.lec-tools__q .ic { position: absolute; inset-inline-start: 12px; width: 18px; height: 18px; opacity: .6; pointer-events: none; }
+.lec-tools__q .input { width: 100%; padding-inline-start: 38px; }
+.lec-tools select.input { flex: 0 1 210px; }
+.subj-block { margin: 0 0 26px; }
+.subj-block__head { display: flex; align-items: baseline; gap: 10px; margin: 0 0 12px; }
+.subj-block__head h2 { font-size: 19px; margin: 0; display: flex; align-items: center; gap: 8px; }
+.subj-dot { width: 10px; height: 10px; border-radius: 50%; background: var(--b, #2f6bff); display: inline-block; }
+.chapter { border-inline-start: 2px solid rgba(120, 160, 255, .18); padding-inline-start: 14px; margin: 0 0 18px; }
+.chapter__head { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; margin: 0 0 10px; }
+.chapter__head h3 { font-size: 16px; margin: 0; }
+.chapter__count { margin-inline-start: auto; }
+.lec-num { position: absolute; inset-block-start: 8px; inset-inline-start: 8px; min-width: 24px; height: 24px; border-radius: 8px;
+  background: rgba(8, 14, 30, .78); color: #fff; font-size: 12.5px; font-weight: 700; display: flex; align-items: center; justify-content: center; padding: 0 6px; }
+.thumb__play { position: absolute; inset: 0; display: flex; align-items: center; justify-content: center; opacity: 0; transition: opacity .18s ease; background: rgba(6, 12, 26, .35); }
+.thumb__play .ic { width: 42px; height: 42px; color: #fff; }
+.lecture-card:hover .thumb__play, .lecture-card:focus-visible .thumb__play { opacity: 1; }
+@media (max-width: 620px) {
+  .lec-tools select.input { flex: 1 1 140px; }
+  .chapter { padding-inline-start: 10px; }
+}
+
+/* profile strip on the statistics page */
+.profile-strip { display: flex; align-items: center; gap: 12px; margin: 0 0 14px; }
+.profile-strip__text { display: flex; flex-direction: column; gap: 2px; }
+.profile-strip__text strong { font-size: 15px; }
+.profile-strip__text small { color: var(--muted); font-size: 12.5px; }
+.profile-strip .btn { margin-inline-start: auto; }
+
+/* a chapter that lives on the teacher's paid platform */
+.thumb--ext { display: flex; align-items: center; justify-content: center; background: linear-gradient(135deg, rgba(47,107,255,.22), rgba(120,80,255,.18)); }
+.thumb--ext .thumb__fallback .ic { width: 34px; height: 34px; }
+.term-pill--paid { background: rgba(255, 176, 32, .16); color: #ffcf70; }

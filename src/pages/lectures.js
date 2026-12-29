@@ -2,10 +2,95 @@
 const { esc, L, icon, layout, pageHead, progressBar, subjectName, kindLabel, kindIcon, fmtDuration, fmtDate, fmtRelative } = require('../views');
 const { lectureCard } = require('./library');
 
+/* ── the lectures index: subject → chapter → numbered lecture cards ── */
+function groupBySubject(ctx, rows) {
+  const groups = [];
+  const bySubject = new Map();
+  rows.forEach((l) => {
+    const skey = l.subject_id || 0;
+    if (!bySubject.has(skey)) {
+      const g = {
+        id: skey,
+        name: l.subject_name || L(ctx.lang, 'بدون مادة', 'No subject'),
+        slug: l.subject_slug || '',
+        color: l.subject_color || '#2f6bff',
+        chapters: [],
+        index: new Map(),
+        count: 0,
+      };
+      bySubject.set(skey, g);
+      groups.push(g);
+    }
+    const g = bySubject.get(skey);
+    const ckey = l.chapter_id || 0;
+    if (!g.index.has(ckey)) {
+      const c = {
+        id: ckey,
+        name: l.chapter_ar ? (ctx.lang === 'en' ? (l.chapter_en || l.chapter_ar) : l.chapter_ar) : L(ctx.lang, 'بدون فصل', 'No chapter'),
+        teachers: [],
+        lectures: [],
+      };
+      g.index.set(ckey, c);
+      g.chapters.push(c);
+    }
+    const c = g.index.get(ckey);
+    if (l.teacher_name && c.teachers.indexOf(l.teacher_name) === -1) c.teachers.push(l.teacher_name);
+    c.lectures.push(l);
+    g.count += 1;
+  });
+  groups.forEach((g) => { g.chapters.sort((a, b) => (a.id === 0 ? 1 : 0) - (b.id === 0 ? 1 : 0)); });
+  return groups;
+}
+
+function chapterTitle(c, subjectText) {
+  if (!c.id) return c.name;
+  return subjectText && c.name.indexOf(subjectText) === -1 ? `${c.name} — ${subjectText}` : c.name;
+}
+
+function chapterCard(ctx, l, num) {
+  const { lang } = ctx;
+  if (l.external_url && !l.youtube_id) {
+    return `<a class="lecture-card lecture-card--ext" href="${esc(l.external_url)}" target="_blank" rel="noopener">
+      <div class="thumb thumb--ext">
+        <span class="thumb__fallback">${icon('external')}</span>
+        <span class="lec-num">${num}</span>
+        ${l.duration_sec ? `<span class="thumb__time">${fmtDuration(l.duration_sec)}</span>` : ''}
+      </div>
+      <div class="lecture-card__body">
+        <span class="term-pill term-pill--paid">${L(lang, 'على منصة المدرس', 'On the teacher’s platform')}</span>
+        <h3>${esc(l.title)}</h3>
+        <p>${l.duration_sec ? fmtDuration(l.duration_sec) + ' · ' : ''}${esc(l.description || L(lang, 'باقي الفصل على منصة المدرس بفلوس.', 'The rest of the chapter is paid on the teacher’s platform.'))}</p>
+      </div>
+    </a>`;
+  }
+  const thumb = l.youtube_id
+    ? `<img class="thumb__img" src="https://i.ytimg.com/vi/${esc(l.youtube_id)}/mqdefault.jpg" alt="" loading="lazy">`
+    : `<span class="thumb__fallback">${icon('play')}</span>`;
+  return `<a class="lecture-card" href="/lectures/${l.id}" data-search="${esc(`${l.title} ${l.teacher_name || ''} ${l.chapter_ar || ''} ${l.subject_name || ''}`.toLowerCase())}">
+    <div class="thumb">
+      ${thumb}
+      <span class="lec-num">${num}</span>
+      ${l.duration_sec ? `<span class="thumb__time">${fmtDuration(l.duration_sec)}</span>` : ''}
+      ${l.completed ? `<span class="thumb__done">${icon('check')}</span>` : ''}
+      <span class="thumb__play">${icon('play')}</span>
+    </div>
+    <div class="lecture-card__body">
+      <h3>${esc(l.title)}</h3>
+      <p>${l.duration_sec ? fmtDuration(l.duration_sec) : L(lang, 'المدة مش محددة', 'Length not set')}${l.teacher_name ? ` · ${esc(l.teacher_name)}` : ''}</p>
+      ${l.pct ? progressBar(l.pct) : ''}
+    </div>
+  </a>`;
+}
+
 function lecturesIndex(ctx, data) {
   const { lang } = ctx;
+  const q = data.q || '';
+  const chapterId = data.chapterId || 0;
   const sub = data.subject ? `subject=${esc(data.subject.slug)}` : '';
   const termLink = (t) => `/lectures?${[sub, t ? 'term=' + t : ''].filter(Boolean).join('&')}`;
+  const groups = groupBySubject(ctx, data.lectures);
+  const filtering = Boolean(q || chapterId || data.term);
+
   const filters = `<div class="chips">
     <a class="chip ${!data.subject ? 'is-active' : ''}" href="/lectures${data.term ? '?term=' + data.term : ''}">${L(lang, 'كل المواد', 'All subjects')}</a>
     ${data.subjects.map((s) => `<a class="chip ${data.subject && data.subject.slug === s.slug ? 'is-active' : ''}" href="/lectures?subject=${esc(s.slug)}${data.term ? '&term=' + data.term : ''}">${esc(subjectName(s, lang))}</a>`).join('')}
@@ -15,9 +100,57 @@ function lecturesIndex(ctx, data) {
     <a class="term-tab ${data.term === 'term1' ? 'is-active' : ''}" href="${termLink('term1')}">${L(lang, 'الترم الأول', 'Term 1')}<span>${(data.termCounts && data.termCounts.term1) || 0}</span></a>
     <a class="term-tab ${data.term === 'term2' ? 'is-active' : ''}" href="${termLink('term2')}">${L(lang, 'الترم الثاني', 'Term 2')}<span>${(data.termCounts && data.termCounts.term2) || 0}</span></a>
   </div>`;
+
+  const chapterOptions = (data.chapters || []).map((c) => {
+    const label = `${c.subject_ar ? c.subject_ar + ' · ' : ''}${c.name_ar}${c.lecture_count ? ` (${c.lecture_count})` : ''}`;
+    return `<option value="${c.id}" ${chapterId === c.id ? 'selected' : ''}>${esc(label)}</option>`;
+  }).join('');
+
+  const tools = `<form class="lec-tools" method="get" action="/lectures" role="search">
+    ${data.subject ? `<input type="hidden" name="subject" value="${esc(data.subject.slug)}">` : ''}
+    <label class="lec-tools__q">
+      ${icon('search')}
+      <input class="input" type="search" name="q" value="${esc(q)}" placeholder="${L(lang, 'ابحث باسم المحاضرة أو المدرس…', 'Search by lecture or teacher…')}" aria-label="${L(lang, 'بحث', 'Search')}">
+    </label>
+    <select class="input" name="chapter" aria-label="${L(lang, 'الفصل', 'Chapter')}">
+      <option value="">${L(lang, 'كل الفصول', 'All chapters')}</option>
+      ${chapterOptions}
+    </select>
+    <select class="input" name="term" aria-label="${L(lang, 'الترم', 'Term')}">
+      <option value="">${L(lang, 'الترمين', 'Both terms')}</option>
+      <option value="term1" ${data.term === 'term1' ? 'selected' : ''}>${L(lang, 'الترم الأول', 'Term 1')}</option>
+      <option value="term2" ${data.term === 'term2' ? 'selected' : ''}>${L(lang, 'الترم الثاني', 'Term 2')}</option>
+    </select>
+    <button class="btn btn--primary" type="submit">${L(lang, 'بحث', 'Search')}</button>
+    ${filtering ? `<a class="btn btn--ghost" href="/lectures${sub ? '?' + sub : ''}">${L(lang, 'مسح الفلتر', 'Clear filters')}</a>` : ''}
+  </form>`;
+
+  const sections = groups.map((g) => `
+    <section class="subj-block">
+      <div class="subj-block__head">
+        <h2><span class="subj-dot" style="--b:${esc(g.color)}"></span>${esc(g.name)}</h2>
+        <span class="tiny">${g.count} ${L(lang, 'محاضرة', 'lectures')}</span>
+      </div>
+      ${g.chapters.map((c) => `
+        <section class="chapter">
+          <div class="chapter__head">
+            <h3>${esc(chapterTitle(c, g.name))}</h3>
+            ${c.teachers.length ? `<span class="badge badge--muted">${icon('user')}${esc(c.teachers.join(' · '))}</span>` : ''}
+            <span class="tiny chapter__count">${c.lectures.length} ${L(lang, 'محاضرة', 'lectures')}</span>
+          </div>
+          <div class="grid grid--3">${c.lectures.map((l, i) => chapterCard(ctx, l, i + 1)).join('')}</div>
+        </section>`).join('')}
+    </section>`).join('');
+
+  const empty = filtering
+    ? `<div class="card"><div class="empty">${icon('search')}<p>${L(lang, 'مفيش محاضرات مطابقة للبحث ده.', 'No lectures match this search.')}</p><a class="btn btn--ghost btn--sm" href="/lectures${sub ? '?' + sub : ''}">${L(lang, 'شيل الفلتر', 'Clear filters')}</a></div></div>`
+    : `<div class="card"><div class="empty">${icon('video')}<p>${L(lang, 'لسه مفيش محاضرات منشورة هنا.', 'No published lectures here yet.')}</p><small>${ctx.user.role === 'admin' ? L(lang, 'ضيف المادة والفصل وأول محاضرة من لوحة المشرف.', 'Add the subject, the chapter and the first lecture from the admin panel.') : L(lang, 'المشرف لسه بيضيف المحاضرات.', 'The admin is still adding lectures.')}</small></div></div>`;
+
   const body = `
-  ${pageHead(ctx, L(lang, 'المحاضرات', 'Lectures'), L(lang, 'محاضرات المدرسين بتفتح جوه الموقع، والموقع بيحفظ لك آخر نقطة وصلت لها.', 'Teacher lectures play inside the site, and it remembers where you stopped.'), ctx.user.role === 'admin' ? `<a class="btn btn--primary" href="/admin/lectures">${icon('plus')}${L(lang, 'إضافة محاضرة', 'Add lecture')}</a>` : '')}
+  ${pageHead(ctx, L(lang, 'المحاضرات', 'Lectures'), L(lang, 'مرتبة بالمادة ثم الفصل. كل محاضرة بتتفرّج عليها جوه الموقع من يوتيوب، والموقع بيحفظ لك آخر نقطة وصلت لها.', 'Ordered by subject then chapter. Every lecture plays inside the site from YouTube, and it remembers where you stopped.'), ctx.user.role === 'admin' ? `<a class="btn btn--primary" href="/admin/lectures">${icon('plus')}${L(lang, 'إضافة محاضرة', 'Add lecture')}</a>` : '')}
   ${filters}
+  ${tools}
+  ${sections || empty}
   ${data.teachers && data.teachers.length ? `
   <section class="card">
     <div class="card__head"><h3>${L(lang, 'المدرسون وقنواتهم', 'Teachers and their channels')}</h3><span class="badge badge--muted">${data.teachers.length}</span></div>
@@ -42,9 +175,8 @@ function lecturesIndex(ctx, data) {
     </div>
     <p class="hint">${L(lang, 'القنوات دي بيضيفها المشرف من لوحة التحكم — مفيش مدرس مضاف من عندنا.', 'The admin adds these channels from the admin panel — no teacher is added on our side.')}</p>
   </section>` : ''}
-  ${data.lectures.length ? `<div class="grid grid--3">${data.lectures.map((l) => lectureCard(ctx, l)).join('')}</div>`
-    : `<div class="card"><div class="empty">${icon('video')}<p>${L(lang, 'لسه مفيش محاضرات منشورة هنا.', 'No published lectures here yet.')}</p><small>${ctx.user.role === 'admin' ? L(lang, 'ضيف أول محاضرة من لوحة المشرف.', 'Add the first lecture from the admin panel.') : L(lang, 'المشرف لسه بيضيف المحاضرات.', 'The admin is still adding lectures.')}</small></div></div>`}`;
-  return layout(ctx, { title: L(lang, 'المحاضرات', 'Lectures'), active: 'lectures', body });
+  <p class="hint">${L(lang, 'الفيديوهات بتتشغّل بـ embed من يوتيوب على قناة صاحبها — مش بننزّلها ولا بنرفعها على السيرفر.', 'Videos are embedded from YouTube on their owner’s channel — nothing is downloaded or re-uploaded to our server.')}</p>`;
+  return layout(ctx, { title: L(lang, 'المحاضرات', 'Lectures'), active: 'lectures', body, scripts: `<script src="/static/js/lectures.js?v=1" defer></script>` });
 }
 
 function lecturePage(ctx, data) {
@@ -121,6 +253,7 @@ function lecturePage(ctx, data) {
         </div>
         <div class="watch__actions">
           <button class="btn btn--ghost" id="favBtn" data-fav="${state && state.favorite ? 1 : 0}">${icon('star')}<span id="favLabel">${state && state.favorite ? L(lang, 'في المفضلة', 'In favourites') : L(lang, 'أضف للمفضلة', 'Add to favourites')}</span></button>
+          ${lecture.youtube_id ? `<a class="btn btn--ghost" href="https://www.youtube.com/watch?v=${esc(lecture.youtube_id)}" target="_blank" rel="noopener">${icon('external')}${L(lang, 'الأصل على يوتيوب', 'Original on YouTube')}</a>` : ''}
           <button class="btn btn--ghost" id="doneBtn" data-done="${state && state.completed ? 1 : 0}">${icon('check')}<span id="doneLabel">${state && state.completed ? L(lang, 'مكتملة', 'Completed') : L(lang, 'علّمها كمكتملة', 'Mark complete')}</span></button>
           ${prev ? `<a class="btn btn--ghost" href="/lectures/${prev.id}">${icon('arrow', 'flip')}${L(lang, 'السابقة', 'Previous')}</a>` : ''}
           ${next ? `<a class="btn btn--ghost" href="/lectures/${next.id}">${L(lang, 'التالية', 'Next')}${icon('arrow')}</a>` : ''}
