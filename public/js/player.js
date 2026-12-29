@@ -598,7 +598,7 @@
     if (stage) {
       stage.addEventListener('click', (ev) => {
         if (!adapter) { ev.preventDefault(); return boot(); }
-        if (ev.target.closest && (ev.target.closest('button') || ev.target.closest('input'))) return;
+        if (ev.target.closest && (ev.target.closest('button') || ev.target.closest('input') || ev.target.closest('.player__controls') || ev.target.closest('.player__popup'))) return;
         togglePlay();
       });
     }
