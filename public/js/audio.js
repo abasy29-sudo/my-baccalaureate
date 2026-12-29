@@ -55,7 +55,9 @@
     if (!audio || !server) return;
     mode = 'focus' === mode ? mode : 'quran';
     mode = 'quran';
-    audio.src = server + pad(n) + '.mp3';
+    var directBtn = document.querySelector('.surah[data-surah="' + n + '"]');
+    var directUrl = directBtn && directBtn.getAttribute('data-url');
+    audio.src = directUrl || (server + pad(n) + '.mp3');
     current = { reciter: reciterId, surah: Number(n), name: name, time: resumeAt || 0, at: Date.now() };
     store.set(QKEY, current);
     markSurah(n);
@@ -458,12 +460,12 @@
   }
 })();
 
-/* Anthems: full tracks from the artists' own YouTube uploads. YouTube's official player does
-   the streaming, but it sits hidden behind our own controls (play/pause, seek, volume, next),
-   so the page never shows a video and never sends him to another app or tab. */
+/* Anthems: audio only, inside the page. Each entry plays either from an audio file URL the
+   admin added, or from the artist's own YouTube upload through YouTube's player, which stays
+   hidden behind our controls. No picture on the page, no tab, no app switch. */
 (function () {
   'use strict';
-  var cards = Array.prototype.slice.call(document.querySelectorAll('.nasheed[data-yt]'));
+  var cards = Array.prototype.slice.call(document.querySelectorAll('.nasheed[data-yt], .nasheed[data-audio]'));
   var panel = document.getElementById('anthemPlayer');
   if (!cards.length || !panel) return;
   var host = document.getElementById('anthemHost');
@@ -476,9 +478,9 @@
   var curEl = document.getElementById('anthemTime');
   var durEl = document.getElementById('anthemDur');
   var closeBtn = document.getElementById('anthemClose');
-  var ICON_PLAY = toggleBtn ? toggleBtn.innerHTML : '';
-  var player = null, ready = false, index = -1, ticker = null, scrubbing = false;
+  var player = null, audioEl = null, ready = false, index = -1, ticker = null, scrubbing = false;
 
+  function usingAudio() { return Boolean(audioEl); }
   function fmt(sec) {
     sec = Math.max(0, Math.floor(sec || 0));
     var m = Math.floor(sec / 60), r = sec % 60;
@@ -487,35 +489,36 @@
   function setIcon(playing) {
     if (!toggleBtn) return;
     var svg = toggleBtn.querySelector('svg');
-    var path = playing
-      ? '<path d="M9 5v14"/><path d="M15 5v14"/>'
-      : '<circle cx="12" cy="12" r="9"/><path d="M10 8.5 16 12l-6 3.5z"/>';
+    var path = playing ? '<path d="M9 5v14"/><path d="M15 5v14"/>' : '<circle cx="12" cy="12" r="9"/><path d="M10 8.5 16 12l-6 3.5z"/>';
     if (svg) svg.innerHTML = path;
     toggleBtn.setAttribute('aria-label', playing ? 'إيقاف مؤقت' : 'تشغيل');
   }
-  function markCard(i) {
-    cards.forEach(function (c, k) { c.classList.toggle('is-playing', k === i); });
+  function markCard(i) { cards.forEach(function (c, k) { c.classList.toggle('is-playing', k === i); }); }
+  function nowTime() {
+    if (usingAudio()) return audioEl.currentTime || 0;
+    return (player && ready && typeof player.getCurrentTime === 'function') ? player.getCurrentTime() : 0;
+  }
+  function totalTime() {
+    if (usingAudio()) return audioEl.duration || 0;
+    return (player && ready && typeof player.getDuration === 'function') ? player.getDuration() : 0;
   }
   function tick() {
-    if (!player || !ready || typeof player.getCurrentTime !== 'function') return;
-    var d = player.getDuration() || 0;
+    var d = totalTime();
     if (!scrubbing && d) {
-      seekEl.value = String(Math.round((player.getCurrentTime() / d) * 1000));
-      curEl.textContent = fmt(player.getCurrentTime());
+      seekEl.value = String(Math.round((nowTime() / d) * 1000));
+      curEl.textContent = fmt(nowTime());
     }
     durEl.textContent = fmt(d);
   }
-  function startTick() {
-    if (ticker) return;
-    ticker = setInterval(tick, 500);
-  }
+  function startTick() { if (!ticker) ticker = setInterval(tick, 500); }
+
   function loadApi(cb) {
     if (window.YT && window.YT.Player) return cb();
     if (!window.__anthemQueue) {
       window.__anthemQueue = [];
-      var s = document.createElement('script');
-      s.src = 'https://www.youtube.com/iframe_api';
-      document.head.appendChild(s);
+      var sc = document.createElement('script');
+      sc.src = 'https://www.youtube.com/iframe_api';
+      document.head.appendChild(sc);
       window.onYouTubeIframeAPIReady = function () {
         var q = window.__anthemQueue || [];
         window.__anthemQueue = [];
@@ -524,30 +527,35 @@
     }
     window.__anthemQueue.push(cb);
   }
-  function play(i) {
-    if (i < 0 || i >= cards.length) return;
-    index = i;
-    var id = cards[i].getAttribute('data-yt');
-    var title = cards[i].getAttribute('data-title') || '';
+
+  function playAudioFile(url, title) {
+    if (!audioEl) {
+      audioEl = document.createElement('audio');
+      audioEl.preload = 'auto';
+      audioEl.addEventListener('ended', function () { play((index + 1) % cards.length); });
+      host.appendChild(audioEl);
+    }
+    if (player && ready && typeof player.pauseVideo === 'function') player.pauseVideo();
+    audioEl.src = url;
+    audioEl.volume = Number(volEl.value) / 100;
     titleEl.textContent = title;
-    panel.hidden = false;
-    markCard(i);
+    var started = audioEl.play();
+    if (started && started.catch) started.catch(function () { setIcon(false); });
+    setIcon(true);
+    startTick();
+  }
+
+  function playYoutube(id, title) {
+    if (audioEl) { audioEl.pause(); audioEl.removeAttribute('src'); audioEl.load(); }
+    titleEl.textContent = title;
     setIcon(true);
     loadApi(function () {
       if (!player) {
         player = new window.YT.Player(host, {
-          width: 320,
-          height: 180,
-          videoId: id,
+          width: 320, height: 180, videoId: id,
           playerVars: { autoplay: 1, controls: 0, disablekb: 1, modestbranding: 1, rel: 0, playsinline: 1, iv_load_policy: 3, fs: 0 },
           events: {
-            onReady: function (e) {
-              ready = true;
-              e.target.setVolume(Number(volEl.value));
-              e.target.playVideo();
-              startTick();
-              tick();
-            },
+            onReady: function (e) { ready = true; e.target.setVolume(Number(volEl.value)); e.target.playVideo(); startTick(); tick(); },
             onStateChange: function (e) {
               setIcon(e.data === 1);
               if (e.data === 0) play((index + 1) % cards.length);
@@ -560,6 +568,20 @@
         startTick();
       }
     });
+  }
+
+  function play(i) {
+    if (i < 0 || i >= cards.length) return;
+    index = i;
+    var card = cards[i];
+    var yt = card.getAttribute('data-yt');
+    var audioUrl = card.getAttribute('data-audio');
+    var title = card.getAttribute('data-title') || '';
+    panel.hidden = false;
+    markCard(i);
+    if (audioUrl && !yt) playAudioFile(audioUrl, title);
+    else if (yt) playYoutube(yt, title);
+    else { titleEl.textContent = title; }
     panel.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
   }
 
@@ -568,29 +590,37 @@
     if (btn) btn.addEventListener('click', function () { play(i); });
   });
   if (toggleBtn) toggleBtn.addEventListener('click', function () {
+    if (usingAudio()) {
+      if (audioEl.paused) { audioEl.play(); setIcon(true); } else { audioEl.pause(); setIcon(false); }
+      return;
+    }
     if (!player || !ready) { if (index >= 0) play(index); return; }
-    var st = player.getPlayerState();
-    if (st === 1) { player.pauseVideo(); setIcon(false); } else { player.playVideo(); setIcon(true); }
+    if (player.getPlayerState() === 1) { player.pauseVideo(); setIcon(false); } else { player.playVideo(); setIcon(true); }
   });
   if (nextBtn) nextBtn.addEventListener('click', function () { play((index + 1) % cards.length); });
   if (prevBtn) prevBtn.addEventListener('click', function () { play((index - 1 + cards.length) % cards.length); });
   if (seekEl) {
     seekEl.addEventListener('input', function () {
       scrubbing = true;
-      var d = (player && ready && player.getDuration()) || 0;
-      curEl.textContent = fmt((Number(seekEl.value) / 1000) * d);
+      curEl.textContent = fmt((Number(seekEl.value) / 1000) * totalTime());
     });
     seekEl.addEventListener('change', function () {
-      var d = (player && ready && player.getDuration()) || 0;
-      if (player && ready && d) player.seekTo((Number(seekEl.value) / 1000) * d, true);
+      var d = totalTime();
+      var to = (Number(seekEl.value) / 1000) * d;
+      if (d) {
+        if (usingAudio()) audioEl.currentTime = to;
+        else if (player && ready) player.seekTo(to, true);
+      }
       scrubbing = false;
     });
   }
   if (volEl) volEl.addEventListener('input', function () {
-    if (player && ready) player.setVolume(Number(volEl.value));
+    if (usingAudio()) audioEl.volume = Number(volEl.value) / 100;
+    else if (player && ready) player.setVolume(Number(volEl.value));
   });
   if (closeBtn) closeBtn.addEventListener('click', function () {
-    if (player && ready) player.pauseVideo();
+    if (usingAudio()) audioEl.pause();
+    else if (player && ready) player.pauseVideo();
     panel.hidden = true;
     setIcon(false);
     markCard(-1);

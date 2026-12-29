@@ -832,13 +832,18 @@ get('/admin/teachers', adminPage((ctx) => adminPages.teachersPage(ctx, {
   teachers: db.prepare('SELECT t.*, s.name_ar AS subject_ar FROM teachers t LEFT JOIN subjects s ON s.id = t.subject_id ORDER BY t.id DESC').all(),
   subjects: db.prepare('SELECT * FROM subjects ORDER BY sort, id').all(),
 })));
+get('/admin/audio', adminPage((ctx) => adminPages.audioPage(ctx, {
+  reciters: db.prepare('SELECT * FROM reciters ORDER BY sort, id').all(),
+  tracks: db.prepare('SELECT t.*, r.name_ar AS reciter_name FROM reciter_tracks t LEFT JOIN reciters r ON r.id = t.reciter_id ORDER BY t.id DESC').all(),
+  anthems: db.prepare('SELECT * FROM anthems ORDER BY sort, id').all(),
+})));
 get('/admin/students', adminPage((ctx) => adminPages.studentsPage(ctx,
   db.prepare('SELECT * FROM users ORDER BY created_at DESC').all())));
 get('/admin/settings', adminPage((ctx) => adminPages.settingsPage(ctx, settingsObj())));
 get('/admin/audit', adminPage((ctx) => adminPages.auditPage(ctx,
   db.prepare('SELECT * FROM audit_log ORDER BY id DESC LIMIT 200').all())));
 
-for (const area of ['library', 'files', 'lectures', 'teachers', 'students', 'settings']) {
+for (const area of ['library', 'files', 'lectures', 'teachers', 'audio', 'students', 'settings']) {
   post(`/admin/${area}`, async (ctx) => {
     if (!needAdmin(ctx)) return;
     try {

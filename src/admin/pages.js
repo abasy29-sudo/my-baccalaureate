@@ -10,6 +10,7 @@ function adminNav(ctx, active) {
     { k: 'files', href: '/admin/files', ar: 'الملفات', en: 'Files', ic: 'pdf' },
     { k: 'lectures', href: '/admin/lectures', ar: 'المحاضرات', en: 'Lectures', ic: 'video' },
     { k: 'teachers', href: '/admin/teachers', ar: 'المدرسون', en: 'Teachers', ic: 'user' },
+    { k: 'audio', href: '/admin/audio', ar: 'المكتبة الصوتية', en: 'Audio library', ic: 'audio' },
     { k: 'students', href: '/admin/students', ar: 'الطلاب', en: 'Students', ic: 'user' },
     { k: 'settings', href: '/admin/settings', ar: 'إعدادات الموقع', en: 'Site settings', ic: 'gear' },
     { k: 'audit', href: '/admin/audit', ar: 'سجل العمليات', en: 'Audit log', ic: 'eye' },
@@ -46,7 +47,7 @@ function dashboard(ctx, s, audit, system) {
       </ul>
       <div class="callout">
         <strong>${L(lang, 'الأقسام اللي لسه مش مبنية', 'Sections not built yet')}</strong>
-        <p>${L(lang, 'المكتبة الصوتية، قارئ PDF، الكشكول، Nexora AI، بنك الأسئلة، الامتحانات، أخطائي، البطاقات، ركن المذاكرة، الجدول، المجتمع — كلها في المراحل ٢–٥ وبتظهر في القائمة بعلامة المرحلة. مفيش ولا زرار منها بيدّعي إنه شغال.', 'Audio library, PDF reader, notebook, Nexora AI, question bank, exams, mistakes, flashcards, study room, schedule, community — all in phases 2–5 and marked in the menu. None of them pretends to work.')}</p>
+        <p>${L(lang, 'قارئ PDF، الكشكول، Nexora AI، بنك الأسئلة، الامتحانات، أخطائي، البطاقات، الجدول، المجتمع — لسه في المراحل ٢–٥ وبتظهر في القائمة بعلامة المرحلة. مفيش ولا زرار منها بيدّعي إنه شغال. المكتبة الصوتية والأناشيد شغالة وبتتدار من تاب «المكتبة الصوتية».', 'PDF reader, notebook, Nexora AI, question bank, exams, mistakes, flashcards, schedule, community — still phases 2–5 and marked in the menu. None pretends to work. The audio library and anthems are live, managed from the Audio library tab.')}</p>
       </div>
     </section>
     <section class="card">
@@ -371,4 +372,85 @@ function auditPage(ctx, rows) {
   return layout(ctx, { title: L(lang, 'سجل العمليات', 'Audit log'), active: 'admin', body });
 }
 
-module.exports = { dashboard, libraryPage, filesPage, lecturesPage, teachersPage, studentsPage, settingsPage, auditPage };
+
+/* ── audio library ────────────────────────────────────────────────── */
+function audioPage(ctx, data) {
+  const { lang } = ctx;
+  const reciterRows = data.reciters.map((r) => `<tr>
+    <td><div class="tcell"><span class="avatar" style="--av:#2f6bff">${esc(r.name_ar.charAt(0))}</span><div><strong>${esc(r.name_ar)}</strong><small>${esc(r.slug)} · ${esc(r.style_ar || '—')}</small></div></div></td>
+    <td dir="ltr" class="tiny">${r.base_url ? esc(r.base_url) : '—'}</td>
+    <td>${r.hidden ? badge(L(lang, 'مخفي', 'Hidden'), 'muted') : badge(L(lang, 'ظاهر', 'Live'), 'brand')}</td>
+    <td class="t-actions">
+      <form method="post" action="/admin/audio"><input type="hidden" name="action" value="reciter.toggle"><input type="hidden" name="id" value="${r.id}"><input type="hidden" name="hidden" value="${r.hidden ? '0' : '1'}"><button class="iconbtn" title="${L(lang, 'إظهار/إخفاء', 'Show/hide')}">${icon(r.hidden ? 'check' : 'close')}</button></form>
+      <form method="post" action="/admin/audio" onsubmit="return confirm('${L(lang, 'حذف القارئ وكل تسجيلاته؟', 'Delete this reciter and all their recordings?')}')"><input type="hidden" name="action" value="reciter.delete"><input type="hidden" name="id" value="${r.id}"><button class="iconbtn iconbtn--danger">${icon('trash')}</button></form>
+    </td>
+  </tr>`).join('');
+  const trackRows = data.tracks.map((t) => `<tr>
+    <td><strong>${esc(t.title_ar)}</strong>${t.title_en ? `<small> · ${esc(t.title_en)}</small>` : ''}</td>
+    <td class="tiny">${esc(t.reciter_name || '—')}</td>
+    <td dir="ltr" class="tiny">${esc(t.url)}</td>
+    <td>${t.hidden ? badge(L(lang, 'مخفي', 'Hidden'), 'muted') : badge(L(lang, 'ظاهر', 'Live'), 'brand')}</td>
+    <td class="t-actions">
+      <form method="post" action="/admin/audio"><input type="hidden" name="action" value="track.toggle"><input type="hidden" name="id" value="${t.id}"><input type="hidden" name="hidden" value="${t.hidden ? '0' : '1'}"><button class="iconbtn">${icon(t.hidden ? 'check' : 'close')}</button></form>
+      <form method="post" action="/admin/audio" onsubmit="return confirm('${L(lang, 'حذف التسجيل؟', 'Delete this recording?')}')"><input type="hidden" name="action" value="track.delete"><input type="hidden" name="id" value="${t.id}"><button class="iconbtn iconbtn--danger">${icon('trash')}</button></form>
+    </td>
+  </tr>`).join('');
+  const anthemRows = data.anthems.map((a) => `<tr>
+    <td><strong>${esc(a.title_ar)}</strong><small> · ${esc(a.artist_ar || '—')}</small></td>
+    <td dir="ltr" class="tiny">${a.youtube_id ? `youtube: ${esc(a.youtube_id)}` : esc(a.audio_url || '—')}</td>
+    <td>${a.hidden ? badge(L(lang, 'مخفي', 'Hidden'), 'muted') : badge(L(lang, 'ظاهر', 'Live'), 'brand')}</td>
+    <td class="t-actions">
+      <form method="post" action="/admin/audio"><input type="hidden" name="action" value="anthem.toggle"><input type="hidden" name="id" value="${a.id}"><input type="hidden" name="hidden" value="${a.hidden ? '0' : '1'}"><button class="iconbtn">${icon(a.hidden ? 'check' : 'close')}</button></form>
+      <form method="post" action="/admin/audio" onsubmit="return confirm('${L(lang, 'حذف النشيد؟', 'Delete this anthem?')}')"><input type="hidden" name="action" value="anthem.delete"><input type="hidden" name="id" value="${a.id}"><button class="iconbtn iconbtn--danger">${icon('trash')}</button></form>
+    </td>
+  </tr>`).join('');
+  const reciterOptions = data.reciters.map((r) => `<option value="${r.id}">${esc(r.name_ar)}</option>`).join('');
+  const body = adminShell(ctx, 'audio', `
+  ${ctx.query.err ? `<div class="alert alert--error">${esc(ctx.query.err)}</div>` : ''}
+  <section class="card">
+    <div class="card__head"><h3>${L(lang, 'إضافة قارئ', 'Add a reciter')}</h3></div>
+    <p class="hint">${L(lang, 'لو حطيت رابط سيرفر (زي سيرفر MP3Quran للقارئ)، هتظهر له الـ١١٤ سورة كلها تلقائيًا. لو مش عايز السور الكاملة، سيب الرابط فاضي وضيف التسجيلات واحدة واحدة من تحت.', 'If you give a server link (like the reciter MP3Quran server), all 114 surahs appear for them automatically. Leave it empty to add individual recordings below instead.')}</p>
+    <form method="post" action="/admin/audio" class="form form--grid">
+      <input type="hidden" name="action" value="reciter.create">
+      <label class="field"><span>${L(lang, 'الاسم بالعربي', 'Name (Arabic)')}</span><input class="input" name="name_ar" required maxlength="80"></label>
+      <label class="field"><span>${L(lang, 'الاسم بالإنجليزي', 'Name (English)')}</span><input class="input" name="name_en" maxlength="80" dir="ltr"></label>
+      <label class="field"><span>${L(lang, 'الوصف (مرتل/مجود)', 'Style')}</span><input class="input" name="style_ar" maxlength="40" placeholder="${L(lang, 'مرتل', 'Murattal')}"></label>
+      <label class="field"><span>${L(lang, 'المعرّف في الرابط', 'Slug')}</span><input class="input" name="slug" dir="ltr" maxlength="40" placeholder="minshawi"></label>
+      <label class="field field--wide"><span>${L(lang, 'رابط صورة القارئ (اختياري)', 'Photo link (optional)')}</span><input class="input" name="photo_url" dir="ltr" placeholder="https://…"></label>
+      <label class="field field--wide"><span>${L(lang, 'رابط سيرفر التلاوات (اختياري)', 'Recitation server link (optional)')}</span><input class="input" name="base_url" dir="ltr" placeholder="https://cdn.mp3quran.net/audio/…/r1/"></label>
+      <label class="field field--wide"><span>${L(lang, 'سور مش متاحة (أرقام بفاصلة)', 'Missing surahs (numbers, comma separated)')}</span><input class="input" name="missing" dir="ltr" placeholder="37,39,40"></label>
+      <div class="field field--wide"><button class="btn btn--primary">${icon('plus')}${L(lang, 'إضافة القارئ', 'Add reciter')}</button></div>
+    </form>
+  </section>
+  <section class="card">
+    <div class="card__head"><h3>${L(lang, 'القرّاء', 'Reciters')}</h3><span class="tiny">${data.reciters.length}</span></div>
+    <div class="table-wrap"><table class="table"><thead><tr><th>${L(lang, 'القارئ', 'Reciter')}</th><th>${L(lang, 'السيرفر', 'Server')}</th><th>${L(lang, 'الحالة', 'State')}</th><th></th></tr></thead><tbody>${reciterRows || `<tr><td colspan="4"><p class="empty-inline">${L(lang, 'مفيش قرّاء.', 'No reciters.')}</p></td></tr>`}</tbody></table></div>
+  </section>
+  <section class="card">
+    <div class="card__head"><h3>${L(lang, 'إضافة تسجيل لقارئ', 'Add a recording')}</h3></div>
+    <p class="hint">${L(lang, 'لأي حاجة مش سورة من الـ١١٤: دعاء، رقية، تسجيل خاص. بيظهر جوه صفحة القارئ اللي تختاره.', 'For anything that is not one of the 114: a dua, a ruqyah, a special recording. It shows inside that reciter page.')}</p>
+    <form method="post" action="/admin/audio" class="form form--grid">
+      <input type="hidden" name="action" value="track.create">
+      <label class="field"><span>${L(lang, 'القارئ', 'Reciter')}</span><select class="input" name="reciter_id" required>${reciterOptions}</select></label>
+      <label class="field"><span>${L(lang, 'العنوان', 'Title')}</span><input class="input" name="title_ar" required maxlength="120"></label>
+      <label class="field field--wide"><span>${L(lang, 'رابط الملف الصوتي', 'Audio file link')}</span><input class="input" name="url" dir="ltr" required placeholder="https://…/file.mp3"></label>
+      <div class="field field--wide"><button class="btn btn--primary">${icon('plus')}${L(lang, 'إضافة التسجيل', 'Add recording')}</button></div>
+    </form>
+    <div class="table-wrap"><table class="table"><thead><tr><th>${L(lang, 'التسجيل', 'Recording')}</th><th>${L(lang, 'القارئ', 'Reciter')}</th><th>${L(lang, 'الرابط', 'Link')}</th><th>${L(lang, 'الحالة', 'State')}</th><th></th></tr></thead><tbody>${trackRows || `<tr><td colspan="5"><p class="empty-inline">${L(lang, 'مفيش تسجيلات مضافة.', 'No recordings yet.')}</p></td></tr>`}</tbody></table></div>
+  </section>
+  <section class="card">
+    <div class="card__head"><h3>${L(lang, 'إضافة نشيد', 'Add an anthem')}</h3></div>
+    <p class="hint">${L(lang, 'حط لينك يوتيوب للأنشودة (هتتذاع كاملة جوه الصفحة من غير صورة)، أو رابط ملف صوتي لو عندك واحد مرخّص.', 'Paste a YouTube link (it plays in full inside the page with no picture), or an audio file link if you have a licensed one.')}</p>
+    <form method="post" action="/admin/audio" class="form form--grid">
+      <input type="hidden" name="action" value="anthem.create">
+      <label class="field"><span>${L(lang, 'العنوان', 'Title')}</span><input class="input" name="title_ar" required maxlength="120"></label>
+      <label class="field"><span>${L(lang, 'المنشد', 'Artist')}</span><input class="input" name="artist_ar" maxlength="80"></label>
+      <label class="field field--wide"><span>${L(lang, 'لينك يوتيوب أو ملف صوتي', 'YouTube link or audio file')}</span><input class="input" name="source" dir="ltr" required placeholder="https://www.youtube.com/watch?v=…"></label>
+      <div class="field field--wide"><button class="btn btn--primary">${icon('plus')}${L(lang, 'إضافة النشيد', 'Add anthem')}</button></div>
+    </form>
+    <div class="table-wrap"><table class="table"><thead><tr><th>${L(lang, 'النشيد', 'Anthem')}</th><th>${L(lang, 'المصدر', 'Source')}</th><th>${L(lang, 'الحالة', 'State')}</th><th></th></tr></thead><tbody>${anthemRows || `<tr><td colspan="4"><p class="empty-inline">${L(lang, 'مفيش أناشيد.', 'No anthems.')}</p></td></tr>`}</tbody></table></div>
+  </section>`);
+  return layout(ctx, { title: L(lang, 'المكتبة الصوتية', 'Audio library'), active: 'admin', body });
+}
+
+module.exports = { dashboard, libraryPage, filesPage, lecturesPage, teachersPage, audioPage, studentsPage, settingsPage, auditPage };

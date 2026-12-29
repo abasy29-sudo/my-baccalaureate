@@ -1,6 +1,6 @@
 'use strict';
 const { config } = require('../config');
-const { RECITERS, SURAHS, NASHEEDS, reciterById, surahUrl } = require('../audio');
+const { SURAHS, surahUrl, missingList, listReciters, getReciter, listTracks, listAnthems } = require('../audio');
 const { esc, L, icon, layout, pageHead, badge } = require('../views');
 
 const FOCUS = [
@@ -15,25 +15,31 @@ const FOCUS = [
 
 function audioPage(ctx, opts) {
   const { lang } = ctx;
-  const active = opts.reciter || 'minshawi';
-  const reciter = reciterById(active);
+  const anthems = listAnthems();
+  const reciters = listReciters();
+  const reciter = getReciter(opts.reciter) || { slug: '', name_ar: '—', name_en: '—', style_ar: '', style_en: '', base_url: '', missing: '' };
+  const active = reciter.slug;
 
-  const chips = RECITERS.map((r) => `
-    <a class="chip ${r.id === active ? 'is-active' : ''}" href="/audio/${r.id}">
-      <span class="chip__dot"></span>${esc(L(lang, r.nameAr, r.nameEn))}
-      <small>${esc(L(lang, r.styleAr, r.styleEn))}</small>
+  const chips = reciters.map((r) => `
+    <a class="chip ${r.slug === active ? 'is-active' : ''}" href="/audio/${esc(r.slug)}">
+      ${r.photo_url ? `<img class="chip__photo" src="${esc(r.photo_url)}" alt="" loading="lazy">` : '<span class="chip__dot"></span>'}${esc(L(lang, r.name_ar, r.name_en || r.name_ar))}
+      <small>${esc(L(lang, r.style_ar, r.style_en || r.style_ar))}</small>
     </a>`).join('');
 
-  const missing = reciter.missing || [];
-  const surahs = SURAHS.map((name, i) => {
+  const missing = missingList(reciter);
+  const fullQuran = String(reciter.base_url || '').trim() ? SURAHS.map((name, i) => {
     const n = i + 1;
     if (missing.indexOf(n) !== -1) {
       return `<button class="surah is-off" type="button" disabled title="${L(lang, 'مش متاحة عند القارئ ده', 'Not available for this reciter')}">
       <span class="surah__n">${n}</span><span class="surah__name">${esc(name)}</span></button>`;
     }
-    return `<button class="surah" type="button" data-surah="${n}" data-name="${esc(name)}">
+    return `<button class="surah" type="button" data-surah="${n}" data-name="${esc(name)}" data-url="${esc(surahUrl(reciter, n))}">
       <span class="surah__n">${n}</span><span class="surah__name">${esc(name)}</span></button>`;
-  }).join('');
+  }).join('') : '';
+  const extra = listTracks(reciter.id).map((t, i) => `
+    <button class="surah surah--extra" type="button" data-surah="-${t.id}" data-name="${esc(L(lang, t.title_ar, t.title_en || t.title_ar))}" data-url="${esc(t.url)}">
+      <span class="surah__n">${i + 1}</span><span class="surah__name">${esc(L(lang, t.title_ar, t.title_en || t.title_ar))}</span></button>`).join('');
+  const surahs = fullQuran + extra;
 
   const focus = FOCUS.map((f) => `
     <button class="focus" type="button" data-focus="${f.id}">
@@ -53,18 +59,18 @@ function audioPage(ctx, opts) {
 
   <section class="audio-panel is-active" id="panel-quran">
     <div class="card">
-      <div class="card__head"><h3>${L(lang, 'القرّاء', 'Reciters')}</h3><span class="badge badge--muted">${RECITERS.length}</span></div>
+      <div class="card__head"><h3>${L(lang, 'القرّاء', 'Reciters')}</h3><span class="badge badge--muted">${reciters.length}</span></div>
       <div class="chips">${chips}</div>
       <p class="hint">${L(lang, 'التلاوات من MP3Quran وتُبَث من سيرفراتهم مباشرة، مش من سيرفر الموقع.', 'Recitations come from MP3Quran and stream from their servers, not from this site.')}</p>
-      <p class="hint">${L(lang, 'عبد الرحمن مسعد دوّرنا عليه في مكتبات التلاوات اللي بنبث منها (MP3Quran و Quran.com و QuranicAudio) ومفيش عندهم تلاوات مرخّصة ليه، فمش مضاف هنا بدل ما نحط رابط مش مضمون الحقوق.', 'Abdulrahman Mossad is not in the recitation libraries we stream from (MP3Quran, Quran.com, QuranicAudio) with a licence we can point to, so he is not listed rather than linking to a source we cannot vouch for.')}</p>
+      ${!reciters.length ? `<p class="hint">${L(lang, 'مفيش قرّاء مضافين لسه. المشرف بيضيفهم من لوحة التحكم.', 'No reciters yet. The admin adds them from the admin panel.')}</p>` : ''}
     </div>
 
     <div class="card">
       <div class="card__head">
-        <h3>${L(lang, 'السور', 'Surahs')} — ${esc(L(lang, reciter.nameAr, reciter.nameEn))}</h3>
+        <h3>${L(lang, 'السور', 'Surahs')} — ${esc(L(lang, reciter.name_ar, reciter.name_en || reciter.name_ar))}</h3>
         <input class="input input--search" id="surahSearch" type="search" placeholder="${L(lang, 'دوّر على سورة…', 'Find a surah…')}" aria-label="${L(lang, 'بحث في السور', 'Search surahs')}">
       </div>
-      <div class="surah-grid" id="surahGrid" data-reciter="${esc(reciter.id)}" data-server="${esc(reciter.server)}" data-reciter-name="${esc(L(lang, reciter.nameAr, reciter.nameEn))}">${surahs}</div>
+      <div class="surah-grid" id="surahGrid" data-reciter="${esc(reciter.slug)}" data-server="${esc(reciter.base_url)}" data-reciter-name="${esc(L(lang, reciter.name_ar, reciter.name_en || reciter.name_ar))}">${surahs}</div>
       <p class="hint" id="surahEmpty" hidden>${L(lang, 'مفيش سورة بالاسم ده.', 'No surah matches that name.')}</p>
     </div>
   </section>
@@ -72,7 +78,7 @@ function audioPage(ctx, opts) {
 
   <section class="audio-panel" id="panel-nasheed" hidden>
     <div class="card">
-      <div class="card__head"><h3>${L(lang, 'أناشيد للمذاكرة', 'Nasheeds for studying')}</h3><span class="badge badge--muted">${NASHEEDS.length}</span></div>
+      <div class="card__head"><h3>${L(lang, 'أناشيد للمذاكرة', 'Nasheeds for studying')}</h3><span class="badge badge--muted">${anthems.length}</span></div>
       <div class="anthem-player" id="anthemPlayer" hidden>
         <div class="anthem-player__head">
           <span class="anthem-player__kicker">${L(lang, 'بيتذاع جوه الصفحة', 'Playing in this page')}</span>
@@ -95,14 +101,14 @@ function audioPage(ctx, opts) {
       <p class="hint">${L(lang, 'لو الإعلان اللي بيجي قبل الأنشودة ضايقك، اضغط تشغيل تاني بعد شوية — مشغل يوتيوب هو اللي بيحطّه مش احنا.', 'If an ad plays before a track, press play again in a moment — YouTube puts that there, not us.')}</p>
 
       <div class="nasheed-grid">
-        ${NASHEEDS.map((n, i) => `
-        <article class="nasheed" data-yt="${esc(n.yt)}" data-title="${esc(L(lang, n.titleAr, n.titleEn))}">
+        ${anthems.length ? anthems.map((n, i) => `
+        <article class="nasheed" data-yt="${esc(n.youtube_id)}" data-audio="${esc(n.audio_url || '')}" data-title="${esc(L(lang, n.title_ar, n.title_en || n.title_ar))}">
           <div class="nasheed__body">
-            <strong>${esc(L(lang, n.titleAr, n.titleEn))}</strong>
-            <small>${esc(L(lang, n.artistAr, n.artistEn))}</small>
+            <strong>${esc(L(lang, n.title_ar, n.title_en || n.title_ar))}</strong>
+            <small>${esc(L(lang, n.artist_ar, n.artist_en || n.artist_ar))}</small>
           </div>
           <button class="btn btn--ghost btn--sm nasheed__play" type="button" data-index="${i}">${icon('play')} ${L(lang, 'تشغيل', 'Play')}</button>
-        </article>`).join('')}
+        </article>`).join('') : `<p class="empty-inline">${L(lang, 'مفيش أناشيد مضافين لسه.', 'No anthems yet.')}</p>`}
       </div>
     </div>
   </section>

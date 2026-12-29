@@ -159,6 +159,45 @@ CREATE TABLE IF NOT EXISTS notifications (
   created_at TEXT NOT NULL
 );
 
+CREATE TABLE IF NOT EXISTS reciters (
+  id INTEGER PRIMARY KEY AUTOINCREMENT,
+  slug TEXT NOT NULL UNIQUE,
+  name_ar TEXT NOT NULL,
+  name_en TEXT NOT NULL DEFAULT '',
+  style_ar TEXT NOT NULL DEFAULT '',
+  style_en TEXT NOT NULL DEFAULT '',
+  photo_url TEXT,
+  base_url TEXT NOT NULL DEFAULT '',
+  missing TEXT NOT NULL DEFAULT '',
+  hidden INTEGER NOT NULL DEFAULT 0,
+  sort INTEGER NOT NULL DEFAULT 0,
+  created_at TEXT NOT NULL
+);
+
+CREATE TABLE IF NOT EXISTS reciter_tracks (
+  id INTEGER PRIMARY KEY AUTOINCREMENT,
+  reciter_id INTEGER NOT NULL REFERENCES reciters(id) ON DELETE CASCADE,
+  title_ar TEXT NOT NULL,
+  title_en TEXT NOT NULL DEFAULT '',
+  url TEXT NOT NULL,
+  hidden INTEGER NOT NULL DEFAULT 0,
+  sort INTEGER NOT NULL DEFAULT 0,
+  created_at TEXT NOT NULL
+);
+
+CREATE TABLE IF NOT EXISTS anthems (
+  id INTEGER PRIMARY KEY AUTOINCREMENT,
+  title_ar TEXT NOT NULL,
+  title_en TEXT NOT NULL DEFAULT '',
+  artist_ar TEXT NOT NULL DEFAULT '',
+  artist_en TEXT NOT NULL DEFAULT '',
+  youtube_id TEXT NOT NULL DEFAULT '',
+  audio_url TEXT NOT NULL DEFAULT '',
+  hidden INTEGER NOT NULL DEFAULT 0,
+  sort INTEGER NOT NULL DEFAULT 0,
+  created_at TEXT NOT NULL
+);
+
 CREATE TABLE IF NOT EXISTS settings (
   key TEXT PRIMARY KEY,
   value TEXT NOT NULL
@@ -233,6 +272,20 @@ function ensureColumn(table, column, type) {
 }
 ensureColumn('users', 'recovery_hash', 'TEXT');
 ensureColumn('users', 'recovery_at', 'TEXT');
+
+/* Fill the audio library once, so nothing disappears when it becomes editable. */
+function seedAudio() {
+  const { SEED_RECITERS, SEED_ANTHEMS } = require('./audio-seed');
+  if (db.prepare('SELECT COUNT(*) AS c FROM reciters').get().c === 0) {
+    const ins = db.prepare('INSERT INTO reciters(slug, name_ar, name_en, style_ar, style_en, base_url, missing, sort, created_at) VALUES(?,?,?,?,?,?,?,?,?)');
+    SEED_RECITERS.forEach((r, i) => ins.run(r.slug, r.nameAr, r.nameEn, r.styleAr, r.styleEn, r.server, r.missing || '', i, now()));
+  }
+  if (db.prepare('SELECT COUNT(*) AS c FROM anthems').get().c === 0) {
+    const ins = db.prepare('INSERT INTO anthems(title_ar, title_en, artist_ar, artist_en, youtube_id, sort, created_at) VALUES(?,?,?,?,?,?,?)');
+    SEED_ANTHEMS.forEach((a, i) => ins.run(a.titleAr, a.titleEn, a.artistAr, a.artistEn, a.yt, i, now()));
+  }
+}
+seedAudio();
 
 seed();
 

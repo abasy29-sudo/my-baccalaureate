@@ -1,14 +1,8 @@
 'use strict';
-/* Quran recitations streamed from the MP3Quran CDN (cdn.mp3quran.net).
-   The files stay on their servers; we only link to them, nothing is re-hosted here. */
-
-const RECITERS = [
-  { id: 'minshawi', nameAr: 'محمد صديق المنشاوي', nameEn: 'Muhammad Siddiq al-Minshawi', server: 'https://cdn.mp3quran.net/audio/muhammad-minshawi/r1/', styleAr: 'مرتل', styleEn: 'Murattal' },
-  { id: 'maqly', nameAr: 'ماهر المعيقلي', nameEn: 'Maher al-Muaiqly', server: 'https://cdn.mp3quran.net/audio/maher-muaiqly/r1/', styleAr: 'مرتل', styleEn: 'Murattal' },
-  { id: 'afasy', nameAr: 'مشاري العفاسي', nameEn: 'Mishary al-Afasy', server: 'https://cdn.mp3quran.net/audio/mishary-alafasy/r1/', styleAr: 'مرتل', styleEn: 'Murattal' },
-  { id: 'yasser', nameAr: 'ياسر الدوسري', nameEn: 'Yasser al-Dosari', server: 'https://cdn.mp3quran.net/audio/yasser-dosari/r1/', styleAr: 'مرتل', styleEn: 'Murattal' },
-  { id: 'sobhi', nameAr: 'إسلام صبحي', nameEn: 'Islam Sobhi', server: 'https://cdn.mp3quran.net/audio/islam-sobhi/r1/', styleAr: 'مرتل · ١٠٩ سورة', styleEn: 'Murattal · 109 surahs', missing: [37, 39, 40, 45, 65] },
-];
+/* The audio library. Reciters, their recordings and the anthems all live in the database now,
+   so the admin panel can add, hide and delete them without a deploy. Nothing is re-hosted:
+   recitations stream from the reciter's own server, anthems from the artist's YouTube upload. */
+const { db } = require('./db');
 
 const SURAHS = [
   'الفاتحة', // 1
@@ -127,33 +121,36 @@ const SURAHS = [
   'الناس', // 114
 ];
 
-
-/* Nasheeds: no licensed audio stream exists for these, so they play in YouTube's
-   own official player from the artist's channel. Nothing is downloaded or re-hosted. */
-const NASHEEDS = [
-  /* Full tracks from the artists' own YouTube uploads. They play through YouTube's official
-     player, which stays hidden inside the page, so the page only shows our own audio controls.
-     Nothing is downloaded or re-hosted. */
-  { id: '3afer', titleAr: 'عافر', titleEn: '3afer', artistAr: 'أنس البرقي (كلمات: جمعة السيد)', artistEn: 'Anas Elbarky (lyrics: Gom3a El-Sayed)', yt: 'CL_jga9rg-w' },
-  { id: 'mothaber', titleAr: 'أنت المثابر', titleEn: 'Anta al-Muthaber', artistAr: 'فارس حميدة', artistEn: 'Fares Hemeada', yt: 'Urt74p9rIl8' },
-  { id: 'ya-abn-adam', titleAr: 'عد يا ابن آدم لا تسر', titleEn: 'Od Ya Abn Adam', artistAr: 'فارس حميدة', artistEn: 'Fares Hemeada', yt: 'WCJymM1OO74' },
-  { id: 'al-alil', titleAr: 'العليل', titleEn: 'Al-Alil', artistAr: 'فارس حميدة', artistEn: 'Fares Hemeada', yt: 'up9shHCur44' },
-  { id: 'sobhi-tamassak', titleAr: 'تمسك بحلمك', titleEn: 'Tamassak be Helmak', artistAr: 'إسلام صبحي', artistEn: 'Islam Sobhi', yt: 'PhkjFJpuTaA' },
-  { id: 'sobhi-hilal', titleAr: 'يا هلال', titleEn: 'Ya Hilal', artistAr: 'إسلام صبحي', artistEn: 'Islam Sobhi', yt: '0gTRQhrsDhk' },
-  { id: 'sobhi-nabqa', titleAr: 'سوف نبقى هنا', titleEn: 'Sawfa Nabqa Huna', artistAr: 'إسلام صبحي', artistEn: 'Islam Sobhi', yt: 'GrvXQYv2qz0' },
-  { id: 'sobhi-aqbal', titleAr: 'سأقبل يا خالقي من جديد', titleEn: 'Sa-aqbal Ya Khaliqi', artistAr: 'إسلام صبحي', artistEn: 'Islam Sobhi', yt: '53DYffbwRHs' },
-  { id: 'bassthalk-mothaber', titleAr: 'أنت المثابر (إهداء الثانوية ٢٠٢٥)', titleEn: 'Anta al-Muthaber (Thanaweya dedication 2025)', artistAr: 'محمد صلاح — بسطتهالك', artistEn: 'Mohamed Salah — Bassthalk', yt: 'EkTT4lcFspg' },
-  { id: 'khatamna', titleAr: 'ختمنا الطريق', titleEn: 'Khatamna al-Tareeq', artistAr: 'محمد صلاح — بسطتهالك', artistEn: 'Mohamed Salah — Bassthalk', yt: 'hHPCis9GV0o' },
-  { id: 'kon-fareed', titleAr: 'كن فريدًا', titleEn: 'Kon Fareedan', artistAr: 'محمد صلاح — بسطتهالك', artistEn: 'Mohamed Salah — Bassthalk', yt: 'RmGMvAHNQVI' },
-];
-
-
-
-function reciterById(id) { return RECITERS.find((r) => r.id === id) || RECITERS[0]; }
-function surahName(n) { return SURAHS[n - 1] || String(n); }
+function surahName(n) {
+  return SURAHS[n - 1] || String(n);
+}
 function surahUrl(reciter, surah) {
   const n = Math.max(1, Math.min(114, Number(surah) || 1));
-  return reciter.server + String(n).padStart(3, '0') + '.mp3';
+  const base = String((reciter && reciter.base_url) || '').trim();
+  if (!base) return '';
+  return base + String(n).padStart(3, '0') + '.mp3';
+}
+function missingList(reciter) {
+  return String((reciter && reciter.missing) || '')
+    .split(/[^0-9]+/).filter(Boolean).map(Number);
 }
 
-module.exports = { RECITERS, SURAHS, NASHEEDS, reciterById, surahName, surahUrl };
+function listReciters() {
+  return db.prepare('SELECT * FROM reciters WHERE hidden = 0 ORDER BY sort, id').all();
+}
+function getReciter(slug) {
+  const key = String(slug || '').trim();
+  if (!key) return listReciters()[0] || null;
+  return db.prepare('SELECT * FROM reciters WHERE hidden = 0 AND (slug = ? OR CAST(id AS TEXT) = ?)').get(key, key) || listReciters()[0] || null;
+}
+function listTracks(reciterId) {
+  return db.prepare('SELECT * FROM reciter_tracks WHERE reciter_id = ? AND hidden = 0 ORDER BY sort, id').all(Number(reciterId) || 0);
+}
+function listAnthems() {
+  return db.prepare('SELECT * FROM anthems WHERE hidden = 0 ORDER BY sort, id').all();
+}
+
+module.exports = {
+  SURAHS, surahName, surahUrl, missingList,
+  listReciters, getReciter, listTracks, listAnthems,
+};

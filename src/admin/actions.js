@@ -328,6 +328,85 @@ async function handle(ctx, area, body, files) {
     }
   }
 
+
+  if (area === 'audio') {
+    const id = Number(body.id);
+    const flag = body.hidden === '1' ? 1 : 0;
+    switch (action) {
+      case 'reciter.create': {
+        const nameAr = String(body.name_ar || '').trim();
+        if (!nameAr) fail(ctx, 'اسم القارئ مطلوب', 'Reciter name is required');
+        let slug = String(body.slug || '').trim().toLowerCase().replace(/[^a-z0-9-]/g, '-').replace(/-+/g, '-');
+        if (!slug) slug = `reciter-${Date.now().toString(36)}`;
+        if (db.prepare('SELECT 1 FROM reciters WHERE slug = ?').get(slug)) slug = `${slug}-${Date.now().toString(36).slice(-4)}`;
+        db.prepare('INSERT INTO reciters(slug, name_ar, name_en, style_ar, style_en, photo_url, base_url, missing, sort, created_at) VALUES(?,?,?,?,?,?,?,?,?,?)')
+          .run(slug, nameAr, String(body.name_en || '').trim(), String(body.style_ar || '').trim(), String(body.style_en || '').trim(),
+            String(body.photo_url || '').trim() || null, String(body.base_url || '').trim(),
+            String(body.missing || '').replace(/[^0-9,]/g, ''), db.prepare('SELECT COUNT(*) AS c FROM reciters').get().c, now());
+        A.audit(actor, 'reciter.create', nameAr);
+        return { redirect: '/admin/audio' };
+      }
+      case 'reciter.toggle': {
+        db.prepare('UPDATE reciters SET hidden = ? WHERE id = ?').run(flag, id);
+        A.audit(actor, 'reciter.toggle', `#${id} hidden=${flag}`);
+        return { redirect: '/admin/audio' };
+      }
+      case 'reciter.delete': {
+        db.prepare('DELETE FROM reciters WHERE id = ?').run(id);
+        A.audit(actor, 'reciter.delete', `#${id}`);
+        return { redirect: '/admin/audio' };
+      }
+      case 'track.create': {
+        const reciterId = Number(body.reciter_id);
+        const titleAr = String(body.title_ar || '').trim();
+        const url = String(body.url || '').trim();
+        if (!reciterId || !titleAr || !url) fail(ctx, 'اختار القارئ واكتب العنوان والرابط', 'Pick a reciter and give a title and a link');
+        if (!/^https?:\/\//i.test(url)) fail(ctx, 'الرابط لازم يبدأ بـ http أو https', 'The link must start with http or https');
+        db.prepare('INSERT INTO reciter_tracks(reciter_id, title_ar, title_en, url, sort, created_at) VALUES(?,?,?,?,?,?)')
+          .run(reciterId, titleAr, String(body.title_en || '').trim(), url,
+            db.prepare('SELECT COUNT(*) AS c FROM reciter_tracks WHERE reciter_id = ?').get(reciterId).c, now());
+        A.audit(actor, 'track.create', titleAr);
+        return { redirect: '/admin/audio' };
+      }
+      case 'track.toggle': {
+        db.prepare('UPDATE reciter_tracks SET hidden = ? WHERE id = ?').run(flag, id);
+        A.audit(actor, 'track.toggle', `#${id} hidden=${flag}`);
+        return { redirect: '/admin/audio' };
+      }
+      case 'track.delete': {
+        db.prepare('DELETE FROM reciter_tracks WHERE id = ?').run(id);
+        A.audit(actor, 'track.delete', `#${id}`);
+        return { redirect: '/admin/audio' };
+      }
+      case 'anthem.create': {
+        const titleAr = String(body.title_ar || '').trim();
+        if (!titleAr) fail(ctx, 'عنوان النشيد مطلوب', 'Anthem title is required');
+        const raw = String(body.source || body.youtube_id || '').trim();
+        const m = raw.match(/(?:v=|youtu\.be\/|embed\/|shorts\/)([\w-]{11})/);
+        const ytId = m ? m[1] : (/^[\w-]{11}$/.test(raw) ? raw : '');
+        const audioUrl = (!ytId && /^https?:\/\//i.test(raw)) ? raw : String(body.audio_url || '').trim();
+        if (!ytId && !audioUrl) fail(ctx, 'حط لينك يوتيوب أو رابط ملف صوتي', 'Add a YouTube link or an audio file link');
+        db.prepare('INSERT INTO anthems(title_ar, title_en, artist_ar, artist_en, youtube_id, audio_url, sort, created_at) VALUES(?,?,?,?,?,?,?,?)')
+          .run(titleAr, String(body.title_en || '').trim(), String(body.artist_ar || '').trim(), String(body.artist_en || '').trim(),
+            ytId, ytId ? '' : audioUrl, db.prepare('SELECT COUNT(*) AS c FROM anthems').get().c, now());
+        A.audit(actor, 'anthem.create', titleAr);
+        return { redirect: '/admin/audio' };
+      }
+      case 'anthem.toggle': {
+        db.prepare('UPDATE anthems SET hidden = ? WHERE id = ?').run(flag, id);
+        A.audit(actor, 'anthem.toggle', `#${id} hidden=${flag}`);
+        return { redirect: '/admin/audio' };
+      }
+      case 'anthem.delete': {
+        db.prepare('DELETE FROM anthems WHERE id = ?').run(id);
+        A.audit(actor, 'anthem.delete', `#${id}`);
+        return { redirect: '/admin/audio' };
+      }
+      default:
+        fail(ctx, 'عملية غير معروفة', 'Unknown action');
+    }
+  }
+
   if (area === 'students') {
     const id = Number(body.id);
     const target = db.prepare('SELECT * FROM users WHERE id = ?').get(id);
