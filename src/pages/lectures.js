@@ -125,6 +125,20 @@ function lecturesIndex(ctx, data) {
     <a class="term-tab ${data.term === 'term2' ? 'is-active' : ''}" href="${termLink('term2')}">${L(lang, 'الترم الثاني', 'Term 2')}<span>${(data.termCounts && data.termCounts.term2) || 0}</span></a>
   </div>`;
 
+  /* an empty chapter that repeats a chapter name which does have lectures is dropped */
+  const chapterList = (() => {
+    const rows = (data.chapters || []);
+    const withLectures = new Set(rows.filter((c) => c.lecture_count > 0).map((c) => c.name_ar));
+    const seen = new Set();
+    return rows.filter((c) => {
+      if (!c.lecture_count && withLectures.has(c.name_ar)) return false;
+      const key = c.name_ar + ':' + (c.lecture_count > 0 ? '1' : '0');
+      if (seen.has(key) && !c.lecture_count) return false;
+      seen.add(key);
+      return true;
+    });
+  })();
+
   const chapterOptions = chapterList.map((c) => {
     const label = `${c.subject_ar ? c.subject_ar + ' · ' : ''}${c.name_ar}${c.lecture_count ? ` (${c.lecture_count})` : ''}`;
     return `<option value="${c.id}" ${chapterId === c.id ? 'selected' : ''}>${esc(label)}</option>`;
@@ -162,20 +176,6 @@ function lecturesIndex(ctx, data) {
     <button class="btn btn--primary" type="submit">${L(lang, 'بحث', 'Search')}</button>
     ${filtering ? `<a class="btn btn--ghost" href="/lectures${sub ? '?' + sub : ''}">${L(lang, 'مسح الفلتر', 'Clear filters')}</a>` : ''}
   </form>`;
-
-  /* an empty chapter that repeats a chapter name which does have lectures is dropped */
-  const chapterList = (() => {
-    const rows = (data.chapters || []);
-    const withLectures = new Set(rows.filter((c) => c.lecture_count > 0).map((c) => c.name_ar));
-    const seen = new Set();
-    return rows.filter((c) => {
-      if (!c.lecture_count && withLectures.has(c.name_ar)) return false;
-      const key = c.name_ar + ':' + (c.lecture_count > 0 ? '1' : '0');
-      if (seen.has(key) && !c.lecture_count) return false;
-      seen.add(key);
-      return true;
-    });
-  })();
 
   const chapterChips = chapterList.length ? `<div class="chips chips--tight lec-chapters">
     <a class="chip ${!chapterId ? 'is-active' : ''}" href="${chapterLink(0)}">${L(lang, 'كل الفصول', 'All chapters')}</a>
