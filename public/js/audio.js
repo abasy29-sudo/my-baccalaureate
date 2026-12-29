@@ -464,32 +464,49 @@
 (function () {
   'use strict';
   var cards = document.querySelectorAll('.nasheed');
+  var closeBtn = document.getElementById('anthemClose');
+  if (closeBtn) {
+    closeBtn.addEventListener('click', function () {
+      var panel = document.getElementById('anthemPlayer');
+      var slot = document.getElementById('anthemSlot');
+      if (slot) slot.innerHTML = '';
+      if (panel) panel.hidden = true;
+      Array.prototype.forEach.call(document.querySelectorAll('.nasheed'), function (c) { c.classList.remove('is-playing'); });
+    });
+  }
   Array.prototype.forEach.call(cards, function (card) {
     var btn = card.querySelector('.nasheed__play');
     if (!btn) return;
     btn.addEventListener('click', function () {
+      var panel = document.getElementById('anthemPlayer');
+      var slot = document.getElementById('anthemSlot');
+      var title = document.getElementById('anthemTitle');
+      if (!panel || !slot) return;
       var sp = card.getAttribute('data-spotify');
+      var yt = card.getAttribute('data-yt');
+      var frame = document.createElement('iframe');
+      frame.title = card.getAttribute('data-title') || 'nasheed';
       if (sp) {
-        var spFrame = document.createElement('iframe');
-        spFrame.className = 'nasheed__frame nasheed__frame--audio';
-        spFrame.src = 'https://open.spotify.com/embed/track/' + encodeURIComponent(sp) + '?theme=0';
-        spFrame.title = card.getAttribute('data-title') || 'anthem';
-        spFrame.allow = 'autoplay; clipboard-write; encrypted-media; fullscreen; picture-in-picture';
-        spFrame.setAttribute('loading', 'lazy');
-        card.innerHTML = '';
-        card.appendChild(spFrame);
+        frame.className = 'nasheed__frame nasheed__frame--audio';
+        frame.src = 'https://open.spotify.com/embed/track/' + encodeURIComponent(sp) + '?theme=0';
+        frame.allow = 'autoplay; clipboard-write; encrypted-media; fullscreen; picture-in-picture';
+      } else if (yt) {
+        frame.className = 'nasheed__frame';
+        frame.src = 'https://www.youtube-nocookie.com/embed/' + encodeURIComponent(yt) + '?autoplay=1&rel=0';
+        frame.allow = 'accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture';
+        frame.setAttribute('allowfullscreen', '');
+      } else {
         return;
       }
-      var id = card.getAttribute('data-yt');
-      if (!id) return;
-      var frame = document.createElement('iframe');
-      frame.className = 'nasheed__frame';
-      frame.src = 'https://www.youtube-nocookie.com/embed/' + encodeURIComponent(id) + '?autoplay=1&rel=0';
-      frame.title = card.getAttribute('data-title') || 'nasheed';
-      frame.allow = 'accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture';
-      frame.setAttribute('allowfullscreen', '');
-      card.innerHTML = '';
-      card.appendChild(frame);
+      frame.setAttribute('loading', 'lazy');
+      slot.innerHTML = '';
+      slot.appendChild(frame);
+      if (title) title.textContent = card.getAttribute('data-title') || '';
+      panel.hidden = false;
+      panel.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+      Array.prototype.forEach.call(document.querySelectorAll('.nasheed'), function (c) {
+        c.classList.toggle('is-playing', c === card);
+      });
     });
   });
 })();

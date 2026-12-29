@@ -73,10 +73,18 @@ function audioPage(ctx, opts) {
   <section class="audio-panel" id="panel-nasheed" hidden>
     <div class="card">
       <div class="card__head"><h3>${L(lang, 'أناشيد للمذاكرة', 'Nasheeds for studying')}</h3><span class="badge badge--muted">${NASHEEDS.length}</span></div>
+      <div class="anthem-player" id="anthemPlayer" hidden>
+        <div class="anthem-player__head">
+          <span class="anthem-player__kicker">${L(lang, 'بيتذاع جوه الصفحة', 'Playing in this page')}</span>
+          <strong id="anthemTitle"></strong>
+          <button class="iconbtn" type="button" id="anthemClose" aria-label="${L(lang, 'إغلاق', 'Close')}">${icon('close')}</button>
+        </div>
+        <div class="anthem-player__slot" id="anthemSlot"></div>
+      </div>
       <p class="page-sub">${L(lang, 'مفيش مصدر صوتي مرخّص للتلاوات دي، فبتتذاع من مشغل يوتيوب الرسمي بتاع صاحبها — مفيش أي ملف محفوظ عندنا، والحقوق لأصحابها.', 'There is no licensed audio stream for these, so they play in the artist official YouTube player — nothing is stored on this site and the rights stay with the artists.')}</p>
 
       <div class="card__head card__head--sub"><h3>${L(lang, 'أناشيد إسلام صبحي — صوت', 'Islam Sobhi anthems — audio')}</h3><span class="badge badge--muted">${SOBHI_ANTHEMS.length}</span></div>
-      <p class="hint">${L(lang, 'أناشيده مش متاحة كملفات صوتية مرخّصة نقدر نبثها، فبتتذاع من مشغل Spotify الرسمي — صوت بس، مفيش فيديو، ومفيش أي ملف عندنا.', 'His anthems are not available as licensed audio files we can stream, so they play in Spotify official player — audio only, no video, nothing stored here.')}</p>
+      <p class="hint">${L(lang, 'بتتذاع جوه الصفحة من مشغل Spotify الرسمي — صوت بس، مفيش فيديو، ومفيش أي ملف عندنا. Spotify بيشغّل المقطع كامل لو داخل بحسابك، وغير كده بيشغّل جزء تجريبي؛ دي قاعدة عندهم مش عندنا.', 'They play inside this page in Spotify official player — audio only, no video, nothing stored here. Spotify plays the whole track if you are signed in there, otherwise a preview; that rule is theirs, not ours.')}</p>
       <div class="nasheed-grid">
         ${SOBHI_ANTHEMS.map((n) => `
         <article class="nasheed" data-spotify="${esc(n.spotify)}" data-title="${esc(L(lang, n.titleAr, n.titleEn))}">
@@ -85,7 +93,6 @@ function audioPage(ctx, opts) {
             <small>${L(lang, 'إسلام صبحي · Spotify', 'Islam Sobhi · Spotify')}</small>
           </div>
           <button class="btn btn--ghost btn--sm nasheed__play" type="button">${icon('play')} ${L(lang, 'تشغيل', 'Play')}</button>
-          <a class="nasheed__link" href="https://open.spotify.com/track/${esc(n.spotify)}" target="_blank" rel="noopener">${L(lang, 'افتحه على Spotify', 'Open on Spotify')}</a>
         </article>`).join('')}
       </div>
 
@@ -97,7 +104,6 @@ function audioPage(ctx, opts) {
             <small>${esc(L(lang, n.artistAr, n.artistEn))}</small>
           </div>
           <button class="btn btn--ghost btn--sm nasheed__play" type="button">${icon('play')} ${L(lang, 'تشغيل', 'Play')}</button>
-          <a class="nasheed__link" href="https://www.youtube.com/watch?v=${esc(n.yt)}" target="_blank" rel="noopener">${L(lang, 'افتحه على يوتيوب', 'Open on YouTube')}</a>
         </article>`).join('')}
       </div>
     </div>

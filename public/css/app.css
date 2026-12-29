@@ -922,3 +922,11 @@ body.has-player { padding-bottom: 84px; }
 .teacher__foot { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
 .nasheed__frame--audio { aspect-ratio: auto; height: 152px; }
 .surah.is-off { opacity: .38; cursor: not-allowed; }
+
+/* ── in-page anthem player ───────────────────────────────────────── */
+.anthem-player { margin-bottom: 14px; padding: 12px 14px; border-radius: var(--radius-sm); border: 1px solid color-mix(in srgb, var(--brand) 45%, transparent); background: color-mix(in srgb, var(--brand) 8%, var(--surface)); }
+.anthem-player__head { display: flex; align-items: center; gap: 10px; margin-bottom: 10px; }
+.anthem-player__kicker { font-size: 11px; color: var(--muted); letter-spacing: .04em; }
+.anthem-player__head strong { font-size: 15px; flex: 1; }
+.anthem-player__slot { max-width: 640px; }
+.nasheed.is-playing { border-color: color-mix(in srgb, var(--brand) 60%, transparent); }
