@@ -1178,9 +1178,11 @@ post('/api/nexora/image', async (ctx) => {
   }
   try {
     let english = '';
+    let promptErr = null;
     try {
       english = await AI.imagePrompt(prompt);
     } catch (err) {
+      promptErr = err;
       const quota = err && (err.status === 429 || err.status === 503);
       console.error('nexora image prompt failed', err && err.status, err && err.message, (err && err.raw) || '');
       return H.json(ctx.res, quota ? 429 : 502, {
@@ -1190,7 +1192,7 @@ post('/api/nexora/image', async (ctx) => {
       });
     }
     if (!english) {
-      return H.json(ctx.res, 400, { error: V.L(ctx.lang, 'مش فاهم عايز صورة إيه بالظبط. اوصف لي الحاجة اللي ترسمها.', 'I could not tell what to draw. Describe the thing you want pictured.'), debug: (err && err.raw) || '' });
+      return H.json(ctx.res, 400, { error: V.L(ctx.lang, 'مش فاهم عايز صورة إيه بالظبط. اوصف لي الحاجة اللي ترسمها.', 'I could not tell what to draw. Describe the thing you want pictured.'), debug: (promptErr && promptErr.raw) || '' });
     }
     const out = await IMG.generate(english + ', educational style, no people, no text');
     AI.remember(ctx.user.id, 'user', `اعمل صورة: ${prompt}`);
