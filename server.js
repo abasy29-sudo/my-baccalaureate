@@ -27,6 +27,7 @@ const commPages = require('./src/pages/community');
 const statsPages = require('./src/pages/stats');
 const mmPages = require('./src/pages/mindmaps');
 const dictPages = require('./src/pages/dictionary');
+const calcPages = require('./src/pages/calculator');
 const motivPages = require('./src/pages/motivations');
 const push = require('./src/push');
 const prayer = require('./src/prayer');
@@ -1033,6 +1034,12 @@ post('/api/cards/review', (ctx) => {
 
 /* ── word dictionary ─────────────────────────────────────────────── */
 const dictMsg = (ctx, ar, en) => encodeURIComponent(ctx.lang === 'en' ? en : ar);
+
+/* ── scientific calculator ───────────────────────────────────────── */
+get('/calculator', (ctx) => {
+  if (!needUser(ctx)) return;
+  H.html(ctx.res, 200, calcPages.calculatorPage(ctx, {}));
+});
 
 get('/dictionary', (ctx) => {
   if (!needUser(ctx)) return;
