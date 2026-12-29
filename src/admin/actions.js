@@ -312,9 +312,10 @@ async function handle(ctx, area, body, files) {
         if (!file || !file.data || !file.data.length) fail(ctx, 'ارفع صورة', 'Upload a picture');
         if (!String(file.mime || '').startsWith('image/')) fail(ctx, 'الملف لازم يكون صورة', 'The file must be an image');
         const stored = storeUpload(file, 'motivations', extFor(file));
-        db.prepare('INSERT INTO motivations(image_path, caption_ar, caption_en, hidden, sort, created_by, created_at) VALUES(?,?,?,0,?,?,?)')
+        const place = ['home', 'library', 'hall', 'schedule', 'cards', 'notebook'].includes(String(body.placement)) ? String(body.placement) : 'home';
+        db.prepare('INSERT INTO motivations(image_path, caption_ar, caption_en, hidden, sort, placement, created_by, created_at) VALUES(?,?,?,0,?,?,?,?)')
           .run(stored.rel, String(body.caption_ar || '').trim().slice(0, 160), String(body.caption_en || '').trim().slice(0, 160),
-            Number(body.sort) || 0, actor.id, now());
+            Number(body.sort) || 0, place, actor.id, now());
         A.audit(actor, 'motivation.create', String(body.caption_ar || '').slice(0, 60));
         return { redirect: '/admin/motivations' };
       }

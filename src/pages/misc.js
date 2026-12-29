@@ -1,6 +1,6 @@
 'use strict';
 const { config } = require('../config');
-const { esc, L, icon, layout, pageHead, badge, fmtRelative, fmtDate, kindLabel, kindIcon, fmtDuration, subjectName, NAV } = require('../views');
+const { esc, L, icon, layout, pageHead, badge, avatar, fmtRelative, fmtDate, kindLabel, kindIcon, fmtDuration, subjectName, NAV } = require('../views');
 
 const SOON = {
   audio: { phase: 2, ar: 'المكتبة الصوتية', en: 'Audio library', descAr: 'قرآن كريم بمجموعة قراء، أناشيد، وأصوات تركيز (مطر، أمواج، نار، ضوضاء بيضاء) بمشغل واحد مع مؤقت إيقاف.', descEn: 'Quran with several reciters, nasheeds, and focus sounds (rain, waves, fire, white noise) in one player with a sleep timer.' },
@@ -107,6 +107,31 @@ function settingsPage(ctx, { error, notice, stats, notify }) {
       </form>
     </section>
 
+
+      <section class="card">
+        <div class="card__head"><h3>${L(lang, 'صورتي', 'My photo')}</h3></div>
+        <form method="post" action="/settings" class="form" id="avatarForm">
+          <input type="hidden" name="action" value="avatar.save">
+          <input type="hidden" name="photo" id="avatarData" value="">
+          <div class="avatar-edit">
+            ${avatar(user, 'avatar--xl')}
+            <div class="avatar-edit__side">
+              <label class="btn btn--ghost btn--sm avatar-pick">
+                ${icon('upload')}${L(lang, 'اختار صورة من الجهاز أو الكاميرا', 'Pick a picture from the device or the camera')}
+                <input type="file" id="avatarFile" accept="image/*" hidden>
+              </label>
+              <p class="hint">${L(lang, 'بتتقص مربع تلقائي وبتتصغر 320×320، والحد الأقصى 12 ميجا.', 'It is cropped square and shrunk to 320×320. Maximum 12 MB.')}</p>
+              <img id="avatarPreview" class="avatar avatar--xl avatar--photo" alt="" hidden>
+              <p class="alert alert--error" id="avatarErr" hidden></p>
+              <div class="dict-form__actions">
+                <button class="btn btn--primary btn--sm" type="submit" id="avatarSave" disabled>${icon('check')}${L(lang, 'احفظ الصورة', 'Save the picture')}</button>
+                ${user.avatar_path ? `<button class="btn btn--ghost btn--sm" type="button" id="avatarClear">${icon('trash')}${L(lang, 'امسحها وارجع للحرف', 'Remove it and go back to the letter')}</button>` : ''}
+              </div>
+            </div>
+          </div>
+        </form>
+      </section>
+
     <section class="card">
       <div class="card__head"><h3>${L(lang, 'بيانات الحساب', 'Account details')}</h3></div>
       <dl class="kv">
@@ -139,7 +164,7 @@ function settingsPage(ctx, { error, notice, stats, notify }) {
       <p class="hint">${L(lang, 'لما تعمل كود جديد، القديم بيبطّل على طول.', 'Making a new code stops the old one working straight away.')}</p>
     </section>
   </div>`;
-  return layout(ctx, { title: L(lang, 'الإعدادات', 'Settings'), active: 'settings', body });
+  return layout(ctx, { title: L(lang, 'الإعدادات', 'Settings'), active: 'settings', body, scripts: '<script src="/static/js/avatar.js?v=' + config.assetVersion + '" defer></script>' });
 }
 
 function notificationsPage(ctx, items) {

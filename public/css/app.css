@@ -1482,3 +1482,26 @@ body.no-scroll { overflow: hidden; }
 @media (max-width: 400px) {
   .motiv-grid { grid-template-columns: 1fr; }
 }
+
+/* a small motivational picture inside its own page */
+.motiv-inline { display: flex; align-items: center; gap: 14px; margin: 0 0 16px; padding: 10px 14px 10px 10px;
+  border-radius: 16px; border: 1px solid var(--stroke);
+  background: color-mix(in srgb, var(--surface) 55%, transparent); }
+.motiv-inline img { width: 76px; height: 76px; border-radius: 12px; object-fit: cover; flex: 0 0 auto; }
+.motiv-inline figcaption { font-size: 13.5px; line-height: 1.65; color: var(--text-2); }
+@media (max-width: 720px) {
+  .motiv-inline { gap: 10px; padding: 8px 10px; }
+  .motiv-inline img { width: 60px; height: 60px; border-radius: 10px; }
+  .motiv-inline figcaption { font-size: 12.5px; }
+}
+
+/* ---- profile photo ---- */
+.avatar--photo { object-fit: cover; border-radius: 12px; display: block; }
+.avatar--xl { width: 84px; height: 84px; border-radius: 20px; font-size: 30px; }
+.avatar-edit { display: flex; gap: 16px; align-items: flex-start; flex-wrap: wrap; }
+.avatar-edit__side { display: flex; flex-direction: column; gap: 10px; min-width: 0; flex: 1; }
+.avatar-pick { cursor: pointer; align-self: flex-start; }
+.avatar-edit__side .avatar--xl { width: 96px; height: 96px; border-radius: 22px; }
+@media (max-width: 560px) {
+  .avatar-edit { gap: 12px; }
+}

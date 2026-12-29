@@ -1,4 +1,5 @@
 'use strict';
+const motivPages = require('../pages/motivations');
 const { config } = require('../config');
 const { esc, L, icon, layout, pageHead, badge, fmtDate, fmtRelative, fmtSize, fmtDuration, kindLabel, subjectName, FILE_KINDS } = require('../views');
 
@@ -309,7 +310,7 @@ function teachersPage(ctx, data) {
   </section>
   <section class="card">
     <div class="card__head"><h3>${L(lang, 'المدرسون', 'Teachers')}</h3><span class="tiny">${data.teachers.length}</span></div>
-    <div class="table-wrap"><table class="table"><thead><tr><th>${L(lang, 'المدرس', 'Teacher')}</th><th>${L(lang, 'القناة', 'Channel')}</th><th></th></tr></thead><tbody>${rows || `<tr><td colspan="3"><p class="empty-inline">${L(lang, 'مفيش مدرسين مضافين.', 'No teachers yet.')}</p></td></tr>`}</tbody></table></div>
+    <div class="table-wrap"><table class="table"><thead><tr><th>${L(lang, 'المدرس', 'Teacher')}</th><th>${L(lang, 'القناة', 'Channel')}</th><th></th></tr></thead><tbody>${rows || `<tr><td colspan="4"><p class="empty-inline">${L(lang, 'مفيش مدرسين مضافين.', 'No teachers yet.')}</p></td></tr>`}</tbody></table></div>
   </section>`);
   return layout(ctx, { title: L(lang, 'المدرسون', 'Teachers'), active: 'admin', body });
 }
@@ -566,6 +567,7 @@ function motivationsPage(ctx, data) {
   const rows = (data.cards || []).map((m) => `<tr>
     <td><div class="tcell"><img class="mm-thumb" src="${esc(motivSrc(m.image_path))}" alt="" loading="lazy">
       <div><strong>${esc(m.caption_ar || '—')}</strong><small>${esc(m.caption_en || '')}</small></div></div></td>
+    <td>${esc(motivPages.placementLabel(lang, m.placement))}</td>
     <td>${m.hidden ? badge(L(lang, 'مخفية', 'Hidden'), 'warn') : badge(L(lang, 'ظاهرة', 'Visible'), 'ok')}</td>
     <td class="t-actions">
       <form method="post" action="/admin/motivations">
@@ -588,6 +590,7 @@ function motivationsPage(ctx, data) {
       <label class="field field--wide"><span>${L(lang, 'الصورة (JPG أو PNG أو WebP)', 'The picture (JPG, PNG or WebP)')}</span><input class="input input--file" type="file" name="file" accept="image/*" required></label>
       <label class="field field--wide"><span>${L(lang, 'الجملة بالعربي', 'The line in Arabic')}</span><input class="input" name="caption_ar" maxlength="160" placeholder="${L(lang, 'جملة قصيرة تفضل في الدماغ', 'A short line that sticks')}"></label>
       <label class="field field--wide"><span>${L(lang, 'الجملة بالإنجليزي (اختياري)', 'The line in English (optional)')}</span><input class="input" name="caption_en" dir="ltr" maxlength="160"></label>
+      <label class="field"><span>${L(lang, 'تظهر في', 'Shows on')}</span><select class="input" name="placement">${motivPages.PLACEMENTS.map((p) => `<option value="${p.id}">${esc(L(lang, p.ar, p.en))}</option>`).join('')}</select></label>
       <label class="field"><span>${L(lang, 'الترتيب', 'Order')}</span><input class="input" type="number" name="sort" value="0" min="0" max="9999"></label>
       <div class="field field--wide"><button class="btn btn--primary" type="submit">${icon('upload')}${L(lang, 'ارفع الصورة', 'Upload the picture')}</button></div>
     </form>
@@ -596,7 +599,7 @@ function motivationsPage(ctx, data) {
   <section class="card">
     <div class="card__head"><h3>${L(lang, 'الصور الموجودة', 'The pictures')}</h3><span class="badge badge--muted">${(data.cards || []).length}</span></div>
     <div class="table-wrap"><table class="table">
-      <thead><tr><th>${L(lang, 'الصورة', 'Picture')}</th><th>${L(lang, 'الحالة', 'State')}</th><th></th></tr></thead>
+      <thead><tr><th>${L(lang, 'الصورة', 'Picture')}</th><th>${L(lang, 'تظهر في', 'Shows on')}</th><th>${L(lang, 'الحالة', 'State')}</th><th></th></tr></thead>
       <tbody>${rows || `<tr><td colspan="3">${L(lang, 'مفيش صور لسه.', 'No pictures yet.')}</td></tr>`}</tbody>
     </table></div>
   </section>`);

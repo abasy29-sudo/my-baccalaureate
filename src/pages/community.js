@@ -1,5 +1,5 @@
 'use strict';
-const { esc, L, icon, layout, pageHead, badge, avatar } = require('../views');
+const { esc, L, icon, layout, pageHead, badge, avatar, avatarRow } = require('../views');
 
 function timeAgo(iso, lang) {
   const diff = Date.now() - new Date(iso).getTime();
@@ -19,7 +19,7 @@ function communityPage(ctx, { posts, subjects, subjectId, savedOnly, mineOnly })
     const subject = subjects.find((s) => Number(s.id) === Number(p.subject_id));
     return `<article class="card post" data-post="${p.id}">
       <header class="post__head">
-        <span class="avatar" style="--av:${esc(p.avatar_color || '#2f6bff')}">${esc((p.author_name || '?').charAt(0))}</span>
+        ${avatarRow(p)}
         <div class="post__who"><strong>${esc(p.author_name)}</strong>
           <small>${esc(timeAgo(p.created_at, lang))}${subject ? ' · ' + esc(lang === 'en' ? subject.name_en : subject.name_ar) : ''}</small></div>
         ${p.user_id === ctx.user.id ? `<form method="post" action="/community/delete" onsubmit="return confirm('${L(lang, 'حذف البوست؟', 'Delete this post?')}')"><input type="hidden" name="id" value="${p.id}"><button class="iconbtn iconbtn--danger">${icon('trash')}</button></form>` : ''}
@@ -36,7 +36,7 @@ function communityPage(ctx, { posts, subjects, subjectId, savedOnly, mineOnly })
       </div>
       <div class="post__comments">
         ${p.comments.map((c) => `<div class="comment">
-          <span class="avatar avatar--sm" style="--av:${esc(c.avatar_color || '#2f6bff')}">${esc((c.author_name || '?').charAt(0))}</span>
+          ${avatarRow(c, 'avatar--sm')}
           <div><strong>${esc(c.author_name)}</strong><span class="tiny">${esc(timeAgo(c.created_at, lang))}</span><p>${esc(c.body)}</p></div>
         </div>`).join('')}
         <form method="post" action="/community/comment" class="comment-form">

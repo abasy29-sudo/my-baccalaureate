@@ -752,7 +752,7 @@ get('/mindmaps', (ctx) => {
 
 /* ── community ────────────────────────────────────────────────────── */
 function postList(ctx, { subjectId, savedOnly, mineOnly }) {
-  let sql = `SELECT p.*, u.name AS author_name, u.avatar_color
+  let sql = `SELECT p.*, u.name AS author_name, u.avatar_color, u.avatar_path
     FROM posts p JOIN users u ON u.id = p.user_id
     WHERE p.hidden = 0`;
   const params = [];
@@ -764,7 +764,7 @@ function postList(ctx, { subjectId, savedOnly, mineOnly }) {
   const likeStmt = db.prepare('SELECT COUNT(*) AS c FROM post_likes WHERE post_id = ?');
   const likedStmt = db.prepare('SELECT 1 FROM post_likes WHERE post_id = ? AND user_id = ?');
   const savedStmt = db.prepare('SELECT 1 FROM post_saves WHERE post_id = ? AND user_id = ?');
-  const commentStmt = db.prepare(`SELECT c.*, u.name AS author_name, u.avatar_color FROM post_comments c
+  const commentStmt = db.prepare(`SELECT c.*, u.name AS author_name, u.avatar_color, u.avatar_path FROM post_comments c
     JOIN users u ON u.id = c.user_id WHERE c.post_id = ? AND c.hidden = 0 ORDER BY c.id LIMIT 50`);
   return posts.map((p) => ({
     ...p,
@@ -1499,6 +1499,13 @@ get('/manifest.webmanifest', (ctx) => {
   ctx.res.end(fs.readFileSync(file));
 });
 
+/* profile pictures are visible to other people in the community, so no session is needed */
+get('/avatars/:name', (ctx) => {
+  const name = path.basename(String(ctx.params.name || ''));
+  if (!name || name.indexOf('.') === -1) return H.send(ctx.res, 404, 'not found');
+  return H.serveFile(ctx.req, ctx.res, path.join(config.uploadsDir, 'avatars', name), { mime: /[.]png$/i.test(name) ? 'image/png' : /[.]webp$/i.test(name) ? 'image/webp' : 'image/jpeg' });
+});
+
 get('/uploads/:kind/:name', (ctx) => {
   if (!ctx.user) return H.send(ctx.res, 403, 'forbidden');
   const kind = String(ctx.params.kind || '');
@@ -1556,6 +1563,35 @@ post('/settings', (ctx) => {
     return H.redirect(ctx.res, '/settings?notice=' + encodeURIComponent(ctx.lang === 'en' ? 'Saved.' : 'تم الحفظ.'), {
       'Set-Cookie': [`mb_lang=${lang}; Path=/; Max-Age=31536000; SameSite=Lax`, `mb_theme=${theme}; Path=/; Max-Age=31536000; SameSite=Lax`],
     });
+  }
+  if (b.action === 'avatar.save' || b.action === 'avatar.delete') {
+    const fail = (msg) => H.redirect(ctx.res, '/settings?error=' + encodeURIComponent(msg));
+    const notImage = ctx.lang === 'en' ? 'Pick a picture first.' : 'اختار صورة الأول.';
+    const tooBig = ctx.lang === 'en' ? 'That picture is too large.' : 'الصورة كبيرة أوي.';
+    const oldPath = ctx.user.avatar_path;
+    if (b.action === 'avatar.delete') {
+      if (oldPath && String(oldPath).indexOf('avatars/') === 0) {
+        try { fs.unlinkSync(path.join(config.uploadsDir, String(oldPath))); } catch (e) { /* already gone */ }
+      }
+      db.prepare('UPDATE users SET avatar_path = NULL WHERE id = ?').run(ctx.user.id);
+      A.audit(ctx.user, 'avatar.delete', 'photo');
+      return H.redirect(ctx.res, '/settings?notice=' + encodeURIComponent(ctx.lang === 'en' ? 'Back to the letter.' : 'رجعت للحرف الملوّن.'));
+    }
+    const data = String(b.photo || '');
+    const m = data.match(/^data:image\/(jpeg|png|webp);base64,([A-Za-z0-9+/=]+)$/);
+    if (!m) return fail(notImage);
+    const buf = Buffer.from(m[2], 'base64');
+    if (!buf.length || buf.length > 900 * 1024) return fail(tooBig);
+    const dir = path.join(config.uploadsDir, 'avatars');
+    fs.mkdirSync(dir, { recursive: true });
+    const name = 'u' + ctx.user.id + '-' + Date.now().toString(36) + (m[1] === 'png' ? '.png' : m[1] === 'webp' ? '.webp' : '.jpg');
+    fs.writeFileSync(path.join(dir, name), buf);
+    db.prepare('UPDATE users SET avatar_path = ? WHERE id = ?').run('avatars/' + name, ctx.user.id);
+    if (oldPath && String(oldPath).indexOf('avatars/') === 0 && oldPath !== 'avatars/' + name) {
+      try { fs.unlinkSync(path.join(config.uploadsDir, String(oldPath))); } catch (e) { /* already gone */ }
+    }
+    A.audit(ctx.user, 'avatar.save', name);
+    return H.redirect(ctx.res, '/settings?notice=' + encodeURIComponent(ctx.lang === 'en' ? 'Your picture is saved.' : 'صورتك اتحفظت.'));
   }
   if (b.action === 'recovery') {
     const code = A.issueRecoveryCode(ctx.user.id);

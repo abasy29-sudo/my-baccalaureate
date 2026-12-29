@@ -117,7 +117,6 @@ const NAV = [
   { key: 'exams', href: '/exams', ar: 'الامتحانات', en: 'Exams', icon: 'exam' },
   { key: 'mistakes', href: '/mistakes', ar: 'أخطائي', en: 'My Mistakes', icon: 'flag' },
   { key: 'dictionary', href: '/dictionary', ar: 'قاموس الكلمات', en: 'Word Dictionary', icon: 'book' },
-  { key: 'motivations', href: '/motivations', ar: 'صور تحفيزية', en: 'Motivational pictures', icon: 'star' },
   { key: 'cards', href: '/cards', ar: 'بطاقات المراجعة', en: 'Flashcards', icon: 'cards' },
   { key: 'schedule', href: '/schedule', ar: 'جدول المذاكرة', en: 'Study Schedule', icon: 'calendar' },
   { key: 'community', href: '/community', ar: 'مجتمع البكالوريا', en: 'Community', icon: 'chat' },
@@ -176,6 +175,18 @@ function todayCompact() {
 function avatar(user, size) {
   const color = (user && user.avatar_color) || '#2f6bff';
   const initial = ((user && user.name) || '?').trim().charAt(0).toUpperCase();
+  const photo = user && user.avatar_path ? String(user.avatar_path) : '';
+  if (photo) {
+    const src = photo.indexOf('uploads/') === 0 ? '/' + photo.slice('uploads/'.length) : '/' + photo.replace(/^\/+/, '');
+    return `<img class="avatar avatar--photo ${size || ''}" src="${esc(src)}" alt="" width="40" height="40" loading="lazy" decoding="async">`;
+  }
+  return `<span class="avatar ${size || ''}" style="--av:${esc(color)}">${esc(initial)}</span>`;
+}
+/* Avatar for a row that carries someone else's name and photo (posts, comments). */
+function avatarRow(row, size) {
+  if (row && row.avatar_path) return avatar({ name: row.author_name, avatar_color: row.avatar_color, avatar_path: row.avatar_path }, size);
+  const color = (row && row.avatar_color) || '#2f6bff';
+  const initial = ((row && row.author_name) || '?').trim().charAt(0);
   return `<span class="avatar ${size || ''}" style="--av:${esc(color)}">${esc(initial)}</span>`;
 }
 
@@ -192,6 +203,16 @@ function navLinks(ctx, active) {
     ? `<a class="${active === 'admin' ? 'nav__item is-active' : 'nav__item'} nav__item--admin" href="/admin"><span class="nav__ic">${icon('shield')}</span><span class="nav__label">${L(lang, 'المشرف', 'Admin')}</span></a>`
     : '';
   return items + adminItem;
+}
+
+
+/* A motivational picture sits inside the page it belongs to, never as its own section. */
+function motivationInline(ctx, opts) {
+  if (!opts || !opts.active) return '';
+  try {
+    const mp = require('./pages/motivations');
+    return mp.placementCard(ctx, opts.active);
+  } catch (e) { return ''; }
 }
 
 /* ── layout ───────────────────────────────────────────────────────── */
@@ -266,7 +287,7 @@ function layout(ctx, opts) {
   ${sidebar}
   <div class="main">
     ${topbar}
-    <main class="page" id="page">${opts.body}</main>
+    <main class="page" id="page">${motivationInline(ctx, opts)}${opts.body}</main>
     <footer class="foot">
       <span>${esc(settings.site_name)} · ${L(lang, 'المرحلة الأولى', 'Phase 1')}</span>
       <span class="foot__dot">·</span>
@@ -323,6 +344,6 @@ function kindIcon(kind) { return (FILE_KINDS[kind] || FILE_KINDS.other).icon; }
 
 module.exports = {
   esc, L, n, fmtDuration, fmtSize, fmtDate, fmtRelative, icon, ICONS, NAV, countdownCard, examTarget,
-  layout, navLinks, avatar, pageHead, empty, progressBar, badge, subjectName,
+  layout, navLinks, avatar, avatarRow, pageHead, empty, progressBar, badge, subjectName,
   FILE_KINDS, kindLabel, kindIcon, avatarInitial: (u) => ((u && u.name) || '?').charAt(0),
 };

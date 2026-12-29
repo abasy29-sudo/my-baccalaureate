@@ -537,7 +537,9 @@ ensureColumn('users', 'notif_prayer', 'INTEGER NOT NULL DEFAULT 1');
 ensureColumn('users', 'notif_lessons', 'INTEGER NOT NULL DEFAULT 1');
 ensureColumn('users', 'notif_cards', 'INTEGER NOT NULL DEFAULT 1');
 ensureColumn('users', 'notif_motivation', 'INTEGER NOT NULL DEFAULT 1');
+ensureColumn('users', 'avatar_path', 'TEXT');
 ensureColumn('notif_state', 'motivation_sent', 'TEXT');
+ensureColumn('motivations', 'placement', "TEXT NOT NULL DEFAULT 'home'");
 ensureColumn('users', 'prayer_mode', "TEXT NOT NULL DEFAULT 'auto'");
 ensureColumn('users', 'prayer_lat', 'REAL');
 ensureColumn('users', 'prayer_lon', 'REAL');
@@ -570,12 +572,12 @@ module.exports = { db, now, getSetting, setSetting };
 function seedMotivations() {
   if (db.prepare('SELECT COUNT(*) AS c FROM motivations').get().c > 0) return;
   const cards = [
-    { img: '/static/img/motivations/tawfiqi.jpg', ar: '«وما توفيقي إلا بالله» — كل ما تبدأ، افتكر إن التوفيق من عنده.', en: '"My success is only through Allah" — before anything, remember where the help comes from.' },
-    { img: '/static/img/motivations/dream-big.jpg', ar: 'احلم كبير، وابدأ صغير، وكمّل كل يوم شوية.', en: 'Dream big, start small, and keep going a little every day.' },
-    { img: '/static/img/motivations/mawdoo-saab.jpg', ar: 'الموضوع صعب؟ عادي. الصعب بيتكسّر بالمذاكرة مش بالقلق.', en: 'The subject is hard? Fine. Hard things break with study, not with worry.' },
-    { img: '/static/img/motivations/sabr.jpg', ar: 'اصبر، ربنا رتّبها أحسن مما بتتخيل.', en: 'Be patient — it is already arranged better than you think.' },
-    { img: '/static/img/motivations/la-fi-allah.jpg', ar: '«لا في الله ظنٌّ لا يخيب» — حُسن الظن بالله راحة، مش كلام.', en: '"No hope placed in Allah is ever disappointed" — trusting Him is rest, not a slogan.' },
+    { placement: 'home', img: '/static/img/motivations/tawfiqi.jpg', ar: '«وما توفيقي إلا بالله» — كل ما تبدأ، افتكر إن التوفيق من عنده.', en: '"My success is only through Allah" — before anything, remember where the help comes from.' },
+    { placement: 'cards', img: '/static/img/motivations/dream-big.jpg', ar: 'احلم كبير، وابدأ صغير، وكمّل كل يوم شوية.', en: 'Dream big, start small, and keep going a little every day.' },
+    { placement: 'hall', img: '/static/img/motivations/mawdoo-saab.jpg', ar: 'الموضوع صعب؟ عادي. الصعب بيتكسّر بالمذاكرة مش بالقلق.', en: 'The subject is hard? Fine. Hard things break with study, not with worry.' },
+    { placement: 'schedule', img: '/static/img/motivations/sabr.jpg', ar: 'اصبر، ربنا رتّبها أحسن مما بتتخيل.', en: 'Be patient — it is already arranged better than you think.' },
+    { placement: 'notebook', img: '/static/img/motivations/la-fi-allah.jpg', ar: '«لا في الله ظنٌّ لا يخيب» — حُسن الظن بالله راحة، مش كلام.', en: '"No hope placed in Allah is ever disappointed" — trusting Him is rest, not a slogan.' },
   ];
-  const ins = db.prepare('INSERT INTO motivations(image_path, caption_ar, caption_en, hidden, sort, created_at) VALUES(?,?,?,0,?,?)');
-  cards.forEach((c, i) => ins.run(c.img, c.ar, c.en, i, new Date().toISOString()));
+  const ins = db.prepare('INSERT INTO motivations(image_path, caption_ar, caption_en, hidden, sort, placement, created_at) VALUES(?,?,?,0,?,?,?)');
+  cards.forEach((c, i) => ins.run(c.img, c.ar, c.en, i, c.placement || 'home', new Date().toISOString()));
 }

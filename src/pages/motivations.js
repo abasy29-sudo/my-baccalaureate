@@ -29,9 +29,11 @@ function dayIndex(dateStr) {
 
 /* The card of the day: the same one for the whole day, a different one tomorrow. */
 function dailyMotivation(dateStr) {
-  const rows = listMotivations(false);
-  if (!rows.length) return null;
-  return rows[dayIndex(dateStr) % rows.length];
+  const all = listMotivations(false);
+  if (!all.length) return null;
+  const rows = all.filter((m) => (m.placement || 'home') === 'home');
+  const pool = rows.length ? rows : all;
+  return pool[dayIndex(dateStr) % pool.length];
 }
 
 function captionOf(m, lang) {
@@ -55,6 +57,47 @@ function motivationCard(ctx, today) {
       <a class="btn btn--ghost btn--sm" href="/motivations">${L(lang, 'كل الصور التحفيزية', 'All motivational pictures')}</a>
     </div>
   </section>`;
+}
+
+
+/* Where a picture can sit inside the site. The admin picks one per picture. */
+const PLACEMENTS = [
+  { id: 'home', ar: 'الرئيسية', en: 'Home' },
+  { id: 'library', ar: 'مكتبة البكالوريا', en: 'Library' },
+  { id: 'hall', ar: 'ركن المذاكرة', en: 'Study room' },
+  { id: 'schedule', ar: 'جدول المذاكرة', en: 'Study schedule' },
+  { id: 'cards', ar: 'بطاقات المراجعة', en: 'Flashcards' },
+  { id: 'notebook', ar: 'كشكول الملاحظات', en: 'Notebook' },
+];
+
+function placementLabel(lang, id) {
+  const p = PLACEMENTS.find((x) => x.id === id) || PLACEMENTS[0];
+  return L(lang, p.ar, p.en);
+}
+
+function todayKey(tz) {
+  try {
+    return new Intl.DateTimeFormat('en-CA', { timeZone: tz || 'Africa/Cairo', year: 'numeric', month: '2-digit', day: '2-digit' }).format(new Date());
+  } catch (e) { return new Date().toISOString().slice(0, 10); }
+}
+
+/* One small picture inside the page it was assigned to. Different pages get different
+   pictures, and the one on a page changes with the day. */
+function placementCard(ctx, active) {
+  const map = { library: 'library', hall: 'hall', study: 'hall', schedule: 'schedule', cards: 'cards', notebook: 'notebook' };
+  const placement = map[active];
+  if (!placement) return '';
+  const all = listMotivations(false);
+  let rows = all.filter((m) => (m.placement || 'home') === placement);
+  if (!rows.length) rows = all;
+  if (!rows.length) return '';
+  const m = rows[dayIndex(todayKey(ctx && ctx.user && ctx.user.tz)) % rows.length];
+  const src = imageSrc(m.image_path);
+  const line = captionOf(m, ctx && ctx.lang);
+  return `<figure class="motiv-inline">
+    <img src="${esc(src)}" alt="${esc(line)}" width="240" height="240" loading="lazy" decoding="async">
+    <figcaption>${esc(line)}</figcaption>
+  </figure>`;
 }
 
 function motivationsPage(ctx, opts) {
@@ -92,4 +135,4 @@ function motivationsPage(ctx, opts) {
   return layout(ctx, { title: L(lang, 'صور تحفيزية', 'Motivational pictures'), active: 'motivations', body });
 }
 
-module.exports = { motivationsPage, motivationCard, dailyMotivation, listMotivations, imageSrc, captionOf };
+module.exports = { motivationsPage, motivationCard, placementCard, placementLabel, PLACEMENTS, dailyMotivation, listMotivations, imageSrc, captionOf };
