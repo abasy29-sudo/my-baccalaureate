@@ -2,7 +2,7 @@
 const { config } = require('../config');
 const { esc, L, icon, layout, pageHead, badge } = require('../views');
 
-function nexoraPage(ctx, { messages, ready }) {
+function nexoraPage(ctx, { messages, ready, models = [], chosen = '', credits = null, keyMasked = '', keyFromEnv = false }) {
   const { lang } = ctx;
 
   const bubbles = messages.map((m) => {
@@ -18,6 +18,23 @@ function nexoraPage(ctx, { messages, ready }) {
     L(lang, 'اسأل في أي حاجة في المنهج، اطلب شرح درس، أو خلّيه يصحّح إجابتك. أي سؤال تغلط فيه بيتحفظ لوحده في «أخطائي».',
       'Ask anything in the curriculum, ask for a lesson explained, or have it mark your answer. Anything you get wrong is saved to “My mistakes”.'),
     ready ? badge(L(lang, 'متصل', 'online'), 'ok') : badge(L(lang, 'محتاج مفتاح', 'needs a key'), 'warn'))}
+
+  <section class="card" style="margin-bottom:14px">
+    <form method="post" action="/nexora/model" style="display:flex;gap:10px;align-items:center;flex-wrap:wrap">
+      <label for="aiModel" style="font-weight:600">${L(lang, 'الموديل', 'Model')}</label>
+      <select id="aiModel" name="model" style="min-width:260px;padding:8px 10px;border-radius:10px;background:transparent;color:inherit;border:1px solid rgba(255,255,255,.2)">
+        ${models.map((m) => `<option value="${esc(m)}" ${m === chosen ? 'selected' : ''}>${esc(m)}</option>`).join('')}
+      </select>
+      <button class="btn btn--primary btn--sm" type="submit">${L(lang, 'تبديل', 'Switch')}</button>
+      <span class="muted" style="font-size:13px">
+        ${credits && credits.remaining !== null && credits.remaining !== undefined
+          ? L(lang, `المتبقي: ${credits.remaining}$ · المستخدم: ${credits.used}$`, `Remaining: $${credits.remaining} · Used: $${credits.used}`)
+          : L(lang, 'الرصيد مش متاح', 'Credits unavailable')}
+        ${credits && credits.usageDaily !== null && credits.usageDaily !== undefined ? ' · ' + L(lang, `استهلاك النهاردة: ${credits.usageDaily}`, `today: ${credits.usageDaily}`) : ''}
+        ${keyMasked ? ' · ' + L(lang, `المفتاح: ${keyMasked}${keyFromEnv ? ' (من البيئة)' : ''}`, `key: ${keyMasked}${keyFromEnv ? ' (env)' : ''}`) : ''}
+      </span>
+    </form>
+  </section>
 
   <div class="nx">
     <section class="card nx__chat">
