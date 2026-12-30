@@ -780,6 +780,7 @@ function applyArabicTextsMerge() {
    seed, the viewer and the files section in place for the next upload. */
 function removeSeededBooklets() {
   if (getSetting('booklets_removed_v1') === '1') return;
+  if (getSetting('booklets_revived_v1') === '1') return;
   const fs = require('fs');
   const names = ['01-motejahat-alsoraa.pdf', '02-maqzoofat-ofoqiya.pdf', '03-motejahat-fares.pdf',
     '04-maqzoofat-fares.pdf', '05-maqzoofat-bzawya.pdf', '06-maqzoofat-bzawya-fares.pdf'];
@@ -834,6 +835,11 @@ function seedAudio() {
 seedAudio();
 
 seed();
+/* the booklets are back (new style) — the seed runs again from here on */
+if (getSetting('booklets_revived_v1') !== '1') {
+  setSetting('booklets_off', '0');
+  setSetting('booklets_revived_v1', '1');
+}
 seedLectures();
 seedMotivations();
 fixChapterTerms();
