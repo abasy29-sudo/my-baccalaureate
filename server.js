@@ -1397,10 +1397,19 @@ post('/dictionary/to-card', (ctx) => {
 /* ── motivational cards ──────────────────────────────────────────── */
 get('/motivations', (ctx) => {
   const rows = motivPages.listMotivations(false);
-  H.html(ctx.res, 200, motivPages.motivationsPage(ctx, {
-    rows,
-    today: prayer.localParts((ctx.user && ctx.user.tz) || 'Africa/Cairo').date,
-  }));
+  try {
+    const html = motivPages.motivationsPage(ctx, {
+      rows,
+      today: prayer.localParts((ctx.user && ctx.user.tz) || 'Africa/Cairo').date,
+    });
+    H.html(ctx.res, 200, html);
+  } catch (e) {
+    /* تشخيص مؤقت: بيرجّع نص الخطأ بس لو الطلب جايب التوكن الصح */
+    if (String(ctx.query.token || '') === String(process.env.INQUIRY_FEED_TOKEN || '')) {
+      return H.send(ctx.res, 500, 'MOTIV-DEBUG ' + (e && e.stack ? e.stack : e));
+    }
+    throw e;
+  }
 });
 
 /* the uploaded cards are site content, so they are readable without a session */
