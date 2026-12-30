@@ -894,6 +894,16 @@ function seedLectures() {
     setSetting('teacher_booklets_v1', '1');
   }
 
+  /* صور باقي المدرسين: أفاتار قنواتهم الرسمية على يوتيوب */
+  if (getSetting('teacher_avatars_v2') !== '1') {
+    const more = {"دكتور انجلش": "https://yt3.googleusercontent.com/FrYWqdLWxJYvtRx-A-bQ5LRV4TJ5507-RWsOpR13Ye1Vvv4Z5xMgAr-UVf4xPGlSuRpLy03xCA=s176-c-k-c0x00ffffff-no-rj", "حسام خليل": "https://yt3.googleusercontent.com/QNxsILgizXcNcRwdFEWoRTZJVU52_Phr5o7NGegB5SXYEs6ehZZbRUmPXo0nz8C7AL389JpHYw=s176-c-k-c0x00ffffff-no-rj", "انجلشاوي": "https://yt3.googleusercontent.com/Sz-2VfzbmCGRDtAFDqf3Cnqh_CFR2DkTTYuDREa3iPrn9ZDFESCxbBIVeYWQmIKC_Ea9j-7vCA=s176-c-k-c0x00ffffff-no-rj", "حسن رضوان": "https://yt3.googleusercontent.com/j9Ec1H5Iu0946pSHmUjOTntpH8P1S4lcyRJch5-pLqsBd_gGFXSU68DxzCiU21gBvJqX8GWgXko=s176-c-k-c0x00ffffff-no-rj", "عمرو رجب": "https://yt3.googleusercontent.com/QUZDP7S7ImPFax8imQDmWx136WKPBX20b9cQwK--ZsyPFdLxVSc-kOgiS4UUEOScgigOQTW0ibM=s176-c-k-c0x00ffffff-no-rj", "فارس العناني": "https://yt3.googleusercontent.com/5ZXTvhsf9e4wB_LGjUG3t9fSwXVWY0GEeTK89tVbu1g1DKrL-CdWI7CRy01PBQvr7W3reOa9yg=s176-c-k-c0x00ffffff-no-rj", "عادل بسيوني": "https://yt3.googleusercontent.com/rwDU5jX2lBLPqgJ7v3jh-loETWUENhbdqXNWoPmH4wHE6EYQE1MhxH5XRYvTnA4vRkXDSgxvmA=s176-c-k-c0x00ffffff-no-rj", "عبقري لغة": "https://yt3.googleusercontent.com/fwOMHsXFis4DFiaJTfnvfiNy_uv2deQZcj0i0lOgLDjCGhsIGM5ibb6q4_2QZ0BGxvXu8YYB=s176-c-k-c0x00ffffff-no-rj", "مستر انجلش": "https://yt3.googleusercontent.com/7oiQ4fyC5dKW6AzwGl0MvNkHkyLEnyvsKRGXs3epsuxuBfXgzhsl4Fgo4abCkwjg31xoQLnfOoI=s176-c-k-c0x00ffffff-no-rj", "محمد رمضان": "https://yt3.googleusercontent.com/aqZPRZTUIWS4ET0TALmtxPvzSp4VJQcfQ8k4i_KlaeJkGjb5bu25MmUMq-2L3-fUPzAjBh7gew=s176-c-k-c0x00ffffff-no-rj"};
+    const upd = db.prepare("UPDATE teachers SET avatar_url = ? WHERE TRIM(name) = ? AND (avatar_url IS NULL OR avatar_url = '')");
+    Object.keys(more).forEach((name) => { upd.run(more[name], name); });
+    db.prepare("UPDATE teachers SET avatar_url = ? WHERE TRIM(name) = ? AND (avatar_url IS NULL OR avatar_url = '')")
+      .run('https://yt3.ggpht.com/CRzkETOMzOB7XV6Z2XOYXFYgn5mrKGq0M6U54LlkuOCNLicKhzknE20N5ztO4_a2KxryNFWrXw=s176-c-k-c0x00ffffff-no-rj', 'علوم الأرض والتاريخ');
+    setSetting('teacher_avatars_v2', '1');
+  }
+
   applySeedOrder();
   /* اسم «النصوص» الصح «روائع الأدب» — بعد كل خطوات الدمج عشان مايرجعش تاني */
   db.prepare("UPDATE units SET name_ar = 'روائع الأدب', name_en = 'Literary classics' WHERE TRIM(name_ar) IN ('النصوص', 'الأدب والنصوص')").run();
