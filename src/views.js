@@ -265,6 +265,9 @@ function layout(ctx, opts) {
     <span class="brand__text"><strong>${esc(settings.site_name)}</strong><small>${L(lang, settings.site_tagline_ar, settings.site_tagline_en)}</small></span>
   </a>
   <nav class="nav" aria-label="${L(lang, 'الأقسام', 'Sections')}">${navLinks(ctx, opts.active || '')}</nav>
+  <button class="nav__item nav__item--push" id="pushOnSide" type="button" aria-live="polite">
+    <span class="nav__ic">${icon('bell')}</span><span class="nav__label">${L(lang, 'فعّل الإشعارات', 'Turn on notifications')}</span>
+  </button>
   <div class="sidebar__foot">
     <a class="userchip" href="/settings">
       ${avatar(user)}

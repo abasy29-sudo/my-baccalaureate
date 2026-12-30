@@ -92,6 +92,48 @@ async function checkLessons(user, local) {
   }
 }
 
+/* A new lecture or a new booklet in a subject the student actually studies. */
+async function checkNewContent(user, local) {
+  if (!Number(user.notif_lessons)) return;
+  if (inQuiet(user, local.minutes)) return;
+  const st = state(user.id);
+  const newestLecture = db.prepare('SELECT COALESCE(MAX(id), 0) AS n FROM lectures WHERE published = 1').get().n;
+  const newestFile = db.prepare('SELECT COALESCE(MAX(id), 0) AS n FROM files WHERE published = 1').get().n;
+  if (!Number(st.content_init)) {
+    db.prepare('UPDATE notif_state SET content_lecture = ?, content_file = ?, content_init = 1 WHERE user_id = ?')
+      .run(newestLecture, newestFile, user.id);
+    return;
+  }
+  const since = new Date(Date.now() - 48 * 3600 * 1000).toISOString();
+  if (Number(st.content_lecture) < newestLecture) {
+    const row = db.prepare(`SELECT le.id, le.title, s.name_ar AS sub, t.name AS teacher
+      FROM lectures le LEFT JOIN subjects s ON s.id = le.subject_id LEFT JOIN teachers t ON t.id = le.teacher_id
+      WHERE le.published = 1 AND le.id > ? AND le.created_at >= ? ORDER BY le.id DESC LIMIT 1`).get(st.content_lecture, since);
+    if (row) {
+      await deliver(user, {
+        title: 'محاضرة جديدة نزلت',
+        body: `${row.title}${row.teacher ? ' — ' + row.teacher : ''}${row.sub ? ' (' + row.sub + ')' : ''}`,
+        url: '/lectures/' + row.id,
+        tag: 'lec-' + row.id,
+      });
+    }
+    db.prepare('UPDATE notif_state SET content_lecture = ? WHERE user_id = ?').run(newestLecture, user.id);
+  }
+  if (Number(st.content_file) < newestFile) {
+    const row = db.prepare(`SELECT f.id, f.title_ar, s.name_ar AS sub FROM files f LEFT JOIN subjects s ON s.id = f.subject_id
+      WHERE f.published = 1 AND f.id > ? AND f.created_at >= ? ORDER BY f.id DESC LIMIT 1`).get(st.content_file, since);
+    if (row) {
+      await deliver(user, {
+        title: 'مذكرة جديدة نزلت',
+        body: `${row.title_ar}${row.sub ? ' (' + row.sub + ')' : ''}`,
+        url: '/library/f/' + row.id,
+        tag: 'file-' + row.id,
+      });
+    }
+    db.prepare('UPDATE notif_state SET content_file = ? WHERE user_id = ?').run(newestFile, user.id);
+  }
+}
+
 async function checkCards(user, local) {
   if (!Number(user.notif_cards)) return;
   const due = db.prepare('SELECT COUNT(*) AS c FROM cards WHERE user_id = ? AND due_at <= ?').get(user.id, now()).c;
@@ -169,6 +211,7 @@ async function tick() {
       await checkPrayer(user, local);
       await checkLessons(user, local);
       await checkCards(user, local);
+      await checkNewContent(user, local);
       await checkMotivation(user, local);
     }
   } catch (err) {

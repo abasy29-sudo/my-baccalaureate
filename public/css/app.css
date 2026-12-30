@@ -1758,3 +1758,16 @@ body.no-scroll { overflow: hidden; }
 .nx__live-status.is-bad { color: #ffb3b3; border-color: color-mix(in srgb, var(--danger) 45%, transparent); }
 .nx-img { display: block; width: 100%; max-width: 420px; border-radius: 12px; margin-block-start: 8px; border: 1px solid var(--stroke); }
 .nx-img__cap { display: block; margin-block-start: 6px; font-size: 11.5px; color: var(--muted); }
+
+/* sidebar notifications toggle */
+.nav__item--push {
+  width: 100%;
+  margin: 8px 0 4px;
+  border: 1px dashed var(--line, #243049);
+  background: transparent;
+  font: inherit;
+  cursor: pointer;
+  text-align: start;
+}
+.nav__item--push.is-on { border-style: solid; color: var(--brand-2, #7aa7ff); }
+.nav__item--push.is-on .nav__ic { color: var(--brand-2, #7aa7ff); }

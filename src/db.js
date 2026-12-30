@@ -614,6 +614,9 @@ ensureColumn('users', 'prayer_manual', "TEXT NOT NULL DEFAULT ''");
 ensureColumn('users', 'quiet_from', 'INTEGER NOT NULL DEFAULT 1320');
 ensureColumn('users', 'quiet_to', 'INTEGER NOT NULL DEFAULT 420');
 ensureColumn('users', 'tz', "TEXT NOT NULL DEFAULT 'Africa/Cairo'");
+ensureColumn('notif_state', 'content_lecture', 'INTEGER NOT NULL DEFAULT 0');
+ensureColumn('notif_state', 'content_file', 'INTEGER NOT NULL DEFAULT 0');
+ensureColumn('notif_state', 'content_init', 'INTEGER NOT NULL DEFAULT 0');
 
 /* Teacher lectures (physics by three teachers, Arabic by محمد رمضان): each set is
    seeded once, idempotent on youtube_id. */

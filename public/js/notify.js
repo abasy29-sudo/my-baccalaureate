@@ -97,8 +97,11 @@
         setState('الإشعارات مرفوضة من المتصفح — تقدر تسمح بيها من إعدادات الموقع في المتصفح', 'warn');
         return;
       }
+      var keyPromise = (btn && btn.getAttribute('data-vapid'))
+        ? Promise.resolve(btn.getAttribute('data-vapid'))
+        : fetch('/api/push/key', { credentials: 'same-origin' }).then(function (r) { return r.ok ? r.json() : { key: '' }; }).then(function (d) { return d.key || ''; });
+      return keyPromise.then(function (key) {
       return navigator.serviceWorker.ready.then(function (reg) {
-        var key = btn ? btn.getAttribute('data-vapid') : '';
         return reg.pushManager.getSubscription().then(function (existing) {
           if (existing) return existing;
           return reg.pushManager.subscribe({ userVisibleOnly: true, applicationServerKey: urlBase64ToUint8Array(key) });
@@ -107,7 +110,9 @@
         return saveSub(sub.toJSON()).then(function (ok) {
           setState(ok ? 'الإشعارات مفعّلة على الجهاز ده' : 'حصلت مشكلة في الحفظ — جرّب تاني', ok ? 'ok' : 'warn');
           if (ok && testBtn) testBtn.hidden = false;
+          if (ok) markSidebarOn();
         });
+      });
       });
     }).catch(function () {
       setState('مش قادر أشغّل الإشعارات على المتصفح ده', 'warn');
@@ -129,6 +134,51 @@
       setState('الإشعارات مش مفعّلة لسه', '');
     }
     btn.addEventListener('click', function (e) { e.preventDefault(); enable(); });
+  }
+
+  /* ---- sidebar button: turns them on, and turns them off again ---- */
+  var side = document.getElementById('pushOnSide');
+  function sideLabel(on) {
+    if (!side) return;
+    var label = side.querySelector('.nav__label');
+    if (label) label.textContent = on ? 'الإشعارات مفعّلة — إيقاف' : 'فعّل الإشعارات';
+    side.classList.toggle('is-on', !!on);
+  }
+  function markSidebarOn() { sideLabel(true); }
+
+  function disable() {
+    if (!navigator.serviceWorker) return;
+    navigator.serviceWorker.ready.then(function (reg) {
+      return reg.pushManager.getSubscription();
+    }).then(function (sub) {
+      if (!sub) return null;
+      var endpoint = sub.endpoint;
+      return sub.unsubscribe().then(function () {
+        return fetch('/api/push/unsubscribe', {
+          method: 'POST', credentials: 'same-origin',
+          headers: { 'content-type': 'application/json' },
+          body: JSON.stringify({ endpoint: endpoint })
+        });
+      });
+    }).then(function () {
+      sideLabel(false);
+      setState('الإشعارات متوقفة على الجهاز ده', '');
+    }).catch(function () { setState('مش قادر أوقف الإشعارات — جرّب من إعدادات المتصفح', 'warn'); });
+  }
+
+  if (side) {
+    if (!supported) {
+      side.hidden = true;
+    } else if (Notification.permission === 'granted' && navigator.serviceWorker) {
+      navigator.serviceWorker.ready.then(function (reg) { return reg.pushManager.getSubscription(); })
+        .then(function (sub) { sideLabel(!!sub); })
+        .catch(function () { sideLabel(false); });
+    }
+    side.addEventListener('click', function (e) {
+      e.preventDefault();
+      if (side.classList.contains('is-on')) disable();
+      else enable();
+    });
   }
 
   if (testBtn) {
