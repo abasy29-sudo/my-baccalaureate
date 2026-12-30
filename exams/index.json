@@ -1,0 +1,83 @@
+{
+ "schema": "mybac-exam-index/v1",
+ "updated_at": "2026-12-30",
+ "notes_ar": "كل امتحان مربوط بالمحاضرة عن طريق lecture.youtube_id. النسخة الكاملة فيها الإجابات، وexam.public.json نسخة الطالب بدون أي إجابة.",
+ "exams": [
+  {
+   "exam_id": "ar-1AUBTSYFgl8",
+   "scope": "lecture",
+   "subject": "arabic",
+   "youtube_id": "1AUBTSYFgl8",
+   "title_ar": "التقنية والرأي العام — الدرس الأول، الوحدة الثانية",
+   "chapter_ar": "النصوص",
+   "questions": 40,
+   "marks": 80,
+   "passages": 4,
+   "dir": "arabic/01-taqniya-raay-aam",
+   "files": {
+    "exam": "arabic/01-taqniya-raay-aam/exam.json",
+    "public": "arabic/01-taqniya-raay-aam/exam.public.json",
+    "answer_pdf": "arabic/01-taqniya-raay-aam/answer-key.pdf"
+   }
+  },
+  {
+   "exam_id": "ar-WjIbHbcpYho",
+   "scope": "lecture",
+   "subject": "arabic",
+   "youtube_id": "WjIbHbcpYho",
+   "title_ar": "الأسماء الخمسة — الدرس الأول",
+   "chapter_ar": "النحو",
+   "questions": 40,
+   "marks": 80,
+   "passages": 0,
+   "dir": "arabic/02-asmaa-khamsa",
+   "files": {
+    "exam": "arabic/02-asmaa-khamsa/exam.json",
+    "public": "arabic/02-asmaa-khamsa/exam.public.json",
+    "answer_pdf": "arabic/02-asmaa-khamsa/answer-key.pdf"
+   }
+  },
+  {
+   "exam_id": "ar-6sHZlbB4xSQ",
+   "scope": "lecture",
+   "subject": "arabic",
+   "youtube_id": "6sHZlbB4xSQ",
+   "title_ar": "بين الذَّوْق والعقل — الدرس الثاني، الوحدة الثانية",
+   "chapter_ar": "النصوص",
+   "questions": 40,
+   "marks": 80,
+   "passages": 2,
+   "dir": "arabic/03-bayn-dhawq-wa-aql",
+   "files": {
+    "exam": "arabic/03-bayn-dhawq-wa-aql/exam.json",
+    "public": "arabic/03-bayn-dhawq-wa-aql/exam.public.json",
+    "answer_pdf": "arabic/03-bayn-dhawq-wa-aql/answer-key.pdf"
+   }
+  },
+  {
+   "exam_id": "ar-unit2-sultan-alkalima",
+   "scope": "unit",
+   "subject": "arabic",
+   "scope_ref_ar": "الوحدة الثانية — سلطان الكلمة الرقمية",
+   "title_ar": "امتحان شامل — الوحدة الثانية: سلطان الكلمة الرقمية",
+   "questions": 50,
+   "marks": 100,
+   "passages": 7,
+   "dir": "arabic/unit-02-sultan-alkalima",
+   "files": {
+    "exam": "arabic/unit-02-sultan-alkalima/exam.json",
+    "public": "arabic/unit-02-sultan-alkalima/exam.public.json",
+    "answer_pdf": "arabic/unit-02-sultan-alkalima/answer-key.pdf"
+   }
+  }
+ ],
+ "queue_ar": [
+  "عربي — امتحانات وحدات (٥٠ سؤال، ١٠ مقالي): الوحدة الأولى، الثانية، الثالثة",
+  "عربي — امتحان الترم الأول كامل (١٠٠ سؤال، ٢٠ مقالي)",
+  "باقي محاضرات العربي: الممنوع من الصرف، النعت الحقيقي والسببي، البدل، العطف، أثر الكلمة، حقوق الإنسان، الحرية الفكرية، أخي الإنسان",
+  "فيزياء — وحدات الفصل الأول والثاني ثم امتحان الترم",
+  "تاريخ — الوحدات ١ و٢ و٣ ثم امتحان الترم",
+  "إنجليزي — Units 1-5 + القصة ثم امتحان الترم (آخر حاجة لحجمه)"
+ ],
+ "levels_ar": "lecture: 40 سؤال/80 درجة — unit: 50 سؤال/100 درجة (10 مقالي) — term: 100 سؤال/200 درجة (20 مقالي)"
+}

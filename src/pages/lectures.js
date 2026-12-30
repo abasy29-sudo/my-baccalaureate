@@ -289,6 +289,7 @@ function lecturePage(ctx, data) {
             <p><strong>${L(lang, 'الفيديو مش شغال جوه الموقع.', 'This video will not play inside the site.')}</strong></p>
             <small id="ytFailWhy">${L(lang, 'جرّب تفتحه على يوتيوب.', 'Try opening it on YouTube.')}</small>
             ${isYouTube ? `<a class="btn btn--primary btn--sm" href="https://www.youtube.com/watch?v=${esc(lecture.youtube_id)}" target="_blank" rel="noopener">${icon('external')}${L(lang, 'افتحها على يوتيوب', 'Open on YouTube')}</a>` : ''}
+            ${lecture.exam_url ? `<a class="btn btn--sm" href="${esc(lecture.exam_url)}">${icon('exam')}${L(lang, 'امتحان المحاضرة', 'Lecture exam')} — ${lecture.exam_questions} ${L(lang, 'سؤال', 'questions')}</a>` : ''}
           </div>
         </div>
       </div>

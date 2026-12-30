@@ -1,0 +1,188 @@
+{
+ "$schema": "http://json-schema.org/draft-07/schema#",
+ "title": "mybac-exam/v1",
+ "type": "object",
+ "required": [
+  "schema",
+  "exam_id",
+  "subject",
+  "lecture",
+  "exam",
+  "questions"
+ ],
+ "properties": {
+  "schema": {
+   "const": "mybac-exam/v1"
+  },
+  "exam_id": {
+   "type": "string"
+  },
+  "subject": {
+   "type": "object",
+   "required": [
+    "slug",
+    "name_ar"
+   ]
+  },
+  "teacher": {
+   "type": "object"
+  },
+  "lecture": {
+   "type": "object",
+   "required": [
+    "youtube_id",
+    "title_ar",
+    "chapter_ar"
+   ],
+   "properties": {
+    "youtube_id": {
+     "type": "string",
+     "minLength": 6
+    }
+   }
+  },
+  "exam": {
+   "type": "object",
+   "required": [
+    "scope",
+    "total_questions",
+    "total_marks",
+    "mcq",
+    "essay",
+    "duration_options_minutes"
+   ],
+   "properties": {
+    "duration_options_minutes": {
+     "type": "array",
+     "items": {
+      "type": "integer"
+     }
+    },
+    "total_questions": {
+     "enum": [
+      40,
+      50,
+      100
+     ]
+    },
+    "total_marks": {
+     "enum": [
+      80,
+      100,
+      200
+     ]
+    },
+    "mcq": {
+     "type": "object",
+     "required": [
+      "count",
+      "marks"
+     ]
+    },
+    "essay": {
+     "type": "object",
+     "required": [
+      "count",
+      "marks"
+     ]
+    },
+    "answer_key_locked": {
+     "type": "boolean"
+    },
+    "scope": {
+     "enum": [
+      "lecture",
+      "unit",
+      "term"
+     ]
+    },
+    "scope_ref_ar": {
+     "type": "string"
+    },
+    "unit_ar": {
+     "type": "string"
+    },
+    "term_ar": {
+     "type": "string"
+    },
+    "lecture_ids": {
+     "type": "array",
+     "items": {
+      "type": "string"
+     }
+    }
+   }
+  },
+  "passages": {
+   "type": "array",
+   "items": {
+    "type": "object",
+    "required": [
+     "id",
+     "image"
+    ],
+    "properties": {
+     "id": {
+      "type": "string"
+     },
+     "image": {
+      "type": "string"
+     },
+     "text_ar": {
+      "type": "string"
+     }
+    }
+   }
+  },
+  "questions": {
+   "type": "array",
+   "minItems": 40,
+   "maxItems": 100,
+   "items": {
+    "type": "object",
+    "required": [
+     "id",
+     "no",
+     "type",
+     "marks",
+     "difficulty",
+     "stem_ar"
+    ],
+    "properties": {
+     "type": {
+      "enum": [
+       "mcq",
+       "essay"
+      ]
+     },
+     "difficulty": {
+      "enum": [
+       "medium",
+       "hard"
+      ]
+     },
+     "marks": {
+      "type": "integer"
+     },
+     "options": {
+      "type": "array",
+      "minItems": 4,
+      "maxItems": 4
+     },
+     "answer": {
+      "type": "string"
+     },
+     "explanation_ar": {
+      "type": "string"
+     },
+     "model_answer_ar": {
+      "type": "string"
+     },
+     "marking_points": {
+      "type": "array"
+     }
+    }
+   }
+  }
+ }
+}

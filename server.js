@@ -1922,6 +1922,14 @@ get('/lectures/:id', (ctx) => {
   }
   const data = lectureDetail(ctx.params.id, ctx.user);
   if (!data) return H.html(ctx.res, 404, authPages.errorPage(ctx, 404, ctx.lang === 'en' ? 'Lecture not found.' : 'المحاضرة مش موجودة.'));
+  try {
+    const yt = ext && ext.youtube_id;
+    const ex = yt ? lectureExams.forYoutube(yt) : null;
+    if (ex && data.lecture) {
+      data.lecture.exam_url = lectureExams.urlFor(ex.exam_id || ex.slug || ex.id);
+      data.lecture.exam_questions = (ex.questions || []).length;
+    }
+  } catch (e) { /* the exam button is a bonus, never a reason to fail the page */ }
   H.html(ctx.res, 200, lec.lecturePage(ctx, data));
 });
 
@@ -2340,12 +2348,29 @@ for (const area of ['library', 'files', 'lectures', 'teachers', 'audio', 'studen
 }
 
 /* ── server ───────────────────────────────────────────────────────── */
+/* ── lecture exams engine (its own router, mounted before the site routes) ── */
+const lectureExams = require('./src/lecture-exams')({
+  basePath: '/lecture-exams',
+  examsDir: path.join(__dirname, 'exams'),
+  dataDir: config.dataDir,
+  currentUser: (req) => {
+    try {
+      const { user } = A.userFromRequest(req);
+      return user ? { id: user.id, name: user.name } : null;
+    } catch (e) { return null; }
+  },
+  store: require('./src/lecture-exams-sqlite'),
+});
+
 const server = http.createServer(async (req, res) => {
   const url = new URL(req.url, `http://${req.headers.host || 'localhost'}`);
   const pathname = decodeURIComponent(url.pathname);
 
   try {
     if (pathname.startsWith('/static/')) return H.serveStatic(req, res, pathname);
+    if (pathname === '/lecture-exams' || pathname.startsWith('/lecture-exams/')) {
+      return lectureExams(req, res);
+    }
 
     // same-origin check for state-changing requests
     if (req.method === 'POST') {

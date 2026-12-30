@@ -118,6 +118,7 @@ const NAV = [
   { key: 'mindmaps', href: '/mindmaps', ar: 'خرائط ذهنية', en: 'Mind Maps', icon: 'map' },
   { key: 'qbank', href: '/questions', ar: 'بنك الأسئلة', en: 'Question Bank', icon: 'bank' },
   { key: 'exams', href: '/exams', ar: 'الامتحانات', en: 'Exams', icon: 'exam' },
+  { key: 'lecture-exams', href: '/lecture-exams', ar: 'امتحانات المحاضرات', en: 'Lecture exams', icon: 'exam' },
   { key: 'mistakes', href: '/mistakes', ar: 'أخطائي', en: 'My Mistakes', icon: 'flag' },
   { key: 'dictionary', href: '/dictionary', ar: 'قاموس الكلمات', en: 'Word Dictionary', icon: 'book' },
   { key: 'calculator', href: '/calculator', ar: 'الآلة الحاسبة', en: 'Calculator', icon: 'exam' },
