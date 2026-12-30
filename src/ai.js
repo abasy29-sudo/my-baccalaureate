@@ -7,7 +7,7 @@ const DEFAULT_BASE = 'https://generativelanguage.googleapis.com/v1beta';
 
 /* Several keys, each from its own Google project, so one project's daily cap is not the site's cap. */
 function geminiKeys() {
-  return [config.aiApiKey, process.env.GEMINI_API_KEY_2, process.env.GEMINI_API_KEY_3]
+  return [config.aiApiKey, process.env.GEMINI_API_KEY_2, process.env.GEMINI_API_KEY_3, process.env.GEMINIAPIKEY]
     .map((k) => String(k || '').trim())
     .filter(Boolean)
     .filter((k, i, all) => all.indexOf(k) === i);
@@ -64,8 +64,10 @@ function systemPrompt() {
 const GROQ_BASE = (process.env.GROQ_BASE_URL || 'https://api.groq.com/openai/v1').replace(/\/+$/, '');
 const GROQ_MODEL = (process.env.GROQ_MODEL || 'openai/gpt-oss-120b').trim();
 function groqKeys() {
-  return [process.env.GROQ_API_KEY, process.env.GROQ_API_KEY_2]
-    .map((k) => String(k || '').trim()).filter(Boolean);
+  /* Railway stores the name exactly as typed; accept GROQAPIKEY too so a missing underscore is not fatal. */
+  return [process.env.GROQ_API_KEY, process.env.GROQ_API_KEY_2, process.env.GROQAPIKEY, process.env.GROQAPIKEY2]
+    .map((k) => String(k || '').trim()).filter(Boolean)
+    .filter((k, i, all) => all.indexOf(k) === i);
 }
 function groqKey() { return groqKeys()[0] || ''; }
 
