@@ -677,6 +677,32 @@ function seedLectures() {
   seedTeacherLectures('./lectures-seed', 'lectures_seeded_v2');
   seedTeacherLectures('./arabic-seed', 'arabic_lectures_seeded_v1');
   seedTeacherLectures('./history-seed', 'history_lectures_seeded_v1');
+  seedTeacherLectures('./masdar-seed', 'masdar_lectures_seeded_v1');
+  applyArabicReviews();
+}
+
+/* One-off: the Arabic reviews were collected into their own chapter. */
+function applyArabicReviews() {
+  if (getSetting('arabic_reviews_chapter_v1') === '1') return;
+  const subject = db.prepare("SELECT id FROM subjects WHERE slug = 'arabic'").get();
+  if (!subject) return;
+  const term = db.prepare('SELECT id FROM terms WHERE subject_id = ? ORDER BY sort, id LIMIT 1').get(subject.id);
+  if (!term) return;
+  let chapter = db.prepare("SELECT id FROM units WHERE term_id = ? AND TRIM(name_ar) = 'المراجعات' LIMIT 1").get(term.id);
+  if (!chapter) {
+    const sortRow = db.prepare('SELECT COALESCE(MAX(sort), -1) + 1 AS n FROM units WHERE term_id = ?').get(term.id);
+    const res = db.prepare('INSERT INTO units(term_id, name_ar, name_en, sort) VALUES(?,?,?,?)').run(term.id, 'المراجعات', 'Reviews', sortRow.n);
+    chapter = { id: Number(res.lastInsertRowid) };
+  }
+  const reviews = ['q14Bz6MjrjU', '5FKHt0c8Wno', 'VY5sjX7YgmM', 'kLBvrPhrVz0', 'sk3P_zL7qEg', 'BPs57uOhSco',
+    't41qtgNF8qU', 'Kv9uJ0utSG8', 'T02NJ_ubkb8', 'I3OJHQ7JejE', 'zryyPT8QS3Q'];
+  const upd = db.prepare('UPDATE lectures SET chapter_id = ? WHERE youtube_id = ?');
+  let moved = 0;
+  reviews.forEach((yt, i) => { const r = upd.run(chapter.id, yt); moved += Number(r.changes) || 0; });
+  const sortUpd = db.prepare('UPDATE lectures SET sort = ? WHERE youtube_id = ?');
+  reviews.forEach((yt, i) => sortUpd.run(i + 1, yt));
+  console.log(`[seed] reviews chapter: ${moved} lecture(s) moved`);
+  setSetting('arabic_reviews_chapter_v1', '1');
 }
 
 /* Fill the audio library once, so nothing disappears when it becomes editable. */
