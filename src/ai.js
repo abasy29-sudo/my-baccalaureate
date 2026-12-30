@@ -64,9 +64,15 @@ function systemPrompt() {
 const GROQ_BASE = (process.env.GROQ_BASE_URL || 'https://api.groq.com/openai/v1').replace(/\/+$/, '');
 const GROQ_MODEL = (process.env.GROQ_MODEL || 'openai/gpt-oss-120b').trim();
 function groqKeys() {
-  /* Railway stores the name exactly as typed; accept GROQAPIKEY too so a missing underscore is not fatal. */
+  /* Railway stores the name exactly as typed; accept GROQAPIKEY too so a missing underscore is not fatal.
+     A pasted curl command can end up in the variable instead of the bare key: pull out the gsk_ token. */
   return [process.env.GROQ_API_KEY, process.env.GROQ_API_KEY_2, process.env.GROQAPIKEY, process.env.GROQAPIKEY2]
-    .map((k) => String(k || '').trim()).filter(Boolean)
+    .map((k) => {
+      const raw = String(k || '').trim();
+      const m = raw.match(/gsk_[A-Za-z0-9]{20,}/);
+      return m ? m[0] : raw;
+    })
+    .filter(Boolean)
     .filter((k, i, all) => all.indexOf(k) === i);
 }
 function groqKey() { return groqKeys()[0] || ''; }
