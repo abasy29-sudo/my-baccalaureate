@@ -163,7 +163,31 @@ async function callGithub({ system, messages, maxTokens = 900, jsonMode = false,
 
 /* ── OpenRouter: مزود إضافي بموديلات متعددة وتبديل تلقائي ─────────── */
 const OR_BASE = (process.env.OPENROUTER_BASE_URL || 'https://openrouter.ai/api/v1').replace(/\/+$/, '');
-function openrouterKey() { return String(process.env.OPENROUTER_API_KEY || '').trim(); }
+function openrouterKey() {
+  const env = String(process.env.OPENROUTER_API_KEY || '').trim();
+  if (env) return env;
+  try {
+    const row = db.prepare("SELECT value FROM settings WHERE key = 'ai_openrouter_key'").get();
+    return row && row.value ? String(row.value).trim() : '';
+  } catch (e) { return ''; }
+}
+function saveOpenrouterKey(key) {
+  const k = String(key || '').trim();
+  if (!k) return false;
+  try {
+    db.prepare("INSERT INTO settings(key, value) VALUES('ai_openrouter_key', ?) ON CONFLICT(key) DO UPDATE SET value = excluded.value").run(k);
+    return true;
+  } catch (e) { return false; }
+}
+/* آخر ٤ حروف بس — المفتاح نفسه مايترجعش للواجهة أبدًا */
+function maskedOpenrouterKey() {
+  const k = openrouterKey();
+  if (!k) return '';
+  return '••••' + k.slice(-4);
+}
+function keySource() {
+  return String(process.env.OPENROUTER_API_KEY || '').trim() ? 'env' : (maskedOpenrouterKey() ? 'settings' : 'none');
+}
 function openrouterModels() {
   const raw = String(process.env.OPENROUTER_MODELS || '').split(',').map((x) => x.trim()).filter(Boolean);
   return raw.length ? raw : ['google/gemini-2.5-flash', 'openai/gpt-4o-mini', 'anthropic/claude-3.5-haiku'];
@@ -533,4 +557,4 @@ async function imagePrompt(arabicText) {
   }
 }
 
-module.exports = { callOpenRouter, openrouterCredits, openrouterModels, openrouterKey, chosenOpenrouterModel, setChosenOpenrouterModel, callGemini, callGroq, GROQ_MODEL, systemPrompt, curriculumContext, history, remember, clearHistory, ask, checkAnswer, models, baseUrl, liveSession, LIVE_MODEL, imagePrompt, isConfigured: () => Boolean(geminiKeys().length || groqKey() || githubKey() || openrouterKey()), geminiKeys, groqKeys, githubKey, callGithub, GH_MODEL, hasGroq: () => Boolean(groqKey()) };
+module.exports = { saveOpenrouterKey, maskedOpenrouterKey, keySource, callOpenRouter, openrouterCredits, openrouterModels, openrouterKey, chosenOpenrouterModel, setChosenOpenrouterModel, callGemini, callGroq, GROQ_MODEL, systemPrompt, curriculumContext, history, remember, clearHistory, ask, checkAnswer, models, baseUrl, liveSession, LIVE_MODEL, imagePrompt, isConfigured: () => Boolean(geminiKeys().length || groqKey() || githubKey() || openrouterKey()), geminiKeys, groqKeys, githubKey, callGithub, GH_MODEL, hasGroq: () => Boolean(groqKey()) };
