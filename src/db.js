@@ -615,17 +615,13 @@ ensureColumn('users', 'quiet_from', 'INTEGER NOT NULL DEFAULT 1320');
 ensureColumn('users', 'quiet_to', 'INTEGER NOT NULL DEFAULT 420');
 ensureColumn('users', 'tz', "TEXT NOT NULL DEFAULT 'Africa/Cairo'");
 
-/* Physics lectures by three teachers: seeded once, idempotent on youtube_id. */
-function seedLectures() {
-  const { SUBJECT_SLUG, TEACHERS, sec } = require('./lectures-seed');
+/* Teacher lectures (physics by three teachers, Arabic by محمد رمضان): each set is
+   seeded once, idempotent on youtube_id. */
+function seedTeacherLectures(modulePath, flagKey) {
+  const { SUBJECT_SLUG, TEACHERS, sec } = require(modulePath);
 
-  /* one-off: the paid platform card is no longer wanted, and must not come back */
-  if (getSetting('lectures_platform_removed') !== '1') {
-    db.prepare("DELETE FROM lectures WHERE external_url IS NOT NULL AND external_url <> ''").run();
-    setSetting('lectures_platform_removed', '1');
-  }
   /* the lectures are seeded once per content version; after that the admin panel owns them */
-  if (getSetting('lectures_seeded_v2') === '1') return;
+  if (getSetting(flagKey) === '1') return;
 
   const subject = db.prepare('SELECT * FROM subjects WHERE slug = ?').get(SUBJECT_SLUG);
   if (!subject) return;
@@ -665,8 +661,18 @@ function seedLectures() {
       });
     });
   });
-  if (added) console.log(`[seed] added ${added} lecture(s)`);
-  setSetting('lectures_seeded_v2', '1');
+  if (added) console.log(`[seed] added ${added} lecture(s) for ${SUBJECT_SLUG}`);
+  setSetting(flagKey, '1');
+}
+
+function seedLectures() {
+  /* one-off: the paid platform card is no longer wanted, and must not come back */
+  if (getSetting('lectures_platform_removed') !== '1') {
+    db.prepare("DELETE FROM lectures WHERE external_url IS NOT NULL AND external_url <> ''").run();
+    setSetting('lectures_platform_removed', '1');
+  }
+  seedTeacherLectures('./lectures-seed', 'lectures_seeded_v2');
+  seedTeacherLectures('./arabic-seed', 'arabic_lectures_seeded_v1');
 }
 
 /* Fill the audio library once, so nothing disappears when it becomes editable. */

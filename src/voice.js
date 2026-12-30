@@ -143,7 +143,27 @@ async function stop(id) {
   const name = `live-${session.id}.wav`;
   const buf = wavFromPcm(session.audio);
   fs.writeFileSync(path.join(dir, name), buf);
+  pruneVoice(dir);
   return { id: session.id, url: `/uploads/voice/${name}`, bytes: buf.length, seconds: Math.round((buf.length - 44) / 2 / 24000) };
+}
+
+/* The Railway volume is small, so keep only the newest voice recordings. */
+const KEEP_VOICE_FILES = 20;
+function pruneVoice(dir) {
+  try {
+    const files = fs.readdirSync(dir).filter((f) => f.endsWith('.wav'));
+    if (files.length <= KEEP_VOICE_FILES) return 0;
+    const ordered = files.map((f) => {
+      let t = 0;
+      try { t = fs.statSync(path.join(dir, f)).mtimeMs; } catch (e) {}
+      return { f, t };
+    }).sort((a, b) => b.t - a.t);
+    let removed = 0;
+    ordered.slice(KEEP_VOICE_FILES).forEach(({ f }) => {
+      try { fs.unlinkSync(path.join(dir, f)); removed += 1; } catch (e) {}
+    });
+    return removed;
+  } catch (e) { return 0; }
 }
 
 module.exports = { start, get, sendAudio, sendText, stop, emit, MODEL, wsUrl };
