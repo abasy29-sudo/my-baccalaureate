@@ -264,7 +264,12 @@ function history(userId, limit = 12) {
   return rows.reverse();
 }
 function remember(userId, role, content, imagePath) {
-  db.prepare('INSERT INTO ai_messages(user_id, role, content, image_path, created_at) VALUES(?,?,?,?,?)').run(userId, role, String(content).slice(0, 8000), String(imagePath || ''), now());
+  /* diagnostics call ask(0): there is no such user, so the row would fail the foreign key. Skip it. */
+  try {
+    db.prepare('INSERT INTO ai_messages(user_id, role, content, image_path, created_at) VALUES(?,?,?,?,?)').run(userId, role, String(content).slice(0, 8000), String(imagePath || ''), now());
+  } catch (e) {
+    if (!/FOREIGN KEY/i.test(String(e && e.message))) throw e;
+  }
 }
 function clearHistory(userId) {
   db.prepare('DELETE FROM ai_messages WHERE user_id = ?').run(userId);
