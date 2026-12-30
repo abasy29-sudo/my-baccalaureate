@@ -798,6 +798,8 @@ function seedLectures() {
   /* files pulled from the teachers' own lecture pages + the platform chapter */
   require('./files-seed').seedFiles(db, config, now);
   applySeedOrder();
+  /* اسم «النصوص» الصح «روائع الأدب» — بعد كل خطوات الدمج عشان مايرجعش تاني */
+  db.prepare("UPDATE units SET name_ar = 'روائع الأدب', name_en = 'Literary classics' WHERE TRIM(name_ar) IN ('النصوص', 'الأدب والنصوص')").run();
 }
 
 /* One-off: the order of the lectures inside each chapter follows the order in the
