@@ -102,7 +102,7 @@
           var img = document.createElement('img');
           img.className = 'fov__page';
           img.setAttribute('data-fov-shot', '1');
-          img.loading = 'lazy';
+          img.loading = i <= 3 ? 'eager' : 'lazy';
           img.decoding = 'async';
           img.alt = title + ' — صفحة ' + i;
           img.src = '/files/' + id + '/pages/' + i + '?w=1400';
@@ -148,6 +148,14 @@
     pagesBox.innerHTML = '';
     if (lastFocus && lastFocus.focus) lastFocus.focus();
   }
+
+  /* a direct link to one file: /files#fov=25 opens it straight away */
+  function openFromHash() {
+    var m = /^#fov=(\d+)$/.exec(location.hash || '');
+    if (m) open(m[1], '');
+  }
+  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', openFromHash);
+  else openFromHash();
 
   document.addEventListener('click', function (e) {
     if (e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return;
