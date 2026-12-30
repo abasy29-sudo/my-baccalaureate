@@ -1243,10 +1243,49 @@
     "answer_pdf": "history/u3-02-liberation-british-spanish/answer-key.pdf"
    },
    "note_ar": "نفس أسئلة الدرس، معرّف المحاضرة لمدرس مختلف؛ الإجابات مشتركة في exam.json الأصلي."
+  },
+  {
+   "exam_id": "hist-SLYAtjUIwxo",
+   "scope": "lecture",
+   "subject": "history",
+   "youtube_id": "SLYAtjUIwxo",
+   "teacher_ar": "حسن رضوان",
+   "title_ar": "مرتكزات الدور المصري إقليميًّا ودوليًّا",
+   "chapter_ar": "الوحدة الثالثة — مصر وقضايا التحرر الوطني",
+   "questions": 40,
+   "marks": 80,
+   "passages": 3,
+   "dir": "history/u3-03-egypt-regional-role",
+   "files": {
+    "exam": "history/u3-03-egypt-regional-role/exam.SLYAtjUIwxo.json",
+    "public": "history/u3-03-egypt-regional-role/exam.public.SLYAtjUIwxo.json",
+    "answer_pdf": "history/u3-03-egypt-regional-role/answer-key.pdf"
+   },
+   "note_ar": "نفس أسئلة الدرس، معرّف المحاضرة لمدرس مختلف؛ الإجابات مشتركة في exam.json الأصلي."
+  },
+  {
+   "exam_id": "hist-a67kXKAvijA",
+   "scope": "lecture",
+   "subject": "history",
+   "youtube_id": "a67kXKAvijA",
+   "teacher_ar": "حسن رضوان",
+   "title_ar": "دور مصر في دعم حركات التحرر الوطني",
+   "chapter_ar": "الوحدة الثالثة — مصر وقضايا التحرر الوطني",
+   "questions": 40,
+   "marks": 80,
+   "passages": 3,
+   "dir": "history/u3-04-egypt-support-liberation",
+   "files": {
+    "exam": "history/u3-04-egypt-support-liberation/exam.a67kXKAvijA.json",
+    "public": "history/u3-04-egypt-support-liberation/exam.public.a67kXKAvijA.json",
+    "answer_pdf": "history/u3-04-egypt-support-liberation/answer-key.pdf"
+   },
+   "note_ar": "نفس أسئلة الدرس، معرّف المحاضرة لمدرس مختلف؛ الإجابات مشتركة في exam.json الأصلي."
   }
  ],
  "queue_ar": [
-  "تاريخ — الوحدة الثالثة (٤ دروس) ثم امتحانات الوحدات الثلاث وامتحان الترم",
+  "تاريخ — امتحانات الوحدات الثلاث (٥٠ سؤالًا) وامتحان الترم (١٠٠ سؤال)",
+  "تاريخ — ربط المراجعات (PdnntmcaRRM, g4k5Fu8H0KQ) وحل التقييمات (AkovgXA321I) بامتحان الوحدة",
   "إنجليزي — Units 1-5 + القصة ثم امتحان الترم",
   "مراجعة الإجابات النموذجية للعربي على حل التقييمات المُجابة",
   "نماذج استرشادية — ملزمة بخط اليد + models/index.json، مادة مادة أول ما تنزل"
