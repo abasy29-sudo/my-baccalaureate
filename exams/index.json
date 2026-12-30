@@ -1,6 +1,6 @@
 {
  "schema": "mybac-exam-index/v1",
- "updated_at": "2026-12-30T04:02:00+02:00",
+ "updated_at": "2026-12-30T04:07:00+02:00",
  "notes_ar": "خانة مستقلة للنماذج الاسترشادية (models_ar) تُضاف مادة مادة أول ما ينزل نموذج، وكل نموذج يخرج ملزمة بخط اليد. كل سؤال في أي امتحان يحمل source_ar: «كتاب الوزارة» أو «على نمط الكتب الخارجية»، والامتحان يخلط بين المصدرين.",
  "exams": [
   {
@@ -1281,14 +1281,146 @@
     "answer_pdf": "history/u3-04-egypt-support-liberation/answer-key.pdf"
    },
    "note_ar": "نفس أسئلة الدرس، معرّف المحاضرة لمدرس مختلف؛ الإجابات مشتركة في exam.json الأصلي."
+  },
+  {
+   "exam_id": "hist-unit1",
+   "scope": "unit",
+   "subject": "history",
+   "youtube_id": "",
+   "teacher_ar": "حسن رضوان",
+   "title_ar": "امتحان شامل — الوحدة الأولى: مصر بين الماضي والحاضر",
+   "chapter_ar": "الوحدة الأولى — مصر بين الماضي والحاضر",
+   "questions": 50,
+   "marks": 100,
+   "passages": 6,
+   "dir": "history/unit-01-misr-past-present",
+   "files": {
+    "exam": "history/unit-01-misr-past-present/exam.json",
+    "public": "history/unit-01-misr-past-present/exam.public.json",
+    "answer_pdf": "history/unit-01-misr-past-present/answer-key.pdf"
+   },
+   "note_ar": "مبني من بنك أسئلة دروس الوحدة/الترم بإعادة ترتيب الاختيارات؛ المصدر مكتوب لكل سؤال."
+  },
+  {
+   "exam_id": "hist-unit2",
+   "scope": "unit",
+   "subject": "history",
+   "youtube_id": "",
+   "teacher_ar": "حسن رضوان",
+   "title_ar": "امتحان شامل — الوحدة الثانية: تحولات القوة وبناء الوعي",
+   "chapter_ar": "الوحدة الثانية — تحولات القوة وبناء الوعي",
+   "questions": 50,
+   "marks": 100,
+   "passages": 6,
+   "dir": "history/unit-02-power-and-consciousness",
+   "files": {
+    "exam": "history/unit-02-power-and-consciousness/exam.json",
+    "public": "history/unit-02-power-and-consciousness/exam.public.json",
+    "answer_pdf": "history/unit-02-power-and-consciousness/answer-key.pdf"
+   },
+   "note_ar": "مبني من بنك أسئلة دروس الوحدة/الترم بإعادة ترتيب الاختيارات؛ المصدر مكتوب لكل سؤال."
+  },
+  {
+   "exam_id": "hist-unit3",
+   "scope": "unit",
+   "subject": "history",
+   "youtube_id": "",
+   "teacher_ar": "حسن رضوان",
+   "title_ar": "امتحان شامل — الوحدة الثالثة: مصر وقضايا التحرر الوطني",
+   "chapter_ar": "الوحدة الثالثة — مصر وقضايا التحرر الوطني",
+   "questions": 50,
+   "marks": 100,
+   "passages": 6,
+   "dir": "history/unit-03-liberation-issues",
+   "files": {
+    "exam": "history/unit-03-liberation-issues/exam.json",
+    "public": "history/unit-03-liberation-issues/exam.public.json",
+    "answer_pdf": "history/unit-03-liberation-issues/answer-key.pdf"
+   },
+   "note_ar": "مبني من بنك أسئلة دروس الوحدة/الترم بإعادة ترتيب الاختيارات؛ المصدر مكتوب لكل سؤال."
+  },
+  {
+   "exam_id": "hist-term1-full",
+   "scope": "term",
+   "subject": "history",
+   "youtube_id": "",
+   "teacher_ar": "حسن رضوان",
+   "title_ar": "امتحان الترم الأول الشامل — التاريخ الوطني",
+   "chapter_ar": "الترم الأول",
+   "questions": 100,
+   "marks": 200,
+   "passages": 8,
+   "dir": "history/term-01-full",
+   "files": {
+    "exam": "history/term-01-full/exam.json",
+    "public": "history/term-01-full/exam.public.json",
+    "answer_pdf": "history/term-01-full/answer-key.pdf"
+   },
+   "note_ar": "مبني من بنك أسئلة دروس الوحدة/الترم بإعادة ترتيب الاختيارات؛ المصدر مكتوب لكل سؤال."
+  },
+  {
+   "exam_id": "hist-PdnntmcaRRM",
+   "scope": "unit",
+   "subject": "history",
+   "youtube_id": "PdnntmcaRRM",
+   "teacher_ar": "حسن رضوان",
+   "title_ar": "مراجعة الوحدة الأولى — أول ٣ دروس",
+   "chapter_ar": "الوحدة الأولى — مصر بين الماضي والحاضر",
+   "questions": 50,
+   "marks": 100,
+   "passages": 6,
+   "dir": "history/unit-01-misr-past-present",
+   "files": {
+    "exam": "history/unit-01-misr-past-present/exam.PdnntmcaRRM.json",
+    "public": "history/unit-01-misr-past-present/exam.public.PdnntmcaRRM.json",
+    "answer_pdf": "history/unit-01-misr-past-present/answer-key.pdf"
+   },
+   "note_ar": "محاضرة مراجعة/حل تقييمات مرتبطة بامتحان الوحدة نفسها."
+  },
+  {
+   "exam_id": "hist-AkovgXA321I",
+   "scope": "unit",
+   "subject": "history",
+   "youtube_id": "AkovgXA321I",
+   "teacher_ar": "حسن رضوان",
+   "title_ar": "ورشة حل تقييمات الوحدة الأولى",
+   "chapter_ar": "الوحدة الأولى — مصر بين الماضي والحاضر",
+   "questions": 50,
+   "marks": 100,
+   "passages": 6,
+   "dir": "history/unit-01-misr-past-present",
+   "files": {
+    "exam": "history/unit-01-misr-past-present/exam.AkovgXA321I.json",
+    "public": "history/unit-01-misr-past-present/exam.public.AkovgXA321I.json",
+    "answer_pdf": "history/unit-01-misr-past-present/answer-key.pdf"
+   },
+   "note_ar": "محاضرة مراجعة/حل تقييمات مرتبطة بامتحان الوحدة نفسها."
+  },
+  {
+   "exam_id": "hist-g4k5Fu8H0KQ",
+   "scope": "unit",
+   "subject": "history",
+   "youtube_id": "g4k5Fu8H0KQ",
+   "teacher_ar": "حسن رضوان",
+   "title_ar": "مراجعة فرنسا وإنجلترا في مصر",
+   "chapter_ar": "الوحدة الثانية — تحولات القوة وبناء الوعي",
+   "questions": 50,
+   "marks": 100,
+   "passages": 6,
+   "dir": "history/unit-02-power-and-consciousness",
+   "files": {
+    "exam": "history/unit-02-power-and-consciousness/exam.g4k5Fu8H0KQ.json",
+    "public": "history/unit-02-power-and-consciousness/exam.public.g4k5Fu8H0KQ.json",
+    "answer_pdf": "history/unit-02-power-and-consciousness/answer-key.pdf"
+   },
+   "note_ar": "محاضرة مراجعة/حل تقييمات مرتبطة بامتحان الوحدة نفسها."
   }
  ],
  "queue_ar": [
-  "تاريخ — امتحانات الوحدات الثلاث (٥٠ سؤالًا) وامتحان الترم (١٠٠ سؤال)",
-  "تاريخ — ربط المراجعات (PdnntmcaRRM, g4k5Fu8H0KQ) وحل التقييمات (AkovgXA321I) بامتحان الوحدة",
   "إنجليزي — Units 1-5 + القصة ثم امتحان الترم",
   "مراجعة الإجابات النموذجية للعربي على حل التقييمات المُجابة",
-  "نماذج استرشادية — ملزمة بخط اليد + models/index.json، مادة مادة أول ما تنزل"
+  "نماذج استرشادية — ملزمة بخط اليد + models/index.json، مادة مادة أول ما تنزل",
+  "نسخة ترم بأسئلة جديدة للفيزياء والتاريخ (لما يبقى فيه وقت)"
  ],
  "levels_ar": "lecture: 40 سؤال/80 درجة — unit: 50 سؤال/100 درجة (10 مقالي) — term: 100 سؤال/200 درجة (20 مقالي)",
  "assessment_alignment": {
