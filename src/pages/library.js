@@ -116,7 +116,12 @@ function lessonPage(ctx, data) {
   const { lang } = ctx;
   const { lesson, unit, term, subject, files, lectures } = data;
   const kinds = [...new Set(files.map((f) => f.kind))];
-  const fileRow = (f) => `<a class="file-row" href="/library/f/${f.id}">
+  /* الملف بيفتح على طول في عارض المتصفح نفسه (مفيش صفحة وسيطة).
+     اللي عايز عارض الموقع بيلاقيه من صفحة الملف. */
+  const fileHref = (f) => (f.mime === 'application/pdf' || String(f.mime || '').startsWith('image/'))
+    ? `/files/${f.id}/content`
+    : `/library/f/${f.id}`;
+  const fileRow = (f) => `<a class="file-row" href="${fileHref(f)}">
       <span class="file-row__ic">${icon(kindIcon(f.kind))}</span>
       <span class="file-row__text">
         <strong>${esc(lang === 'en' ? (f.title_en || f.title_ar) : f.title_ar)}</strong>
@@ -189,7 +194,7 @@ function filesIndex(ctx, data) {
   const groups = data.groups;
   const total = groups.reduce((a, g) => a + g.files.length, 0);
   const isPlatform = (f) => f.kind === 'note' && String(f.title_ar || '').indexOf('مذكرة المحاضرة') === 0;
-  const row = (f) => `<a class="lesson-row" href="/library/f/${f.id}">
+  const row = (f) => `<a class="lesson-row" href="${(f.mime === 'application/pdf' || String(f.mime || '').startsWith('image/')) ? '/files/' + f.id + '/content' : '/library/f/' + f.id}">
       <span class="lesson-row__no">${icon(kindIcon(f.kind))}</span>
       <span class="lesson-row__text">
         <strong>${esc(lang === 'en' ? (f.title_en || f.title_ar) : f.title_ar)}</strong>
