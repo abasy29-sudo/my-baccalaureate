@@ -673,6 +673,7 @@ function seedLectures() {
   }
   seedTeacherLectures('./lectures-seed', 'lectures_seeded_v2');
   seedTeacherLectures('./arabic-seed', 'arabic_lectures_seeded_v1');
+  seedTeacherLectures('./history-seed', 'history_lectures_seeded_v1');
 }
 
 /* Fill the audio library once, so nothing disappears when it becomes editable. */
