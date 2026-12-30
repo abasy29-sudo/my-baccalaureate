@@ -1826,6 +1826,26 @@ get('/inquiries', (ctx) => {
   H.html(ctx.res, 200, inquiryPages.inquiriesPage(ctx, { items, subjects, lectures }));
 });
 
+/* reply to an inquiry on the owner's behalf, guarded by INQUIRY_FEED_TOKEN */
+post('/api/inquiries/reply', (ctx) => {
+  const token = String(process.env.INQUIRY_FEED_TOKEN || '');
+  const sent = String((ctx.body && ctx.body.token) || ctx.query.token || '');
+  if (!token || sent !== token) return H.send(ctx.res, 404, 'not found');
+  const id = Number(ctx.body.id) || 0;
+  const reply = String(ctx.body.reply || '').trim().slice(0, 1500);
+  if (!id || !reply) return H.json(ctx.res, 400, { error: 'id and reply are required' });
+  const row = db.prepare('SELECT * FROM inquiries WHERE id = ?').get(id);
+  if (!row) return H.json(ctx.res, 404, { error: 'no such inquiry' });
+  db.prepare("UPDATE inquiries SET reply = ?, status = 'replied', replied_at = ? WHERE id = ?").run(reply, now(), id);
+  db.prepare('INSERT INTO notifications(user_id, title, body, href, created_at) VALUES(?,?,?,?,?)')
+    .run(row.user_id, 'رد على استفسارك', reply.slice(0, 140), '/inquiries', now());
+  try {
+    const p = require('./src/push').send(row.user_id, { title: 'رد على استفسارك', body: reply.slice(0, 140), url: '/inquiries', tag: 'inquiry-reply-' + id });
+    if (p && p.catch) p.catch(() => {});
+  } catch (e) {}
+  H.json(ctx.res, 200, { ok: true, id, status: 'replied' });
+});
+
 /* read-only feed for the assistant: newest inquiries, guarded by INQUIRY_FEED_TOKEN */
 get('/api/inquiries/feed', (ctx) => {
   const token = String(process.env.INQUIRY_FEED_TOKEN || '');
