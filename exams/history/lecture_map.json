@@ -1,0 +1,82 @@
+{
+ "lessons": {
+  "u1-l1": {
+   "dir": "history/u1-01-build-egyptian-state",
+   "ids": [
+    "mpKSek_4q9g",
+    "RRJxXMziEJc"
+   ]
+  },
+  "u1-l2": {
+   "dir": "history/u1-02-ancient-egypt-resistance",
+   "ids": [
+    "gXymAGg_k3c"
+   ]
+  },
+  "u1-l3": {
+   "dir": "history/u1-03-medieval-transformations",
+   "ids": [
+    "LpYhSoErybU"
+   ]
+  },
+  "u1-l4": {
+   "dir": "history/u1-04-modern-transformations",
+   "ids": [
+    "MokiA5f9LjU"
+   ]
+  },
+  "u2-l1": {
+   "dir": "history/u2-01-occupation-policies",
+   "ids": [
+    "ymIW0_CqAgM"
+   ]
+  },
+  "u2-l2": {
+   "dir": "history/u2-02-resistance-national-movement",
+   "ids": [
+    "0RrO1tUG7AI",
+    "b43ckCcfBLU"
+   ]
+  },
+  "u2-l3": {
+   "dir": "history/u2-03-july-1952-revolution",
+   "ids": [
+    "OFThrGMGJ8Y",
+    "gTzc0RvSVjo"
+   ]
+  },
+  "u2-l4": {
+   "dir": "history/u2-04-identity-new-colonialism",
+   "ids": [
+    "GP7htcHrPqQ"
+   ]
+  },
+  "u3-l1": {
+   "dir": "history/u3-01-liberation-french-italian",
+   "ids": [
+    "OJx2-EBlchA"
+   ]
+  },
+  "u3-l2": {
+   "dir": "history/u3-02-liberation-british-spanish",
+   "ids": [
+    "c4LkLZEcGnU"
+   ]
+  }
+ },
+ "teachers": {
+  "mpKSek_4q9g": "حسن رضوان",
+  "RRJxXMziEJc": "حسن رضوان",
+  "gXymAGg_k3c": "حسن رضوان",
+  "LpYhSoErybU": "حسن رضوان",
+  "MokiA5f9LjU": "حسن رضوان",
+  "ymIW0_CqAgM": "حسن رضوان",
+  "0RrO1tUG7AI": "حسن رضوان",
+  "b43ckCcfBLU": "حسن رضوان",
+  "OFThrGMGJ8Y": "حسن رضوان",
+  "gTzc0RvSVjo": "حسن رضوان",
+  "GP7htcHrPqQ": "حسن رضوان",
+  "OJx2-EBlchA": "حسن رضوان",
+  "c4LkLZEcGnU": "حسن رضوان"
+ }
+}

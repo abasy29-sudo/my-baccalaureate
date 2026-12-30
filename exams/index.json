@@ -1,6 +1,6 @@
 {
  "schema": "mybac-exam-index/v1",
- "updated_at": "2026-12-30T03:58:00+02:00",
+ "updated_at": "2026-12-30T04:02:00+02:00",
  "notes_ar": "خانة مستقلة للنماذج الاسترشادية (models_ar) تُضاف مادة مادة أول ما ينزل نموذج، وكل نموذج يخرج ملزمة بخط اليد. كل سؤال في أي امتحان يحمل source_ar: «كتاب الوزارة» أو «على نمط الكتب الخارجية»، والامتحان يخلط بين المصدرين.",
  "exams": [
   {
@@ -996,13 +996,260 @@
     "answer_pdf": "physics/term-01-full/answer-key.pdf"
    },
    "note_ar": "٨٠ اختياريًا + ٢٠ مقالية، ١٠٠/١٠٠ درجة. مبني من بنك أسئلة الوحدتين بإعادة ترتيب الاختيارات، ومصدر كل سؤال مكتوب."
+  },
+  {
+   "exam_id": "hist-mpKSek_4q9g",
+   "scope": "lecture",
+   "subject": "history",
+   "youtube_id": "mpKSek_4q9g",
+   "teacher_ar": "حسن رضوان",
+   "title_ar": "بناء الدولة المصرية واستمرارها عبر التاريخ",
+   "chapter_ar": "الوحدة الأولى — مصر بين الماضي والحاضر",
+   "questions": 40,
+   "marks": 80,
+   "passages": 3,
+   "dir": "history/u1-01-build-egyptian-state",
+   "files": {
+    "exam": "history/u1-01-build-egyptian-state/exam.mpKSek_4q9g.json",
+    "public": "history/u1-01-build-egyptian-state/exam.public.mpKSek_4q9g.json",
+    "answer_pdf": "history/u1-01-build-egyptian-state/answer-key.pdf"
+   },
+   "note_ar": "نفس أسئلة الدرس، معرّف المحاضرة لمدرس مختلف؛ الإجابات مشتركة في exam.json الأصلي."
+  },
+  {
+   "exam_id": "hist-RRJxXMziEJc",
+   "scope": "lecture",
+   "subject": "history",
+   "youtube_id": "RRJxXMziEJc",
+   "teacher_ar": "حسن رضوان",
+   "title_ar": "بناء الدولة المصرية واستمرارها عبر التاريخ",
+   "chapter_ar": "الوحدة الأولى — مصر بين الماضي والحاضر",
+   "questions": 40,
+   "marks": 80,
+   "passages": 3,
+   "dir": "history/u1-01-build-egyptian-state",
+   "files": {
+    "exam": "history/u1-01-build-egyptian-state/exam.RRJxXMziEJc.json",
+    "public": "history/u1-01-build-egyptian-state/exam.public.RRJxXMziEJc.json",
+    "answer_pdf": "history/u1-01-build-egyptian-state/answer-key.pdf"
+   },
+   "note_ar": "نفس أسئلة الدرس، معرّف المحاضرة لمدرس مختلف؛ الإجابات مشتركة في exam.json الأصلي."
+  },
+  {
+   "exam_id": "hist-gXymAGg_k3c",
+   "scope": "lecture",
+   "subject": "history",
+   "youtube_id": "gXymAGg_k3c",
+   "teacher_ar": "حسن رضوان",
+   "title_ar": "الدولة المصرية القديمة ومقاومة الاحتلال",
+   "chapter_ar": "الوحدة الأولى — مصر بين الماضي والحاضر",
+   "questions": 40,
+   "marks": 80,
+   "passages": 3,
+   "dir": "history/u1-02-ancient-egypt-resistance",
+   "files": {
+    "exam": "history/u1-02-ancient-egypt-resistance/exam.gXymAGg_k3c.json",
+    "public": "history/u1-02-ancient-egypt-resistance/exam.public.gXymAGg_k3c.json",
+    "answer_pdf": "history/u1-02-ancient-egypt-resistance/answer-key.pdf"
+   },
+   "note_ar": "نفس أسئلة الدرس، معرّف المحاضرة لمدرس مختلف؛ الإجابات مشتركة في exam.json الأصلي."
+  },
+  {
+   "exam_id": "hist-LpYhSoErybU",
+   "scope": "lecture",
+   "subject": "history",
+   "youtube_id": "LpYhSoErybU",
+   "teacher_ar": "حسن رضوان",
+   "title_ar": "التحولات الكبرى في مصر (العصر الوسيط)",
+   "chapter_ar": "الوحدة الأولى — مصر بين الماضي والحاضر",
+   "questions": 40,
+   "marks": 80,
+   "passages": 3,
+   "dir": "history/u1-03-medieval-transformations",
+   "files": {
+    "exam": "history/u1-03-medieval-transformations/exam.LpYhSoErybU.json",
+    "public": "history/u1-03-medieval-transformations/exam.public.LpYhSoErybU.json",
+    "answer_pdf": "history/u1-03-medieval-transformations/answer-key.pdf"
+   },
+   "note_ar": "نفس أسئلة الدرس، معرّف المحاضرة لمدرس مختلف؛ الإجابات مشتركة في exam.json الأصلي."
+  },
+  {
+   "exam_id": "hist-MokiA5f9LjU",
+   "scope": "lecture",
+   "subject": "history",
+   "youtube_id": "MokiA5f9LjU",
+   "teacher_ar": "حسن رضوان",
+   "title_ar": "التحولات الكبرى في مصر (العصر الحديث)",
+   "chapter_ar": "الوحدة الأولى — مصر بين الماضي والحاضر",
+   "questions": 40,
+   "marks": 80,
+   "passages": 3,
+   "dir": "history/u1-04-modern-transformations",
+   "files": {
+    "exam": "history/u1-04-modern-transformations/exam.MokiA5f9LjU.json",
+    "public": "history/u1-04-modern-transformations/exam.public.MokiA5f9LjU.json",
+    "answer_pdf": "history/u1-04-modern-transformations/answer-key.pdf"
+   },
+   "note_ar": "نفس أسئلة الدرس، معرّف المحاضرة لمدرس مختلف؛ الإجابات مشتركة في exam.json الأصلي."
+  },
+  {
+   "exam_id": "hist-ymIW0_CqAgM",
+   "scope": "lecture",
+   "subject": "history",
+   "youtube_id": "ymIW0_CqAgM",
+   "teacher_ar": "حسن رضوان",
+   "title_ar": "سياسات الاحتلال بمصر في العصر الحديث",
+   "chapter_ar": "الوحدة الثانية — تحولات القوة وبناء الوعي",
+   "questions": 40,
+   "marks": 80,
+   "passages": 3,
+   "dir": "history/u2-01-occupation-policies",
+   "files": {
+    "exam": "history/u2-01-occupation-policies/exam.ymIW0_CqAgM.json",
+    "public": "history/u2-01-occupation-policies/exam.public.ymIW0_CqAgM.json",
+    "answer_pdf": "history/u2-01-occupation-policies/answer-key.pdf"
+   },
+   "note_ar": "نفس أسئلة الدرس، معرّف المحاضرة لمدرس مختلف؛ الإجابات مشتركة في exam.json الأصلي."
+  },
+  {
+   "exam_id": "hist-0RrO1tUG7AI",
+   "scope": "lecture",
+   "subject": "history",
+   "youtube_id": "0RrO1tUG7AI",
+   "teacher_ar": "حسن رضوان",
+   "title_ar": "صمود الشعب المصري ومقاومة الاحتلال",
+   "chapter_ar": "الوحدة الثانية — تحولات القوة وبناء الوعي",
+   "questions": 40,
+   "marks": 80,
+   "passages": 3,
+   "dir": "history/u2-02-resistance-national-movement",
+   "files": {
+    "exam": "history/u2-02-resistance-national-movement/exam.0RrO1tUG7AI.json",
+    "public": "history/u2-02-resistance-national-movement/exam.public.0RrO1tUG7AI.json",
+    "answer_pdf": "history/u2-02-resistance-national-movement/answer-key.pdf"
+   },
+   "note_ar": "نفس أسئلة الدرس، معرّف المحاضرة لمدرس مختلف؛ الإجابات مشتركة في exam.json الأصلي."
+  },
+  {
+   "exam_id": "hist-b43ckCcfBLU",
+   "scope": "lecture",
+   "subject": "history",
+   "youtube_id": "b43ckCcfBLU",
+   "teacher_ar": "حسن رضوان",
+   "title_ar": "صمود الشعب المصري ومقاومة الاحتلال",
+   "chapter_ar": "الوحدة الثانية — تحولات القوة وبناء الوعي",
+   "questions": 40,
+   "marks": 80,
+   "passages": 3,
+   "dir": "history/u2-02-resistance-national-movement",
+   "files": {
+    "exam": "history/u2-02-resistance-national-movement/exam.b43ckCcfBLU.json",
+    "public": "history/u2-02-resistance-national-movement/exam.public.b43ckCcfBLU.json",
+    "answer_pdf": "history/u2-02-resistance-national-movement/answer-key.pdf"
+   },
+   "note_ar": "نفس أسئلة الدرس، معرّف المحاضرة لمدرس مختلف؛ الإجابات مشتركة في exam.json الأصلي."
+  },
+  {
+   "exam_id": "hist-OFThrGMGJ8Y",
+   "scope": "lecture",
+   "subject": "history",
+   "youtube_id": "OFThrGMGJ8Y",
+   "teacher_ar": "حسن رضوان",
+   "title_ar": "ثورة ٢٣ يوليو ١٩٥٢م والتحولات الكبرى في مصر",
+   "chapter_ar": "الوحدة الثانية — تحولات القوة وبناء الوعي",
+   "questions": 40,
+   "marks": 80,
+   "passages": 3,
+   "dir": "history/u2-03-july-1952-revolution",
+   "files": {
+    "exam": "history/u2-03-july-1952-revolution/exam.OFThrGMGJ8Y.json",
+    "public": "history/u2-03-july-1952-revolution/exam.public.OFThrGMGJ8Y.json",
+    "answer_pdf": "history/u2-03-july-1952-revolution/answer-key.pdf"
+   },
+   "note_ar": "نفس أسئلة الدرس، معرّف المحاضرة لمدرس مختلف؛ الإجابات مشتركة في exam.json الأصلي."
+  },
+  {
+   "exam_id": "hist-gTzc0RvSVjo",
+   "scope": "lecture",
+   "subject": "history",
+   "youtube_id": "gTzc0RvSVjo",
+   "teacher_ar": "حسن رضوان",
+   "title_ar": "ثورة ٢٣ يوليو ١٩٥٢م والتحولات الكبرى في مصر",
+   "chapter_ar": "الوحدة الثانية — تحولات القوة وبناء الوعي",
+   "questions": 40,
+   "marks": 80,
+   "passages": 3,
+   "dir": "history/u2-03-july-1952-revolution",
+   "files": {
+    "exam": "history/u2-03-july-1952-revolution/exam.gTzc0RvSVjo.json",
+    "public": "history/u2-03-july-1952-revolution/exam.public.gTzc0RvSVjo.json",
+    "answer_pdf": "history/u2-03-july-1952-revolution/answer-key.pdf"
+   },
+   "note_ar": "نفس أسئلة الدرس، معرّف المحاضرة لمدرس مختلف؛ الإجابات مشتركة في exam.json الأصلي."
+  },
+  {
+   "exam_id": "hist-GP7htcHrPqQ",
+   "scope": "lecture",
+   "subject": "history",
+   "youtube_id": "GP7htcHrPqQ",
+   "teacher_ar": "حسن رضوان",
+   "title_ar": "الهوية الوطنية في مواجهة الاستعمار الجديد",
+   "chapter_ar": "الوحدة الثانية — تحولات القوة وبناء الوعي",
+   "questions": 40,
+   "marks": 80,
+   "passages": 3,
+   "dir": "history/u2-04-identity-new-colonialism",
+   "files": {
+    "exam": "history/u2-04-identity-new-colonialism/exam.GP7htcHrPqQ.json",
+    "public": "history/u2-04-identity-new-colonialism/exam.public.GP7htcHrPqQ.json",
+    "answer_pdf": "history/u2-04-identity-new-colonialism/answer-key.pdf"
+   },
+   "note_ar": "نفس أسئلة الدرس، معرّف المحاضرة لمدرس مختلف؛ الإجابات مشتركة في exam.json الأصلي."
+  },
+  {
+   "exam_id": "hist-OJx2-EBlchA",
+   "scope": "lecture",
+   "subject": "history",
+   "youtube_id": "OJx2-EBlchA",
+   "teacher_ar": "حسن رضوان",
+   "title_ar": "حركات التحرر الوطني ضد الاحتلال الفرنسي والإيطالي",
+   "chapter_ar": "الوحدة الثالثة — مصر وقضايا التحرر الوطني",
+   "questions": 40,
+   "marks": 80,
+   "passages": 3,
+   "dir": "history/u3-01-liberation-french-italian",
+   "files": {
+    "exam": "history/u3-01-liberation-french-italian/exam.OJx2-EBlchA.json",
+    "public": "history/u3-01-liberation-french-italian/exam.public.OJx2-EBlchA.json",
+    "answer_pdf": "history/u3-01-liberation-french-italian/answer-key.pdf"
+   },
+   "note_ar": "نفس أسئلة الدرس، معرّف المحاضرة لمدرس مختلف؛ الإجابات مشتركة في exam.json الأصلي."
+  },
+  {
+   "exam_id": "hist-c4LkLZEcGnU",
+   "scope": "lecture",
+   "subject": "history",
+   "youtube_id": "c4LkLZEcGnU",
+   "teacher_ar": "حسن رضوان",
+   "title_ar": "حركات التحرر الوطني ضد الاحتلال البريطاني والإسباني",
+   "chapter_ar": "الوحدة الثالثة — مصر وقضايا التحرر الوطني",
+   "questions": 40,
+   "marks": 80,
+   "passages": 3,
+   "dir": "history/u3-02-liberation-british-spanish",
+   "files": {
+    "exam": "history/u3-02-liberation-british-spanish/exam.c4LkLZEcGnU.json",
+    "public": "history/u3-02-liberation-british-spanish/exam.public.c4LkLZEcGnU.json",
+    "answer_pdf": "history/u3-02-liberation-british-spanish/answer-key.pdf"
+   },
+   "note_ar": "نفس أسئلة الدرس، معرّف المحاضرة لمدرس مختلف؛ الإجابات مشتركة في exam.json الأصلي."
   }
  ],
  "queue_ar": [
-  "تاريخ — الوحدات ١ و٢ و٣ ثم امتحان الترم",
+  "تاريخ — الوحدة الثالثة (٤ دروس) ثم امتحانات الوحدات الثلاث وامتحان الترم",
   "إنجليزي — Units 1-5 + القصة ثم امتحان الترم",
-  "مراجعة الإجابات النموذجية للعربي على حل تقييمات العربي المُجابة",
-  "نماذج استرشادية — ملزمة بخط اليد + خانة مستقلة، مادة مادة أول ما تنزل"
+  "مراجعة الإجابات النموذجية للعربي على حل التقييمات المُجابة",
+  "نماذج استرشادية — ملزمة بخط اليد + models/index.json، مادة مادة أول ما تنزل"
  ],
  "levels_ar": "lecture: 40 سؤال/80 درجة — unit: 50 سؤال/100 درجة (10 مقالي) — term: 100 سؤال/200 درجة (20 مقالي)",
  "assessment_alignment": {
