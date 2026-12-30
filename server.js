@@ -2799,6 +2799,30 @@ function uploadLectureVideo(req, res, url) {
   out.on('error', (e) => { console.error('[upload] write', e && e.message); try { H.send(res, 500, 'write failed'); } catch (err) {} });
 }
 
+/* استكشاف الفوليوم (JSON): كل الملفات على القرص وأحجامها، مع تحديد المسجّل في قاعدة البيانات.
+   للاستخدام الداخلي، محمي بـINQUIRY_FEED_TOKEN. */
+function assistantStorage(req, res, url) {
+  const token = String(process.env.INQUIRY_FEED_TOKEN || '');
+  if (!token || String(url.searchParams.get('token') || '') !== token) return H.send(res, 404, 'not found');
+  const registered = new Set(db.prepare('SELECT stored_path FROM files').all().map((r) => r.stored_path));
+  const out = [];
+  const walk = (dir, rel) => {
+    let names = [];
+    try { names = fs.readdirSync(dir, { withFileTypes: true }); } catch (e) { return; }
+    names.forEach((d) => {
+      const full = path.join(dir, d.name);
+      const r = rel ? rel + '/' + d.name : d.name;
+      if (d.isDirectory()) { if (r !== 'pdfpages') walk(full, r); return; }
+      let size = 0;
+      try { size = fs.statSync(full).size; } catch (e) { return; }
+      out.push({ path: r, size: size, registered: registered.has(r) });
+    });
+  };
+  walk(config.dataDir, '');
+  out.sort((a, b) => b.size - a.size);
+  H.json(res, 200, { count: out.length, total: out.reduce((a, f) => a + f.size, 0), files: out.slice(0, 400) });
+}
+
 /* قائمة كل الملفات (JSON) — للاستخدام الداخلي، محمية بـINQUIRY_FEED_TOKEN. */
 function assistantFileList(req, res, url) {
   const token = String(process.env.INQUIRY_FEED_TOKEN || '');
@@ -2967,6 +2991,7 @@ const server = http.createServer(async (req, res) => {
     if (pathname === '/api/assistant/delete-video') return deleteLectureVideo(req, res, url);
     if (pathname === '/api/assistant/lectures') return assistantLectureList(req, res, url);
     if (pathname === '/api/assistant/files') return assistantFileList(req, res, url);
+    if (pathname === '/api/assistant/storage') return assistantStorage(req, res, url);
     if (pathname === '/api/assistant/upload-booklet') return uploadBooklet(req, res, url);
     if (pathname === '/api/assistant/booklet-visibility') return bookletVisibility(req, res, url);
 
