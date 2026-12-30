@@ -76,7 +76,22 @@
       "slug": "physics",
       "name_ar": "فيزياء",
       "name_en": "Physics",
-      "pages": []
+      "pages": [
+        {
+          "slug": "physics-unit-1",
+          "title_ar": "فيزياء — الوحدة الأولى — مراجعة تفاعلية",
+          "title_en": "Physics — Unit 1",
+          "desc_ar": "مراجعة تفاعلية للوحدة الأولى في الفيزياء: قوانين وأسئلة ونسخة PDF.",
+          "file": "physics-unit-1.html"
+        },
+        {
+          "slug": "physics-unit-2",
+          "title_ar": "فيزياء — الوحدة الثانية — مراجعة تفاعلية",
+          "title_en": "Physics — Unit 2",
+          "desc_ar": "مراجعة تفاعلية للوحدة الثانية في الفيزياء: قوانين وأسئلة ونسخة PDF.",
+          "file": "physics-unit-2.html"
+        }
+      ]
     }
   ]
 }
