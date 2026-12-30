@@ -1775,7 +1775,8 @@ function pdfViewerPage(ctx, data) {
   const meta = { file: '/files/' + file.id + '/content', title: title, lang: lang };
   const html = fs.readFileSync(path.join(config.publicDir, 'viewer', 'pdf-viewer.html'), 'utf8')
     .replace('<body>', '<body>' + bar)
-    .replace('<script type="module">', '<script>window.__MB__=' + JSON.stringify(meta).replace(/</g, '\\u003c') + '</script>\n<script type="module">');
+    .replace('<script src="/static/vendor/pdfjs3/pdf.min.js"></script>',
+      '<script>window.__MB__=' + JSON.stringify(meta).replace(/</g, '\\u003c') + '</script>\n<script src="/static/vendor/pdfjs3/pdf.min.js"></script>');
   return html;
 }
 
