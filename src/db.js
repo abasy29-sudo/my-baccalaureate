@@ -917,6 +917,22 @@ function seedLectures() {
   applySeedOrder();
   /* اسم «النصوص» الصح «روائع الأدب» — بعد كل خطوات الدمج عشان مايرجعش تاني */
   db.prepare("UPDATE units SET name_ar = 'روائع الأدب', name_en = 'Literary classics' WHERE TRIM(name_ar) IN ('النصوص', 'الأدب والنصوص')").run();
+  ensureTerm2BookletUnit();
+}
+
+/* وحدة ملازم الفيزياء للترم الثاني: مكان فاضي بتستقبل ملازم الفصل الثاني.
+   بتتعمل بعد كل خطوات التنضيف اللي بتشيل الوحدات اللي مفيهاش محاضرات. */
+function ensureTerm2BookletUnit() {
+  const subject = db.prepare("SELECT id FROM subjects WHERE slug = 'physics'").get();
+  if (!subject) return;
+  const term2 = db.prepare('SELECT id FROM terms WHERE subject_id = ? ORDER BY sort DESC, id DESC LIMIT 1').get(subject.id);
+  if (!term2) return;
+  const nameAr = 'ملازم الفيزياء — الترم الثاني';
+  if (db.prepare('SELECT id FROM units WHERE term_id = ? AND TRIM(name_ar) = ? LIMIT 1').get(term2.id, nameAr)) return;
+  const sortRow = db.prepare('SELECT COALESCE(MAX(sort), -1) + 1 AS n FROM units WHERE term_id = ?').get(term2.id);
+  db.prepare('INSERT INTO units(term_id, name_ar, name_en, sort) VALUES(?,?,?,?)')
+    .run(term2.id, nameAr, 'Physics booklets — term 2', sortRow.n);
+  console.log('[seed] added the term-2 physics booklets unit');
 }
 
 /* One-off: the order of the lectures inside each chapter follows the order in the
@@ -1144,6 +1160,8 @@ function fixChapterTerms() {
   const chapters = db.prepare('SELECT u.id, u.name_ar, u.term_id FROM units u JOIN terms t ON t.id = u.term_id WHERE t.subject_id = ?').all(physicsId);
   chapters.forEach((c) => {
     const name = String(c.name_ar || '');
+    /* وحدات الملازم بتفضل في تر منها مهما كان اسمها */
+    if (/ملازم/.test(name)) return;
     const isEarly = /الأول|الاول|الثاني|التاني/.test(name);
     const isLate = /الثالث|الرابع|الخامس|السادس/.test(name);
     if (!isEarly && !isLate) return;
