@@ -2658,6 +2658,26 @@ get('/soon/:key', (ctx) => {
   H.html(ctx.res, 200, misc.soonPage(ctx, ctx.params.key));
 });
 
+get('/api/ai/models', async (ctx) => {
+  if (!ctx.user) return H.json(ctx.res, 401, { error: 'auth' });
+  let credits = null;
+  try { credits = await AI.openrouterCredits(); } catch (e) { credits = { error: String(e.message || e).slice(0, 80) }; }
+  return H.json(ctx.res, 200, {
+    configured: Boolean(AI.openrouterKey()),
+    models: AI.openrouterModels(),
+    chosen: AI.chosenOpenrouterModel(),
+    credits,
+  });
+});
+
+post('/api/ai/model', (ctx) => {
+  if (!ctx.user) return H.json(ctx.res, 401, { error: 'auth' });
+  const model = String(ctx.body && ctx.body.model || '').trim();
+  if (!AI.openrouterModels().includes(model) && model !== '') return H.json(ctx.res, 400, { error: 'unknown model' });
+  const ok = AI.setChosenOpenrouterModel(model);
+  return H.json(ctx.res, ok ? 200 : 500, { ok, chosen: AI.chosenOpenrouterModel() });
+});
+
 get('/_maint/k7f2q9x1', (ctx) => {
   let rep = null;
   try { rep = JSON.parse(db.prepare("SELECT value FROM settings WHERE key = 'space_cleanup_report'").get().value); } catch (e) {}
