@@ -17,6 +17,11 @@ const BOOKLETS = [
     file: '02-maqzoofat-ofoqiya.pdf',
   },
   {
+    youtube_id: 'zonBe4sdlhE',
+    title: 'مذكرة المحاضرة — المقذوفات بزاوية',
+    file: '05-maqzoofat-bzawya.pdf',
+  },
+  {
     youtube_id: 'NMsm0U6hwvU',
     title: 'مذكرة المحاضرة — حركة المقذوفات الأفقية',
     file: '04-maqzoofat-fares.pdf',
