@@ -2734,6 +2734,14 @@ const server = http.createServer(async (req, res) => {
 
 server.listen(config.port, () => {
   notifier.start();
+  /* متابعة قنوات المدرسين مرة كل ١٢ ساعة: أي فيديو جديد عن تانية بكالوريا
+     ينزل لوحده على صفحة المحاضرات تحت مدرسه. أي خطأ بيتكتب في اللوج ومش بيوقف الموقع. */
+  try {
+    const teachersWatch = require('./src/teachers-watch');
+    const runWatch = () => teachersWatch.run().catch((e) => console.error('[teachers-watch]', e && e.message));
+    setTimeout(runWatch, 90 * 1000);
+    setInterval(runWatch, 12 * 60 * 60 * 1000);
+  } catch (e) { console.error('[teachers-watch] off:', e && e.message); }
   console.log(`My Bac 2027 running on http://localhost:${config.port}`);
   console.log(`Admin email: ${config.adminEmail || '(not set)'} · Google: ${config.googleEnabled ? 'on' : 'off'} · AI: ${config.aiEnabled ? 'on' : 'off'}`);
 });
