@@ -398,7 +398,8 @@
 
   function drawMap(tree) {
     const W = 1400, branchGap = 150;
-    const H = Math.max(360, 120 + tree.branches.length * branchGap);
+    const rows = Math.ceil((tree.branches.length || 1) / 2);
+    const H = Math.max(380, 140 + rows * 2 * branchGap);
     const cx = W / 2, cy = H / 2;
     const NS = 'http://www.w3.org/2000/svg';
     const svg = document.createElementNS(NS, 'svg');
@@ -421,7 +422,8 @@
       const side = i % 2 === 0 ? 1 : -1;
       const step = Math.floor(i / 2) + 1;
       const bx = cx + side * (rx / 2 + 230 + (step - 1) * 40);
-      const by = cy - ((n - 1) / 2 - i) * branchGap;
+      const k = Math.ceil((i + 1) / 2);
+      const by = cy + (i % 2 === 0 ? -k : k) * branchGap;
       svg.appendChild(mk('path', { d: 'M' + cx + ',' + cy + ' Q' + ((cx + bx) / 2) + ',' + by + ' ' + bx + ',' + by, stroke: '#3a4a7a', fill: 'none', 'stroke-width': 2 }));
       const w = 200, h = 44;
       svg.appendChild(mk('rect', { x: bx - w / 2, y: by - h / 2, width: w, height: h, rx: 14, fill: '#16203a', stroke: '#2a3757' }));
