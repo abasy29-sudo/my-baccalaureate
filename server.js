@@ -1860,8 +1860,9 @@ get('/library/f/:id', (ctx) => {
        الديسكتوب: pdf.js زي ما هو. والاتنين فيهم لينك للتاني. */
     const ua = String(ctx.req.headers['user-agent'] || '');
     const mobile = /Android|iPhone|iPad|iPod|Mobile|Tablet/i.test(ua);
-    const advanced = String(ctx.query.viewer || '') === 'advanced';
-    if (mobile && !advanced) {
+    const view = String(ctx.query.viewer || '');
+    const advanced = view === 'advanced';
+    if (view === 'pages' || (mobile && !advanced)) {
       return H.html(ctx.res, 200, require('./src/pdf-image-reader').imageReaderPage(ctx, data));
     }
     return H.html(ctx.res, 200, pdfViewerPage(ctx, data));
