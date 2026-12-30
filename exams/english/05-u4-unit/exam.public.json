@@ -1,0 +1,1286 @@
+{
+ "schema": "mybac-exam/v1",
+ "exam_id": "en-u4-unit",
+ "generated_at": "2026-12-30",
+ "subject": {
+  "slug": "english",
+  "name_ar": "اللغة الإنجليزية",
+  "name_en": "English"
+ },
+ "teacher": {
+  "name_ar": "مستر انجلش / دكتور انجلش / عمرو رجب",
+  "name_en": "English teachers"
+ },
+ "lecture": {
+  "youtube_id": null,
+  "lecture_ids": [
+   "KpK2xzUQ0lw",
+   "q3e2k945inE",
+   "jqPVc4OIMrw",
+   "Vgf4PQm9MVE",
+   "TR-yWnVbA-g",
+   "ep8uPjfP6jQ",
+   "xXKXXsdCGk8",
+   "pgL7SaU6-vU",
+   "BcwAr4nfN6Y",
+   "7uVZe6Tx050",
+   "DezjFqpZfb4"
+  ],
+  "title_ar": "امتحان الوحدة الرابعة — The Power of Choice",
+  "chapter_ar": "Unit 4 — The Power of Choice",
+  "unit_ar": "Unit 4 — The Power of Choice",
+  "lesson_ar": "امتحان شامل على الوحدة الرابعة",
+  "url": ""
+ },
+ "exam": {
+  "title_ar": "امتحان الوحدة الرابعة — The Power of Choice (Unit 4)",
+  "difficulty": "medium_hard",
+  "duration_options_minutes": [
+   120,
+   180
+  ],
+  "total_questions": 50,
+  "total_marks": 100,
+  "mcq": {
+   "count": 40,
+   "marks": 50
+  },
+  "essay": {
+   "count": 10,
+   "marks": 50
+  },
+  "sources_ar": [
+   "مذكرة المحاضرة — إنجليزي، الوحدة الرابعة (The Power of Choice)، ٢١ صفحة: ثقافة البراند، الاستهلاك الواعي، قواعد Present Perfect، عروض البيع، الاستهلاك الرقمي، والكتابة",
+   "تمارين المذكرة ١–١٣ + إكمال النص + True/False/Not Given مضمّنة كما هي"
+  ],
+  "instructions_ar": "الامتحان ٥٠ سؤالًا: ٤٠ اختياريًا و١٠ مقالية، والدرجة الكلية ١٠٠. المفردات والقواعد من الوحدة الرابعة زي ما هي في المذكرة، والتصحيح تلقائي للاختياري. راجع إجاباتك قبل التسليم.",
+  "answer_key_locked": true,
+  "answer_key_note_ar": "الإجابات والتفسيرات في exam.json فقط، ولا تُعرض قبل التسليم النهائي.",
+  "scope": "unit",
+  "scope_ref_ar": "Unit 4 — The Power of Choice",
+  "kind_label_ar": "امتحان وحدة"
+ },
+ "passages": [],
+ "questions": [
+  {
+   "id": "q1",
+   "no": 1,
+   "type": "mcq",
+   "marks": 1,
+   "difficulty": "medium",
+   "skill_ar": "المفردات — Brand Culture",
+   "passage_id": null,
+   "stem_ar": "A well-known name associated with a company’s products is its ……… .",
+   "options": [
+    {
+     "key": "أ",
+     "text_ar": "brand"
+    },
+    {
+     "key": "ب",
+     "text_ar": "trick"
+    },
+    {
+     "key": "ج",
+     "text_ar": "urgency"
+    },
+    {
+     "key": "د",
+     "text_ar": "purchase"
+    }
+   ]
+  },
+  {
+   "id": "q2",
+   "no": 2,
+   "type": "mcq",
+   "marks": 1,
+   "difficulty": "medium",
+   "skill_ar": "المفردات — Brand Culture",
+   "passage_id": null,
+   "stem_ar": "The ……… is the symbol or picture that represents a company.",
+   "options": [
+    {
+     "key": "أ",
+     "text_ar": "logo"
+    },
+    {
+     "key": "ب",
+     "text_ar": "brand"
+    },
+    {
+     "key": "ج",
+     "text_ar": "countdown"
+    },
+    {
+     "key": "د",
+     "text_ar": "preference"
+    }
+   ]
+  },
+  {
+   "id": "q3",
+   "no": 3,
+   "type": "mcq",
+   "marks": 1,
+   "difficulty": "medium",
+   "skill_ar": "المفردات — Brand Culture",
+   "passage_id": null,
+   "stem_ar": "A ……… is a tendency to choose one thing rather than another.",
+   "options": [
+    {
+     "key": "أ",
+     "text_ar": "preference"
+    },
+    {
+     "key": "ب",
+     "text_ar": "regulation"
+    },
+    {
+     "key": "ج",
+     "text_ar": "engagement"
+    },
+    {
+     "key": "د",
+     "text_ar": "purchase"
+    }
+   ]
+  },
+  {
+   "id": "q4",
+   "no": 4,
+   "type": "mcq",
+   "marks": 1,
+   "difficulty": "medium",
+   "skill_ar": "المفردات — Brand Culture",
+   "passage_id": null,
+   "stem_ar": "What brands really sell, according to the reading, is the feeling of ……… .",
+   "options": [
+    {
+     "key": "أ",
+     "text_ar": "belonging"
+    },
+    {
+     "key": "ب",
+     "text_ar": "urgency"
+    },
+    {
+     "key": "ج",
+     "text_ar": "regulation"
+    },
+    {
+     "key": "د",
+     "text_ar": "loyalty"
+    }
+   ]
+  },
+  {
+   "id": "q5",
+   "no": 5,
+   "type": "mcq",
+   "marks": 1,
+   "difficulty": "medium",
+   "skill_ar": "المفردات — Brand Culture",
+   "passage_id": null,
+   "stem_ar": "Always choosing the same brand without comparing quality is ……… .",
+   "options": [
+    {
+     "key": "أ",
+     "text_ar": "blind brand loyalty"
+    },
+    {
+     "key": "ب",
+     "text_ar": "mindful consumption"
+    },
+    {
+     "key": "ج",
+     "text_ar": "emotional storytelling"
+    },
+    {
+     "key": "د",
+     "text_ar": "digital balance"
+    }
+   ]
+  },
+  {
+   "id": "q6",
+   "no": 6,
+   "type": "mcq",
+   "marks": 1,
+   "difficulty": "medium",
+   "skill_ar": "المفردات — Brand Culture",
+   "passage_id": null,
+   "stem_ar": "Consumption that is deliberate and considered, the opposite of emotional buying, is ……… .",
+   "options": [
+    {
+     "key": "أ",
+     "text_ar": "mindful consumption"
+    },
+    {
+     "key": "ب",
+     "text_ar": "impulse buying"
+    },
+    {
+     "key": "ج",
+     "text_ar": "loss aversion"
+    },
+    {
+     "key": "د",
+     "text_ar": "brand loyalty"
+    }
+   ]
+  },
+  {
+   "id": "q7",
+   "no": 7,
+   "type": "mcq",
+   "marks": 1,
+   "difficulty": "medium",
+   "skill_ar": "المفردات — Brand Culture",
+   "passage_id": null,
+   "stem_ar": "Using stories and feelings to build a connection with customers is called ……… .",
+   "options": [
+    {
+     "key": "أ",
+     "text_ar": "emotional storytelling"
+    },
+    {
+     "key": "ب",
+     "text_ar": "chronological order"
+    },
+    {
+     "key": "ج",
+     "text_ar": "regulation"
+    },
+    {
+     "key": "د",
+     "text_ar": "attention economy"
+    }
+   ]
+  },
+  {
+   "id": "q8",
+   "no": 8,
+   "type": "mcq",
+   "marks": 1,
+   "difficulty": "medium",
+   "skill_ar": "المفردات — Brand Culture",
+   "passage_id": null,
+   "stem_ar": "“Brand loyalty” means ……… .",
+   "options": [
+    {
+     "key": "أ",
+     "text_ar": "sticking to the same brand and not changing it"
+    },
+    {
+     "key": "ب",
+     "text_ar": "buying the cheapest product every time"
+    },
+    {
+     "key": "ج",
+     "text_ar": "refusing to buy anything online"
+    },
+    {
+     "key": "د",
+     "text_ar": "comparing quality before every purchase"
+    }
+   ]
+  },
+  {
+   "id": "q9",
+   "no": 9,
+   "type": "mcq",
+   "marks": 2,
+   "difficulty": "hard",
+   "skill_ar": "الفهم — Product vs Brand",
+   "passage_id": null,
+   "stem_ar": "What is the difference between “a product” and “a brand” as the unit explains it?",
+   "options": [
+    {
+     "key": "أ",
+     "text_ar": "A product is the thing you buy and use, while a brand is the meaning, reputation and feeling attached to it"
+    },
+    {
+     "key": "ب",
+     "text_ar": "A product is always more expensive than a brand"
+    },
+    {
+     "key": "ج",
+     "text_ar": "A brand is the physical object, while a product is only the advert"
+    },
+    {
+     "key": "د",
+     "text_ar": "They are the same thing, and the unit uses them interchangeably"
+    }
+   ]
+  },
+  {
+   "id": "q10",
+   "no": 10,
+   "type": "mcq",
+   "marks": 2,
+   "difficulty": "hard",
+   "skill_ar": "القواعد — the more … the better",
+   "passage_id": null,
+   "stem_ar": "The sentence “The more aware we are of how brands shape our thinking, the better and freer our choices can become” means ……… .",
+   "options": [
+    {
+     "key": "أ",
+     "text_ar": "as awareness increases, the quality and freedom of our choices increase as well"
+    },
+    {
+     "key": "ب",
+     "text_ar": "we can never become free of brand influence"
+    },
+    {
+     "key": "ج",
+     "text_ar": "brands become better when we are aware of them"
+    },
+    {
+     "key": "د",
+     "text_ar": "awareness makes choices more expensive"
+    }
+   ]
+  },
+  {
+   "id": "q11",
+   "no": 11,
+   "type": "mcq",
+   "marks": 2,
+   "difficulty": "hard",
+   "skill_ar": "القراءة الناقدة",
+   "passage_id": null,
+   "stem_ar": "The statement “The writer believes that consumers are completely free in their brand choices” is ……… .",
+   "options": [
+    {
+     "key": "أ",
+     "text_ar": "False, because the writer asks whether our choices are manufactured"
+    },
+    {
+     "key": "ب",
+     "text_ar": "True, because the writer recommends mindful consumption"
+    },
+    {
+     "key": "ج",
+     "text_ar": "Not Given, because the writer does not discuss freedom"
+    },
+    {
+     "key": "د",
+     "text_ar": "True, because awareness makes choices free"
+    }
+   ]
+  },
+  {
+   "id": "q12",
+   "no": 12,
+   "type": "mcq",
+   "marks": 1,
+   "difficulty": "medium",
+   "skill_ar": "المفردات — Sale Events",
+   "passage_id": null,
+   "stem_ar": "Avoiding loss feels stronger than gaining — this is called ……… .",
+   "options": [
+    {
+     "key": "أ",
+     "text_ar": "loss aversion"
+    },
+    {
+     "key": "ب",
+     "text_ar": "digital literacy"
+    },
+    {
+     "key": "ج",
+     "text_ar": "mindful consumption"
+    },
+    {
+     "key": "د",
+     "text_ar": "belonging"
+    }
+   ]
+  },
+  {
+   "id": "q13",
+   "no": 13,
+   "type": "mcq",
+   "marks": 1,
+   "difficulty": "medium",
+   "skill_ar": "المفردات — Sale Events",
+   "passage_id": null,
+   "stem_ar": "“Only 3 left in stock!” creates a feeling of ……… .",
+   "options": [
+    {
+     "key": "أ",
+     "text_ar": "urgency"
+    },
+    {
+     "key": "ب",
+     "text_ar": "loyalty"
+    },
+    {
+     "key": "ج",
+     "text_ar": "preference"
+    },
+    {
+     "key": "د",
+     "text_ar": "regulation"
+    }
+   ]
+  },
+  {
+   "id": "q14",
+   "no": 14,
+   "type": "mcq",
+   "marks": 1,
+   "difficulty": "medium",
+   "skill_ar": "المفردات — Sale Events",
+   "passage_id": null,
+   "stem_ar": "A clock ticking down on a shopping site is a ……… .",
+   "options": [
+    {
+     "key": "أ",
+     "text_ar": "countdown"
+    },
+    {
+     "key": "ب",
+     "text_ar": "purchase"
+    },
+    {
+     "key": "ج",
+     "text_ar": "logo"
+    },
+    {
+     "key": "د",
+     "text_ar": "preference"
+    }
+   ]
+  },
+  {
+   "id": "q15",
+   "no": 15,
+   "type": "mcq",
+   "marks": 1,
+   "difficulty": "medium",
+   "skill_ar": "المفردات — Sale Events",
+   "passage_id": null,
+   "stem_ar": "A ……… is a clever action intended to make you act without thinking.",
+   "options": [
+    {
+     "key": "أ",
+     "text_ar": "trick"
+    },
+    {
+     "key": "ب",
+     "text_ar": "brand"
+    },
+    {
+     "key": "ج",
+     "text_ar": "regulation"
+    },
+    {
+     "key": "د",
+     "text_ar": "engagement"
+    }
+   ]
+  },
+  {
+   "id": "q16",
+   "no": 16,
+   "type": "mcq",
+   "marks": 1,
+   "difficulty": "medium",
+   "skill_ar": "المفردات — Sale Events",
+   "passage_id": null,
+   "stem_ar": "The word “falling for” is closest in meaning to ……… .",
+   "options": [
+    {
+     "key": "أ",
+     "text_ar": "being tricked by"
+    },
+    {
+     "key": "ب",
+     "text_ar": "avoiding"
+    },
+    {
+     "key": "ج",
+     "text_ar": "comparing"
+    },
+    {
+     "key": "د",
+     "text_ar": "understanding"
+    }
+   ]
+  },
+  {
+   "id": "q17",
+   "no": 17,
+   "type": "mcq",
+   "marks": 1,
+   "difficulty": "medium",
+   "skill_ar": "المفردات — Sale Events",
+   "passage_id": null,
+   "stem_ar": "Buying something suddenly without planning is called ……… .",
+   "options": [
+    {
+     "key": "أ",
+     "text_ar": "impulse buying"
+    },
+    {
+     "key": "ب",
+     "text_ar": "mindful consumption"
+    },
+    {
+     "key": "ج",
+     "text_ar": "brand loyalty"
+    },
+    {
+     "key": "د",
+     "text_ar": "regulation"
+    }
+   ]
+  },
+  {
+   "id": "q18",
+   "no": 18,
+   "type": "mcq",
+   "marks": 1,
+   "difficulty": "medium",
+   "skill_ar": "المفردات — Sale Events",
+   "passage_id": null,
+   "stem_ar": "“Purchase” as a noun means ……… .",
+   "options": [
+    {
+     "key": "أ",
+     "text_ar": "something bought, or the act of buying it"
+    },
+    {
+     "key": "ب",
+     "text_ar": "the price written before a discount"
+    },
+    {
+     "key": "ج",
+     "text_ar": "a shop that sells at a loss"
+    },
+    {
+     "key": "د",
+     "text_ar": "a legal rule about selling"
+    }
+   ]
+  },
+  {
+   "id": "q19",
+   "no": 19,
+   "type": "mcq",
+   "marks": 2,
+   "difficulty": "hard",
+   "skill_ar": "القراءة الناقدة",
+   "passage_id": null,
+   "stem_ar": "The statement “Sale events always help shoppers save money” is ……… .",
+   "options": [
+    {
+     "key": "أ",
+     "text_ar": "False, because the unit says many people spend more than they planned even while believing they are saving"
+    },
+    {
+     "key": "ب",
+     "text_ar": "True, because prices are cut by 50%"
+    },
+    {
+     "key": "ج",
+     "text_ar": "Not Given, because the unit does not discuss saving"
+    },
+    {
+     "key": "د",
+     "text_ar": "True, because loss aversion protects shoppers"
+    }
+   ]
+  },
+  {
+   "id": "q20",
+   "no": 20,
+   "type": "mcq",
+   "marks": 1,
+   "difficulty": "medium",
+   "skill_ar": "المفردات — Digital Consumption",
+   "passage_id": null,
+   "stem_ar": "The ability to deal with technology critically is called ……… .",
+   "options": [
+    {
+     "key": "أ",
+     "text_ar": "digital literacy"
+    },
+    {
+     "key": "ب",
+     "text_ar": "attention economy"
+    },
+    {
+     "key": "ج",
+     "text_ar": "loss aversion"
+    },
+    {
+     "key": "د",
+     "text_ar": "regulation"
+    }
+   ]
+  },
+  {
+   "id": "q21",
+   "no": 21,
+   "type": "mcq",
+   "marks": 1,
+   "difficulty": "medium",
+   "skill_ar": "المفردات — Digital Consumption",
+   "passage_id": null,
+   "stem_ar": "The idea that your attention is a product with a price is the ……… .",
+   "options": [
+    {
+     "key": "أ",
+     "text_ar": "attention economy"
+    },
+    {
+     "key": "ب",
+     "text_ar": "digital balance"
+    },
+    {
+     "key": "ج",
+     "text_ar": "brand loyalty"
+    },
+    {
+     "key": "د",
+     "text_ar": "screen time"
+    }
+   ]
+  },
+  {
+   "id": "q22",
+   "no": 22,
+   "type": "mcq",
+   "marks": 1,
+   "difficulty": "medium",
+   "skill_ar": "المفردات — Digital Consumption",
+   "passage_id": null,
+   "stem_ar": "A feed with no natural stopping point is called ……… .",
+   "options": [
+    {
+     "key": "أ",
+     "text_ar": "infinite scroll"
+    },
+    {
+     "key": "ب",
+     "text_ar": "countdown"
+    },
+    {
+     "key": "ج",
+     "text_ar": "screen time"
+    },
+    {
+     "key": "د",
+     "text_ar": "engagement"
+    }
+   ]
+  },
+  {
+   "id": "q23",
+   "no": 23,
+   "type": "mcq",
+   "marks": 1,
+   "difficulty": "medium",
+   "skill_ar": "المفردات — Digital Consumption",
+   "passage_id": null,
+   "stem_ar": "“Engagement” in the digital section means ……… .",
+   "options": [
+    {
+     "key": "أ",
+     "text_ar": "how much users interact and stay on the platform"
+    },
+    {
+     "key": "ب",
+     "text_ar": "the number of employees in a company"
+    },
+    {
+     "key": "ج",
+     "text_ar": "the price paid for an app"
+    },
+    {
+     "key": "د",
+     "text_ar": "the legal rules for online selling"
+    }
+   ]
+  },
+  {
+   "id": "q24",
+   "no": 24,
+   "type": "mcq",
+   "marks": 1,
+   "difficulty": "medium",
+   "skill_ar": "المفردات — Digital Consumption",
+   "passage_id": null,
+   "stem_ar": "The time you spend looking at a screen is your ……… .",
+   "options": [
+    {
+     "key": "أ",
+     "text_ar": "screen time"
+    },
+    {
+     "key": "ب",
+     "text_ar": "purchase"
+    },
+    {
+     "key": "ج",
+     "text_ar": "preference"
+    },
+    {
+     "key": "د",
+     "text_ar": "trick"
+    }
+   ]
+  },
+  {
+   "id": "q25",
+   "no": 25,
+   "type": "mcq",
+   "marks": 1,
+   "difficulty": "medium",
+   "skill_ar": "المفردات — Digital Consumption",
+   "passage_id": null,
+   "stem_ar": "“Regulation” in the unit refers to ……… .",
+   "options": [
+    {
+     "key": "أ",
+     "text_ar": "rules and laws that control how something is done"
+    },
+    {
+     "key": "ب",
+     "text_ar": "the way an app arranges its menu"
+    },
+    {
+     "key": "ج",
+     "text_ar": "the speed of an internet connection"
+    },
+    {
+     "key": "د",
+     "text_ar": "a discount offered by a shop"
+    }
+   ]
+  },
+  {
+   "id": "q26",
+   "no": 26,
+   "type": "mcq",
+   "marks": 1,
+   "difficulty": "medium",
+   "skill_ar": "المفردات — Digital Consumption",
+   "passage_id": null,
+   "stem_ar": "A healthy relationship with technology, with limits on use, is called ……… .",
+   "options": [
+    {
+     "key": "أ",
+     "text_ar": "digital balance"
+    },
+    {
+     "key": "ب",
+     "text_ar": "digital literacy"
+    },
+    {
+     "key": "ج",
+     "text_ar": "attention economy"
+    },
+    {
+     "key": "د",
+     "text_ar": "infinite scroll"
+    }
+   ]
+  },
+  {
+   "id": "q27",
+   "no": 27,
+   "type": "mcq",
+   "marks": 2,
+   "difficulty": "hard",
+   "skill_ar": "الفهم — Digital Consumption",
+   "passage_id": null,
+   "stem_ar": "What does “If you are not paying for the product, you are the product” mean?",
+   "options": [
+    {
+     "key": "أ",
+     "text_ar": "If a service is free, then your time, data and attention are what is actually being sold"
+    },
+    {
+     "key": "ب",
+     "text_ar": "Free apps are always better than paid apps"
+    },
+    {
+     "key": "ج",
+     "text_ar": "You should pay for every app you use"
+    },
+    {
+     "key": "د",
+     "text_ar": "Products are cheaper when you pay in cash"
+    }
+   ]
+  },
+  {
+   "id": "q28",
+   "no": 28,
+   "type": "mcq",
+   "marks": 2,
+   "difficulty": "hard",
+   "skill_ar": "مهارة القراءة — Not Given",
+   "passage_id": null,
+   "stem_ar": "The statement is: “Infinite scroll was created by mistake by app designers.” The unit says infinite scroll is a designed feature that makes it hard to stop. The correct judgment is ……… .",
+   "options": [
+    {
+     "key": "أ",
+     "text_ar": "Not Given, because the unit never says it was a mistake"
+    },
+    {
+     "key": "ب",
+     "text_ar": "True, because the unit criticises app design"
+    },
+    {
+     "key": "ج",
+     "text_ar": "False, because the unit says it is a designed feature"
+    },
+    {
+     "key": "د",
+     "text_ar": "True, because designers did not intend it"
+    }
+   ]
+  },
+  {
+   "id": "q29",
+   "no": 29,
+   "type": "mcq",
+   "marks": 1,
+   "difficulty": "medium",
+   "skill_ar": "التحليل — مقارنة دولية",
+   "passage_id": null,
+   "stem_ar": "Which country is described in the unit as using strict regulation and limits on game time for young people?",
+   "options": [
+    {
+     "key": "أ",
+     "text_ar": "China"
+    },
+    {
+     "key": "ب",
+     "text_ar": "Egypt"
+    },
+    {
+     "key": "ج",
+     "text_ar": "The United States"
+    },
+    {
+     "key": "د",
+     "text_ar": "South Korea"
+    }
+   ]
+  },
+  {
+   "id": "q30",
+   "no": 30,
+   "type": "mcq",
+   "marks": 1,
+   "difficulty": "medium",
+   "skill_ar": "القواعد — Present Perfect",
+   "passage_id": null,
+   "stem_ar": "Researchers ……… that bread waste is very high in Egyptian cities.",
+   "options": [
+    {
+     "key": "أ",
+     "text_ar": "have found"
+    },
+    {
+     "key": "ب",
+     "text_ar": "has found"
+    },
+    {
+     "key": "ج",
+     "text_ar": "have find"
+    },
+    {
+     "key": "د",
+     "text_ar": "finding"
+    }
+   ]
+  },
+  {
+   "id": "q31",
+   "no": 31,
+   "type": "mcq",
+   "marks": 1,
+   "difficulty": "medium",
+   "skill_ar": "القواعد — Present Perfect",
+   "passage_id": null,
+   "stem_ar": "The company ……… the new system yet.",
+   "options": [
+    {
+     "key": "أ",
+     "text_ar": "hasn’t introduced"
+    },
+    {
+     "key": "ب",
+     "text_ar": "haven’t introduced"
+    },
+    {
+     "key": "ج",
+     "text_ar": "hasn’t introduce"
+    },
+    {
+     "key": "د",
+     "text_ar": "didn’t introduced"
+    }
+   ]
+  },
+  {
+   "id": "q32",
+   "no": 32,
+   "type": "mcq",
+   "marks": 1,
+   "difficulty": "medium",
+   "skill_ar": "القواعد — Present Perfect",
+   "passage_id": null,
+   "stem_ar": "Food waste ……… a bigger problem since 2000.",
+   "options": [
+    {
+     "key": "أ",
+     "text_ar": "has become"
+    },
+    {
+     "key": "ب",
+     "text_ar": "have become"
+    },
+    {
+     "key": "ج",
+     "text_ar": "has became"
+    },
+    {
+     "key": "د",
+     "text_ar": "became"
+    }
+   ]
+  },
+  {
+   "id": "q33",
+   "no": 33,
+   "type": "mcq",
+   "marks": 1,
+   "difficulty": "medium",
+   "skill_ar": "القواعد — Present Perfect",
+   "passage_id": null,
+   "stem_ar": "……… you ever ……… for a loss aversion trick?",
+   "options": [
+    {
+     "key": "أ",
+     "text_ar": "Have / fallen"
+    },
+    {
+     "key": "ب",
+     "text_ar": "Has / fell"
+    },
+    {
+     "key": "ج",
+     "text_ar": "Have / fell"
+    },
+    {
+     "key": "د",
+     "text_ar": "Did / fallen"
+    }
+   ]
+  },
+  {
+   "id": "q34",
+   "no": 34,
+   "type": "mcq",
+   "marks": 1,
+   "difficulty": "medium",
+   "skill_ar": "القواعد — Present Perfect",
+   "passage_id": null,
+   "stem_ar": "Shops ……… countdown clocks for years.",
+   "options": [
+    {
+     "key": "أ",
+     "text_ar": "have used"
+    },
+    {
+     "key": "ب",
+     "text_ar": "have use"
+    },
+    {
+     "key": "ج",
+     "text_ar": "has used"
+    },
+    {
+     "key": "د",
+     "text_ar": "have using"
+    }
+   ]
+  },
+  {
+   "id": "q35",
+   "no": 35,
+   "type": "mcq",
+   "marks": 2,
+   "difficulty": "hard",
+   "skill_ar": "القواعد — تصحيح الجملة",
+   "passage_id": null,
+   "stem_ar": "Which sentence is grammatically correct?",
+   "options": [
+    {
+     "key": "أ",
+     "text_ar": "She has bought a jacket during the sale."
+    },
+    {
+     "key": "ب",
+     "text_ar": "She have bought a jacket during the sale."
+    },
+    {
+     "key": "ج",
+     "text_ar": "She has buy a jacket during the sale."
+    },
+    {
+     "key": "د",
+     "text_ar": "She has buyed a jacket during the sale."
+    }
+   ]
+  },
+  {
+   "id": "q36",
+   "no": 36,
+   "type": "mcq",
+   "marks": 2,
+   "difficulty": "hard",
+   "skill_ar": "القواعد — تصحيح الجملة",
+   "passage_id": null,
+   "stem_ar": "Which sentence is grammatically correct?",
+   "options": [
+    {
+     "key": "أ",
+     "text_ar": "Egypt has faced this issue for many years."
+    },
+    {
+     "key": "ب",
+     "text_ar": "Egypt has faced this issue since many years."
+    },
+    {
+     "key": "ج",
+     "text_ar": "Egypt faced this issue for many years ago."
+    },
+    {
+     "key": "د",
+     "text_ar": "Egypt have faced this issue for many years."
+    }
+   ]
+  },
+  {
+   "id": "q37",
+   "no": 37,
+   "type": "mcq",
+   "marks": 1,
+   "difficulty": "medium",
+   "skill_ar": "القواعد — since / for",
+   "passage_id": null,
+   "stem_ar": "Which pair is used correctly?",
+   "options": [
+    {
+     "key": "أ",
+     "text_ar": "for many years / since 2000"
+    },
+    {
+     "key": "ب",
+     "text_ar": "since many years / for 2000"
+    },
+    {
+     "key": "ج",
+     "text_ar": "for the 1990s / since many years"
+    },
+    {
+     "key": "د",
+     "text_ar": "since three months / for last year"
+    }
+   ]
+  },
+  {
+   "id": "q38",
+   "no": 38,
+   "type": "mcq",
+   "marks": 2,
+   "difficulty": "hard",
+   "skill_ar": "القواعد — إكمال النص",
+   "passage_id": null,
+   "stem_ar": "Complete: “Sale events ……… (become) a global habit. Many shoppers ……… (already / plan) their purchases, yet they often spend more than they intended.”",
+   "options": [
+    {
+     "key": "أ",
+     "text_ar": "have become — have already planned"
+    },
+    {
+     "key": "ب",
+     "text_ar": "has become — have already planned"
+    },
+    {
+     "key": "ج",
+     "text_ar": "have became — already planned"
+    },
+    {
+     "key": "د",
+     "text_ar": "have become — has already planned"
+    }
+   ]
+  },
+  {
+   "id": "q39",
+   "no": 39,
+   "type": "mcq",
+   "marks": 2,
+   "difficulty": "hard",
+   "skill_ar": "القواعد — إكمال النص",
+   "passage_id": null,
+   "stem_ar": "Complete: “Researchers ……… (just / publish) a study showing that countdown clocks increase impulse buying. Some governments ……… (not / regulate) these practices yet.”",
+   "options": [
+    {
+     "key": "أ",
+     "text_ar": "have just published — haven’t regulated"
+    },
+    {
+     "key": "ب",
+     "text_ar": "has just published — haven’t regulated"
+    },
+    {
+     "key": "ج",
+     "text_ar": "have just publish — didn’t regulate"
+    },
+    {
+     "key": "د",
+     "text_ar": "have just published — hasn’t regulated"
+    }
+   ]
+  },
+  {
+   "id": "q40",
+   "no": 40,
+   "type": "mcq",
+   "marks": 1,
+   "difficulty": "medium",
+   "skill_ar": "القواعد — Present Perfect vs Past Simple",
+   "passage_id": null,
+   "stem_ar": "Which sentence is correct?",
+   "options": [
+    {
+     "key": "أ",
+     "text_ar": "I bought a jacket yesterday."
+    },
+    {
+     "key": "ب",
+     "text_ar": "I have bought a jacket yesterday."
+    },
+    {
+     "key": "ج",
+     "text_ar": "I have buy a jacket yesterday."
+    },
+    {
+     "key": "د",
+     "text_ar": "I have bought a jacket last year."
+    }
+   ]
+  },
+  {
+   "id": "q41",
+   "no": 41,
+   "type": "essay",
+   "marks": 5,
+   "difficulty": "medium",
+   "skill_ar": "التحليل — Brand Culture",
+   "passage_id": null,
+   "stem_ar": "To what extent do brands sell feelings rather than products? Support your answer with evidence from the unit."
+  },
+  {
+   "id": "q42",
+   "no": 42,
+   "type": "essay",
+   "marks": 5,
+   "difficulty": "medium",
+   "skill_ar": "الحلول — Mindful Consumption",
+   "passage_id": null,
+   "stem_ar": "Explain mindful consumption and give the five practical steps the unit suggests for it."
+  },
+  {
+   "id": "q43",
+   "no": 43,
+   "type": "essay",
+   "marks": 5,
+   "difficulty": "medium",
+   "skill_ar": "القواعد — Present Perfect",
+   "passage_id": null,
+   "stem_ar": "Explain the form of the present perfect and its uses with just, already, yet, since, for, ever and never, giving one example of each."
+  },
+  {
+   "id": "q44",
+   "no": 44,
+   "type": "essay",
+   "marks": 5,
+   "difficulty": "medium",
+   "skill_ar": "القواعد — Present Perfect vs Past Simple",
+   "passage_id": null,
+   "stem_ar": "Explain the difference between the present perfect and the past simple, and name the common errors the unit warns about."
+  },
+  {
+   "id": "q45",
+   "no": 45,
+   "type": "essay",
+   "marks": 5,
+   "difficulty": "medium",
+   "skill_ar": "التحليل — Sale Psychology",
+   "passage_id": null,
+   "stem_ar": "How do sale events make people buy what they do not need? Explain loss aversion using the unit’s jacket example."
+  },
+  {
+   "id": "q46",
+   "no": 46,
+   "type": "essay",
+   "marks": 5,
+   "difficulty": "medium",
+   "skill_ar": "التحليل — Digital Consumption",
+   "passage_id": null,
+   "stem_ar": "Explain the statement “If you are not paying for the product, you are the product”, and say what it means for the apps teenagers use."
+  },
+  {
+   "id": "q47",
+   "no": 47,
+   "type": "essay",
+   "marks": 5,
+   "difficulty": "medium",
+   "skill_ar": "التحليل — المسؤولية",
+   "passage_id": null,
+   "stem_ar": "To what extent are app designers responsible for teenagers’ screen time? Give a balanced answer."
+  },
+  {
+   "id": "q48",
+   "no": 48,
+   "type": "essay",
+   "marks": 5,
+   "difficulty": "medium",
+   "skill_ar": "الكتابة — Opinion Article",
+   "passage_id": null,
+   "stem_ar": "State the six parts of the unit’s opinion article, then write a headline and one concession sentence for an article about brand culture."
+  },
+  {
+   "id": "q49",
+   "no": 49,
+   "type": "essay",
+   "marks": 5,
+   "difficulty": "medium",
+   "skill_ar": "الكتابة — Review of an App",
+   "passage_id": null,
+   "stem_ar": "State the four parts of the unit’s app review, then write two model sentences: one about a strength and one about a drawback."
+  },
+  {
+   "id": "q50",
+   "no": 50,
+   "type": "essay",
+   "marks": 5,
+   "difficulty": "medium",
+   "skill_ar": "التحليل — مقارنة دولية",
+   "passage_id": null,
+   "stem_ar": "Compare how Egypt, the United States, China and South Korea deal with screen time, according to the unit."
+  }
+ ]
+}

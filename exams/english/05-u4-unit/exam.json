@@ -1,0 +1,1476 @@
+{
+ "schema": "mybac-exam/v1",
+ "exam_id": "en-u4-unit",
+ "generated_at": "2026-12-30",
+ "subject": {
+  "slug": "english",
+  "name_ar": "اللغة الإنجليزية",
+  "name_en": "English"
+ },
+ "teacher": {
+  "name_ar": "مستر انجلش / دكتور انجلش / عمرو رجب",
+  "name_en": "English teachers"
+ },
+ "lecture": {
+  "youtube_id": null,
+  "lecture_ids": [
+   "KpK2xzUQ0lw",
+   "q3e2k945inE",
+   "jqPVc4OIMrw",
+   "Vgf4PQm9MVE",
+   "TR-yWnVbA-g",
+   "ep8uPjfP6jQ",
+   "xXKXXsdCGk8",
+   "pgL7SaU6-vU",
+   "BcwAr4nfN6Y",
+   "7uVZe6Tx050",
+   "DezjFqpZfb4"
+  ],
+  "title_ar": "امتحان الوحدة الرابعة — The Power of Choice",
+  "chapter_ar": "Unit 4 — The Power of Choice",
+  "unit_ar": "Unit 4 — The Power of Choice",
+  "lesson_ar": "امتحان شامل على الوحدة الرابعة",
+  "url": ""
+ },
+ "exam": {
+  "title_ar": "امتحان الوحدة الرابعة — The Power of Choice (Unit 4)",
+  "difficulty": "medium_hard",
+  "duration_options_minutes": [
+   120,
+   180
+  ],
+  "total_questions": 50,
+  "total_marks": 100,
+  "mcq": {
+   "count": 40,
+   "marks": 50
+  },
+  "essay": {
+   "count": 10,
+   "marks": 50
+  },
+  "sources_ar": [
+   "مذكرة المحاضرة — إنجليزي، الوحدة الرابعة (The Power of Choice)، ٢١ صفحة: ثقافة البراند، الاستهلاك الواعي، قواعد Present Perfect، عروض البيع، الاستهلاك الرقمي، والكتابة",
+   "تمارين المذكرة ١–١٣ + إكمال النص + True/False/Not Given مضمّنة كما هي"
+  ],
+  "instructions_ar": "الامتحان ٥٠ سؤالًا: ٤٠ اختياريًا و١٠ مقالية، والدرجة الكلية ١٠٠. المفردات والقواعد من الوحدة الرابعة زي ما هي في المذكرة، والتصحيح تلقائي للاختياري. راجع إجاباتك قبل التسليم.",
+  "answer_key_locked": true,
+  "answer_key_note_ar": "الإجابات والتفسيرات في exam.json فقط، ولا تُعرض قبل التسليم النهائي.",
+  "scope": "unit",
+  "scope_ref_ar": "Unit 4 — The Power of Choice",
+  "kind_label_ar": "امتحان وحدة"
+ },
+ "passages": [],
+ "questions": [
+  {
+   "id": "q1",
+   "no": 1,
+   "type": "mcq",
+   "marks": 1,
+   "difficulty": "medium",
+   "skill_ar": "المفردات — Brand Culture",
+   "passage_id": null,
+   "stem_ar": "A well-known name associated with a company’s products is its ……… .",
+   "options": [
+    {
+     "key": "أ",
+     "text_ar": "brand"
+    },
+    {
+     "key": "ب",
+     "text_ar": "trick"
+    },
+    {
+     "key": "ج",
+     "text_ar": "urgency"
+    },
+    {
+     "key": "د",
+     "text_ar": "purchase"
+    }
+   ],
+   "answer": "أ",
+   "explanation_ar": "brand = علامة تجارية معروفة باسم وسمعة، وهي مش اللوجو بس."
+  },
+  {
+   "id": "q2",
+   "no": 2,
+   "type": "mcq",
+   "marks": 1,
+   "difficulty": "medium",
+   "skill_ar": "المفردات — Brand Culture",
+   "passage_id": null,
+   "stem_ar": "The ……… is the symbol or picture that represents a company.",
+   "options": [
+    {
+     "key": "أ",
+     "text_ar": "logo"
+    },
+    {
+     "key": "ب",
+     "text_ar": "brand"
+    },
+    {
+     "key": "ج",
+     "text_ar": "countdown"
+    },
+    {
+     "key": "د",
+     "text_ar": "preference"
+    }
+   ],
+   "answer": "أ",
+   "explanation_ar": "اللوجو هو الجزء اللي بتشوفه، أما البراند فالمعنى والسمعة والإحساس المرتبط بيها."
+  },
+  {
+   "id": "q3",
+   "no": 3,
+   "type": "mcq",
+   "marks": 1,
+   "difficulty": "medium",
+   "skill_ar": "المفردات — Brand Culture",
+   "passage_id": null,
+   "stem_ar": "A ……… is a tendency to choose one thing rather than another.",
+   "options": [
+    {
+     "key": "أ",
+     "text_ar": "preference"
+    },
+    {
+     "key": "ب",
+     "text_ar": "regulation"
+    },
+    {
+     "key": "ج",
+     "text_ar": "engagement"
+    },
+    {
+     "key": "د",
+     "text_ar": "purchase"
+    }
+   ],
+   "answer": "أ",
+   "explanation_ar": "preference = تفضيل، إنك تفضّل X على Z."
+  },
+  {
+   "id": "q4",
+   "no": 4,
+   "type": "mcq",
+   "marks": 1,
+   "difficulty": "medium",
+   "skill_ar": "المفردات — Brand Culture",
+   "passage_id": null,
+   "stem_ar": "What brands really sell, according to the reading, is the feeling of ……… .",
+   "options": [
+    {
+     "key": "أ",
+     "text_ar": "belonging"
+    },
+    {
+     "key": "ب",
+     "text_ar": "urgency"
+    },
+    {
+     "key": "ج",
+     "text_ar": "regulation"
+    },
+    {
+     "key": "د",
+     "text_ar": "loyalty"
+    }
+   ],
+   "answer": "أ",
+   "explanation_ar": "النص: البراند بيبيع الإحساس بالانتماء (the feeling of belonging somewhere) مش المنتج بس."
+  },
+  {
+   "id": "q5",
+   "no": 5,
+   "type": "mcq",
+   "marks": 1,
+   "difficulty": "medium",
+   "skill_ar": "المفردات — Brand Culture",
+   "passage_id": null,
+   "stem_ar": "Always choosing the same brand without comparing quality is ……… .",
+   "options": [
+    {
+     "key": "أ",
+     "text_ar": "blind brand loyalty"
+    },
+    {
+     "key": "ب",
+     "text_ar": "mindful consumption"
+    },
+    {
+     "key": "ج",
+     "text_ar": "emotional storytelling"
+    },
+    {
+     "key": "د",
+     "text_ar": "digital balance"
+    }
+   ],
+   "answer": "أ",
+   "explanation_ar": "blind brand loyalty = وفاء أعمى من غير مقارنة، وهو اللي النص بيحذر منه."
+  },
+  {
+   "id": "q6",
+   "no": 6,
+   "type": "mcq",
+   "marks": 1,
+   "difficulty": "medium",
+   "skill_ar": "المفردات — Brand Culture",
+   "passage_id": null,
+   "stem_ar": "Consumption that is deliberate and considered, the opposite of emotional buying, is ……… .",
+   "options": [
+    {
+     "key": "أ",
+     "text_ar": "mindful consumption"
+    },
+    {
+     "key": "ب",
+     "text_ar": "impulse buying"
+    },
+    {
+     "key": "ج",
+     "text_ar": "loss aversion"
+    },
+    {
+     "key": "د",
+     "text_ar": "brand loyalty"
+    }
+   ],
+   "answer": "أ",
+   "explanation_ar": "mindful consumption = استهلاك واعي ومقصود، وعكس الشراء الانفعالي."
+  },
+  {
+   "id": "q7",
+   "no": 7,
+   "type": "mcq",
+   "marks": 1,
+   "difficulty": "medium",
+   "skill_ar": "المفردات — Brand Culture",
+   "passage_id": null,
+   "stem_ar": "Using stories and feelings to build a connection with customers is called ……… .",
+   "options": [
+    {
+     "key": "أ",
+     "text_ar": "emotional storytelling"
+    },
+    {
+     "key": "ب",
+     "text_ar": "chronological order"
+    },
+    {
+     "key": "ج",
+     "text_ar": "regulation"
+    },
+    {
+     "key": "د",
+     "text_ar": "attention economy"
+    }
+   ],
+   "answer": "أ",
+   "explanation_ar": "emotional storytelling = الحكي بالعواطف لبناء الصلة، وهو أهم عند الشركات من وصف المنتج."
+  },
+  {
+   "id": "q8",
+   "no": 8,
+   "type": "mcq",
+   "marks": 1,
+   "difficulty": "medium",
+   "skill_ar": "المفردات — Brand Culture",
+   "passage_id": null,
+   "stem_ar": "“Brand loyalty” means ……… .",
+   "options": [
+    {
+     "key": "أ",
+     "text_ar": "sticking to the same brand and not changing it"
+    },
+    {
+     "key": "ب",
+     "text_ar": "buying the cheapest product every time"
+    },
+    {
+     "key": "ج",
+     "text_ar": "refusing to buy anything online"
+    },
+    {
+     "key": "د",
+     "text_ar": "comparing quality before every purchase"
+    }
+   ],
+   "answer": "أ",
+   "explanation_ar": "brand loyalty = وفاء للبراند: تفضل نفس البراند ومش بتغيّره — والفرق بينه وبين blind loyalty إن التانية من غير مقارنة."
+  },
+  {
+   "id": "q9",
+   "no": 9,
+   "type": "mcq",
+   "marks": 2,
+   "difficulty": "hard",
+   "skill_ar": "الفهم — Product vs Brand",
+   "passage_id": null,
+   "stem_ar": "What is the difference between “a product” and “a brand” as the unit explains it?",
+   "options": [
+    {
+     "key": "أ",
+     "text_ar": "A product is the thing you buy and use, while a brand is the meaning, reputation and feeling attached to it"
+    },
+    {
+     "key": "ب",
+     "text_ar": "A product is always more expensive than a brand"
+    },
+    {
+     "key": "ج",
+     "text_ar": "A brand is the physical object, while a product is only the advert"
+    },
+    {
+     "key": "د",
+     "text_ar": "They are the same thing, and the unit uses them interchangeably"
+    }
+   ],
+   "answer": "أ",
+   "explanation_ar": "منتجين متشابهين ممكن يختلفوا في السعر جدًا بسبب اللافتة بس — لأن البراند معناه وسمعته وإحساسه، مش الشيء نفسه."
+  },
+  {
+   "id": "q10",
+   "no": 10,
+   "type": "mcq",
+   "marks": 2,
+   "difficulty": "hard",
+   "skill_ar": "القواعد — the more … the better",
+   "passage_id": null,
+   "stem_ar": "The sentence “The more aware we are of how brands shape our thinking, the better and freer our choices can become” means ……… .",
+   "options": [
+    {
+     "key": "أ",
+     "text_ar": "as awareness increases, the quality and freedom of our choices increase as well"
+    },
+    {
+     "key": "ب",
+     "text_ar": "we can never become free of brand influence"
+    },
+    {
+     "key": "ج",
+     "text_ar": "brands become better when we are aware of them"
+    },
+    {
+     "key": "د",
+     "text_ar": "awareness makes choices more expensive"
+    }
+   ],
+   "answer": "أ",
+   "explanation_ar": "تركيب «the more … the better» = كل ما… كل ما…؛ فكل ما زاد الوعي، زادت جودة الاختيار وحرّيته."
+  },
+  {
+   "id": "q11",
+   "no": 11,
+   "type": "mcq",
+   "marks": 2,
+   "difficulty": "hard",
+   "skill_ar": "القراءة الناقدة",
+   "passage_id": null,
+   "stem_ar": "The statement “The writer believes that consumers are completely free in their brand choices” is ……… .",
+   "options": [
+    {
+     "key": "أ",
+     "text_ar": "False, because the writer asks whether our choices are manufactured"
+    },
+    {
+     "key": "ب",
+     "text_ar": "True, because the writer recommends mindful consumption"
+    },
+    {
+     "key": "ج",
+     "text_ar": "Not Given, because the writer does not discuss freedom"
+    },
+    {
+     "key": "د",
+     "text_ar": "True, because awareness makes choices free"
+    }
+   ],
+   "answer": "أ",
+   "explanation_ar": "النص بيسأل إذا كانت اختياراتنا بتتصنع، ومش بيقول إننا أحرار تمامًا — فالجملة False."
+  },
+  {
+   "id": "q12",
+   "no": 12,
+   "type": "mcq",
+   "marks": 1,
+   "difficulty": "medium",
+   "skill_ar": "المفردات — Sale Events",
+   "passage_id": null,
+   "stem_ar": "Avoiding loss feels stronger than gaining — this is called ……… .",
+   "options": [
+    {
+     "key": "أ",
+     "text_ar": "loss aversion"
+    },
+    {
+     "key": "ب",
+     "text_ar": "digital literacy"
+    },
+    {
+     "key": "ج",
+     "text_ar": "mindful consumption"
+    },
+    {
+     "key": "د",
+     "text_ar": "belonging"
+    }
+   ],
+   "answer": "أ",
+   "explanation_ar": "loss aversion = تجنّب الخسارة أقوى من كسب المكسب، وهي حيلة العرض الأساسية."
+  },
+  {
+   "id": "q13",
+   "no": 13,
+   "type": "mcq",
+   "marks": 1,
+   "difficulty": "medium",
+   "skill_ar": "المفردات — Sale Events",
+   "passage_id": null,
+   "stem_ar": "“Only 3 left in stock!” creates a feeling of ……… .",
+   "options": [
+    {
+     "key": "أ",
+     "text_ar": "urgency"
+    },
+    {
+     "key": "ب",
+     "text_ar": "loyalty"
+    },
+    {
+     "key": "ج",
+     "text_ar": "preference"
+    },
+    {
+     "key": "د",
+     "text_ar": "regulation"
+    }
+   ],
+   "answer": "أ",
+   "explanation_ar": "urgency = إلحاح وإحساس إن لازم تقرر حالًا وإلا هتخسر الفرصة."
+  },
+  {
+   "id": "q14",
+   "no": 14,
+   "type": "mcq",
+   "marks": 1,
+   "difficulty": "medium",
+   "skill_ar": "المفردات — Sale Events",
+   "passage_id": null,
+   "stem_ar": "A clock ticking down on a shopping site is a ……… .",
+   "options": [
+    {
+     "key": "أ",
+     "text_ar": "countdown"
+    },
+    {
+     "key": "ب",
+     "text_ar": "purchase"
+    },
+    {
+     "key": "ج",
+     "text_ar": "logo"
+    },
+    {
+     "key": "د",
+     "text_ar": "preference"
+    }
+   ],
+   "answer": "أ",
+   "explanation_ar": "countdown = عدّاد تنازلي بيخلق ضغط وقت على الموقع."
+  },
+  {
+   "id": "q15",
+   "no": 15,
+   "type": "mcq",
+   "marks": 1,
+   "difficulty": "medium",
+   "skill_ar": "المفردات — Sale Events",
+   "passage_id": null,
+   "stem_ar": "A ……… is a clever action intended to make you act without thinking.",
+   "options": [
+    {
+     "key": "أ",
+     "text_ar": "trick"
+    },
+    {
+     "key": "ب",
+     "text_ar": "brand"
+    },
+    {
+     "key": "ج",
+     "text_ar": "regulation"
+    },
+    {
+     "key": "د",
+     "text_ar": "engagement"
+    }
+   ],
+   "answer": "أ",
+   "explanation_ar": "trick = حيلة أو خدعة، زي عدّاد الوقت أو «آخر ٣ قطع»."
+  },
+  {
+   "id": "q16",
+   "no": 16,
+   "type": "mcq",
+   "marks": 1,
+   "difficulty": "medium",
+   "skill_ar": "المفردات — Sale Events",
+   "passage_id": null,
+   "stem_ar": "The word “falling for” is closest in meaning to ……… .",
+   "options": [
+    {
+     "key": "أ",
+     "text_ar": "being tricked by"
+    },
+    {
+     "key": "ب",
+     "text_ar": "avoiding"
+    },
+    {
+     "key": "ج",
+     "text_ar": "comparing"
+    },
+    {
+     "key": "د",
+     "text_ar": "understanding"
+    }
+   ],
+   "answer": "أ",
+   "explanation_ar": "fall for = تقع في الحيلة وتصدّقها."
+  },
+  {
+   "id": "q17",
+   "no": 17,
+   "type": "mcq",
+   "marks": 1,
+   "difficulty": "medium",
+   "skill_ar": "المفردات — Sale Events",
+   "passage_id": null,
+   "stem_ar": "Buying something suddenly without planning is called ……… .",
+   "options": [
+    {
+     "key": "أ",
+     "text_ar": "impulse buying"
+    },
+    {
+     "key": "ب",
+     "text_ar": "mindful consumption"
+    },
+    {
+     "key": "ج",
+     "text_ar": "brand loyalty"
+    },
+    {
+     "key": "د",
+     "text_ar": "regulation"
+    }
+   ],
+   "answer": "أ",
+   "explanation_ar": "impulse buying = شراء انفعالي من غير تخطيط، ونتيجة مباشرة للإلحاح."
+  },
+  {
+   "id": "q18",
+   "no": 18,
+   "type": "mcq",
+   "marks": 1,
+   "difficulty": "medium",
+   "skill_ar": "المفردات — Sale Events",
+   "passage_id": null,
+   "stem_ar": "“Purchase” as a noun means ……… .",
+   "options": [
+    {
+     "key": "أ",
+     "text_ar": "something bought, or the act of buying it"
+    },
+    {
+     "key": "ب",
+     "text_ar": "the price written before a discount"
+    },
+    {
+     "key": "ج",
+     "text_ar": "a shop that sells at a loss"
+    },
+    {
+     "key": "د",
+     "text_ar": "a legal rule about selling"
+    }
+   ],
+   "answer": "أ",
+   "explanation_ar": "purchase = عملية شراء أو الشيء المشترى."
+  },
+  {
+   "id": "q19",
+   "no": 19,
+   "type": "mcq",
+   "marks": 2,
+   "difficulty": "hard",
+   "skill_ar": "القراءة الناقدة",
+   "passage_id": null,
+   "stem_ar": "The statement “Sale events always help shoppers save money” is ……… .",
+   "options": [
+    {
+     "key": "أ",
+     "text_ar": "False, because the unit says many people spend more than they planned even while believing they are saving"
+    },
+    {
+     "key": "ب",
+     "text_ar": "True, because prices are cut by 50%"
+    },
+    {
+     "key": "ج",
+     "text_ar": "Not Given, because the unit does not discuss saving"
+    },
+    {
+     "key": "د",
+     "text_ar": "True, because loss aversion protects shoppers"
+    }
+   ],
+   "answer": "أ",
+   "explanation_ar": "النص بيقول إن كتير بيصرفوا أكتر مما خططوا حتى وهما فاكرين إنهم بيوفروا — فالجملة False."
+  },
+  {
+   "id": "q20",
+   "no": 20,
+   "type": "mcq",
+   "marks": 1,
+   "difficulty": "medium",
+   "skill_ar": "المفردات — Digital Consumption",
+   "passage_id": null,
+   "stem_ar": "The ability to deal with technology critically is called ……… .",
+   "options": [
+    {
+     "key": "أ",
+     "text_ar": "digital literacy"
+    },
+    {
+     "key": "ب",
+     "text_ar": "attention economy"
+    },
+    {
+     "key": "ج",
+     "text_ar": "loss aversion"
+    },
+    {
+     "key": "د",
+     "text_ar": "regulation"
+    }
+   ],
+   "answer": "أ",
+   "explanation_ar": "digital literacy = الوعي والقدرة على التعامل النقدي مع التكنولوجيا."
+  },
+  {
+   "id": "q21",
+   "no": 21,
+   "type": "mcq",
+   "marks": 1,
+   "difficulty": "medium",
+   "skill_ar": "المفردات — Digital Consumption",
+   "passage_id": null,
+   "stem_ar": "The idea that your attention is a product with a price is the ……… .",
+   "options": [
+    {
+     "key": "أ",
+     "text_ar": "attention economy"
+    },
+    {
+     "key": "ب",
+     "text_ar": "digital balance"
+    },
+    {
+     "key": "ج",
+     "text_ar": "brand loyalty"
+    },
+    {
+     "key": "د",
+     "text_ar": "screen time"
+    }
+   ],
+   "answer": "أ",
+   "explanation_ar": "attention economy = اقتصاد الانتباه: انتباهك سلعة ليها سعر."
+  },
+  {
+   "id": "q22",
+   "no": 22,
+   "type": "mcq",
+   "marks": 1,
+   "difficulty": "medium",
+   "skill_ar": "المفردات — Digital Consumption",
+   "passage_id": null,
+   "stem_ar": "A feed with no natural stopping point is called ……… .",
+   "options": [
+    {
+     "key": "أ",
+     "text_ar": "infinite scroll"
+    },
+    {
+     "key": "ب",
+     "text_ar": "countdown"
+    },
+    {
+     "key": "ج",
+     "text_ar": "screen time"
+    },
+    {
+     "key": "د",
+     "text_ar": "engagement"
+    }
+   ],
+   "answer": "أ",
+   "explanation_ar": "infinite scroll = سكرول لا نهائي، مفيش نقطة توقف طبيعية — وهي ميزة مصممة عن قصد."
+  },
+  {
+   "id": "q23",
+   "no": 23,
+   "type": "mcq",
+   "marks": 1,
+   "difficulty": "medium",
+   "skill_ar": "المفردات — Digital Consumption",
+   "passage_id": null,
+   "stem_ar": "“Engagement” in the digital section means ……… .",
+   "options": [
+    {
+     "key": "أ",
+     "text_ar": "how much users interact and stay on the platform"
+    },
+    {
+     "key": "ب",
+     "text_ar": "the number of employees in a company"
+    },
+    {
+     "key": "ج",
+     "text_ar": "the price paid for an app"
+    },
+    {
+     "key": "د",
+     "text_ar": "the legal rules for online selling"
+    }
+   ],
+   "answer": "أ",
+   "explanation_ar": "engagement = تفاعل واستمرار المستخدم على المنصة."
+  },
+  {
+   "id": "q24",
+   "no": 24,
+   "type": "mcq",
+   "marks": 1,
+   "difficulty": "medium",
+   "skill_ar": "المفردات — Digital Consumption",
+   "passage_id": null,
+   "stem_ar": "The time you spend looking at a screen is your ……… .",
+   "options": [
+    {
+     "key": "أ",
+     "text_ar": "screen time"
+    },
+    {
+     "key": "ب",
+     "text_ar": "purchase"
+    },
+    {
+     "key": "ج",
+     "text_ar": "preference"
+    },
+    {
+     "key": "د",
+     "text_ar": "trick"
+    }
+   ],
+   "answer": "أ",
+   "explanation_ar": "screen time = وقت الشاشة."
+  },
+  {
+   "id": "q25",
+   "no": 25,
+   "type": "mcq",
+   "marks": 1,
+   "difficulty": "medium",
+   "skill_ar": "المفردات — Digital Consumption",
+   "passage_id": null,
+   "stem_ar": "“Regulation” in the unit refers to ……… .",
+   "options": [
+    {
+     "key": "أ",
+     "text_ar": "rules and laws that control how something is done"
+    },
+    {
+     "key": "ب",
+     "text_ar": "the way an app arranges its menu"
+    },
+    {
+     "key": "ج",
+     "text_ar": "the speed of an internet connection"
+    },
+    {
+     "key": "د",
+     "text_ar": "a discount offered by a shop"
+    }
+   ],
+   "answer": "أ",
+   "explanation_ar": "regulation = تنظيم وقواعد قانونية، زي تنظيم وقت الألعاب للأطفال."
+  },
+  {
+   "id": "q26",
+   "no": 26,
+   "type": "mcq",
+   "marks": 1,
+   "difficulty": "medium",
+   "skill_ar": "المفردات — Digital Consumption",
+   "passage_id": null,
+   "stem_ar": "A healthy relationship with technology, with limits on use, is called ……… .",
+   "options": [
+    {
+     "key": "أ",
+     "text_ar": "digital balance"
+    },
+    {
+     "key": "ب",
+     "text_ar": "digital literacy"
+    },
+    {
+     "key": "ج",
+     "text_ar": "attention economy"
+    },
+    {
+     "key": "د",
+     "text_ar": "infinite scroll"
+    }
+   ],
+   "answer": "أ",
+   "explanation_ar": "digital balance = توازن رقمي."
+  },
+  {
+   "id": "q27",
+   "no": 27,
+   "type": "mcq",
+   "marks": 2,
+   "difficulty": "hard",
+   "skill_ar": "الفهم — Digital Consumption",
+   "passage_id": null,
+   "stem_ar": "What does “If you are not paying for the product, you are the product” mean?",
+   "options": [
+    {
+     "key": "أ",
+     "text_ar": "If a service is free, then your time, data and attention are what is actually being sold"
+    },
+    {
+     "key": "ب",
+     "text_ar": "Free apps are always better than paid apps"
+    },
+    {
+     "key": "ج",
+     "text_ar": "You should pay for every app you use"
+    },
+    {
+     "key": "د",
+     "text_ar": "Products are cheaper when you pay in cash"
+    }
+   ],
+   "answer": "أ",
+   "explanation_ar": "معناها: لو الخدمة مجانية، فإنت اللي بيتباع — وقتك وبياناتك وانتباهك هما المنتج الحقيقي."
+  },
+  {
+   "id": "q28",
+   "no": 28,
+   "type": "mcq",
+   "marks": 2,
+   "difficulty": "hard",
+   "skill_ar": "مهارة القراءة — Not Given",
+   "passage_id": null,
+   "stem_ar": "The statement is: “Infinite scroll was created by mistake by app designers.” The unit says infinite scroll is a designed feature that makes it hard to stop. The correct judgment is ……… .",
+   "options": [
+    {
+     "key": "أ",
+     "text_ar": "Not Given, because the unit never says it was a mistake"
+    },
+    {
+     "key": "ب",
+     "text_ar": "True, because the unit criticises app design"
+    },
+    {
+     "key": "ج",
+     "text_ar": "False, because the unit says it is a designed feature"
+    },
+    {
+     "key": "د",
+     "text_ar": "True, because designers did not intend it"
+    }
+   ],
+   "answer": "أ",
+   "explanation_ar": "الوحدة بتقول إنه ميزة مصممة، لكن مقلتش إنه اتعمل بالغلط — فالإجابة Not Given مش False."
+  },
+  {
+   "id": "q29",
+   "no": 29,
+   "type": "mcq",
+   "marks": 1,
+   "difficulty": "medium",
+   "skill_ar": "التحليل — مقارنة دولية",
+   "passage_id": null,
+   "stem_ar": "Which country is described in the unit as using strict regulation and limits on game time for young people?",
+   "options": [
+    {
+     "key": "أ",
+     "text_ar": "China"
+    },
+    {
+     "key": "ب",
+     "text_ar": "Egypt"
+    },
+    {
+     "key": "ج",
+     "text_ar": "The United States"
+    },
+    {
+     "key": "د",
+     "text_ar": "South Korea"
+    }
+   ],
+   "answer": "أ",
+   "explanation_ar": "الصين: تنظيم صارم وحدود على وقت الألعاب للصغار (دور حكومي). وكوريا الجنوبية وقت شاشة عالي جدًا + برامج توازن."
+  },
+  {
+   "id": "q30",
+   "no": 30,
+   "type": "mcq",
+   "marks": 1,
+   "difficulty": "medium",
+   "skill_ar": "القواعد — Present Perfect",
+   "passage_id": null,
+   "stem_ar": "Researchers ……… that bread waste is very high in Egyptian cities.",
+   "options": [
+    {
+     "key": "أ",
+     "text_ar": "have found"
+    },
+    {
+     "key": "ب",
+     "text_ar": "has found"
+    },
+    {
+     "key": "ج",
+     "text_ar": "have find"
+    },
+    {
+     "key": "د",
+     "text_ar": "finding"
+    }
+   ],
+   "answer": "أ",
+   "explanation_ar": "فاعل جمع + have + التصريف الثالث (found)."
+  },
+  {
+   "id": "q31",
+   "no": 31,
+   "type": "mcq",
+   "marks": 1,
+   "difficulty": "medium",
+   "skill_ar": "القواعد — Present Perfect",
+   "passage_id": null,
+   "stem_ar": "The company ……… the new system yet.",
+   "options": [
+    {
+     "key": "أ",
+     "text_ar": "hasn’t introduced"
+    },
+    {
+     "key": "ب",
+     "text_ar": "haven’t introduced"
+    },
+    {
+     "key": "ج",
+     "text_ar": "hasn’t introduce"
+    },
+    {
+     "key": "د",
+     "text_ar": "didn’t introduced"
+    }
+   ],
+   "answer": "أ",
+   "explanation_ar": "yet بتتسأل مع النفي، والشركة مفرد ← hasn’t + introduced."
+  },
+  {
+   "id": "q32",
+   "no": 32,
+   "type": "mcq",
+   "marks": 1,
+   "difficulty": "medium",
+   "skill_ar": "القواعد — Present Perfect",
+   "passage_id": null,
+   "stem_ar": "Food waste ……… a bigger problem since 2000.",
+   "options": [
+    {
+     "key": "أ",
+     "text_ar": "has become"
+    },
+    {
+     "key": "ب",
+     "text_ar": "have become"
+    },
+    {
+     "key": "ج",
+     "text_ar": "has became"
+    },
+    {
+     "key": "د",
+     "text_ar": "became"
+    }
+   ],
+   "answer": "أ",
+   "explanation_ar": "since 2000 نقطة زمن، والتصريف الثالث become ← has become."
+  },
+  {
+   "id": "q33",
+   "no": 33,
+   "type": "mcq",
+   "marks": 1,
+   "difficulty": "medium",
+   "skill_ar": "القواعد — Present Perfect",
+   "passage_id": null,
+   "stem_ar": "……… you ever ……… for a loss aversion trick?",
+   "options": [
+    {
+     "key": "أ",
+     "text_ar": "Have / fallen"
+    },
+    {
+     "key": "ب",
+     "text_ar": "Has / fell"
+    },
+    {
+     "key": "ج",
+     "text_ar": "Have / fell"
+    },
+    {
+     "key": "د",
+     "text_ar": "Did / fallen"
+    }
+   ],
+   "answer": "أ",
+   "explanation_ar": "سؤال بـ ever، والفاعل you ← have + التصريف الثالث fallen."
+  },
+  {
+   "id": "q34",
+   "no": 34,
+   "type": "mcq",
+   "marks": 1,
+   "difficulty": "medium",
+   "skill_ar": "القواعد — Present Perfect",
+   "passage_id": null,
+   "stem_ar": "Shops ……… countdown clocks for years.",
+   "options": [
+    {
+     "key": "أ",
+     "text_ar": "have used"
+    },
+    {
+     "key": "ب",
+     "text_ar": "have use"
+    },
+    {
+     "key": "ج",
+     "text_ar": "has used"
+    },
+    {
+     "key": "د",
+     "text_ar": "have using"
+    }
+   ],
+   "answer": "أ",
+   "explanation_ar": "for years مدة + تصريف ثالث used، والفاعل جمع ← have used."
+  },
+  {
+   "id": "q35",
+   "no": 35,
+   "type": "mcq",
+   "marks": 2,
+   "difficulty": "hard",
+   "skill_ar": "القواعد — تصحيح الجملة",
+   "passage_id": null,
+   "stem_ar": "Which sentence is grammatically correct?",
+   "options": [
+    {
+     "key": "أ",
+     "text_ar": "She has bought a jacket during the sale."
+    },
+    {
+     "key": "ب",
+     "text_ar": "She have bought a jacket during the sale."
+    },
+    {
+     "key": "ج",
+     "text_ar": "She has buy a jacket during the sale."
+    },
+    {
+     "key": "د",
+     "text_ar": "She has buyed a jacket during the sale."
+    }
+   ],
+   "answer": "أ",
+   "explanation_ar": "has + bought (التصريف الثالث). والباقي فيه have غلط أو تصريف غلط (buyed مش كلمة)."
+  },
+  {
+   "id": "q36",
+   "no": 36,
+   "type": "mcq",
+   "marks": 2,
+   "difficulty": "hard",
+   "skill_ar": "القواعد — تصحيح الجملة",
+   "passage_id": null,
+   "stem_ar": "Which sentence is grammatically correct?",
+   "options": [
+    {
+     "key": "أ",
+     "text_ar": "Egypt has faced this issue for many years."
+    },
+    {
+     "key": "ب",
+     "text_ar": "Egypt has faced this issue since many years."
+    },
+    {
+     "key": "ج",
+     "text_ar": "Egypt faced this issue for many years ago."
+    },
+    {
+     "key": "د",
+     "text_ar": "Egypt have faced this issue for many years."
+    }
+   ],
+   "answer": "أ",
+   "explanation_ar": "for many years مدة، وsince بتاخد نقطة زمن (since 2000)، وago مع الماضي البسيط مش مع for."
+  },
+  {
+   "id": "q37",
+   "no": 37,
+   "type": "mcq",
+   "marks": 1,
+   "difficulty": "medium",
+   "skill_ar": "القواعد — since / for",
+   "passage_id": null,
+   "stem_ar": "Which pair is used correctly?",
+   "options": [
+    {
+     "key": "أ",
+     "text_ar": "for many years / since 2000"
+    },
+    {
+     "key": "ب",
+     "text_ar": "since many years / for 2000"
+    },
+    {
+     "key": "ج",
+     "text_ar": "for the 1990s / since many years"
+    },
+    {
+     "key": "د",
+     "text_ar": "since three months / for last year"
+    }
+   ],
+   "answer": "أ",
+   "explanation_ar": "for + مدة (many years, three months)، وsince + نقطة زمن (2000, the 1990s)."
+  },
+  {
+   "id": "q38",
+   "no": 38,
+   "type": "mcq",
+   "marks": 2,
+   "difficulty": "hard",
+   "skill_ar": "القواعد — إكمال النص",
+   "passage_id": null,
+   "stem_ar": "Complete: “Sale events ……… (become) a global habit. Many shoppers ……… (already / plan) their purchases, yet they often spend more than they intended.”",
+   "options": [
+    {
+     "key": "أ",
+     "text_ar": "have become — have already planned"
+    },
+    {
+     "key": "ب",
+     "text_ar": "has become — have already planned"
+    },
+    {
+     "key": "ج",
+     "text_ar": "have became — already planned"
+    },
+    {
+     "key": "د",
+     "text_ar": "have become — has already planned"
+    }
+   ],
+   "answer": "أ",
+   "explanation_ar": "Sale events جمع ← have become (تصريف ثالث)، وshoppers جمع ← have already planned."
+  },
+  {
+   "id": "q39",
+   "no": 39,
+   "type": "mcq",
+   "marks": 2,
+   "difficulty": "hard",
+   "skill_ar": "القواعد — إكمال النص",
+   "passage_id": null,
+   "stem_ar": "Complete: “Researchers ……… (just / publish) a study showing that countdown clocks increase impulse buying. Some governments ……… (not / regulate) these practices yet.”",
+   "options": [
+    {
+     "key": "أ",
+     "text_ar": "have just published — haven’t regulated"
+    },
+    {
+     "key": "ب",
+     "text_ar": "has just published — haven’t regulated"
+    },
+    {
+     "key": "ج",
+     "text_ar": "have just publish — didn’t regulate"
+    },
+    {
+     "key": "د",
+     "text_ar": "have just published — hasn’t regulated"
+    }
+   ],
+   "answer": "أ",
+   "explanation_ar": "just مع المضارع التام ← have just published (تصريف ثالث)، وyet مع النفي ← haven’t regulated (governments جمع)."
+  },
+  {
+   "id": "q40",
+   "no": 40,
+   "type": "mcq",
+   "marks": 1,
+   "difficulty": "medium",
+   "skill_ar": "القواعد — Present Perfect vs Past Simple",
+   "passage_id": null,
+   "stem_ar": "Which sentence is correct?",
+   "options": [
+    {
+     "key": "أ",
+     "text_ar": "I bought a jacket yesterday."
+    },
+    {
+     "key": "ب",
+     "text_ar": "I have bought a jacket yesterday."
+    },
+    {
+     "key": "ج",
+     "text_ar": "I have buy a jacket yesterday."
+    },
+    {
+     "key": "د",
+     "text_ar": "I have bought a jacket last year."
+    }
+   ],
+   "answer": "أ",
+   "explanation_ar": "الوقت المحدد (yesterday, last year, in 2020) بيمنع المضارع التام، فلازم الماضي البسيط: bought."
+  },
+  {
+   "id": "q41",
+   "no": 41,
+   "type": "essay",
+   "marks": 5,
+   "difficulty": "medium",
+   "skill_ar": "التحليل — Brand Culture",
+   "passage_id": null,
+   "stem_ar": "To what extent do brands sell feelings rather than products? Support your answer with evidence from the unit.",
+   "model_answer_ar": "بدرجة كبيرة: الشركات بتصرف على emotional storytelling أكتر من وصف المنتج، والنص بيقول إن أنجح البراندات بتبيع «the feeling of belonging somewhere». والدليل كمان إن المراهقين بيفضّلوا البراند الأشهر على الأنسب، وإن منتجين متشابهين بيختلفوا في السعر جدًا بسبب اللافتة. لكن مش الكل بيتأثر بنفس الدرجة — Admittedly, not everyone is equally influenced — وده اللي يخلي الإجابة متوازنة.",
+   "marking_points": [
+    {
+     "point_ar": "موقف واضح مع تعليل",
+     "marks": 3
+    },
+    {
+     "point_ar": "دليل من النص + جملة تنازل",
+     "marks": 2
+    }
+   ]
+  },
+  {
+   "id": "q42",
+   "no": 42,
+   "type": "essay",
+   "marks": 5,
+   "difficulty": "medium",
+   "skill_ar": "الحلول — Mindful Consumption",
+   "passage_id": null,
+   "stem_ar": "Explain mindful consumption and give the five practical steps the unit suggests for it.",
+   "model_answer_ar": "mindful consumption = استهلاك واعي ومقصود، عكس الشراء الانفعالي. والخطوات الخمس: (١) اسأل: محتاجها ولا عايزها؟ (٢) قارن الجودة بالسعر مش باللوجو. (٣) استنى ٢٤ ساعة قبل أي شراء غالي. (٤) اقرأ المكوّنات وشروط الضمان. (٥) اعرف إن الإحساس بالانتماء مش هييجي من المنتج. والفكرة إن الوعي بالعملية بيحرّرك منها جزئيًا، زي ما بيقول النص: the more aware we are… the better and freer our choices can become.",
+   "marking_points": [
+    {
+     "point_ar": "تعريف mindful consumption",
+     "marks": 3
+    },
+    {
+     "point_ar": "الخطوات الخمس كما في المذكرة",
+     "marks": 2
+    }
+   ]
+  },
+  {
+   "id": "q43",
+   "no": 43,
+   "type": "essay",
+   "marks": 5,
+   "difficulty": "medium",
+   "skill_ar": "القواعد — Present Perfect",
+   "passage_id": null,
+   "stem_ar": "Explain the form of the present perfect and its uses with just, already, yet, since, for, ever and never, giving one example of each.",
+   "model_answer_ar": "الشكل: have/has + التصريف الثالث. الاستخدامات: خبر مش محدد الوقت (Researchers have found that bread waste is high)، just = حصل حالًا (Scientists have just published new research)، already = حصل بدري (Some schools have already started teaching food literacy)، yet = لسه في النفي والسؤال (The government hasn’t acted yet / Has Egypt introduced food waste laws yet?)، since + نقطة زمن (Food waste has been a problem since the 1990s)، for + مدة (Egypt has faced this issue for many years)، ever/never (Have you ever fallen for a loss aversion trick? / This topic has never received enough attention).",
+   "marking_points": [
+    {
+     "point_ar": "الشكل والاستخدام العام (ماضي مرتبط بالحاضر)",
+     "marks": 3
+    },
+    {
+     "point_ar": "سبع كلمات وظيفية مع أمثلة صحيحة",
+     "marks": 2
+    }
+   ]
+  },
+  {
+   "id": "q44",
+   "no": 44,
+   "type": "essay",
+   "marks": 5,
+   "difficulty": "medium",
+   "skill_ar": "القواعد — Present Perfect vs Past Simple",
+   "passage_id": null,
+   "stem_ar": "Explain the difference between the present perfect and the past simple, and name the common errors the unit warns about.",
+   "model_answer_ar": "الماضي البسيط بيستخدم مع وقت محدد: I bought a jacket yesterday. المضارع التام مش مهم فيه إمتى، لكن النتيجة موجودة دلوقتي: I have bought a jacket. والأخطاء الشائعة: (١) تصريف الفعل الثالث — «has buyed» و«have buy» غلط، والصح has bought / have bought. (٢) since مع مدة — «since many years» غلط، والصح for many years، وsince بتاخد نقطة زمن (since 2000). (٣) الخلط بين الزمنين: وجود وقت محدد (yesterday, last year, in 2020) بيمنع المضارع التام.",
+   "marking_points": [
+    {
+     "point_ar": "الفرق بين الزمنين بقاعدة الوقت المحدد",
+     "marks": 3
+    },
+    {
+     "point_ar": "ذكر الأخطاء الشائعة مع التصحيح",
+     "marks": 2
+    }
+   ]
+  },
+  {
+   "id": "q45",
+   "no": 45,
+   "type": "essay",
+   "marks": 5,
+   "difficulty": "medium",
+   "skill_ar": "التحليل — Sale Psychology",
+   "passage_id": null,
+   "stem_ar": "How do sale events make people buy what they do not need? Explain loss aversion using the unit’s jacket example.",
+   "model_answer_ar": "الحيلة الأساسية هي الخوف من الخسارة (loss aversion): الإحساس بالخسارة أقوى من الإحساس بالكسب. ومثال المذكرة: جاكيت بـ٤٠٠ جنيه وإنت مش محتاجه، تلاقي لافتة «كان ٨٠٠، دلوقتي ٤٠٠، وفّر ٥٠٪»، فدماغك تقول «لو مشتريتوش هخسر ٤٠٠». والحقيقة إنك مخسرتش حاجة — بس عدم الشراء بيحسّسك بالخسارة. وبيتعزز ده بأدوات الإلحاح (urgency) زي «Only 3 left in stock» والعدّاد التنازلي (countdown)، فالنتيجة impulse buying، وكثير من الناس بيصرفوا أكتر مما خططوا حتى وهما فاكرين إنهم بيوفروا.",
+   "marking_points": [
+    {
+     "point_ar": "شرح loss aversion بدقة",
+     "marks": 3
+    },
+    {
+     "point_ar": "تطبيق صحيح على مثال الجاكيت + أدوات الإلحاح",
+     "marks": 2
+    }
+   ]
+  },
+  {
+   "id": "q46",
+   "no": 46,
+   "type": "essay",
+   "marks": 5,
+   "difficulty": "medium",
+   "skill_ar": "التحليل — Digital Consumption",
+   "passage_id": null,
+   "stem_ar": "Explain the statement “If you are not paying for the product, you are the product”, and say what it means for the apps teenagers use.",
+   "model_answer_ar": "معناها إن الخدمة المجانية مش مجانية فعلًا: المنتج الحقيقي هو وقتك وبياناتك وانتباهك. والتطبيقات بتجمع بيانات عن سلوكك واهتماماتك، ومصممة بميزات زي infinite scroll وnotifications بتخلي من الصعب إنك تبطل — فده attention economy: انتباهك سلعة ليها سعر. وأثره على المراهقين: وقت شاشة أطول، ومحتاجين digital literacy عشان يفهموا إزاي التصميم بيشتغل، وتوازن رقمي (digital balance).",
+   "marking_points": [
+    {
+     "point_ar": "شرح العبارة بدقة",
+     "marks": 3
+    },
+    {
+     "point_ar": "تطبيقها على التطبيقات ومفاهيم attention economy / digital literacy",
+     "marks": 2
+    }
+   ]
+  },
+  {
+   "id": "q47",
+   "no": 47,
+   "type": "essay",
+   "marks": 5,
+   "difficulty": "medium",
+   "skill_ar": "التحليل — المسؤولية",
+   "passage_id": null,
+   "stem_ar": "To what extent are app designers responsible for teenagers’ screen time? Give a balanced answer.",
+   "model_answer_ar": "مسؤولية كبيرة: التصميم نفسه بيستهدف الاستمرار (infinite scroll، إشعارات، engagement)، فالمصمم مش محايد. لكن المسؤولية مشتركة: المستخدم لازم يعرف إزاي بيشتغل (digital literacy)، والأهل والمدارس بيدعموا التوازن الرقمي، وفي دول بتلجأ للتنظيم (regulation) زي الصين اللي حدّدت وقت الألعاب للصغار. فالعدل إن نقول: التصميم مسؤول عن خلق المشكلة، لكن الحل بيحتاج وعي + دعم + تنظيم.",
+   "marking_points": [
+    {
+     "point_ar": "موقف واضح بمسؤولية كبيرة للمصمم",
+     "marks": 3
+    },
+    {
+     "point_ar": "توزيع المسؤولية + مثال تنظيمي من الوحدة",
+     "marks": 2
+    }
+   ]
+  },
+  {
+   "id": "q48",
+   "no": 48,
+   "type": "essay",
+   "marks": 5,
+   "difficulty": "medium",
+   "skill_ar": "الكتابة — Opinion Article",
+   "passage_id": null,
+   "stem_ar": "State the six parts of the unit’s opinion article, then write a headline and one concession sentence for an article about brand culture.",
+   "model_answer_ar": "الأجزاء الستة: (١) Headline قصير وجاذب يبيّن رأيك. (٢) Introduction: In my opinion, … / I believe that … (٣) Body 1: First, … For example, … (٤) Body 2: Furthermore, … (٥) Concession: Although … , it is also true that … (٦) Conclusion: In conclusion, … مع إعادة الرأي. نموذج: Headline: «Why Brand Culture Costs Us More Than Money». وجملة تنازل: «Although brands can offer real quality, it is also true that many of us pay extra for the label alone.» والعنوان جزء من الدرجة، وجملة التنازل مطلوبة صريحًا.",
+   "marking_points": [
+    {
+     "point_ar": "ذكر الأجزاء الستة بعباراتها",
+     "marks": 3
+    },
+    {
+     "point_ar": "عنوان مناسب + جملة تنازل صحيحة",
+     "marks": 2
+    }
+   ]
+  },
+  {
+   "id": "q49",
+   "no": 49,
+   "type": "essay",
+   "marks": 5,
+   "difficulty": "medium",
+   "skill_ar": "الكتابة — Review of an App",
+   "passage_id": null,
+   "stem_ar": "State the four parts of the unit’s app review, then write two model sentences: one about a strength and one about a drawback.",
+   "model_answer_ar": "الأجزاء الأربعة: (١) Introduction: اسم التطبيق + الغرض منه + انطباع عام. (٢) Strengths: One of its greatest strengths is … / What makes it particularly impressive is …. (٣) Drawbacks: A significant drawback is that … / However, it is not without its flaws. (٤) Recommendation: لمين مناسب + ترشيح واضح. نموذجان: «One of its greatest strengths is that it explains grammar with short, clear examples.» و«A significant drawback is that its infinite scroll keeps students on the app far longer than they need.» والمراجعة لازم فيها مميزات وعيوب + ترشيح، مش رأي من ناحية واحدة.",
+   "marking_points": [
+    {
+     "point_ar": "ذكر الأجزاء الأربعة",
+     "marks": 3
+    },
+    {
+     "point_ar": "جملة قوة وجملة عيب بصياغة صحيحة",
+     "marks": 2
+    }
+   ]
+  },
+  {
+   "id": "q50",
+   "no": 50,
+   "type": "essay",
+   "marks": 5,
+   "difficulty": "medium",
+   "skill_ar": "التحليل — مقارنة دولية",
+   "passage_id": null,
+   "stem_ar": "Compare how Egypt, the United States, China and South Korea deal with screen time, according to the unit.",
+   "model_answer_ar": "مصر: استخدام عالي للسوشيال (واتساب، إنستجرام، تيك توك) ← محتاجة تعليم وعي رقمي. أمريكا: وقت شاشة عالي وقلق متزايد على الصحة النفسية ← تنظيم وتوعية. الصين: تنظيم صارم وحدود على وقت الألعاب للصغار ← دور حكومي. كوريا الجنوبية: وقت شاشة عالي جدًا + برامج توازن ← برامج توعية. والخلاصة إن كل دولة بتتعامل بأداة مختلفة: تعليم، توعية، أو تنظيم قانوني — وده بيربط بالوحدة إن الحل مش واحد للكل.",
+   "marking_points": [
+    {
+     "point_ar": "ذكر موقف الدول الأربع",
+     "marks": 3
+    },
+    {
+     "point_ar": "استخلاص الفرق في الأدوات (تعليم/توعية/تنظيم)",
+     "marks": 2
+    }
+   ]
+  }
+ ]
+}

@@ -1,0 +1,1287 @@
+{
+ "schema": "mybac-exam/v1",
+ "exam_id": "en-u5-unit",
+ "generated_at": "2026-12-30",
+ "subject": {
+  "slug": "english",
+  "name_ar": "اللغة الإنجليزية",
+  "name_en": "English"
+ },
+ "teacher": {
+  "name_ar": "مستر انجلش / دكتور انجلش / عمرو رجب",
+  "name_en": "English teachers"
+ },
+ "lecture": {
+  "youtube_id": null,
+  "lecture_ids": [
+   "szT-_6eXNyY",
+   "tbgf7xoospI",
+   "uLEy2_4EtDk",
+   "PGPSpSNQpyo",
+   "cSXvUclDLsA",
+   "GNvU-f_wQXE",
+   "f3WJ9BJrz_g",
+   "HlQbYraSmeQ",
+   "N_13D-uxVXw",
+   "3nrr-Ja26as",
+   "jNdYjH9TU7Y",
+   "XE1QUYubHXw"
+  ],
+  "title_ar": "امتحان الوحدة الخامسة — The Greenhouse Effect",
+  "chapter_ar": "Unit 5 — The Greenhouse Effect",
+  "unit_ar": "Unit 5 — The Greenhouse Effect",
+  "lesson_ar": "امتحان شامل على الوحدة الخامسة",
+  "url": ""
+ },
+ "exam": {
+  "title_ar": "امتحان الوحدة الخامسة — The Greenhouse Effect (Unit 5)",
+  "difficulty": "medium_hard",
+  "duration_options_minutes": [
+   120,
+   180
+  ],
+  "total_questions": 50,
+  "total_marks": 100,
+  "mcq": {
+   "count": 40,
+   "marks": 50
+  },
+  "essay": {
+   "count": 10,
+   "marks": 50
+  },
+  "sources_ar": [
+   "مذكرة المحاضرة — إنجليزي، الوحدة الخامسة (The Greenhouse Effect)، ٢٠ صفحة: الأسباب، الآثار والأرقام، قواعد Modals، الطاقة المتجددة، العمل الشبابي، والكتابة",
+   "تمارين المذكرة ١–١١ + إكمال النص + True/False/Not Given مضمّنة كما هي"
+  ],
+  "instructions_ar": "الامتحان ٥٠ سؤالًا: ٤٠ اختياريًا و١٠ مقالية، والدرجة الكلية ١٠٠. المفردات والقواعد من الوحدة الخامسة زي ما هي في المذكرة، والتصحيح تلقائي للاختياري. راجع إجاباتك قبل التسليم.",
+  "answer_key_locked": true,
+  "answer_key_note_ar": "الإجابات والتفسيرات في exam.json فقط، ولا تُعرض قبل التسليم النهائي.",
+  "scope": "unit",
+  "scope_ref_ar": "Unit 5 — The Greenhouse Effect",
+  "kind_label_ar": "امتحان وحدة"
+ },
+ "passages": [],
+ "questions": [
+  {
+   "id": "q1",
+   "no": 1,
+   "type": "mcq",
+   "marks": 1,
+   "difficulty": "medium",
+   "skill_ar": "المفردات — Greenhouse Effect",
+   "passage_id": null,
+   "stem_ar": "The “greenhouse effect” refers to ……… .",
+   "options": [
+    {
+     "key": "أ",
+     "text_ar": "the trapping of heat in the atmosphere"
+    },
+    {
+     "key": "ب",
+     "text_ar": "plants growing in a greenhouse"
+    },
+    {
+     "key": "ج",
+     "text_ar": "a reduction in air pollution"
+    },
+    {
+     "key": "د",
+     "text_ar": "the cooling of the Earth"
+    }
+   ]
+  },
+  {
+   "id": "q2",
+   "no": 2,
+   "type": "mcq",
+   "marks": 1,
+   "difficulty": "medium",
+   "skill_ar": "المفردات — Greenhouse Effect",
+   "passage_id": null,
+   "stem_ar": "Burning coal, oil and gas is burning ……… .",
+   "options": [
+    {
+     "key": "أ",
+     "text_ar": "fossil fuels"
+    },
+    {
+     "key": "ب",
+     "text_ar": "emissions"
+    },
+    {
+     "key": "ج",
+     "text_ar": "glaciers"
+    },
+    {
+     "key": "د",
+     "text_ar": "habitats"
+    }
+   ]
+  },
+  {
+   "id": "q3",
+   "no": 3,
+   "type": "mcq",
+   "marks": 1,
+   "difficulty": "medium",
+   "skill_ar": "المفردات — Greenhouse Effect",
+   "passage_id": null,
+   "stem_ar": "Energy from the sun, wind and water is called ……… .",
+   "options": [
+    {
+     "key": "أ",
+     "text_ar": "renewable energy"
+    },
+    {
+     "key": "ب",
+     "text_ar": "fossil fuel"
+    },
+    {
+     "key": "ج",
+     "text_ar": "carbon footprint"
+    },
+    {
+     "key": "د",
+     "text_ar": "deforestation"
+    }
+   ]
+  },
+  {
+   "id": "q4",
+   "no": 4,
+   "type": "mcq",
+   "marks": 1,
+   "difficulty": "medium",
+   "skill_ar": "المفردات — Greenhouse Effect",
+   "passage_id": null,
+   "stem_ar": "The amount of carbon a person or company produces is their ……… .",
+   "options": [
+    {
+     "key": "أ",
+     "text_ar": "carbon footprint"
+    },
+    {
+     "key": "ب",
+     "text_ar": "energy transition"
+    },
+    {
+     "key": "ج",
+     "text_ar": "biodiversity"
+    },
+    {
+     "key": "د",
+     "text_ar": "emission"
+    }
+   ]
+  },
+  {
+   "id": "q5",
+   "no": 5,
+   "type": "mcq",
+   "marks": 1,
+   "difficulty": "medium",
+   "skill_ar": "الآثار — Food Security",
+   "passage_id": null,
+   "stem_ar": "Which group is most at risk from food insecurity, according to the text?",
+   "options": [
+    {
+     "key": "أ",
+     "text_ar": "the world’s poorest communities"
+    },
+    {
+     "key": "ب",
+     "text_ar": "Arctic communities"
+    },
+    {
+     "key": "ج",
+     "text_ar": "island nations"
+    },
+    {
+     "key": "د",
+     "text_ar": "coral reefs"
+    }
+   ]
+  },
+  {
+   "id": "q6",
+   "no": 6,
+   "type": "mcq",
+   "marks": 1,
+   "difficulty": "medium",
+   "skill_ar": "المفردات — Greenhouse Effect",
+   "passage_id": null,
+   "stem_ar": "Gases released into the air, such as carbon dioxide and methane, are called ……… .",
+   "options": [
+    {
+     "key": "أ",
+     "text_ar": "emissions"
+    },
+    {
+     "key": "ب",
+     "text_ar": "glaciers"
+    },
+    {
+     "key": "ج",
+     "text_ar": "habitats"
+    },
+    {
+     "key": "د",
+     "text_ar": "footprints"
+    }
+   ]
+  },
+  {
+   "id": "q7",
+   "no": 7,
+   "type": "mcq",
+   "marks": 1,
+   "difficulty": "medium",
+   "skill_ar": "المفردات — Greenhouse Effect",
+   "passage_id": null,
+   "stem_ar": "Cutting down forests on a large scale is called ……… .",
+   "options": [
+    {
+     "key": "أ",
+     "text_ar": "deforestation"
+    },
+    {
+     "key": "ب",
+     "text_ar": "dehydration"
+    },
+    {
+     "key": "ج",
+     "text_ar": "regulation"
+    },
+    {
+     "key": "د",
+     "text_ar": "conservation"
+    }
+   ]
+  },
+  {
+   "id": "q8",
+   "no": 8,
+   "type": "mcq",
+   "marks": 1,
+   "difficulty": "medium",
+   "skill_ar": "المفردات — Greenhouse Effect",
+   "passage_id": null,
+   "stem_ar": "Something “sustainable” meets today’s needs ……… .",
+   "options": [
+    {
+     "key": "أ",
+     "text_ar": "without harming the future"
+    },
+    {
+     "key": "ب",
+     "text_ar": "by using more fossil fuels"
+    },
+    {
+     "key": "ج",
+     "text_ar": "only for rich countries"
+    },
+    {
+     "key": "د",
+     "text_ar": "at the highest possible cost"
+    }
+   ]
+  },
+  {
+   "id": "q9",
+   "no": 9,
+   "type": "mcq",
+   "marks": 2,
+   "difficulty": "hard",
+   "skill_ar": "الفهم — Greenhouse Effect",
+   "passage_id": null,
+   "stem_ar": "Which answer gives the correct scientific meaning of the greenhouse effect?",
+   "options": [
+    {
+     "key": "أ",
+     "text_ar": "Certain gases trap part of the sun’s heat in the atmosphere, so the Earth’s temperature rises"
+    },
+    {
+     "key": "ب",
+     "text_ar": "Plants inside a glass building grow faster because of the heat"
+    },
+    {
+     "key": "ج",
+     "text_ar": "The Earth’s atmosphere blocks all the sun’s heat from entering"
+    },
+    {
+     "key": "د",
+     "text_ar": "Air pollution reflects sunlight away and cools the planet"
+    }
+   ]
+  },
+  {
+   "id": "q10",
+   "no": 10,
+   "type": "mcq",
+   "marks": 2,
+   "difficulty": "hard",
+   "skill_ar": "التحليل — Cause and Effect",
+   "passage_id": null,
+   "stem_ar": "Which chain correctly shows cause and effect as the unit presents it?",
+   "options": [
+    {
+     "key": "أ",
+     "text_ar": "Burning fossil fuels → rising temperatures → melting ice → rising seas → displacement of coastal people"
+    },
+    {
+     "key": "ب",
+     "text_ar": "Melting ice → burning fossil fuels → rising seas → extreme weather"
+    },
+    {
+     "key": "ج",
+     "text_ar": "Rising seas → deforestation → fossil fuels → rising temperatures"
+    },
+    {
+     "key": "د",
+     "text_ar": "Extreme weather → greenhouse gases → cooling → melting ice"
+    }
+   ]
+  },
+  {
+   "id": "q11",
+   "no": 11,
+   "type": "mcq",
+   "marks": 2,
+   "difficulty": "hard",
+   "skill_ar": "التحليل — Hedging",
+   "passage_id": null,
+   "stem_ar": "Why does the text say “sea levels could rise by up to one metre by 2100” instead of “will rise”?",
+   "options": [
+    {
+     "key": "أ",
+     "text_ar": "Because it is a scientific prediction, and the modal “could” shows the right degree of certainty"
+    },
+    {
+     "key": "ب",
+     "text_ar": "Because the writer is not sure what a metre is"
+    },
+    {
+     "key": "ج",
+     "text_ar": "Because sea levels are in fact falling"
+    },
+    {
+     "key": "د",
+     "text_ar": "Because the figure is a proven fact for every country"
+    }
+   ]
+  },
+  {
+   "id": "q12",
+   "no": 12,
+   "type": "mcq",
+   "marks": 1,
+   "difficulty": "medium",
+   "skill_ar": "الآثار — Evidence",
+   "passage_id": null,
+   "stem_ar": "According to the unit, what is happening in the Arctic?",
+   "options": [
+    {
+     "key": "أ",
+     "text_ar": "Ice sheets are melting at an alarming rate."
+    },
+    {
+     "key": "ب",
+     "text_ar": "Ice sheets are growing every year."
+    },
+    {
+     "key": "ج",
+     "text_ar": "The Arctic has no ice at all now."
+    },
+    {
+     "key": "د",
+     "text_ar": "The Arctic is not affected by warming."
+    }
+   ]
+  },
+  {
+   "id": "q13",
+   "no": 13,
+   "type": "mcq",
+   "marks": 1,
+   "difficulty": "medium",
+   "skill_ar": "الآثار — Evidence",
+   "passage_id": null,
+   "stem_ar": "According to the unit, sea levels could rise by up to ……… by 2100.",
+   "options": [
+    {
+     "key": "أ",
+     "text_ar": "one metre"
+    },
+    {
+     "key": "ب",
+     "text_ar": "ten metres"
+    },
+    {
+     "key": "ج",
+     "text_ar": "one centimetre"
+    },
+    {
+     "key": "د",
+     "text_ar": "fifty metres"
+    }
+   ]
+  },
+  {
+   "id": "q14",
+   "no": 14,
+   "type": "mcq",
+   "marks": 1,
+   "difficulty": "medium",
+   "skill_ar": "الآثار — Evidence",
+   "passage_id": null,
+   "stem_ar": "Which of these is listed in the unit as an example of extreme weather?",
+   "options": [
+    {
+     "key": "أ",
+     "text_ar": "Droughts"
+    },
+    {
+     "key": "ب",
+     "text_ar": "Earthquakes"
+    },
+    {
+     "key": "ج",
+     "text_ar": "Volcanic eruptions"
+    },
+    {
+     "key": "د",
+     "text_ar": "Tsunamis"
+    }
+   ]
+  },
+  {
+   "id": "q15",
+   "no": 15,
+   "type": "mcq",
+   "marks": 1,
+   "difficulty": "medium",
+   "skill_ar": "الآثار — Evidence",
+   "passage_id": null,
+   "stem_ar": "Which example of wildfire damage does the unit give?",
+   "options": [
+    {
+     "key": "أ",
+     "text_ar": "Wildfires damaged parts of Canada in 2023"
+    },
+    {
+     "key": "ب",
+     "text_ar": "Wildfires destroyed the Amazon in 1999"
+    },
+    {
+     "key": "ج",
+     "text_ar": "Wildfires hit Egypt in 2025"
+    },
+    {
+     "key": "د",
+     "text_ar": "Wildfires are mentioned without any example"
+    }
+   ]
+  },
+  {
+   "id": "q16",
+   "no": 16,
+   "type": "mcq",
+   "marks": 1,
+   "difficulty": "medium",
+   "skill_ar": "الآثار — Evidence",
+   "passage_id": null,
+   "stem_ar": "Why are coral reefs mentioned in the unit?",
+   "options": [
+    {
+     "key": "أ",
+     "text_ar": "Because rising water temperatures harm them"
+    },
+    {
+     "key": "ب",
+     "text_ar": "Because they absorb all greenhouse gases"
+    },
+    {
+     "key": "ج",
+     "text_ar": "Because they are the main source of fossil fuels"
+    },
+    {
+     "key": "د",
+     "text_ar": "Because they stop sea levels from rising"
+    }
+   ]
+  },
+  {
+   "id": "q17",
+   "no": 17,
+   "type": "mcq",
+   "marks": 1,
+   "difficulty": "medium",
+   "skill_ar": "مهارة القراءة — True",
+   "passage_id": null,
+   "stem_ar": "The statement “Human activity is a contributing factor to climate change” is ……… .",
+   "options": [
+    {
+     "key": "أ",
+     "text_ar": "True, because the unit says human activity increases greenhouse gases"
+    },
+    {
+     "key": "ب",
+     "text_ar": "False, because the unit blames nature only"
+    },
+    {
+     "key": "ج",
+     "text_ar": "Not Given, because the unit avoids the cause"
+    },
+    {
+     "key": "د",
+     "text_ar": "True, because the unit says the climate never changes"
+    }
+   ]
+  },
+  {
+   "id": "q18",
+   "no": 18,
+   "type": "mcq",
+   "marks": 2,
+   "difficulty": "hard",
+   "skill_ar": "مهارة القراءة — False",
+   "passage_id": null,
+   "stem_ar": "The statement “Sea levels are currently falling around the world” is ……… .",
+   "options": [
+    {
+     "key": "أ",
+     "text_ar": "False, because the unit says sea levels could rise by up to one metre by 2100"
+    },
+    {
+     "key": "ب",
+     "text_ar": "True, because melting ice reduces water volume"
+    },
+    {
+     "key": "ج",
+     "text_ar": "Not Given, because the unit does not discuss sea levels"
+    },
+    {
+     "key": "د",
+     "text_ar": "True, because the unit mentions rising temperatures only"
+    }
+   ]
+  },
+  {
+   "id": "q19",
+   "no": 19,
+   "type": "mcq",
+   "marks": 2,
+   "difficulty": "hard",
+   "skill_ar": "مهارة القراءة — Not Given",
+   "passage_id": null,
+   "stem_ar": "The statement “Every country has already met its emission targets” is ……… .",
+   "options": [
+    {
+     "key": "أ",
+     "text_ar": "Not Given, because the unit never discusses whether countries have met their targets"
+    },
+    {
+     "key": "ب",
+     "text_ar": "True, because the unit says emissions are falling everywhere"
+    },
+    {
+     "key": "ج",
+     "text_ar": "False, because the unit says no country has targets"
+    },
+    {
+     "key": "د",
+     "text_ar": "True, because governments should invest in solar power"
+    }
+   ]
+  },
+  {
+   "id": "q20",
+   "no": 20,
+   "type": "mcq",
+   "marks": 1,
+   "difficulty": "medium",
+   "skill_ar": "القواعد — Modals",
+   "passage_id": null,
+   "stem_ar": "Scientists say sea levels ……… rise by up to one metre by 2100.",
+   "options": [
+    {
+     "key": "أ",
+     "text_ar": "could"
+    },
+    {
+     "key": "ب",
+     "text_ar": "must"
+    },
+    {
+     "key": "ج",
+     "text_ar": "should"
+    },
+    {
+     "key": "د",
+     "text_ar": "have to"
+    }
+   ]
+  },
+  {
+   "id": "q21",
+   "no": 21,
+   "type": "mcq",
+   "marks": 1,
+   "difficulty": "medium",
+   "skill_ar": "القواعد — Modals",
+   "passage_id": null,
+   "stem_ar": "Governments ……… invest more in solar and wind power.",
+   "options": [
+    {
+     "key": "أ",
+     "text_ar": "should"
+    },
+    {
+     "key": "ب",
+     "text_ar": "might"
+    },
+    {
+     "key": "ج",
+     "text_ar": "could"
+    },
+    {
+     "key": "د",
+     "text_ar": "may"
+    }
+   ]
+  },
+  {
+   "id": "q22",
+   "no": 22,
+   "type": "mcq",
+   "marks": 1,
+   "difficulty": "medium",
+   "skill_ar": "القواعد — Modals",
+   "passage_id": null,
+   "stem_ar": "We ……… act now; the crisis is already here.",
+   "options": [
+    {
+     "key": "أ",
+     "text_ar": "must"
+    },
+    {
+     "key": "ب",
+     "text_ar": "might"
+    },
+    {
+     "key": "ج",
+     "text_ar": "could"
+    },
+    {
+     "key": "د",
+     "text_ar": "may"
+    }
+   ]
+  },
+  {
+   "id": "q23",
+   "no": 23,
+   "type": "mcq",
+   "marks": 1,
+   "difficulty": "medium",
+   "skill_ar": "القواعد — Modals",
+   "passage_id": null,
+   "stem_ar": "She ……… reduce her carbon footprint by cycling to school.",
+   "options": [
+    {
+     "key": "أ",
+     "text_ar": "can"
+    },
+    {
+     "key": "ب",
+     "text_ar": "cans"
+    },
+    {
+     "key": "ج",
+     "text_ar": "can to"
+    },
+    {
+     "key": "د",
+     "text_ar": "is can"
+    }
+   ]
+  },
+  {
+   "id": "q24",
+   "no": 24,
+   "type": "mcq",
+   "marks": 1,
+   "difficulty": "medium",
+   "skill_ar": "القواعد — Modals",
+   "passage_id": null,
+   "stem_ar": "Which set of forms is completely wrong?",
+   "options": [
+    {
+     "key": "أ",
+     "text_ar": "it mays / he musts / she cans"
+    },
+    {
+     "key": "ب",
+     "text_ar": "it may / he must / she can"
+    },
+    {
+     "key": "ج",
+     "text_ar": "they may / we must / you can"
+    },
+    {
+     "key": "د",
+     "text_ar": "I may / we should / they could"
+    }
+   ]
+  },
+  {
+   "id": "q25",
+   "no": 25,
+   "type": "mcq",
+   "marks": 1,
+   "difficulty": "medium",
+   "skill_ar": "القواعد — Modals",
+   "passage_id": null,
+   "stem_ar": "“The plan might not be enough” expresses ……… .",
+   "options": [
+    {
+     "key": "أ",
+     "text_ar": "a negative possibility"
+    },
+    {
+     "key": "ب",
+     "text_ar": "a strong obligation"
+    },
+    {
+     "key": "ج",
+     "text_ar": "a piece of advice"
+    },
+    {
+     "key": "د",
+     "text_ar": "a proven fact"
+    }
+   ]
+  },
+  {
+   "id": "q26",
+   "no": 26,
+   "type": "mcq",
+   "marks": 2,
+   "difficulty": "hard",
+   "skill_ar": "القواعد — Modals",
+   "passage_id": null,
+   "stem_ar": "Which sentence is grammatically correct?",
+   "options": [
+    {
+     "key": "أ",
+     "text_ar": "Renewable energy can reduce emissions."
+    },
+    {
+     "key": "ب",
+     "text_ar": "Renewable energy cans reduce emissions."
+    },
+    {
+     "key": "ج",
+     "text_ar": "Renewable energy can to reduce emissions."
+    },
+    {
+     "key": "د",
+     "text_ar": "Renewable energy can reduces emissions."
+    }
+   ]
+  },
+  {
+   "id": "q27",
+   "no": 27,
+   "type": "mcq",
+   "marks": 2,
+   "difficulty": "hard",
+   "skill_ar": "القواعد — Modals",
+   "passage_id": null,
+   "stem_ar": "Which sentence is grammatically correct?",
+   "options": [
+    {
+     "key": "أ",
+     "text_ar": "Factories have to follow emission limits."
+    },
+    {
+     "key": "ب",
+     "text_ar": "Factories have to following emission limits."
+    },
+    {
+     "key": "ج",
+     "text_ar": "Factories has to follow emission limits."
+    },
+    {
+     "key": "د",
+     "text_ar": "Factories have follow emission limits."
+    }
+   ]
+  },
+  {
+   "id": "q28",
+   "no": 28,
+   "type": "mcq",
+   "marks": 2,
+   "difficulty": "hard",
+   "skill_ar": "القواعد — Modals",
+   "passage_id": null,
+   "stem_ar": "What is the difference between “mustn’t” and “don’t have to”?",
+   "options": [
+    {
+     "key": "أ",
+     "text_ar": "“Mustn’t” means it is forbidden, while “don’t have to” means it is not necessary"
+    },
+    {
+     "key": "ب",
+     "text_ar": "They mean exactly the same thing"
+    },
+    {
+     "key": "ج",
+     "text_ar": "“Mustn’t” means it is not necessary, while “don’t have to” means it is forbidden"
+    },
+    {
+     "key": "د",
+     "text_ar": "“Don’t have to” is the past form of “mustn’t”"
+    }
+   ]
+  },
+  {
+   "id": "q29",
+   "no": 29,
+   "type": "mcq",
+   "marks": 1,
+   "difficulty": "medium",
+   "skill_ar": "المفردات — Renewable Energy",
+   "passage_id": null,
+   "stem_ar": "Solar photovoltaic panels work by ……… .",
+   "options": [
+    {
+     "key": "أ",
+     "text_ar": "converting sunlight into electricity"
+    },
+    {
+     "key": "ب",
+     "text_ar": "burning gas to make heat"
+    },
+    {
+     "key": "ج",
+     "text_ar": "using moving water to turn turbines"
+    },
+    {
+     "key": "د",
+     "text_ar": "storing heat from the ground"
+    }
+   ]
+  },
+  {
+   "id": "q30",
+   "no": 30,
+   "type": "mcq",
+   "marks": 1,
+   "difficulty": "medium",
+   "skill_ar": "المفردات — Renewable Energy",
+   "passage_id": null,
+   "stem_ar": "Wind turbines generate electricity from ……… .",
+   "options": [
+    {
+     "key": "أ",
+     "text_ar": "the movement of air"
+    },
+    {
+     "key": "ب",
+     "text_ar": "the heat of the earth"
+    },
+    {
+     "key": "ج",
+     "text_ar": "burning coal"
+    },
+    {
+     "key": "د",
+     "text_ar": "the salt in sea water"
+    }
+   ]
+  },
+  {
+   "id": "q31",
+   "no": 31,
+   "type": "mcq",
+   "marks": 1,
+   "difficulty": "medium",
+   "skill_ar": "المفردات — Renewable Energy",
+   "passage_id": null,
+   "stem_ar": "Hydro power depends on ……… .",
+   "options": [
+    {
+     "key": "أ",
+     "text_ar": "moving water turning turbines"
+    },
+    {
+     "key": "ب",
+     "text_ar": "sunlight hitting panels"
+    },
+    {
+     "key": "ج",
+     "text_ar": "wind direction"
+    },
+    {
+     "key": "د",
+     "text_ar": "underground heat"
+    }
+   ]
+  },
+  {
+   "id": "q32",
+   "no": 32,
+   "type": "mcq",
+   "marks": 1,
+   "difficulty": "medium",
+   "skill_ar": "المفردات — Renewable Energy",
+   "passage_id": null,
+   "stem_ar": "Geothermal energy comes from ……… .",
+   "options": [
+    {
+     "key": "أ",
+     "text_ar": "heat inside the earth"
+    },
+    {
+     "key": "ب",
+     "text_ar": "heat from burning wood"
+    },
+    {
+     "key": "ج",
+     "text_ar": "the movement of the sea"
+    },
+    {
+     "key": "د",
+     "text_ar": "sunlight stored in batteries"
+    }
+   ]
+  },
+  {
+   "id": "q33",
+   "no": 33,
+   "type": "mcq",
+   "marks": 1,
+   "difficulty": "medium",
+   "skill_ar": "المفردات — Renewable Energy",
+   "passage_id": null,
+   "stem_ar": "Benban Solar Park, one of the largest solar plants in the world, is in ……… .",
+   "options": [
+    {
+     "key": "أ",
+     "text_ar": "Aswan"
+    },
+    {
+     "key": "ب",
+     "text_ar": "Alexandria"
+    },
+    {
+     "key": "ج",
+     "text_ar": "Sinai"
+    },
+    {
+     "key": "د",
+     "text_ar": "Cairo"
+    }
+   ]
+  },
+  {
+   "id": "q34",
+   "no": 34,
+   "type": "mcq",
+   "marks": 1,
+   "difficulty": "medium",
+   "skill_ar": "المفردات — Renewable Energy",
+   "passage_id": null,
+   "stem_ar": "“Battery storage” and “grid” in the unit refer to ……… .",
+   "options": [
+    {
+     "key": "أ",
+     "text_ar": "storing electricity and the network that distributes it"
+    },
+    {
+     "key": "ب",
+     "text_ar": "the price of fuel and the tax on it"
+    },
+    {
+     "key": "ج",
+     "text_ar": "the number of turbines and their height"
+    },
+    {
+     "key": "د",
+     "text_ar": "the amount of sunlight and wind speed"
+    }
+   ]
+  },
+  {
+   "id": "q35",
+   "no": 35,
+   "type": "mcq",
+   "marks": 1,
+   "difficulty": "medium",
+   "skill_ar": "المفردات — Renewable Energy",
+   "passage_id": null,
+   "stem_ar": "“Energy transition” means ……… .",
+   "options": [
+    {
+     "key": "أ",
+     "text_ar": "the shift from fossil fuels to renewable sources"
+    },
+    {
+     "key": "ب",
+     "text_ar": "the transfer of electricity between countries"
+    },
+    {
+     "key": "ج",
+     "text_ar": "an increase in the price of oil"
+    },
+    {
+     "key": "د",
+     "text_ar": "a temporary power cut"
+    }
+   ]
+  },
+  {
+   "id": "q36",
+   "no": 36,
+   "type": "mcq",
+   "marks": 2,
+   "difficulty": "hard",
+   "skill_ar": "التحليل — Balanced Argument",
+   "passage_id": null,
+   "stem_ar": "Which answer gives the balanced argument about renewable energy that the unit prepares you to write?",
+   "options": [
+    {
+     "key": "أ",
+     "text_ar": "Renewable energy cuts emissions and diversifies electricity, but its initial cost is high and its output varies, so storage and a stronger grid are needed"
+    },
+    {
+     "key": "ب",
+     "text_ar": "Renewable energy is perfect and has no disadvantages at all"
+    },
+    {
+     "key": "ج",
+     "text_ar": "Renewable energy can never replace fossil fuels in any country"
+    },
+    {
+     "key": "د",
+     "text_ar": "Renewable energy is cheap to build and produces the same output day and night"
+    }
+   ]
+  },
+  {
+   "id": "q37",
+   "no": 37,
+   "type": "mcq",
+   "marks": 1,
+   "difficulty": "medium",
+   "skill_ar": "المفردات — Youth Action",
+   "passage_id": null,
+   "stem_ar": "Which of these does the unit list as youth action on climate?",
+   "options": [
+    {
+     "key": "أ",
+     "text_ar": "Awareness campaigns in schools and universities about reducing consumption and sorting waste"
+    },
+    {
+     "key": "ب",
+     "text_ar": "Buying more imported products"
+    },
+    {
+     "key": "ج",
+     "text_ar": "Building new coal power stations"
+    },
+    {
+     "key": "د",
+     "text_ar": "Stopping all scientific research on climate"
+    }
+   ]
+  },
+  {
+   "id": "q38",
+   "no": 38,
+   "type": "mcq",
+   "marks": 2,
+   "difficulty": "hard",
+   "skill_ar": "التحليل — Responsibility",
+   "passage_id": null,
+   "stem_ar": "What is the mature answer the unit gives to “who is responsible: individuals, governments or companies?”",
+   "options": [
+    {
+     "key": "أ",
+     "text_ar": "All three, but with different roles: individuals change behaviour and voice, the state legislates and supports, companies shift production"
+    },
+    {
+     "key": "ب",
+     "text_ar": "Only individuals, because change starts with small habits"
+    },
+    {
+     "key": "ج",
+     "text_ar": "Only governments, because individuals have no power"
+    },
+    {
+     "key": "د",
+     "text_ar": "Only companies, because they produce the emissions"
+    }
+   ]
+  },
+  {
+   "id": "q39",
+   "no": 39,
+   "type": "mcq",
+   "marks": 1,
+   "difficulty": "medium",
+   "skill_ar": "القواعد — إكمال النص",
+   "passage_id": null,
+   "stem_ar": "Complete: “Burning ……… releases greenhouse gases, which trap heat in the atmosphere.”",
+   "options": [
+    {
+     "key": "أ",
+     "text_ar": "fossil fuels"
+    },
+    {
+     "key": "ب",
+     "text_ar": "renewable energy"
+    },
+    {
+     "key": "ج",
+     "text_ar": "battery storage"
+    },
+    {
+     "key": "د",
+     "text_ar": "coral reefs"
+    }
+   ]
+  },
+  {
+   "id": "q40",
+   "no": 40,
+   "type": "mcq",
+   "marks": 1,
+   "difficulty": "medium",
+   "skill_ar": "القواعد — إكمال النص",
+   "passage_id": null,
+   "stem_ar": "Complete: “Extreme weather is becoming more ……… .”",
+   "options": [
+    {
+     "key": "أ",
+     "text_ar": "severe"
+    },
+    {
+     "key": "ب",
+     "text_ar": "severely"
+    },
+    {
+     "key": "ج",
+     "text_ar": "severity"
+    },
+    {
+     "key": "د",
+     "text_ar": "severed"
+    }
+   ]
+  },
+  {
+   "id": "q41",
+   "no": 41,
+   "type": "essay",
+   "marks": 5,
+   "difficulty": "medium",
+   "skill_ar": "الفهم — Greenhouse Effect",
+   "passage_id": null,
+   "stem_ar": "Define the greenhouse effect, explain its main causes, and distinguish between a cause and a result in this chain."
+  },
+  {
+   "id": "q42",
+   "no": 42,
+   "type": "essay",
+   "marks": 5,
+   "difficulty": "medium",
+   "skill_ar": "التحليل — Evidence and Certainty",
+   "passage_id": null,
+   "stem_ar": "How is climate change an urgent global crisis? Give reasons and evidence, and explain how the writer keeps the language scientific rather than exaggerated."
+  },
+  {
+   "id": "q43",
+   "no": 43,
+   "type": "essay",
+   "marks": 5,
+   "difficulty": "medium",
+   "skill_ar": "القواعد — Modals",
+   "passage_id": null,
+   "stem_ar": "Explain the functions of can, may/might/could, should, must, have to and might not, with one environmental example of each."
+  },
+  {
+   "id": "q44",
+   "no": 44,
+   "type": "essay",
+   "marks": 5,
+   "difficulty": "medium",
+   "skill_ar": "القواعد — Modals and Meaning",
+   "passage_id": null,
+   "stem_ar": "Why are modals important in this unit, and what is the difference between “mustn’t” and “don’t have to”? Give examples."
+  },
+  {
+   "id": "q45",
+   "no": 45,
+   "type": "essay",
+   "marks": 5,
+   "difficulty": "medium",
+   "skill_ar": "التحليل — Renewable Energy",
+   "passage_id": null,
+   "stem_ar": "Can nature power the world? Give the balanced argument for and against renewable energy, and the conclusion the unit reaches."
+  },
+  {
+   "id": "q46",
+   "no": 46,
+   "type": "essay",
+   "marks": 5,
+   "difficulty": "medium",
+   "skill_ar": "التحليل — Youth Action",
+   "passage_id": null,
+   "stem_ar": "What can young people actually do about climate change? Give examples from the unit and explain the limits of individual action."
+  },
+  {
+   "id": "q47",
+   "no": 47,
+   "type": "essay",
+   "marks": 5,
+   "difficulty": "medium",
+   "skill_ar": "الكتابة — Argumentative Paragraph",
+   "passage_id": null,
+   "stem_ar": "State the six parts of the unit’s argumentative paragraph, then write one full example of Claim + Reason + Evidence."
+  },
+  {
+   "id": "q48",
+   "no": 48,
+   "type": "essay",
+   "marks": 5,
+   "difficulty": "medium",
+   "skill_ar": "الكتابة — Leaflet",
+   "passage_id": null,
+   "stem_ar": "State the five parts of the unit’s leaflet, then write a title and two numbered action steps for a school leaflet on reducing waste."
+  },
+  {
+   "id": "q49",
+   "no": 49,
+   "type": "essay",
+   "marks": 5,
+   "difficulty": "medium",
+   "skill_ar": "التحليل — Responsibility",
+   "passage_id": null,
+   "stem_ar": "Who should act on climate change: individuals, governments or companies? Give a balanced answer with evidence from the unit."
+  },
+  {
+   "id": "q50",
+   "no": 50,
+   "type": "essay",
+   "marks": 5,
+   "difficulty": "medium",
+   "skill_ar": "الكتابة — Cause and Effect",
+   "passage_id": null,
+   "stem_ar": "Explain in a short paragraph how one effect of climate change leads to another, using the chain in the unit, and name the modal you would use to keep the claim scientific."
+  }
+ ]
+}

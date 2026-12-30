@@ -1946,6 +1946,69 @@
     "public": "english/04-u3-unit/exam.public.json",
     "answer_pdf": "english/04-u3-unit/answer-key.pdf"
    }
+  },
+  {
+   "exam_id": "en-u4-unit",
+   "scope": "unit",
+   "subject": "english",
+   "youtube_id": null,
+   "lecture_ids": [
+    "KpK2xzUQ0lw",
+    "q3e2k945inE",
+    "jqPVc4OIMrw",
+    "Vgf4PQm9MVE",
+    "TR-yWnVbA-g",
+    "ep8uPjfP6jQ",
+    "xXKXXsdCGk8",
+    "pgL7SaU6-vU",
+    "BcwAr4nfN6Y",
+    "7uVZe6Tx050",
+    "DezjFqpZfb4"
+   ],
+   "title_ar": "امتحان الوحدة الرابعة — The Power of Choice (Unit 4)",
+   "chapter_ar": "Unit 4 — The Power of Choice",
+   "teacher_ar": "مستر انجلش / دكتور انجلش / عمرو رجب",
+   "questions": 50,
+   "marks": 100,
+   "passages": 0,
+   "dir": "english/05-u4-unit",
+   "files": {
+    "exam": "english/05-u4-unit/exam.json",
+    "public": "english/05-u4-unit/exam.public.json",
+    "answer_pdf": "english/05-u4-unit/answer-key.pdf"
+   }
+  },
+  {
+   "exam_id": "en-u5-unit",
+   "scope": "unit",
+   "subject": "english",
+   "youtube_id": null,
+   "lecture_ids": [
+    "szT-_6eXNyY",
+    "tbgf7xoospI",
+    "uLEy2_4EtDk",
+    "PGPSpSNQpyo",
+    "cSXvUclDLsA",
+    "GNvU-f_wQXE",
+    "f3WJ9BJrz_g",
+    "HlQbYraSmeQ",
+    "N_13D-uxVXw",
+    "3nrr-Ja26as",
+    "jNdYjH9TU7Y",
+    "XE1QUYubHXw"
+   ],
+   "title_ar": "امتحان الوحدة الخامسة — The Greenhouse Effect (Unit 5)",
+   "chapter_ar": "Unit 5 — The Greenhouse Effect",
+   "teacher_ar": "مستر انجلش / دكتور انجلش / عمرو رجب",
+   "questions": 50,
+   "marks": 100,
+   "passages": 0,
+   "dir": "english/06-u5-unit",
+   "files": {
+    "exam": "english/06-u5-unit/exam.json",
+    "public": "english/06-u5-unit/exam.public.json",
+    "answer_pdf": "english/06-u5-unit/answer-key.pdf"
+   }
   }
  ],
  "queue_ar": [
