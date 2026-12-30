@@ -42,6 +42,25 @@ const BOOKLETS = [
     title: 'مذكرة المحاضرة — متجهات السرعة والسرعة النسبية',
     file: '03-motejahat-fares.pdf',
   },
+  /* اللغة العربية — الوحدة الثانية */
+  {
+    youtube_id: '1AUBTSYFgl8',
+    name: 'التقنية والرأي العام.pdf',
+    title: 'مذكرة المحاضرة — التقنية والرأي العام',
+    file: '07-tech-raay-3am.pdf',
+  },
+  {
+    youtube_id: '6sHZlbB4xSQ',
+    name: 'بين الذوق والعقل.pdf',
+    title: 'مذكرة المحاضرة — بين الذوق والعقل',
+    file: '08-bayn-dhawq-wa-aql.pdf',
+  },
+  {
+    youtube_id: 'mp6Weg-Ljr0',
+    name: 'أثر الكلمة وحفظ اللسان.pdf',
+    title: 'مذكرة المحاضرة — أثر الكلمة وحفظ اللسان',
+    file: '09-athar-alkalima.pdf',
+  },
 ];
 
 function seedLectureBooklets(db, config, now) {
