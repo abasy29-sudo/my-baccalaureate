@@ -3041,6 +3041,35 @@ async function bookletPlace(req, res, url) {
   return H.json(res, 200, { placed: true, file_id: fileId, subject_id: subject.id, unit_id: unit.id, lesson_id: lessonId });
 }
 
+/* أرقام حقيقية من قاعدة البيانات: الحسابات، الدخول، النشاط، تسجيلات النهارده */
+function assistantSiteStats(req, res, url) {
+  const token = String(process.env.INQUIRY_FEED_TOKEN || '');
+  if (!token || String(url.searchParams.get('token') || '') !== token) return H.send(res, 404, 'not found');
+  const iso = (d) => d.toISOString();
+  const nowMs = Date.now();
+  const h = (n) => iso(new Date(nowMs - n * 3600 * 1000));
+  /* بداية اليوم بتوقيت القاهرة (UTC+2) */
+  const cairo = new Date(nowMs + 2 * 3600 * 1000);
+  const startOfDayCairo = new Date(Date.UTC(cairo.getUTCFullYear(), cairo.getUTCMonth(), cairo.getUTCDate()) - 2 * 3600 * 1000);
+  const one = (sql, ...p) => { try { return db.prepare(sql).get(...p) || {}; } catch (e) { return { error: String(e && e.message).slice(0, 120) }; } };
+  const out = {
+    now: iso(new Date(nowMs)),
+    total_users: one('SELECT COUNT(*) AS n FROM users').n || 0,
+    total_students: one("SELECT COUNT(*) AS n FROM users WHERE role = 'student'").n || 0,
+    signups_today_cairo: one('SELECT COUNT(*) AS n FROM users WHERE created_at >= ?', iso(startOfDayCairo)).n || 0,
+    signups_7d: one('SELECT COUNT(*) AS n FROM users WHERE created_at >= ?', h(24 * 7)).n || 0,
+    logged_in_24h: one('SELECT COUNT(DISTINCT user_id) AS n FROM sessions WHERE created_at >= ?', h(24)).n || 0,
+    logged_in_30m: one('SELECT COUNT(DISTINCT user_id) AS n FROM sessions WHERE created_at >= ?', h(0.5)).n || 0,
+    active_30m_lastseen: one('SELECT COUNT(*) AS n FROM users WHERE last_seen_at >= ?', h(0.5)).n || 0,
+    active_24h_lastseen: one('SELECT COUNT(*) AS n FROM users WHERE last_seen_at >= ?', h(24)).n || 0,
+    live_sessions: one('SELECT COUNT(DISTINCT user_id) AS n FROM sessions WHERE expires_at > ?', iso(new Date(nowMs))).n || 0,
+    newest_signup: one('SELECT MAX(created_at) AS t FROM users').t || null,
+    newest_last_seen: one('SELECT MAX(last_seen_at) AS t FROM users').t || null,
+    newest_session: one('SELECT MAX(created_at) AS t FROM sessions').t || null,
+  };
+  H.json(res, 200, out);
+}
+
 function uploadBooklet(req, res, url) {
   const token = String(process.env.INQUIRY_FEED_TOKEN || '');
   if (!token || String(url.searchParams.get('token') || '') !== token) return H.send(res, 404, 'not found');
@@ -3167,6 +3196,7 @@ const server = http.createServer(async (req, res) => {
     if (pathname === '/api/assistant/upload-booklet') return uploadBooklet(req, res, url);
     if (pathname === '/api/assistant/booklet-visibility') return bookletVisibility(req, res, url);
     if (pathname === '/api/assistant/booklet-place') return bookletPlace(req, res, url);
+    if (pathname === '/api/assistant/site-stats') return assistantSiteStats(req, res, url);
 
     /* باني الامتحانات القديم (/exams) بيقرا من جدول questions، والجدول ده فاضي —
        فزرار «ابدأ الامتحان» كان بيرجّع لنفس الصفحة من غير أي رسالة.
