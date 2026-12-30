@@ -849,6 +849,42 @@ function seedLectures() {
     setSetting('teacher_avatars_v1', '1');
   }
 
+  /* عبد المعبود: ملخصات المحاضرات وإعلاناتها برّه — قسمه «مراجعات وورش» بس */
+  if (getSetting('maaboud_reviews_v1') !== '1') {
+    const seedP = require('./lectures-seed');
+    const maaboud = db.prepare("SELECT * FROM teachers WHERE TRIM(name) = 'محمد عبد المعبود'").get();
+    const subject = db.prepare("SELECT id FROM subjects WHERE slug = 'physics'").get();
+    if (maaboud && subject) {
+      const term = db.prepare('SELECT id FROM terms WHERE subject_id = ? ORDER BY sort, id LIMIT 1').get(subject.id);
+      const wanted = {};
+      seedP.TEACHERS.filter((x) => x.name === 'محمد عبد المعبود').forEach((T) => {
+        T.chapters.forEach((ch) => { ch.items.forEach((it, i) => { wanted[it[2]] = { chapter: ch.name, title: it[0], sort: i + 1 }; }); });
+      });
+      let unit = db.prepare(`SELECT u.id FROM units u JOIN lectures le ON le.chapter_id = u.id
+        WHERE le.teacher_id = ? AND TRIM(u.name_ar) = 'مراجعات وورش' LIMIT 1`).get(maaboud.id);
+      if (!unit) {
+        const r = db.prepare('INSERT INTO units(term_id, name_ar, name_en, sort) VALUES(?,?,?,?)').run(term.id, 'مراجعات وورش', 'Reviews & workshops', 0);
+        unit = { id: Number(r.lastInsertRowid) };
+      }
+      const mine = db.prepare('SELECT id, youtube_id FROM lectures WHERE teacher_id = ? ORDER BY id').all(maaboud.id);
+      const kept = new Set();
+      mine.forEach((row) => {
+        const w = wanted[row.youtube_id];
+        if (!w || kept.has(row.youtube_id)) { db.prepare('DELETE FROM lectures WHERE id = ?').run(row.id); return; }
+        kept.add(row.youtube_id);
+        db.prepare('UPDATE lectures SET chapter_id = ?, title = ?, sort = ? WHERE id = ?').run(unit.id, w.title, w.sort, row.id);
+      });
+      Object.keys(wanted).forEach((yt) => {
+        if (kept.has(yt)) return;
+        const w = wanted[yt];
+        db.prepare(`INSERT INTO lectures(teacher_id, subject_id, chapter_id, title, description, youtube_id, external_url, duration_sec, sort, published, term, created_at)
+          VALUES(?,?,?,?,?,?,?,?,?,?,?,?)`).run(maaboud.id, subject.id, unit.id, w.title, '', yt, null, 0, w.sort, 1, 'term1', now());
+      });
+      db.prepare('DELETE FROM units WHERE id NOT IN (SELECT DISTINCT chapter_id FROM lectures WHERE chapter_id IS NOT NULL)').run();
+    }
+    setSetting('maaboud_reviews_v1', '1');
+  }
+
   applySeedOrder();
   /* اسم «النصوص» الصح «روائع الأدب» — بعد كل خطوات الدمج عشان مايرجعش تاني */
   db.prepare("UPDATE units SET name_ar = 'روائع الأدب', name_en = 'Literary classics' WHERE TRIM(name_ar) IN ('النصوص', 'الأدب والنصوص')").run();
