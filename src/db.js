@@ -692,6 +692,25 @@ function seedLectures() {
   applyTeacherContentChapters();
   /* booklets written from each lecture's own explanation (src/booklets) */
   require('./booklets-seed').seedLectureBooklets(db, config, now);
+  applySeedOrder();
+}
+
+/* One-off: the order of the lectures inside each chapter follows the order in the
+   seed files, so a chapter like «حل التقييمات» runs week 1 → week 15 even for the
+   lectures that were already in the database. */
+function applySeedOrder() {
+  if (getSetting('seed_order_v1') === '1') return;
+  const upd = db.prepare('UPDATE lectures SET title = ?, sort = ? WHERE youtube_id = ? AND (title <> ? OR sort <> ?)');
+  let fixed = 0;
+  ['./lectures-seed', './arabic-seed', './history-seed', './masdar-seed', './english-seed'].forEach((m) => {
+    let mod;
+    try { mod = require(m); } catch (e) { return; }
+    (mod.TEACHERS || []).forEach((t) => t.chapters.forEach((ch) => {
+      ch.items.forEach((item, i) => { fixed += Number(upd.run(item[0], i + 1, item[2], item[0], i + 1).changes) || 0; });
+    }));
+  });
+  if (fixed) console.log(`[seed] seed order applied to ${fixed} lecture(s)`);
+  setSetting('seed_order_v1', '1');
 }
 
 /* One-off: every teacher's recurring extra content gets its own خانة inside his
