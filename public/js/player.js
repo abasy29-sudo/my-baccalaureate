@@ -60,7 +60,8 @@
           onReady: () => {
             window.__ytPlayer = yt;
             if (typeof window.bpAttach === 'function') {
-              try { window.bpAttach(yt, host, ytId); } catch (e) {}
+              /* الشريط بيتركّب على صندوق المشغل نفسه: يوتيوب بيستبدل #ytHost بإطار، فالابن لازم يكون برّه */
+              try { window.bpAttach(yt, root, ytId); } catch (e) {}
             }
             adapter = {
               time: () => (yt.getCurrentTime ? yt.getCurrentTime() : 0),
