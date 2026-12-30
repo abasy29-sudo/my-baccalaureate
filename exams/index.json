@@ -1,6 +1,6 @@
 {
  "schema": "mybac-exam-index/v1",
- "updated_at": "2026-12-30T14:25:29+02:00",
+ "updated_at": "2026-12-30T14:39:59+02:00",
  "notes_ar": "خانة مستقلة للنماذج الاسترشادية (models_ar) تُضاف مادة مادة أول ما ينزل نموذج، وكل نموذج يخرج ملزمة بخط اليد. كل سؤال في أي امتحان يحمل source_ar: «كتاب الوزارة» أو «على نمط الكتب الخارجية»، والامتحان يخلط بين المصدرين.",
  "exams": [
   {
@@ -1825,6 +1825,25 @@
     "exam": "english/02-u1-unit/exam.json",
     "public": "english/02-u1-unit/exam.public.json",
     "answer_pdf": "english/02-u1-unit/answer-key.pdf"
+   }
+  },
+  {
+   "exam_id": "ar-writing-bank-t1",
+   "scope": "custom",
+   "subject": "arabic",
+   "youtube_id": null,
+   "lecture_ids": [],
+   "title_ar": "بنك التعبير العربي — الترم الأول (٦٥ بندًا)",
+   "chapter_ar": "التعبير — الترم الأول",
+   "teacher_ar": "أستاذ عاشور السويفي",
+   "questions": 65,
+   "marks": 100,
+   "passages": 0,
+   "dir": "arabic/writing-bank-t1",
+   "files": {
+    "exam": "arabic/writing-bank-t1/exam.json",
+    "public": "arabic/writing-bank-t1/exam.public.json",
+    "answer_pdf": "arabic/writing-bank-t1/answer-key.pdf"
    }
   }
  ],
