@@ -1901,7 +1901,7 @@ get('/lectures', (ctx) => {
   if (chapterId) { where += ' AND le.chapter_id = ?'; params.push(chapterId); }
   if (q) { where += ' AND (le.title LIKE ? OR t.name LIKE ? OR u.name_ar LIKE ?)'; params.push(`%${q}%`, `%${q}%`, `%${q}%`); }
   const rows = db.prepare(`
-    SELECT le.*, t.name AS teacher_name, t.image_path AS teacher_image, t.channel_url AS teacher_channel, t.tier AS teacher_tier, t.avatar_url AS teacher_avatar,
+    SELECT le.*, t.name AS teacher_name, t.image_path AS teacher_image, t.channel_url AS teacher_channel, t.tier AS teacher_tier, t.avatar_url AS teacher_avatar, t.booklet_url AS teacher_booklet,
            s.name_ar AS subject_ar, s.name_en AS subject_en,
            s.slug AS subject_slug, s.color AS subject_color,
            u.name_ar AS chapter_ar, u.name_en AS chapter_en, tm.sort AS term_sort,

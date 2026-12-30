@@ -621,6 +621,8 @@ ensureColumn('teachers', 'site_url', 'TEXT');
 ensureColumn('teachers', 'tier', "TEXT NOT NULL DEFAULT ''");
 /* صورة القناة الرسمية على يوتيوب (بتتحمّل من يوتيوب نفسه، مش مرفوعة عندنا) */
 ensureColumn('teachers', 'avatar_url', "TEXT NOT NULL DEFAULT ''");
+/* ملزمة المدرس (PDF) اللي بتظهر كزر جنب اسمه */
+ensureColumn('teachers', 'booklet_url', "TEXT NOT NULL DEFAULT ''");
 ensureColumn('lecture_progress', 'watched_sec', 'INTEGER NOT NULL DEFAULT 0');
 ensureColumn('files', 'term', "TEXT NOT NULL DEFAULT 'term1'");
 ensureColumn('questions', 'image', 'TEXT');
@@ -883,6 +885,13 @@ function seedLectures() {
       db.prepare('DELETE FROM units WHERE id NOT IN (SELECT DISTINCT chapter_id FROM lectures WHERE chapter_id IS NOT NULL)').run();
     }
     setSetting('maaboud_reviews_v1', '1');
+  }
+
+  /* ملازم المدرسين: زر «الملزمة» في خانة كل مدرس */
+  if (getSetting('teacher_booklets_v1') !== '1') {
+    db.prepare("UPDATE teachers SET booklet_url = ? WHERE TRIM(name) = ?")
+      .run('/static/booklets/dahaby-history-term1.pdf', 'أحمد الدهبي');
+    setSetting('teacher_booklets_v1', '1');
   }
 
   applySeedOrder();

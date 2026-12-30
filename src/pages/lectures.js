@@ -31,6 +31,7 @@ function groupBySubject(ctx, rows) {
         channel: l.teacher_channel || '',
         top: l.teacher_tier === 'top',
         avatar: l.teacher_avatar || '',
+        booklet: l.teacher_booklet || '',
         chapters: [],
         chapterIndex: new Map(),
         count: 0,
@@ -205,6 +206,7 @@ function lecturesIndex(ctx, data) {
               <h3>${t.top ? '<span class="tier-star" aria-hidden="true">⭐</span> ' : ''}${esc(t.name)}${t.top ? ` <span class="tier-badge">${L(lang, 'الأفضل', 'Top')}</span>` : ''}</h3>
               <small>${t.count} ${L(lang, 'محاضرة', 'lectures')} · ${t.chapters.length} ${L(lang, 'فصل', 'chapters')}</small>
             </div>
+            ${t.booklet ? `<a class="btn btn--sm teacher-block__bk" href="${esc(t.booklet)}" target="_blank" rel="noopener">${icon('pdf')}${L(lang, 'الملزمة', 'Booklet')}</a>` : ''}
             ${t.channel ? `<a class="btn btn--ghost btn--sm teacher-block__ch" href="${esc(t.channel)}" target="_blank" rel="noopener">${icon('external')}${L(lang, 'قناته', 'Channel')}</a>` : ''}
           </div>
           ${t.chapters.map((c) => `
