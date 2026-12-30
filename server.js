@@ -1752,9 +1752,37 @@ get('/library/l/:id', (ctx) => {
 /* عارض PDF التفاعلي (قلم/هايلايتر/نوتة/تكبير) بدل الـiframe القديم.
    الصفحة نفسها هي العارض، وفوقه شريط رفيع فيه رجوع واسم الملف وتحميل.
    الملف بيتقرا من /files/:id/content بنفس الجلسة — يعني ملفات المكتبة نفسها، مفيش رفع يدوي. */
+/* تطبيق الأندرويد: الباكدج والبصمة بييجوا من إعدادات Railway، ولو مش متظبطين
+   الصفحة بتفضل تشتغل بالعارض على الويب زي ما هي. */
+const ANDROID_APP = {
+  pkg: String(process.env.ANDROID_APP_PACKAGE || 'com.mybac.app').trim(),
+  url: String(process.env.ANDROID_APP_URL || '').trim(),
+  certs: String(process.env.ANDROID_CERT_SHA256 || '').split(',').map((x) => x.trim()).filter(Boolean),
+};
+
 function escHtml(v) {
   return String(v == null ? '' : v).replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 }
+/* محاولة فتح الملف في تطبيق الأندرويد (intent://) ولو التطبيق مش مركّب،
+   الصفحة تفضل زي ما هي ويتظهر سطر صغير بإنه يحمّل التطبيق. */
+function appLaunchScript(ctx, file) {
+  const pathPart = '/library/f/' + file.id;
+  const host = 'my-baccalaureate-production.up.railway.app';
+  const intent = 'intent://' + host + pathPart + '#Intent;scheme=https;package=' + ANDROID_APP.pkg
+    + ';S.browser_fallback_url=' + encodeURIComponent('https://' + host + pathPart) + ';end';
+  const data = { intent: intent, note: true };
+  return '<script>(function(){try{var d=' + JSON.stringify(data).replace(/</g, '\\u003c') + ';'
+    + 'var ua=navigator.userAgent||"";if(!/Android/i.test(ua))return;'
+    + 'var a=document.getElementById("mbvApp"),n=document.getElementById("mbvNote");'
+    + 'if(a){a.href=d.intent;a.hidden=false;}'
+    + 'var hidden=false;document.addEventListener("visibilitychange",function(){if(document.hidden)hidden=true;});'
+    + 'window.addEventListener("blur",function(){hidden=true;});'
+    + 'var tried=false;try{tried=!!sessionStorage.getItem("mbvTried");sessionStorage.setItem("mbvTried","1");}catch(e){}'
+    + 'if(!tried){try{location.href=d.intent;}catch(e){}}'
+    + 'setTimeout(function(){if(!hidden&&!document.hidden&&n)n.hidden=false;},1500);'
+    + '}catch(e){}})();</script>';
+}
+
 function pdfViewerPage(ctx, data) {
   const { file, lesson, subject } = data;
   const lang = ctx.lang;
@@ -1763,22 +1791,37 @@ function pdfViewerPage(ctx, data) {
   const bar = `<div class="mbv-bar" dir="rtl">
   <a class="mbv-back" href="${backHref}">${lang === 'en' ? '&#8592; Back' : 'رجوع &#8594;'}</a>
   <span class="mbv-title">${escHtml(title)}</span>
+  <a class="mbv-app" id="mbvApp" href="#" hidden>${lang === 'en' ? 'Open in app' : 'افتح في التطبيق'}</a>
   ${file.allow_download ? `<a class="mbv-dl" href="/files/${file.id}/content?download=1">&#11015; ${lang === 'en' ? 'Download' : 'تحميل'}</a>` : ''}
 </div>
+<p class="mbv-note" id="mbvNote" hidden>${lang === 'en' ? 'Install the My Bac app so files open faster.' : 'حمّل تطبيق My Bac عشان الملفات تفتح أسرع.'}${ANDROID_APP.url ? ` <a href="${escHtml(ANDROID_APP.url)}" target="_blank" rel="noopener">${lang === 'en' ? 'Download the app' : 'حمّل التطبيق'}</a>` : ''}</p>
 <style>
 .mbv-bar{display:flex;align-items:center;gap:10px;padding:8px 12px;background:#0b1020;color:#e8ecf8;font-family:system-ui,"Segoe UI",Tahoma,sans-serif;font-size:14px;border-bottom:1px solid #1e2742;flex:0 0 auto}
 .mbv-back,.mbv-dl{color:#cfe0ff;text-decoration:none;border:1px solid #2a3757;border-radius:8px;padding:6px 10px;white-space:nowrap}
 .mbv-back:hover,.mbv-dl:hover{background:#16203a}
 .mbv-title{flex:1;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-weight:600}
+.mbv-app{color:#0b1020;background:#9fd0ff;border:1px solid #9fd0ff;border-radius:8px;padding:6px 10px;text-decoration:none;white-space:nowrap;font-weight:600}
+.mbv-note{margin:0;padding:6px 12px;background:#16203a;color:#cfe0ff;font-size:13px;text-align:center;border-bottom:1px solid #1e2742}
+.mbv-note a{color:#9fd0ff}
 @media(max-width:520px){.mbv-bar{font-size:13px;gap:6px;padding:6px 8px}.mbv-title{font-size:12px}}
 </style>`;
   const meta = { file: '/files/' + file.id + '/content', title: title, lang: lang };
   const html = fs.readFileSync(path.join(config.publicDir, 'viewer', 'pdf-viewer.html'), 'utf8')
     .replace('<body>', '<body>' + bar)
     .replace('<script src="/static/vendor/pdfjs3/pdf.min.js"></script>',
-      '<script>window.__MB__=' + JSON.stringify(meta).replace(/</g, '\\u003c') + '</script>\n<script src="/static/vendor/pdfjs3/pdf.min.js"></script>');
+      '<script>window.__MB__=' + JSON.stringify(meta).replace(/</g, '\\u003c') + '</script>\n' + appLaunchScript(ctx, file) + '\n<script src="/static/vendor/pdfjs3/pdf.min.js"></script>');
   return html;
 }
+
+/* Digital Asset Links: بتربط دومين الموقع بتطبيق الأندرويد (لازم تتطابق البصمة والباكدج). */
+get('/assetlinks.json', (ctx) => {
+  const list = ANDROID_APP.certs.map((sha) => ({
+    relation: ['delegate_permission/common.handle_all_urls'],
+    target: { namespace: 'android_app', package_name: ANDROID_APP.pkg, sha256_cert_fingerprints: [sha] },
+  }));
+  ctx.res.writeHead(200, { 'content-type': 'application/json; charset=utf-8', 'cache-control': 'public, max-age=300' });
+  ctx.res.end(JSON.stringify(list));
+});
 
 get('/library/f/:id', (ctx) => {
   if (!needUser(ctx)) return;
