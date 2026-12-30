@@ -397,7 +397,7 @@
   }
 
   function drawMap(tree) {
-    const W = 1000, branchGap = 130;
+    const W = 1400, branchGap = 150;
     const H = Math.max(360, 120 + tree.branches.length * branchGap);
     const cx = W / 2, cy = H / 2;
     const NS = 'http://www.w3.org/2000/svg';
@@ -411,15 +411,16 @@
       const t = mk('text', { x: x, y: y, fill: fill, 'font-size': size, 'font-family': 'system-ui,Tahoma,sans-serif', 'text-anchor': 'middle', 'font-weight': weight || 400, direction: 'rtl' });
       t.textContent = s; svg.appendChild(t); return t;
     };
-    // مركز
-    const rx = 220, ry = 46;
-    svg.appendChild(mk('rect', { x: cx - rx / 2, y: cy - ry / 2, width: rx, height: ry, rx: 23, fill: '#6c4cf1' }));
-    text(cx, cy + 7, tree.title.slice(0, 34), 20, '#fff', 700);
+    // مركز — عرضه على قد النص عشان مايتعداش الإطار
+    const label = tree.title.slice(0, 40);
+    const rx = Math.max(240, Math.min(620, label.length * 12 + 60)), ry = 52;
+    svg.appendChild(mk('rect', { x: cx - rx / 2, y: cy - ry / 2, width: rx, height: ry, rx: 26, fill: '#6c4cf1' }));
+    text(cx, cy + 8, label, 20, '#fff', 700);
     const n = tree.branches.length || 1;
     tree.branches.forEach((b, i) => {
       const side = i % 2 === 0 ? 1 : -1;
       const step = Math.floor(i / 2) + 1;
-      const bx = cx + side * (250 + (step - 1) * 40);
+      const bx = cx + side * (rx / 2 + 230 + (step - 1) * 40);
       const by = cy - ((n - 1) / 2 - i) * branchGap;
       svg.appendChild(mk('path', { d: 'M' + cx + ',' + cy + ' Q' + ((cx + bx) / 2) + ',' + by + ' ' + bx + ',' + by, stroke: '#3a4a7a', fill: 'none', 'stroke-width': 2 }));
       const w = 200, h = 44;
