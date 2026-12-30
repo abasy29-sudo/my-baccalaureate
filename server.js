@@ -3002,7 +3002,11 @@ const server = http.createServer(async (req, res) => {
     if (pathname === '/exams' || pathname.startsWith('/exams/')) {
       let legacyCount = 0;
       try { legacyCount = Number(db.prepare('SELECT COUNT(*) AS c FROM questions WHERE hidden = 0').get().c) || 0; } catch (e) { legacyCount = 0; }
-      if (legacyCount <= 0) {
+      /* الزائر مالوش دعوة بصفحة الامتحانات القديمة: بياخد صفحة امتحانات المحاضرات
+         اللي بتفتح من غير تسجيل دخول. المسجّل بس هو اللي يشوف القديمة لو فيها أسئلة. */
+      let guest = false;
+      try { guest = !A.userFromRequest(req).user; } catch (e) { guest = false; }
+      if (legacyCount <= 0 || guest) {
         const go = '/lecture-exams?from=legacy';
         if (req.method === 'POST' && pathname === '/exams/start') {
           res.writeHead(303, { location: go, 'cache-control': 'no-store' });
