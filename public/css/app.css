@@ -1864,3 +1864,8 @@ html.fov-open, html.fov-open body { overflow: hidden; }
 
 /* صورة المدرس من قناته (دايرة) */
 .teacher-block__photo--round{width:56px;height:56px;border-radius:50%;object-fit:cover;flex:0 0 auto;background:rgba(255,255,255,.06)}
+
+/* Nexora: أزرار تحت رد المساعد (اسمع / خريطة ذهنية) + تحميل الصور */
+.nx-acts{display:flex;gap:6px;margin-top:8px;flex-wrap:wrap}
+.chip--sm{font-size:12px;padding:4px 10px;min-height:30px}
+.nx-dl{display:inline-block;margin-top:6px;font-size:12px;color:#9fd0ff;text-decoration:none;border:1px solid #2a3757;border-radius:8px;padding:3px 8px}

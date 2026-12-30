@@ -20,6 +20,7 @@
     el.innerHTML = (role === 'user' ? '' : '<span class="nx-msg__ava"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="m12 3 1.9 5.1L19 10l-5.1 1.9L12 17l-1.9-5.1L5 10l5.1-1.9z"/></svg></span>') +
       '<div class="nx-msg__body">' + esc(text).replace(/\n/g, '<br>') + '</div>';
     log.appendChild(el);
+    if (role !== 'user' && window.__nxActions) window.__nxActions(el, text);
     log.scrollTop = log.scrollHeight;
     return el;
   }
@@ -159,7 +160,7 @@
           const el = document.createElement('div');
           el.className = 'nx-msg nx-msg--ai';
           el.innerHTML = '<span class="nx-msg__ava"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><path d="m12 3 1.9 5.1L19 10l-5.1 1.9L12 17l-1.9-5.1L5 10l5.1-1.9z"/></svg></span>' +
-            '<div class="nx-msg__body"><img class="nx-img" src="' + d.url + '" alt="' + String(d.prompt).replace(/"/g, '') + '"><span class="nx-img__cap">' + String(d.prompt).replace(/[&<>]/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;' }[c]; }) + '</span></div>';
+            '<div class="nx-msg__body"><img class="nx-img" src="' + d.url + '" alt="' + String(d.prompt).replace(/"/g, '') + '"><a class="nx-dl" href="' + d.url + '" download="mybac-picture.jpg">⬇ تحميل الصورة</a><span class="nx-img__cap">' + String(d.prompt).replace(/[&<>]/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;' }[c]; }) + '</span></div>';
           log.appendChild(el);
           log.scrollTop = log.scrollHeight;
         })
@@ -346,5 +347,137 @@
     },
     stop: function () { return end(); },
     id: function () { return sessionId; },
+  };
+})();
+
+
+/* ── أزرار على رد المساعد: «اسمع» و«خريطة ذهنية» ───────────────── */
+(function () {
+  function esc(t) {
+    return String(t == null ? '' : t).replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+  }
+
+  /* الصوت: صوت المتصفح العربي — مفيش مفتاح ولا تكلفة */
+  let speaking = null;
+  function pickArabicVoice() {
+    const vs = window.speechSynthesis ? speechSynthesis.getVoices() : [];
+    return vs.find((v) => /^ar/i.test(v.lang)) || null;
+  }
+  function speak(text, btn) {
+    if (!('speechSynthesis' in window)) { btn.textContent = 'الصوت مش مدعوم'; return; }
+    if (speaking) { speechSynthesis.cancel(); if (speaking === btn) { speaking = null; btn.textContent = '🔊 اسمع'; return; } }
+    const u = new SpeechSynthesisUtterance(String(text || '').replace(/[#*_`>]/g, '').slice(0, 4000));
+    const v = pickArabicVoice();
+    if (v) u.voice = v;
+    u.lang = (v && v.lang) || 'ar-EG';
+    u.rate = 0.98;
+    u.onend = u.onerror = () => { speaking = null; btn.textContent = '🔊 اسمع'; };
+    speaking = btn;
+    btn.textContent = '⏹ وقّف';
+    speechSynthesis.speak(u);
+  }
+  if ('speechSynthesis' in window) speechSynthesis.onvoiceschanged = () => {};
+
+  /* خريطة ذهنية: من نص الرد نفسه — عنوان + فروع + أوراق */
+  function treeFromText(text) {
+    const clean = String(text || '').replace(/\r/g, '').trim();
+    const parts = clean.split(/\n+|(?<=[.!؟])\s+/).map((x) => x.trim()).filter((x) => x.length > 1);
+    const words = (s, n) => s.split(/\s+/).slice(0, n).join(' ');
+    const title = words(parts[0] || 'خريطة', 7).replace(/[.:،]$/, '');
+    const branches = [];
+    parts.slice(1).forEach((line) => {
+      if (branches.length >= 5) return;
+      const bits = line.split(/[،,؛;]/).map((x) => x.trim()).filter(Boolean);
+      branches.push({ title: words(bits[0] || line, 7), leaves: bits.slice(1, 4).map((x) => words(x, 6)) });
+    });
+    if (!branches.length) {
+      clean.split(/[،,؛;]/).slice(1, 5).forEach((x) => branches.push({ title: words(x.trim(), 6), leaves: [] }));
+    }
+    return { title, branches };
+  }
+
+  function drawMap(tree) {
+    const W = 1000, branchGap = 130;
+    const H = Math.max(360, 120 + tree.branches.length * branchGap);
+    const cx = W / 2, cy = H / 2;
+    const NS = 'http://www.w3.org/2000/svg';
+    const svg = document.createElementNS(NS, 'svg');
+    svg.setAttribute('viewBox', '0 0 ' + W + ' ' + H);
+    svg.setAttribute('width', '100%');
+    svg.style.background = '#0b1020';
+    svg.style.borderRadius = '12px';
+    const mk = (t, a) => { const e = document.createElementNS(NS, t); Object.keys(a).forEach((k) => e.setAttribute(k, a[k])); return e; };
+    const text = (x, y, s, size, fill, weight) => {
+      const t = mk('text', { x: x, y: y, fill: fill, 'font-size': size, 'font-family': 'system-ui,Tahoma,sans-serif', 'text-anchor': 'middle', 'font-weight': weight || 400, direction: 'rtl' });
+      t.textContent = s; svg.appendChild(t); return t;
+    };
+    // مركز
+    const rx = 220, ry = 46;
+    svg.appendChild(mk('rect', { x: cx - rx / 2, y: cy - ry / 2, width: rx, height: ry, rx: 23, fill: '#6c4cf1' }));
+    text(cx, cy + 7, tree.title.slice(0, 34), 20, '#fff', 700);
+    const n = tree.branches.length || 1;
+    tree.branches.forEach((b, i) => {
+      const side = i % 2 === 0 ? 1 : -1;
+      const step = Math.floor(i / 2) + 1;
+      const bx = cx + side * (250 + (step - 1) * 40);
+      const by = cy - ((n - 1) / 2 - i) * branchGap;
+      svg.appendChild(mk('path', { d: 'M' + cx + ',' + cy + ' Q' + ((cx + bx) / 2) + ',' + by + ' ' + bx + ',' + by, stroke: '#3a4a7a', fill: 'none', 'stroke-width': 2 }));
+      const w = 200, h = 44;
+      svg.appendChild(mk('rect', { x: bx - w / 2, y: by - h / 2, width: w, height: h, rx: 14, fill: '#16203a', stroke: '#2a3757' }));
+      text(bx, by + 6, b.title.slice(0, 28), 15, '#e8ecf8', 600);
+      b.leaves.slice(0, 3).forEach((leaf, j) => {
+        const lx = bx + side * 130, ly = by - 20 + j * 26;
+        svg.appendChild(mk('path', { d: 'M' + (bx + side * w / 2) + ',' + by + ' L' + lx + ',' + ly, stroke: '#2a3757', fill: 'none', 'stroke-width': 1.5 }));
+        text(lx + side * 55, ly + 5, leaf.slice(0, 22), 12, '#aab4cc');
+      });
+    });
+    return svg;
+  }
+
+  function openMap(text) {
+    const tree = treeFromText(text);
+    const dlg = document.createElement('dialog');
+    dlg.className = 'nx-mapdlg';
+    dlg.style.cssText = 'width:min(96vw,1000px);border:1px solid #1e2742;border-radius:16px;background:#0b1020;color:#e8ecf8;padding:14px';
+    const head = document.createElement('div');
+    head.style.cssText = 'display:flex;gap:8px;align-items:center;margin-bottom:10px';
+    head.innerHTML = '<strong style="flex:1">خريطة ذهنية</strong>';
+    const dl = document.createElement('button'); dl.className = 'chip'; dl.textContent = '⬇ تحميل كصورة';
+    const close = document.createElement('button'); close.className = 'chip'; close.textContent = 'اقفل';
+    head.appendChild(dl); head.appendChild(close);
+    const svg = drawMap(tree);
+    dlg.appendChild(head); dlg.appendChild(svg);
+    document.body.appendChild(dlg);
+    dlg.showModal();
+    close.onclick = () => { dlg.close(); dlg.remove(); };
+    dl.onclick = () => {
+      const xml = new XMLSerializer().serializeToString(svg);
+      const img = new Image();
+      img.onload = () => {
+        const c = document.createElement('canvas');
+        c.width = 2000; c.height = Math.round(2000 * (svg.viewBox.baseVal.height / svg.viewBox.baseVal.width));
+        const ctx = c.getContext('2d');
+        ctx.fillStyle = '#0b1020'; ctx.fillRect(0, 0, c.width, c.height);
+        ctx.drawImage(img, 0, 0, c.width, c.height);
+        const a = document.createElement('a');
+        a.href = c.toDataURL('image/png'); a.download = 'mindmap.png'; a.click();
+      };
+      img.src = 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(xml);
+    };
+  }
+
+  window.__nxActions = function (el, text) {
+    const body = el.querySelector('.nx-msg__body');
+    if (!body || !String(text || '').trim()) return;
+    const bar = document.createElement('div');
+    bar.className = 'nx-acts';
+    const say = document.createElement('button');
+    say.type = 'button'; say.className = 'chip chip--sm'; say.textContent = '🔊 اسمع';
+    say.onclick = () => speak(text, say);
+    const map = document.createElement('button');
+    map.type = 'button'; map.className = 'chip chip--sm'; map.textContent = '🧠 خريطة ذهنية';
+    map.onclick = () => openMap(text);
+    bar.appendChild(say); bar.appendChild(map);
+    body.appendChild(bar);
   };
 })();
