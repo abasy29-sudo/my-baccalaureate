@@ -1,6 +1,6 @@
 {
  "schema": "mybac-exam-index/v1",
- "updated_at": "2026-12-30T14:59:10+02:00",
+ "updated_at": "2026-12-30T15:01:18+02:00",
  "notes_ar": "خانة مستقلة للنماذج الاسترشادية (models_ar) تُضاف مادة مادة أول ما ينزل نموذج، وكل نموذج يخرج ملزمة بخط اليد. كل سؤال في أي امتحان يحمل source_ar: «كتاب الوزارة» أو «على نمط الكتب الخارجية»، والامتحان يخلط بين المصدرين.",
  "exams": [
   {
@@ -622,19 +622,23 @@
    "scope": "lecture",
    "subject": "physics",
    "youtube_id": "a02cAaC4ZgQ",
-   "teacher_ar": "",
-   "title_ar": "كمية التحرك والدفع — الدرس 1-7",
+   "lecture_ids": [
+    "a02cAaC4ZgQ",
+    "aNFoGkUMGKc",
+    "XYixSpwnsMw"
+   ],
+   "title_ar": "امتحان شامل على المحاضرة — كمية التحرك والدفع (الدرس 1-7)",
    "chapter_ar": "الفصل الأول — الميكانيكا",
+   "teacher_ar": "مدرّسو الفيزياء على المنصة",
    "questions": 40,
    "marks": 80,
-   "passages": 3,
-   "dir": "physics/07-momentum-impulse",
+   "passages": 4,
+   "dir": "physics/01-7-momentum-impulse",
    "files": {
-    "exam": "physics/07-momentum-impulse/exam.a02cAaC4ZgQ.json",
-    "public": "physics/07-momentum-impulse/exam.public.a02cAaC4ZgQ.json",
-    "answer_pdf": "physics/07-momentum-impulse/answer-key.pdf"
-   },
-   "note_ar": "نفس أسئلة الدرس، معرّف المحاضرة لمدرس مختلف؛ الإجابات مشتركة في exam.json الأصلي."
+    "exam": "physics/01-7-momentum-impulse/exam.json",
+    "public": "physics/01-7-momentum-impulse/exam.public.json",
+    "answer_pdf": "physics/01-7-momentum-impulse/answer-key.pdf"
+   }
   },
   {
    "exam_id": "ph-aNFoGkUMGKc",
