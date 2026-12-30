@@ -2773,6 +2773,26 @@ const server = http.createServer(async (req, res) => {
   try {
     if (pathname.startsWith('/static/')) return H.serveStatic(req, res, pathname);
     if (pathname === '/api/assistant/upload-video') return uploadLectureVideo(req, res, url);
+
+    /* باني الامتحانات القديم (/exams) بيقرا من جدول questions، والجدول ده فاضي —
+       فزرار «ابدأ الامتحان» كان بيرجّع لنفس الصفحة من غير أي رسالة.
+       طول ما البنك القديم فاضي بنحوّل على امتحانات المحاضرات الشغالة،
+       وأول ما الجدول يرجع فيه أسئلة الصفحة القديمة ترجع تشتغل لوحدها. */
+    if (pathname === '/exams' || pathname.startsWith('/exams/')) {
+      let legacyCount = 0;
+      try { legacyCount = Number(db.prepare('SELECT COUNT(*) AS c FROM questions WHERE hidden = 0').get().c) || 0; } catch (e) { legacyCount = 0; }
+      if (legacyCount <= 0) {
+        const go = '/lecture-exams?from=legacy';
+        if (req.method === 'POST' && pathname === '/exams/start') {
+          res.writeHead(303, { location: go, 'cache-control': 'no-store' });
+          return res.end();
+        }
+        if (req.method === 'GET' && pathname === '/exams') {
+          res.writeHead(302, { location: go, 'cache-control': 'no-store' });
+          return res.end();
+        }
+      }
+    }
     if (pathname === '/lecture-exams' || pathname.startsWith('/lecture-exams/')) {
       return lectureExams(req, res);
     }

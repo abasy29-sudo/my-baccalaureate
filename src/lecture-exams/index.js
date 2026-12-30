@@ -330,7 +330,11 @@ function createLectureExams(options = {}) {
         attempts,
         subject: url.searchParams.get('subject') || '',
         kind: url.searchParams.get('kind') || '',
-        notice: url.searchParams.get('deleted') ? 'اتحذفت المحاولة.' : '',
+        notice: url.searchParams.get('deleted')
+          ? 'اتحذفت المحاولة.'
+          : url.searchParams.get('from') === 'legacy'
+            ? 'بنك الأسئلة القديم فاضي — دي الامتحانات الجاهزة. اختار امتحان من تحت وابدأ.'
+            : '',
         opts: { ...opts, basePath: base },
       }));
     }
