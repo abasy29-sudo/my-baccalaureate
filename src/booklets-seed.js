@@ -110,14 +110,13 @@ function seedLectureBooklets(db, config, now) {
     const rel = path.join('uploads', 'files', 'booklet-' + b.youtube_id + '.pdf');
     const abs = path.join(config.dataDir, rel);
     const src = path.join(srcDir, b.file);
+    /* مش بنعمل نسخة على الفوليوم: المذكرة بتتقرا من الريبو مباشرة (المساحة محدودة). */
     try {
       if (!fs.existsSync(src)) return;
-      fs.mkdirSync(destDir, { recursive: true });
-      fs.copyFileSync(src, abs);
     } catch (e) { return; }
     let file = db.prepare('SELECT id FROM files WHERE stored_path = ? OR original_name = ? LIMIT 1').get(rel, b.file);
     if (!file) {
-      const size = fs.statSync(abs).size;
+      const size = fs.statSync(src).size;
       const res = db.prepare(`INSERT INTO files(lesson_id, subject_id, title_ar, title_en, kind, stored_path,
         original_name, mime, size, published, allow_download, created_at)
         VALUES(?,?,?,?,?,?,?,?,?,?,?,?)`)
@@ -126,7 +125,7 @@ function seedLectureBooklets(db, config, now) {
       added += 1;
     } else {
       db.prepare('UPDATE files SET size = ?, title_ar = ?, original_name = ?, subject_id = COALESCE(subject_id, ?) WHERE id = ?')
-        .run(fs.statSync(abs).size, b.title, b.name || b.file, lecture.subject_id, file.id);
+        .run(fs.statSync(src).size, b.title, b.name || b.file, lecture.subject_id, file.id);
     }
     db.prepare('INSERT OR IGNORE INTO lecture_files(lecture_id, file_id) VALUES(?,?)').run(lecture.id, file.id);
   });

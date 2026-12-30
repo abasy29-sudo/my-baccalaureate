@@ -34,11 +34,9 @@ function copyPdf(srcDir, destDir, dataDir, file) {
   if (!fs.existsSync(src)) return null;
   const rel = path.join('uploads', 'files', file);
   const abs = path.join(dataDir, rel);
-  fs.mkdirSync(destDir, { recursive: true });
-  if (!fs.existsSync(abs) || fs.statSync(abs).size !== fs.statSync(src).size) {
-    fs.copyFileSync(src, abs);
-  }
-  return { rel, abs, size: fs.statSync(abs).size };
+  /* الملف أصله في الريبو: مش بنعمل نسخة على الفوليوم (الفوليوم 500 ميجا بس)،
+     والخدمة بتقرا الملف من الريبو لما النسخة مش موجودة على الفوليوم. */
+  return { rel, abs, size: fs.statSync(src).size };
 }
 
 /* files pulled from a teacher's own lecture page */
