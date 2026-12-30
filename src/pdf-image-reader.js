@@ -100,7 +100,7 @@ html,body{margin:0;background:#0b1020;color:#e8ecf8;font-family:system-ui,"Segoe
     d.dataset.done = '1';
     var img = new Image();
     img.decoding = 'async';
-    img.loading = 'lazy';
+    img.loading = 'eager';
     img.alt = 'صفحة ' + n;
     img.onload = function(){ d.replaceChildren(img); };
     img.onerror = function(){ d.innerHTML = '<span class="ph">الصفحة ' + n + ' مش ظاهرة — جرّب تحديث الصفحة.</span>'; };
