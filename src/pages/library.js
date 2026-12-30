@@ -50,7 +50,19 @@ function subjectPage(ctx, data) {
                 </span>
                 ${icon('arrow', 'lesson-row__arrow')}
               </a>`).join('')
-              : `<p class="empty-inline">${L(lang, 'الوحدة دي لسه مفيهاش دروس.', 'No lessons in this unit yet.')}</p>`}
+              : (unit.lectures && unit.lectures.length ? '' : `<p class="empty-inline">${L(lang, 'الوحدة دي لسه مفيهاش دروس.', 'No lessons in this unit yet.')}</p>`)}
+            ${!unit.lessons.length && unit.lectures && unit.lectures.length ? `
+            <div class="lessons">
+              ${unit.lectures.map((le, idx) => `
+                <a class="lesson-row" href="/lectures/${le.id}">
+                  <span class="lesson-row__no">${esc(String(idx + 1).padStart(2, '0'))}</span>
+                  <span class="lesson-row__text">
+                    <strong>${esc(le.title)}</strong>
+                    <small>${le.duration_sec ? fmtDuration(le.duration_sec) : L(lang, 'محاضرة', 'Lecture')}${le.teacher_name ? ' · ' + esc(le.teacher_name) : ''}</small>
+                  </span>
+                  ${icon('play', 'lesson-row__arrow')}
+                </a>`).join('')}
+            </div>` : ''}
           </div>
         </div>`).join('')
         : `<p class="empty-inline">${L(lang, 'الترم ده لسه فاضي. المشرف بيضيف الوحدات والدروس من لوحة المشرف.', 'This term is empty. The admin adds units and lessons from the admin panel.')}</p>`}

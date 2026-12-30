@@ -175,11 +175,19 @@ function subjectDetail(slug, user) {
       (SELECT COUNT(*) FROM lectures le WHERE le.lesson_id = l.id AND le.published = 1) AS lectures
     FROM lessons l JOIN units u ON l.unit_id = u.id JOIN terms t ON u.term_id = t.id
     WHERE t.subject_id = ? ORDER BY l.sort, l.id`).all(subject.id);
+  /* lectures filed straight under a chapter (no lesson): shown in the library too,
+     so a chapter like «المراجعات» is not an empty shell there */
+  const unitLectures = db.prepare(`
+    SELECT le.id, le.title, le.duration_sec, le.chapter_id, t.name AS teacher_name
+    FROM lectures le LEFT JOIN teachers t ON t.id = le.teacher_id
+    WHERE le.subject_id = ? AND le.published = 1 AND le.chapter_id IS NOT NULL
+    ORDER BY le.sort, le.id`).all(subject.id);
   const tree = terms.map((t) => ({
     ...t,
     units: units.filter((u) => u.term_id === t.id).map((u) => ({
       ...u,
       lessons: lessons.filter((l) => l.unit_id === u.id),
+      lectures: unitLectures.filter((l) => Number(l.chapter_id) === Number(u.id)),
     })),
   }));
   const stats = {
