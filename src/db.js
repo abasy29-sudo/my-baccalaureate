@@ -845,6 +845,14 @@ function seedLectures() {
     setSetting('eldahaby_full_v1', '1');
   }
 
+  /* أفاتار المدرسين الجدد (٢٠٢٧) */
+  if (getSetting('teacher_avatars_v2') !== '1') {
+    const avatars2 = {"أحمد غنيم": "https://yt3.googleusercontent.com/se3sWYC3oNd5rGoWmMaplGM5JZUDL4HRqK_xZIcLzWad9gFmKpYko8jJ0-l2tTADsdsqICHd-2c=s176-c-k-c0x00ffffff-no-rj", "Fullmark In English": "https://yt3.googleusercontent.com/lWGpx-kA5BS_HkqJujnCIpLX6gh5Tgo0LSN3HfnFELGkj9BJdkG0PVkIsWkcNX1ln9OO9Rjwww=s176-c-k-c0x00ffffff-no-rj", "More English": "https://yt3.googleusercontent.com/bgtpSgOJ1NV0s3kGURO0jln2EkSM_TCIjdnCgdpSsSJbYuoKu_GvRPgDrJG1i7UOaoM2BYntOQ=s176-c-k-c0x00ffffff-no-rj", "عبدالله الشهاوي": "https://yt3.googleusercontent.com/KaKcXCLwWCYX1XUzbrBUeZ-vdu8mXHgwQLIVGBlmFgbEq8LdoiT0pvb6JuMIqCA49v0iFX8kjQ=s176-c-k-c0x00ffffff-no-rj", "عبدالله الشافعي": "https://yt3.googleusercontent.com/PP1ZQuBB5d46vkztLStOi8XrRO066gNDgVz8pJ_NEFa_tFjZ56j2y9ed_HOlzDfkoa7I29F0B8Q=s176-c-k-c0x00ffffff-no-rj", "محمد ضياء": "https://yt3.googleusercontent.com/rw1I0GLbOZDMyi_iwDv85QPmezkvx2Syy87oVTqQNiOZwzvXDmI-kUueAjelK8hlT2DBECEkr_s=s176-c-k-c0x00ffffff-no-rj", "بروف إنجلش - السيد مصطفى": "https://yt3.googleusercontent.com/m_uTsZg2Fao54XwLwiIEGvCRpgyk2RdSz8hOgDgL_JcliPKgdv8Q-nPeeJSd-Jy6iL55zV4fFxA=s176-c-k-c0x00ffffff-no-rj", "عبدالله أبوالعلا": "https://yt3.googleusercontent.com/WgIBhIhpTRc2fPDNW-43y6I8IogiXYKkPQ5Pmi7258YuZa0nz6TXuXhpNMxNR_qoUGaL1fWf=s176-c-k-c0x00ffffff-no-rj"};
+    const upd2 = db.prepare("UPDATE teachers SET avatar_url = ? WHERE TRIM(name) = ? AND (avatar_url IS NULL OR avatar_url = '')");
+    Object.keys(avatars2).forEach((name) => { upd2.run(avatars2[name], name); });
+    setSetting('teacher_avatars_v2', '1');
+  }
+
   /* صورة كل مدرس: أفاتار قناته الرسمية على يوتيوب */
   if (getSetting('teacher_avatars_v1') !== '1') {
     const avatars = {"جمعة السيد": "https://yt3.googleusercontent.com/zItUR24SwmnSAT0pi830jbnVQK6xbjjUXYQE4WNBTyXhf1lZPFXMayHp0tgavRjXQ7UZLZpmo_c=s176-c-k-c0x00ffffff-no-rj", "محمد صلاح": "https://yt3.googleusercontent.com/n6aKylT58nhklS4o8jf34DgsTf_oU5bUixd6pmojCUf1m_jo-AAG7Ny8aG7aSnyHDA5Z7xRWXaI=s176-c-k-c0x00ffffff-no-rj", "محمد عبد المعبود": "https://yt3.googleusercontent.com/ytc/AIdro_ljVUgpcQpDaqUpWC1InEXY6ez0g7N74i4Zrym33dGWD7w=s176-c-k-c0x00ffffff-no-rj", "أحمد الدهبي": "https://yt3.googleusercontent.com/vUSs4XvKy7xEzDmRZ4IAE_QytUc7-p8YTyWwckUjtUs9whMWR5xfss35uubGZWUpw1TAz6V9gW0=s176-c-k-c0x00ffffff-no-rj", "أحمد عادل": "https://yt3.googleusercontent.com/wOiE8YbSkCc7gsYdAgT430XT3MO2T7-Sfuyg4CBc1VkpbAFChRhbkom70-1l0hx0KzbikGTiZA=s176-c-k-c0x00ffffff-no-rj", "رضا الفاروق": "https://yt3.googleusercontent.com/75hrm3Dqk5xOF9RTv9cR1eSlR58vHpurntP9QnwRfog1HqvGUvcPAuM2oIjbeqkoeT-MQ64O=s176-c-k-c0x00ffffff-no-rj"};
