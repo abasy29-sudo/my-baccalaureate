@@ -39,6 +39,8 @@ const BOOKLETS = [
 ];
 
 function seedLectureBooklets(db, config, now) {
+  /* turned off on the live site: the booklets were pulled and will be re-uploaded later */
+  if (db.prepare('SELECT value FROM settings WHERE key = ?').get('booklets_off')?.value === '1') return;
   const srcDir = path.join(__dirname, 'booklets');
   const destDir = path.join(config.uploadsDir, 'files');
   let added = 0;

@@ -695,6 +695,7 @@ function seedLectures() {
   applyTeacherContentChapters();
   /* booklets written from each lecture's own explanation (src/booklets) */
   require('./booklets-seed').seedLectureBooklets(db, config, now);
+  removeSeededBooklets();
   applySeedOrder();
 }
 
@@ -771,6 +772,25 @@ function applyArabicTextsMerge() {
   db.prepare("DELETE FROM units WHERE term_id = ? AND TRIM(name_ar) IN ('نصوص معلوماتية', 'نصوص نثرية', 'بلاغة')").run(term.id);
   console.log('[seed] Arabic texts merged into one chapter');
   setSetting('arabic_texts_merged_v1', '1');
+}
+
+/* One-off: pull the six physics booklets (rows, links and the copied PDFs) but keep the
+   seed, the viewer and the files section in place for the next upload. */
+function removeSeededBooklets() {
+  if (getSetting('booklets_removed_v1') === '1') return;
+  const fs = require('fs');
+  const names = ['01-motejahat-alsoraa.pdf', '02-maqzoofat-ofoqiya.pdf', '03-motejahat-fares.pdf',
+    '04-maqzoofat-fares.pdf', '05-maqzoofat-bzawya.pdf', '06-maqzoofat-bzawya-fares.pdf'];
+  const rows = db.prepare(`SELECT id, stored_path FROM files WHERE original_name IN (${names.map(() => '?').join(',')})`).all(...names);
+  rows.forEach((r) => {
+    db.prepare('DELETE FROM lecture_files WHERE file_id = ?').run(r.id);
+    try { db.prepare('DELETE FROM file_opens WHERE file_id = ?').run(r.id); } catch (e) {}
+    db.prepare('DELETE FROM files WHERE id = ?').run(r.id);
+    try { fs.unlinkSync(path.join(config.dataDir, r.stored_path)); } catch (e) {}
+  });
+  setSetting('booklets_off', '1');
+  setSetting('booklets_removed_v1', '1');
+  if (rows.length) console.log(`[seed] removed ${rows.length} booklet(s)`);
 }
 
 /* One-off: the Arabic reviews were collected into their own chapter. */
