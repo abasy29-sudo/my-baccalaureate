@@ -794,6 +794,55 @@ function ensureOwnerAdmin() {
   db.prepare("UPDATE users SET role = 'student' WHERE lower(email) = 'audio.check@example.com'").run();
 }
 
+/* A temporary PDF used to check the in-site viewer on the live domain.
+   It exists only while SEED_TEST_PDF=1 and deletes itself (row and bytes) once that
+   variable is gone. */
+function testPdfBuffer() {
+  const lines = ['BT /F1 24 Tf 72 700 Td (My Baccalaureate - PDF viewer test) Tj ET',
+    'BT /F1 16 Tf 72 660 Td (Temporary file. It removes itself.) Tj ET',
+    'BT /F1 16 Tf 72 630 Td (Zoom in, zoom out and download work inside the site.) Tj ET'];
+  const content = lines.join('\n');
+  const objs = ['<< /Type /Catalog /Pages 2 0 R >>',
+    '<< /Type /Pages /Kids [3 0 R] /Count 1 >>',
+    '<< /Type /Page /Parent 2 0 R /MediaBox [0 0 612 792] /Resources << /Font << /F1 4 0 R >> >> /Contents 5 0 R >>',
+    '<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica >>',
+    `<< /Length ${content.length} >>\nstream\n${content}\nendstream`];
+  let pdf = '%PDF-1.4\n';
+  const offsets = [];
+  objs.forEach((o, i) => { offsets.push(pdf.length); pdf += `${i + 1} 0 obj\n${o}\nendobj\n`; });
+  const xref = pdf.length;
+  pdf += `xref\n0 ${objs.length + 1}\n0000000000 65535 f \n`;
+  offsets.forEach((off) => { pdf += `${String(off).padStart(10, '0')} 00000 n \n`; });
+  pdf += `trailer\n<< /Size ${objs.length + 1} /Root 1 0 R >>\nstartxref\n${xref}\n%%EOF\n`;
+  return Buffer.from(pdf, 'latin1');
+}
+
+function syncViewerTestFile() {
+  const fs = require('fs');
+  const NAME = 'instinct-viewer-test.pdf';
+  const rel = path.join('uploads', 'viewer-test.pdf');
+  const abs = path.join(config.dataDir, rel);
+  if (process.env.SEED_TEST_PDF === '1') {
+    if (db.prepare('SELECT 1 FROM files WHERE original_name = ?').get(NAME)) return;
+    const subject = db.prepare("SELECT id FROM subjects WHERE slug = 'arabic'").get();
+    fs.mkdirSync(path.dirname(abs), { recursive: true });
+    const buf = testPdfBuffer();
+    fs.writeFileSync(abs, buf);
+    db.prepare(`INSERT INTO files(subject_id, title_ar, title_en, kind, stored_path, original_name, mime, size, published, allow_download, created_at)
+      VALUES(?,?,?,?,?,?,?,?,?,?,?)`).run(subject ? subject.id : null, 'ملف تجريبي — عارض الملفات', 'Viewer test file', 'review', rel, NAME, 'application/pdf', buf.length, 1, 1, now());
+    console.log('[test] viewer test file added');
+    return;
+  }
+  const rows = db.prepare('SELECT id, stored_path FROM files WHERE original_name = ?').all(NAME);
+  if (!rows.length) return;
+  rows.forEach((r) => {
+    db.prepare('DELETE FROM files WHERE id = ?').run(r.id);
+    try { fs.unlinkSync(path.join(config.dataDir, r.stored_path)); } catch (e) {}
+  });
+  console.log('[test] viewer test file removed');
+}
+syncViewerTestFile();
+
 module.exports = { db, now, getSetting, setSetting, ensureOwnerAdmin };
 
 /* The first motivational cards ship with the project, so the section is never empty. */
