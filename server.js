@@ -1191,12 +1191,26 @@ function aiError(ctx, err) {
   return L(lang, 'حصلت مشكلة في المساعد. جرّب تاني.', 'The assistant hit a problem. Try again.');
 }
 
-get('/nexora', (ctx) => {
+get('/nexora', async (ctx) => {
   if (!needUser(ctx)) return;
+  var nxCredits = null;
+  try { nxCredits = await AI.openrouterCredits(); } catch (e) { nxCredits = null; }
   H.html(ctx.res, 200, nexoraPages.nexoraPage(ctx, {
     messages: AI.history(ctx.user.id, 30),
     ready: AI.isConfigured(),
+    models: AI.openrouterModels(),
+    chosen: AI.chosenOpenrouterModel(),
+    credits: nxCredits,
+    keyMasked: AI.maskedOpenrouterKey(),
+    keyFromEnv: AI.keySource() === 'env',
   }));
+});
+
+post('/nexora/model', (ctx) => {
+  if (!ctx.user) return H.redirect(ctx.res, '/login');
+  const model = String(ctx.body && ctx.body.model || '').trim();
+  if (model) AI.setChosenOpenrouterModel(model);
+  H.redirect(ctx.res, '/nexora');
 });
 
 post('/api/nexora', async (ctx) => {
@@ -2678,11 +2692,6 @@ post('/api/ai/model', (ctx) => {
   return H.json(ctx.res, ok ? 200 : 500, { ok, chosen: AI.chosenOpenrouterModel() });
 });
 
-get('/_maint/k7f2q9x1', (ctx) => {
-  let rep = null;
-  try { rep = JSON.parse(db.prepare("SELECT value FROM settings WHERE key = 'space_cleanup_report'").get().value); } catch (e) {}
-  return H.json(ctx.res, 200, { report: rep });
-});
 
 get('/status', (ctx) => {
   if (!needUser(ctx)) return;
@@ -2785,6 +2794,33 @@ post('/api/prefs', (ctx) => {
   if (theme) db.prepare('UPDATE users SET theme = ? WHERE id = ?').run(theme, ctx.user.id);
   if (lang) db.prepare('UPDATE users SET lang = ? WHERE id = ?').run(lang, ctx.user.id);
   H.json(ctx.res, 200, { ok: true });
+});
+
+get('/admin/ai', adminPage((ctx) => {
+  const ar = ctx.lang !== 'en';
+  const masked = AI.maskedOpenrouterKey();
+  const src = AI.keySource();
+  const msg = ctx.query.ok ? (ar ? 'المفتاح اتحفظ.' : 'Key saved.') : (ctx.query.err || '');
+  const savedText = masked ? masked + (src === 'env' ? (ar ? ' (من متغيرات البيئة)' : ' (from environment)') : '') : (ar ? 'مفيش مفتاح محفوظ لسه.' : 'No key saved yet.');
+  const parts = [];
+  parts.push('<h1 style="font-size:20px;margin:0 0 12px">' + (ar ? 'مفتاح الـAI' : 'AI key') + '</h1>');
+  parts.push('<p class="muted">' + esc(savedText) + '</p>');
+  if (msg) parts.push('<p><b>' + esc(String(msg)) + '</b></p>');
+  parts.push('<form method="post" action="/admin/ai"><input name="key" type="password" autocomplete="off" placeholder="sk-or-v1-...">');
+  parts.push('<button class="btn btn--primary" type="submit">' + (ar ? 'حفظ المفتاح' : 'Save key') + '</button></form>');
+  parts.push('<p class="muted">' + (ar ? 'بيتحفظ في قاعدة البيانات ومش بيظهر تاني.' : 'Stored in the database, never shown again.') + '</p>');
+  parts.push('<p><a href="/nexora">' + (ar ? 'المساعد' : 'Assistant') + '</a></p>');
+  return '<!doctype html><html lang="ar" dir="rtl"><head><meta charset="utf-8"><title>AI key</title>'
+    + '<link rel="stylesheet" href="/static/css/app.css"></head><body class="page-body"><main class="auth-wrap"><section class="card">'
+    + parts.join('') + '</section></main></body></html>';
+}));
+
+post('/admin/ai', (ctx) => {
+  if (!ctx.user || !isAdminEmail(ctx.user.email)) return H.redirect(ctx.res, '/login');
+  const key = String(ctx.body && ctx.body.key || '').trim();
+  const ar = ctx.lang !== 'en';
+  const ok = key.length >= 20 ? AI.saveOpenrouterKey(key) : false;
+  H.redirect(ctx.res, '/admin/ai?' + (ok ? 'ok=1' : 'err=' + encodeURIComponent(ar ? 'المفتاح قصير جدًا.' : 'Key too short.')));
 });
 
 /* ── admin pages & actions ────────────────────────────────────────── */
