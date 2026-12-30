@@ -230,6 +230,8 @@ function statusPage(ctx, info) {
           ${row(L(lang, 'الدخول بجوجل', 'Google sign-in'), info.google, L(lang, 'مفعّل', 'enabled'), L(lang, 'محتاج مفاتيح', 'needs keys'))}
           ${row(L(lang, 'مفاتيح Gemini', 'Gemini keys'), info.aiKey, L(lang, 'متصل', 'set'), L(lang, 'مش مضبوط', 'not set'))}
           <tr><td>${L(lang, 'عدد المفاتيح', 'Keys configured')}</td><td>${Number(info.aiKeys) || 0}</td></tr>
+          ${row(L(lang, 'GitHub Models', 'GitHub Models'), info.githubKey, L(lang, 'متصل', 'set'), L(lang, 'مش مضبوط', 'not set'))}
+          ${row(L(lang, 'Groq', 'Groq'), info.groqKey, L(lang, 'متصل', 'set'), L(lang, 'مش مضبوط', 'not set'))}
           ${row(L(lang, 'Nexora AI', 'Nexora AI'), info.ai, L(lang, 'شغال', 'live'), L(lang, 'محتاج مفتاح', 'needs a key'))}
         </tbody>
       </table>

@@ -2114,7 +2114,9 @@ get('/status', (ctx) => {
   H.html(ctx.res, 200, misc.statusPage(ctx, {
     adminConfigured: isAdminEmail(config.adminEmail) || (config.adminEmail.includes('@') && !/[^\x00-\x7f]/.test(config.adminEmail)),
     google: config.googleEnabled,
-    ai: config.aiEnabled,
+    ai: AI.isConfigured(),
+    githubKey: Boolean(AI.githubKey()),
+    groqKey: Boolean(AI.hasGroq()),
     aiKey: Boolean(config.aiApiKey),
     aiKeys: AI.geminiKeys().length,
     groqKeys: (AI.groqKeys ? AI.groqKeys().length : 0),
