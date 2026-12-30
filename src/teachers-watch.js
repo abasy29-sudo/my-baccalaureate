@@ -12,6 +12,8 @@ const CHANNELS = [
   { name: 'محمد صلاح', handle: 'mohamedsalah.basthalk', id: 'UCdur25RCItdfoXA89ORWSkw', subject: 'arabic' },
   { name: 'رضا الفاروق', handle: 'redaelfaroukofficial', id: 'UC7fHSfm6zxGJYC-P7RMzX7w', subject: 'arabic' },
   { name: 'محمد عبد المعبود', handle: 'mr.abdelmaaboud', id: 'UCuFTsaKokXaSn3LlbvA9tdg', subject: 'physics' },
+  { name: 'حسن رضوان', handle: 'Tarekhawy', id: 'UCmzDJRUGOOQcMBzZtWq4cXA', subject: 'history' },
+  { name: 'انجلشاوي', handle: 'MahmoudRadwan.Englishawy', id: 'UCndPJfSCMRiJTI2QuCqjn_Q', subject: 'english' },
 ];
 
 const OTHER_GRADE = /(اول[يى]?\s*ثانوي|أول[يى]?\s*ثانوي|تالت[هة]\s*ثانو[ىي]|ثالث[هة]\s*ثانوي|3\s*ثانوي|3\s*ث|٣\s*ث|ثانوية عامة|اول[يى]?\s*بكالوريا|أول[يى]?\s*بكالوريا)/;
