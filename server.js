@@ -13,6 +13,7 @@ const authPages = require('./src/pages/auth');
 const { homePage } = require('./src/pages/home');
 const lib = require('./src/pages/library');
 const lec = require('./src/pages/lectures');
+const media = require('./src/pages/media');
 const inquiryPages = require('./src/pages/inquiries');
 const favPages = require('./src/pages/favorites');
 const misc = require('./src/pages/misc');
@@ -2382,6 +2383,16 @@ get('/search', (ctx) => {
       WHERE le.published = 1 AND le.title LIKE ? LIMIT 20`).all(like);
   }
   H.html(ctx.res, 200, misc.searchPage(ctx, q, results));
+});
+
+get('/podcast', (ctx) => {
+  if (!needUser(ctx)) return;
+  H.html(ctx.res, 200, media.podcastPage(ctx));
+});
+
+get('/quran', (ctx) => {
+  if (!needUser(ctx)) return;
+  H.html(ctx.res, 200, media.quranPage(ctx));
 });
 
 get('/hall', (ctx) => {

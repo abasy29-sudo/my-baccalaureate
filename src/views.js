@@ -118,6 +118,8 @@ const NAV = [
   { key: 'files', href: '/files', ar: 'الملفات', en: 'Files', icon: 'pdf' },
   { key: 'lectures', href: '/lectures', ar: 'المحاضرات', en: 'Lectures', icon: 'play' },
   { key: 'audio', href: '/audio', ar: 'المكتبة الصوتية', en: 'Audio Library', icon: 'audio' },
+  { key: 'podcast', href: '/podcast', ar: 'بودكاست عقلية', en: 'Aqleya Podcast', icon: 'audio' },
+  { key: 'quran', href: '/quran', ar: 'تلاوات', en: 'Recitations', icon: 'audio' },
   { key: 'study', href: '/hall', ar: 'ركن المذاكرة', en: 'Study Room', icon: 'room' },
   { key: 'nexora', href: '/nexora', ar: 'Nexora AI', en: 'Nexora AI', icon: 'spark' },
   { key: 'notebook', href: '/notebook', ar: 'كشكول الملاحظات', en: 'Notebook', icon: 'pen' },
@@ -333,7 +335,6 @@ function layout(ctx, opts) {
 <script src="/static/js/countdown.js?v=${config.assetVersion}" defer></script>
 <script src="/static/js/notify.js?v=${config.assetVersion}" defer></script>
 <script src="/static/js/today.js?v=${config.assetVersion}" defer></script>
-<script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js" defer></script>
 <script src="/static/js/bp-player.js?v=${config.assetVersion}" defer></script>
 <script src="/static/js/fileoverlay.js?v=${config.assetVersion}" defer></script>
 ${opts.scripts || ''}

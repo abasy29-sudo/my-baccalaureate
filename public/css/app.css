@@ -1841,3 +1841,22 @@ html.fov-open, html.fov-open body { overflow: hidden; }
 .tier-badge{display:inline-block;margin-inline-start:.35rem;padding:.1rem .5rem;border-radius:999px;font-size:.68rem;font-weight:700;letter-spacing:.2px;color:#3a2a00;background:linear-gradient(180deg,#ffd76a,#f5b301);box-shadow:0 1px 0 rgba(0,0,0,.12);vertical-align:middle}
 .tier-star{font-size:.95em;vertical-align:middle}
 .teacher-block--top{border-color:#f5b301}
+
+
+/* بودكاست عقلية + التلاوات (media.js) */
+.mnote{display:flex;flex-wrap:wrap;gap:.6rem;align-items:center;margin:.4rem 0 1.2rem}
+.msec{margin:1.6rem 0}
+.msec__head{display:flex;align-items:baseline;justify-content:space-between;gap:.6rem;margin-bottom:.7rem}
+.msec__head h2{font-size:1.05rem;margin:0}
+.mgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(240px,1fr));gap:.9rem}
+.mcard{position:relative;display:flex;flex-direction:column;background:var(--card,#0f172a);border:1px solid rgba(255,255,255,.08);border-radius:14px;overflow:hidden}
+.mcard__play{position:relative;display:block;padding:0;border:0;background:none;cursor:pointer;line-height:0}
+.mcard__img{display:block;width:100%;height:auto;aspect-ratio:4/3;object-fit:cover}
+.mcard__btn{position:absolute;inset:0;margin:auto;width:56px;height:56px;display:grid;place-items:center;border-radius:50%;background:rgba(0,0,0,.55);color:#fff}
+.mcard__btn svg{width:22px;height:22px}
+.mcard__frame{display:block;width:100%;aspect-ratio:16/9;border:0}
+.mcard__body{padding:.65rem .8rem .85rem}
+.mcard__title{font-size:.95rem;margin:0 0 .25rem;line-height:1.5}
+.mcard__sub{font-size:.78rem;opacity:.75;margin:0}
+.mcard__meta{font-size:.72rem;opacity:.6;margin:.3rem 0 0}
+@media (max-width:520px){.mgrid{grid-template-columns:1fr 1fr;gap:.6rem}.mcard__title{font-size:.85rem}}
