@@ -549,7 +549,7 @@ function setSetting(key, value) {
     .run(key, String(value));
 }
 const defaultSettings = {
-  site_name: 'My Baccalaureate',
+  site_name: 'My Bac 2027',
   site_tagline_ar: 'كل مذاكرتك في مكان واحد',
   site_tagline_en: 'All your studying in one place',
   accent: '#2f6bff',
@@ -560,6 +560,12 @@ const defaultSettings = {
 function seed() {
   for (const [k, v] of Object.entries(defaultSettings)) {
     if (db.prepare('SELECT 1 FROM settings WHERE key = ?').get(k) === undefined) setSetting(k, v);
+  }
+
+  /* one-off: the whole site is now «My Bac 2027» (rebrand, new logo) */
+  if (getSetting('brand_bac2027_v1') !== '1') {
+    setSetting('site_name', 'My Bac 2027');
+    setSetting('brand_bac2027_v1', '1');
   }
 
   const count = db.prepare('SELECT COUNT(*) AS c FROM subjects').get().c;
@@ -962,7 +968,7 @@ function ensureOwnerAdmin() {
    It exists only while SEED_TEST_PDF=1 and deletes itself (row and bytes) once that
    variable is gone. */
 function testPdfBuffer() {
-  const lines = ['BT /F1 24 Tf 72 700 Td (My Baccalaureate - PDF viewer test) Tj ET',
+  const lines = ['BT /F1 24 Tf 72 700 Td (My Bac 2027 - PDF viewer test) Tj ET',
     'BT /F1 16 Tf 72 660 Td (Temporary file. It removes itself.) Tj ET',
     'BT /F1 16 Tf 72 630 Td (Zoom in, zoom out and download work inside the site.) Tj ET'];
   const content = lines.join('\n');

@@ -79,8 +79,8 @@ self.addEventListener('fetch', function (event) {
 
 self.addEventListener('push', function (event) {
   var data = {};
-  try { data = event.data ? event.data.json() : {}; } catch (e) { data = { title: 'My Baccalaureate', body: '' }; }
-  var title = data.title || 'My Baccalaureate';
+  try { data = event.data ? event.data.json() : {}; } catch (e) { data = { title: 'My Bac 2027', body: '' }; }
+  var title = data.title || 'My Bac 2027';
   var options = {
     body: data.body || '',
     icon: '/static/img/icon-192.png',

@@ -32,7 +32,7 @@ function shell({ title, content, opts, activeHref = '/exams', pageScript = '', b
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="theme-color" content="#05070f">
-<title>${esc(title)} · My Baccalaureate</title>
+<title>${esc(title)} · My Bac 2027</title>
 <link rel="icon" href="${base}/static/img/favicon-32.png" sizes="32x32" type="image/png">
 <link rel="stylesheet" href="${base}/static/css/app.css">
 <link rel="stylesheet" href="${opts.basePath}/exam.css">
@@ -43,8 +43,8 @@ function shell({ title, content, opts, activeHref = '/exams', pageScript = '', b
 <div class="shell">
   <aside class="sidebar" id="sidebar">
     <a class="brand" href="/">
-      <span class="brand__mark"><img class="brand__logo" src="${base}/static/img/logo.png" alt="My Baccalaureate" width="40" height="40"></span>
-      <span class="brand__text"><strong>My Baccalaureate</strong><small>كل مذاكرتك في مكان واحد</small></span>
+      <span class="brand__mark"><img class="brand__logo" src="${base}/static/img/logo.png" alt="My Bac 2027" width="40" height="40"></span>
+      <span class="brand__text"><strong>My Bac 2027</strong><small>كل مذاكرتك في مكان واحد</small></span>
     </a>
     <nav class="nav" aria-label="الأقسام">${navHtml(activeHref, opts.basePath)}</nav>
   </aside>
@@ -64,7 +64,7 @@ function shell({ title, content, opts, activeHref = '/exams', pageScript = '', b
     <main class="page" id="page">
 ${content}
     </main>
-    <footer class="foot">My Baccalaureate · المرحلة الأولى · <a href="/status">حالة الموقع والخدمات</a></footer>
+    <footer class="foot">My Bac 2027 · المرحلة الأولى · <a href="/status">حالة الموقع والخدمات</a></footer>
   </div>
 </div>
 <script src="${base}/static/js/app.js"></script>

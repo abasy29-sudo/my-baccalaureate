@@ -78,7 +78,7 @@
     }
     if ('mediaSession' in navigator) {
       try {
-        navigator.mediaSession.metadata = new window.MediaMetadata({ title: name, artist: reciterName, album: 'My Baccalaureate' });
+        navigator.mediaSession.metadata = new window.MediaMetadata({ title: name, artist: reciterName, album: 'My Bac 2027' });
       } catch (e) {}
     }
   }

@@ -563,7 +563,7 @@ async function handle(ctx, area, body, files) {
   if (area === 'settings') {
     if (action !== 'settings.save') fail(ctx, 'عملية غير معروفة', 'Unknown action');
     const pairs = {
-      site_name: String(body.site_name || 'My Baccalaureate').trim().slice(0, 60),
+      site_name: String(body.site_name || 'My Bac 2027').trim().slice(0, 60),
       site_tagline_ar: String(body.site_tagline_ar || '').trim().slice(0, 120),
       site_tagline_en: String(body.site_tagline_en || '').trim().slice(0, 120),
       accent: /^#[0-9a-fA-F]{6}$/.test(body.accent || '') ? body.accent : '#2f6bff',

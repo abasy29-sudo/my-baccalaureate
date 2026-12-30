@@ -2481,7 +2481,7 @@ const server = http.createServer(async (req, res) => {
 
 server.listen(config.port, () => {
   notifier.start();
-  console.log(`My Baccalaureate running on http://localhost:${config.port}`);
+  console.log(`My Bac 2027 running on http://localhost:${config.port}`);
   console.log(`Admin email: ${config.adminEmail || '(not set)'} · Google: ${config.googleEnabled ? 'on' : 'off'} · AI: ${config.aiEnabled ? 'on' : 'off'}`);
 });
 

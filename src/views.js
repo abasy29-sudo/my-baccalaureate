@@ -246,6 +246,17 @@ function layout(ctx, opts) {
 <link rel="icon" href="/static/img/icon-192.png" sizes="192x192" type="image/png">
 <link rel="apple-touch-icon" href="/static/img/apple-touch-icon.png">
 <link rel="manifest" href="/manifest.webmanifest">
+<meta name="description" content="${esc(settings.site_tagline_ar)} — ${esc(settings.site_name)}">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="${esc(settings.site_name)}">
+<meta property="og:title" content="${esc(title)}">
+<meta property="og:description" content="${esc(settings.site_tagline_ar)} — ${esc(settings.site_tagline_en)}">
+<meta property="og:image" content="${config.publicUrl}/static/img/icon-512.png">
+<meta property="og:url" content="${config.publicUrl}${esc(ctx.path || '/')}">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="${esc(title)}">
+<meta name="twitter:description" content="${esc(settings.site_tagline_ar)}">
+<meta name="twitter:image" content="${config.publicUrl}/static/img/icon-512.png">
 <link rel="stylesheet" href="/static/css/app.css?v=${config.assetVersion}">
 <script>try{var t=localStorage.getItem('mb-theme');if(t)document.documentElement.dataset.theme=t;}catch(e){}</script>
 </head>
