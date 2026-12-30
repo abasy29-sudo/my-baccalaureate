@@ -192,6 +192,7 @@ function publicPathFor(examPath, dir) {
 
 function loadBanks(rootDir) {
   const exams = new Map();
+  exams.problems = [];
   const seenFiles = new Set();
   const entries = [];
 
@@ -227,6 +228,7 @@ function loadBanks(rootDir) {
       exam.examId = slug;
       exams.set(slug, exam);
     } catch (err) {
+      exams.problems.push(`${examPath}: ${err.message}`);
       console.error(`[lecture-exams] could not load ${examPath}: ${err.message}`);
     }
   };
@@ -258,7 +260,10 @@ function loadBanks(rootDir) {
   };
   walk(rootDir);
 
-  if (!exams.size) console.error(`[lecture-exams] no exams found under ${rootDir}`);
+  if (!exams.size) {
+    exams.problems.push(`no exams found under ${rootDir}`);
+    console.error(`[lecture-exams] no exams found under ${rootDir}`);
+  }
   return exams;
 }
 

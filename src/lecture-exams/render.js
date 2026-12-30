@@ -47,6 +47,10 @@ function kindBadge(kind) {
   return `<span class="badge">${esc(KIND_LABEL[kind] || 'امتحان')}</span>`;
 }
 
+function deleteForm(attempt, opts) {
+  return `<form method="post" action="${opts.basePath}/a/${attempt.id}/delete" class="lx-del" onsubmit="return confirm('تحذف المحاولة دي؟ مش هترجع تاني.');"><button class="btn btn--ghost btn--sm lx-del__btn" type="submit">حذف المحاولة</button></form>`;
+}
+
 function lockIcon() {
   return '<svg class="ic " viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="5" y="10.5" width="14" height="10" rx="2.2"></rect><path d="M8.5 10.5V7.8a3.5 3.5 0 0 1 7 0v2.7"></path></svg>';
 }
@@ -105,10 +109,10 @@ function attemptsList(attempts, exams, opts) {
     const status = a.submittedAt
       ? `<span class="badge badge--ok">مُسلّم · ${num((a.result && a.result.total) || 0)}/${num((a.result && a.result.max) || 0, 0)}</span>`
       : '<span class="badge badge--warn">مفتوح</span>';
-    const action = a.submittedAt
+    const action = (a.submittedAt
       ? `<a class="btn btn--ghost btn--sm" href="${opts.basePath}/a/${a.id}/result">النتيجة</a>
          <a class="btn btn--ghost btn--sm" href="${opts.basePath}/a/${a.id}/answers">ملف الإجابات</a>`
-      : `<a class="btn btn--primary btn--sm" href="${opts.basePath}/a/${a.id}">كمّل</a>`;
+      : `<a class="btn btn--primary btn--sm" href="${opts.basePath}/a/${a.id}">كمّل</a>`) + deleteForm(a, opts);
     return `
       <div class="lx-attempt">
         <div class="lx-attempt__main">
@@ -120,7 +124,7 @@ function attemptsList(attempts, exams, opts) {
   }).join('');
 }
 
-function hub({ exams, attempts, opts, subject = '', kind = '' }) {
+function hub({ exams, attempts, opts, subject = '', kind = '', notice = '' }) {
   const subjects = [...new Set(exams.map((e) => e.subjectSlug))];
   const subjectNames = new Map(exams.map((e) => [e.subjectSlug, e.subject]));
   const filtered = exams.filter((e) => (!subject || e.subjectSlug === subject) && (!kind || e.kind === kind));
@@ -151,6 +155,7 @@ function hub({ exams, attempts, opts, subject = '', kind = '' }) {
       <p class="page-sub">امتحان إلكتروني مؤقّت لكل محاضرة (٤٠ سؤال)، وامتحانات شاملة على كل وحدة (٥٠ سؤال، ١٠ مقالي) وعلى الترم كامل (١٠٠ سؤال). الاختياري بيتصحح تلقائيًا، والمقالي بيتقارن بالإجابة النموذجية، وملف الإجابات بيتفتح بعد التسليم النهائي بس.</p>
     </div>
   </div>
+  ${notice ? `<div class="alert alert--ok">${esc(notice)}</div>` : ''}
   <div class="chips">${chips}</div>
 
   <section class="lx-section"><h2 class="lx-section__title">امتحانات المحاضرات</h2>
@@ -221,6 +226,7 @@ function landing({ exam, attempts, opts }) {
           <div class="lx-attempt__side">
             <a class="btn btn--ghost btn--sm" href="${opts.basePath}/a/${a.id}/result">النتيجة</a>
             <a class="btn btn--ghost btn--sm" href="${opts.basePath}/a/${a.id}/answers">ملف الإجابات</a>
+            ${deleteForm(a, opts)}
           </div>
         </div>`).join('') : '<p class="hint">أول محاولة ليك.</p>'}
     </section>
@@ -395,7 +401,10 @@ function result({ exam, attempt, opts }) {
       <h1 class="page-title">نتيجة الامتحان</h1>
       <p class="page-sub">${esc(exam.title)} · ${minutesLabel(attempt.minutes)}${attempt.autoSubmitted ? ' · <b>اتسلّم تلقائيًا لانتهاء الوقت</b>' : ''}</p>
     </div>
-    <a class="btn btn--ghost btn--sm" href="${opts.basePath}">كل الامتحانات</a>
+    <div class="lx-start">
+      <a class="btn btn--ghost btn--sm" href="${opts.basePath}">كل الامتحانات</a>
+      ${deleteForm(attempt, opts)}
+    </div>
   </div>
   <div class="grid grid--2 grid--wide lx-grid">
     <section class="card exam-score">

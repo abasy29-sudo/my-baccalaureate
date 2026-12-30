@@ -1826,6 +1826,20 @@ get('/inquiries', (ctx) => {
   H.html(ctx.res, 200, inquiryPages.inquiriesPage(ctx, { items, subjects, lectures }));
 });
 
+/* delete one lecture-exam attempt on the owner's behalf, guarded by INQUIRY_FEED_TOKEN */
+post('/api/admin/attempt-delete', (ctx) => {
+  const token = String(process.env.INQUIRY_FEED_TOKEN || '');
+  const sent = String((ctx.body && ctx.body.token) || ctx.query.token || '');
+  if (!token || sent !== token) return H.send(ctx.res, 404, 'not found');
+  const id = String((ctx.body && ctx.body.id) || ctx.query.id || '').trim();
+  if (!id) return H.json(ctx.res, 400, { error: 'id is required' });
+  const store = require('./src/lecture-exams-sqlite');
+  const before = store.get(id);
+  if (!before) return H.json(ctx.res, 404, { error: 'no such attempt' });
+  store.remove(id);
+  return H.json(ctx.res, 200, { ok: true, id, removed: true, examId: before.examId || '' });
+});
+
 /* reply to an inquiry on the owner's behalf, guarded by INQUIRY_FEED_TOKEN */
 post('/api/inquiries/reply', (ctx) => {
   const token = String(process.env.INQUIRY_FEED_TOKEN || '');

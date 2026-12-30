@@ -46,6 +46,12 @@ function createStore(dataDir) {
       persist();
       return attempt;
     },
+    remove(id) {
+      if (!state.attempts[id]) return false;
+      delete state.attempts[id];
+      persist();
+      return true;
+    },
     byUser(uid) {
       return Object.values(state.attempts)
         .filter((a) => a.uid === uid)

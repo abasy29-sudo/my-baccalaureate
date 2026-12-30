@@ -37,6 +37,7 @@ const DEFAULTS = {
   modelsDir: path.join(__dirname, '..', '..', 'models'),
   assetBase: '',
   currentUser: null, // (req) => ({id, name}) when the site's session should own attempts
+  isAdmin: null,     // (req) => boolean — may delete anyone's attempt
   title: 'امتحانات المحاضرات',
   // Durations used when the bank does not name them. Site settings can pass
   // their own map here; the bank's duration_options_minutes always wins.
@@ -279,6 +280,26 @@ function createLectureExams(options = {}) {
       return;
     }
 
+    // --- bank status (used after every deploy to confirm a batch landed) ---
+    if (method === 'GET' && pathname === '/api/bank') {
+      const all = [...exams.values()];
+      const byKind = {};
+      const bySubject = {};
+      for (const e of all) {
+        byKind[e.kind] = (byKind[e.kind] || 0) + 1;
+        bySubject[e.subjectSlug] = (bySubject[e.subjectSlug] || 0) + 1;
+      }
+      return sendJson(res, 200, {
+        exams: all.length,
+        byKind,
+        bySubject,
+        models: modelLibrary.models.length,
+        modelProblems: modelLibrary.problems,
+        problems: exams.problems || [],
+        examIds: all.map((e) => e.slug),
+      });
+    }
+
     // --- JSON list for lecture-page buttons --------------------------------
     if (method === 'GET' && pathname === '/api/exams') {
       return sendJson(res, 200, {
@@ -309,6 +330,7 @@ function createLectureExams(options = {}) {
         attempts,
         subject: url.searchParams.get('subject') || '',
         kind: url.searchParams.get('kind') || '',
+        notice: url.searchParams.get('deleted') ? 'اتحذفت المحاولة.' : '',
         opts: { ...opts, basePath: base },
       }));
     }
@@ -416,6 +438,21 @@ function createLectureExams(options = {}) {
         finalise(exam, attempt, expired);
       }
       return redirect(res, `${base}/a/${attempt.id}/result`);
+    }
+
+    // --- delete an attempt (owner, or an admin) ----------------------------
+    m = pathname.match(/^\/a\/([^/]+)\/delete$/);
+    if (m && method === 'POST') {
+      const attempt = store.get(m[1]);
+      const page = { ...opts, basePath: base };
+      if (!attempt) return redirect(res, `${base}/`);
+      const isOwner = owns(attempt);
+      const isAdmin = typeof opts.isAdmin === 'function' && !!opts.isAdmin(req);
+      if (!isOwner && !isAdmin) {
+        return sendHtml(res, 403, render.errorPage({ title: 'مش محاولتك', message: 'المحاولة دي مش بتاعة الحساب اللي فاتح الصفحة.', opts: page }));
+      }
+      store.remove(attempt.id);
+      return redirect(res, `${base}/?deleted=1`);
     }
 
     // --- result ------------------------------------------------------------

@@ -1,0 +1,36 @@
+{
+  "schema": "mybac-models/v1",
+  "updated_at": "2026-12-30",
+  "models": [
+    {
+      "model_id": "ar-model-01",
+      "subject": { "slug": "arabic", "name_ar": "اللغة العربية" },
+      "term": "term1",
+      "scope_ar": "الترم الأول",
+      "title_ar": "النموذج الاسترشادي الأول — اللغة العربية",
+      "file": "arabic/model-01.pdf",
+      "answers_file": "arabic/model-01.pdf",
+      "pages": 12,
+      "minutes": 180,
+      "marks": 80,
+      "notes_ar": "نموذج تجريبي للاختبار الآلي"
+    },
+    {
+      "model_id": "ph-model-01",
+      "subject": { "slug": "physics", "name_ar": "الفيزياء" },
+      "term": "term1",
+      "scope_ar": "الترم الأول",
+      "title_ar": "النموذج الاسترشادي الأول — الفيزياء",
+      "file": "physics/model-01.png",
+      "pages": 1,
+      "minutes": 120,
+      "marks": 60
+    },
+    {
+      "model_id": "ar-model-02",
+      "subject": { "slug": "arabic", "name_ar": "اللغة العربية" },
+      "title_ar": "نموذج ملفه مش موجود (لازم يتخطى)",
+      "file": "arabic/missing.pdf"
+    }
+  ]
+}

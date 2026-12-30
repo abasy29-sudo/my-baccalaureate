@@ -1,0 +1,26 @@
+{
+ "schema": "mybac-exam-index/v1",
+ "updated_at": "2026-12-30",
+ "exams": [
+  {
+   "exam_id": "fixture-unit-ar",
+   "scope": "unit",
+   "subject": "arabic",
+   "title_ar": "الوحدة الأولى — تجريبي",
+   "questions": 50,
+   "marks": 100,
+   "passages": 1,
+   "dir": "unit-01"
+  },
+  {
+   "exam_id": "fixture-term-ar",
+   "scope": "term",
+   "subject": "arabic",
+   "title_ar": "الترم الأول كامل — تجريبي",
+   "questions": 100,
+   "marks": 200,
+   "passages": 0,
+   "dir": "term-01"
+  }
+ ]
+}
