@@ -2766,6 +2766,22 @@ function uploadLectureVideo(req, res, url) {
   out.on('error', (e) => { console.error('[upload] write', e && e.message); try { H.send(res, 500, 'write failed'); } catch (err) {} });
 }
 
+/* قائمة كل الملفات (JSON) — للاستخدام الداخلي، محمية بـINQUIRY_FEED_TOKEN. */
+function assistantFileList(req, res, url) {
+  const token = String(process.env.INQUIRY_FEED_TOKEN || '');
+  if (!token || String(url.searchParams.get('token') || '') !== token) return H.send(res, 404, 'not found');
+  const rows = db.prepare(`
+    SELECT f.id, f.title_ar, f.kind, f.stored_path, f.original_name, f.mime, f.size, f.published, f.allow_download,
+           s.slug AS subject_slug, s.name_ar AS subject_ar,
+           u.name_ar AS chapter_ar, l.title_ar AS lesson_ar
+    FROM files f
+    LEFT JOIN subjects s ON s.id = f.subject_id
+    LEFT JOIN lessons l ON l.id = f.lesson_id
+    LEFT JOIN units u ON u.id = l.unit_id
+    ORDER BY f.size DESC, f.id`).all();
+  H.json(res, 200, { count: rows.length, files: rows });
+}
+
 /* قائمة كل المحاضرات (JSON) — للاستخدام الداخلي، محمية بـINQUIRY_FEED_TOKEN. */
 function assistantLectureList(req, res, url) {
   const token = String(process.env.INQUIRY_FEED_TOKEN || '');
@@ -2917,6 +2933,7 @@ const server = http.createServer(async (req, res) => {
     if (pathname === '/api/assistant/upload-video') return uploadLectureVideo(req, res, url);
     if (pathname === '/api/assistant/delete-video') return deleteLectureVideo(req, res, url);
     if (pathname === '/api/assistant/lectures') return assistantLectureList(req, res, url);
+    if (pathname === '/api/assistant/files') return assistantFileList(req, res, url);
     if (pathname === '/api/assistant/upload-booklet') return uploadBooklet(req, res, url);
     if (pathname === '/api/assistant/booklet-visibility') return bookletVisibility(req, res, url);
 
