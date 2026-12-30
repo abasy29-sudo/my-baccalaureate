@@ -46,7 +46,7 @@ html,body{margin:0;background:#0b1020;color:#e8ecf8;font-family:system-ui,"Segoe
 <div class="rd-pages" id="pages"><div class="rd-page"><span class="ph">بيحمّل الملف…</span></div></div>
 <div class="rd-foot">
   <button id="prev" aria-label="الصفحة السابقة">›</button>
-  <span class="rd-count" id="count">— / —</span>
+  <span class="rd-count" id="count" dir="ltr">— / —</span>
   <button id="next" aria-label="الصفحة التالية">‹</button>
 </div>
 <script>
