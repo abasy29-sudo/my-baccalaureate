@@ -1831,8 +1831,8 @@ get('/api/inquiries/feed', (ctx) => {
   const token = String(process.env.INQUIRY_FEED_TOKEN || '');
   if (!token || String(ctx.query.token || '') !== token) return H.send(ctx.res, 404, 'not found');
   const since = Number(ctx.query.since) || 0;
-  const rows = db.prepare(`SELECT q.id, q.kind, q.body, q.contact, q.status, q.created_at,
-      u.name AS user_name, s.name_ar AS subject, l.title AS lecture
+  const rows = db.prepare(`SELECT q.id, q.kind, q.body, q.contact, q.status, q.created_at, q.page,
+      u.name AS user_name, u.email AS user_email, s.name_ar AS subject, l.title AS lecture
     FROM inquiries q
     JOIN users u ON u.id = q.user_id
     LEFT JOIN subjects s ON s.id = q.subject_id
