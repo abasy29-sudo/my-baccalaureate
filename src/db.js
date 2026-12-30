@@ -717,14 +717,58 @@ function seedLectures() {
   seedTeacherLectures('./masdar-seed', 'masdar_lectures_seeded_v1');
   seedTeacherLectures('./english-seed', 'english_lectures_seeded_v1');
   require('./lost-world-seed').seedLostWorld(db, getSetting, setSetting, now);
-  /* محمد صلاح: اسم القسم «روائع الأدب»، و«زيد بن أرقم» مش مطلوب على الموقع */
-  if (getSetting('salah_section_fixed') !== '1') {
-    db.prepare("UPDATE units SET name_ar = 'روائع الأدب', name_en = 'Literary classics' WHERE TRIM(name_ar) IN ('الأدب والنصوص', 'النصوص')").run();
-    db.prepare("DELETE FROM lectures WHERE youtube_id = 'ekKogeriUJg'").run();
-    const gone = new Set(String(getSetting('deleted_lecture_ids') || '').split(',').map((x) => x.trim()).filter(Boolean));
-    gone.add('ekKogeriUJg');
-    setSetting('deleted_lecture_ids', Array.from(gone).join(','));
-    setSetting('salah_section_fixed', '1');
+  /* محمد صلاح: خانة واحدة اسمها «روائع الأدب» بترتيب المنهج، والمراجعات والتأسيس في خاناتهم،
+     و«زيد بن أرقم» برّه. بننقل المحاضرات الموجودة بدل ما نمسحها عشان تقدّم الطلاب ما يضيعش. */
+  if (getSetting('salah_section_v2') !== '1') {
+    const salah = db.prepare("SELECT * FROM teachers WHERE TRIM(name) = 'محمد صلاح'").get();
+    const subject = db.prepare("SELECT id FROM subjects WHERE slug = 'arabic'").get();
+    if (salah && subject) {
+      const term = db.prepare('SELECT id FROM terms WHERE subject_id = ? ORDER BY sort, id LIMIT 1').get(subject.id);
+      if (term) {
+        const unitFor = (name, sort) => {
+          let u = db.prepare('SELECT id FROM units WHERE term_id = ? AND TRIM(name_ar) = ? ORDER BY id LIMIT 1').get(term.id, name);
+          if (u) { db.prepare('UPDATE units SET sort = ? WHERE id = ?').run(sort, u.id); return Number(u.id); }
+          const r = db.prepare('INSERT INTO units(term_id, name_ar, name_en, sort) VALUES(?,?,?,?)').run(term.id, name, name, sort);
+          return Number(r.lastInsertRowid);
+        };
+        const lit = unitFor('روائع الأدب', 0);
+        const rev = unitFor('المراجعات', 1);
+        const nahw = unitFor('تأسيس النحو', 2);
+        const plan = {
+          gylGlHFadmo: [lit, 'قصة الأرض', 1],
+          k0hYZh2P_u4: [lit, 'قصة كفاح طيبة', 2],
+          '9HPehEfPWqY': [lit, 'قصة عودة الروح', 3],
+          hvqGyNibVdk: [lit, 'قصة حكايات الغريب', 4],
+          vigQbRS47wM: [rev, 'مراجعة شهر أكتوبر — المراجعة الشهرية الأولى', 1],
+          _lxUvqHJvzU: [rev, 'مراجعة الشهر الثاني', 2],
+          '1l6-MzGJ5DA': [nahw, 'المحاضرة التأسيسية في النحو', 1],
+        };
+        const mine = db.prepare('SELECT id, youtube_id FROM lectures WHERE teacher_id = ? ORDER BY id').all(salah.id);
+        const kept = new Set();
+        mine.forEach((row) => {
+          const want = plan[row.youtube_id];
+          if (!want || kept.has(row.youtube_id)) {
+            db.prepare('DELETE FROM lectures WHERE id = ?').run(row.id);
+            return;
+          }
+          kept.add(row.youtube_id);
+          db.prepare('UPDATE lectures SET chapter_id = ?, title = ?, sort = ? WHERE id = ?').run(want[0], want[1], want[2], row.id);
+        });
+        Object.keys(plan).forEach((yt) => {
+          if (kept.has(yt)) return;
+          db.prepare(`INSERT INTO lectures(teacher_id, subject_id, chapter_id, title, description, youtube_id, external_url, duration_sec, sort, published, term, created_at)
+            VALUES(?,?,?,?,?,?,?,?,?,?,?,?)`)
+            .run(salah.id, subject.id, plan[yt][0], plan[yt][1], '', yt, null, 0, plan[yt][2], 1, 'term1', now());
+        });
+        const gone = new Set(String(getSetting('deleted_lecture_ids') || '').split(',').map((x) => x.trim()).filter(Boolean));
+        gone.add('ekKogeriUJg');
+        setSetting('deleted_lecture_ids', Array.from(gone).join(','));
+        ['الأدب والنصوص', 'النصوص', 'روائع الأدب'].forEach((name) => {
+          db.prepare(`DELETE FROM units WHERE TRIM(name_ar) = ? AND id NOT IN (SELECT DISTINCT chapter_id FROM lectures WHERE chapter_id IS NOT NULL)`).run(name);
+        });
+      }
+    }
+    setSetting('salah_section_v2', '1');
   }
   applyArabicReviews();
   applyArabicTextsMerge();
