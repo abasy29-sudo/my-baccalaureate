@@ -163,6 +163,79 @@ const TEACHERS = [
  ] },
  ],
  },
+ {
+ name: 'دكتور انجلش',
+ channel_url: 'https://www.youtube.com/@DrEnglishLearn',
+ chapters: [
+ { name: 'Unit 1', term: 'term1', sort: 0, items: [
+ ['شرح Unit 1 Lesson 2', '1:38:49', 'oW-GWNkug0k'],
+ ['شرح Unit 1 Lesson 3', '57:32', 'akaR9EkpVSc'],
+ ['شرح Unit 1 Lessons 4 و5', '1:35:54', 'gvueO8en-88'],
+ ] },
+ { name: 'Unit 2', term: 'term1', sort: 1, items: [
+ ['شرح Unit 2 Lesson 1', '1:06:00', 'Cl7l1HvQq6s'],
+ ['شرح Unit 2 Lesson 2', '2:01:10', '3KwpsaeKB7U'],
+ ['شرح Unit 2 Lesson 3', '56:59', 'H0rzDxseFWI'],
+ ['شرح Unit 2 Lessons 4 و5', '51:36', 'xrFTCIBHXRU'],
+ ] },
+ { name: 'Unit 3', term: 'term1', sort: 2, items: [
+ ['شرح Unit 3 Lesson 1', '1:13:46', 'qY_mjyNqQv4'],
+ ['شرح Unit 3 Lesson 2', '1:20:55', '16ed7K-NImQ'],
+ ['شرح Unit 3 Lesson 3', '45:55', 'wVG9azs4fiA'],
+ ['شرح Unit 3 Lessons 4 و5', '47:38', 'la1Iug2fL8U'],
+ ] },
+ { name: 'Unit 4', term: 'term1', sort: 3, items: [
+ ['شرح Unit 4 Lesson 1: Food Waste', '1:19:50', 'q3e2k945inE'],
+ ['شرح Unit 4 Lesson 2: Beyond the Brand', '49:36', 'Vgf4PQm9MVE'],
+ ['شرح Unit 4 Lesson 3: Digital Consumption', '28:56', 'ep8uPjfP6jQ'],
+ ['شرح Unit 4 Lessons 4 و5: Present Perfect', '1:16:54', 'pgL7SaU6-vU'],
+ ] },
+ { name: 'Unit 5', term: 'term1', sort: 4, items: [
+ ['شرح Unit 5 Lesson 1: جرين هاوس وأزمة المناخ', '1:29:12', 'tbgf7xoospI'],
+ ['شرح Unit 5 Lesson 2: الطاقة المتجددة والأفعال الناقصة', '1:54:30', 'PGPSpSNQpyo'],
+ ] },
+ { name: 'المراجعات', term: 'term1', sort: 6, items: [
+ ['مراجعة أكتوبر: الكلمات والجرامر والكتابة والقصة', '3:17:45', 'fjnuhkY8WWc'],
+ ['مراجعة نوفمبر: هنقفل الامتحان', '2:11:53', 'XOxPjkY_NgE'],
+ ['مراجعة نوفمبر: حل كل الأفكار', '1:29:21', '3Tw5FNzmeGQ'],
+ ['الوحدة الأولى كلها في 9 ورقات', '1:48:36', 'k0a6o6U_mCI'],
+ ] },
+ { name: 'حل التقييمات', term: 'term1', sort: 7, items: [
+ ['حل تقييمات Lessons 1 و2', '41:57', 'nZ9yuQNu4oU'],
+ ] },
+ ],
+ },
+ {
+ name: 'عبقري لغة',
+ channel_url: 'https://www.youtube.com/@mr-genius.',
+ chapters: [
+ { name: 'Unit 1', term: 'term1', sort: 0, items: [
+ ['شرح Unit 1 بالكامل من الصفر', '3:19:46', 'jAk-6WISM2Y'],
+ ] },
+ { name: 'قصة The Lost World', term: 'term1', sort: 5, items: [
+ ['مراجعة شاملة على Chapter 1', '8:45', '3T7uUGwMwxo'],
+ ] },
+ { name: 'المراجعات', term: 'term1', sort: 6, items: [
+ ['شرح Unit 2 و3 من الصفر: مراجعة نوفمبر', '2:03:58', 'gpUx2E12lyg'],
+ ['مراجعة الجزء الأول من Unit 1 وحل تقييمات المدرسة', '1:26:59', 'UEMZ9KUs6mw'],
+ ] },
+ { name: 'حل التقييمات', term: 'term1', sort: 7, items: [
+ ['حل تقييمات الوزارة في الإنجليزي', '1:28:41', 'BlL-VuzzlSQ'],
+ ] },
+ ],
+ },
+ {
+ name: 'انجلشاوي',
+ channel_url: 'https://www.youtube.com/@MahmoudRadwan.Englishawy',
+ chapters: [
+ { name: 'المراجعات', term: 'term1', sort: 6, items: [
+ ['مراجعة الوحدة الأولى كاملة: كلمات وجرامر وتقييمات الوزارة', '5:05:01', 'Igx5TySwrac'],
+ ['مراجعة الوحدة الأولى: الجزء الثاني، حالات IF وكلمات الدروس 3-5', '4:31:37', 'kRKQK2f48T0'],
+ ['مراجعة الوحدة الثانية كاملة', '6:06:04', 'VFviKvqoq9E'],
+ ['مراجعة الوحدة الثالثة كاملة', '6:08:57', 'nV36JzqMHCs'],
+ ] },
+ ],
+ },
 ];
 
 module.exports = { SUBJECT_SLUG, TEACHERS, sec };
