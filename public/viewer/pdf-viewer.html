@@ -89,7 +89,7 @@ dialog button{margin:4px 0 4px 6px}
 
 <script type="module">
 const $ = id => document.getElementById(id);
-const CDN = "https://cdn.jsdelivr.net/npm/pdfjs-dist@4.10.38/";
+const CDN = "/static/vendor/pdfjs/";
 const NS = "http://www.w3.org/2000/svg";
 const main = document.querySelector("main");
 let lib, doc = null, zoom = 1, observer = null, width = 0, timer;
@@ -509,8 +509,8 @@ $("night").onclick = () => $("night").setAttribute("aria-pressed", main.classLis
 
 status();
 try{
-  lib = await import(CDN + "legacy/build/pdf.min.mjs");
-  lib.GlobalWorkerOptions.workerSrc = CDN + "legacy/build/pdf.worker.min.mjs";
+  lib = await import(CDN + "pdf.min.mjs");
+  lib.GlobalWorkerOptions.workerSrc = CDN + "pdf.worker.min.mjs";
 
   document.querySelectorAll("[data-tool]").forEach(b => b.onclick = () => setTool(b.dataset.tool));
   document.querySelectorAll("[data-color]").forEach(b => b.onclick = () => { color = b.dataset.color; press("[data-color]", b); if(tool !== "mark") setTool("pen"); });
