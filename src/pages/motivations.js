@@ -118,7 +118,6 @@ function motivationsPage(ctx, opts) {
     return `<figure class="motiv">
       <img src="${esc(src)}" alt="${esc(captionOf(m, lang))}" loading="lazy" decoding="async">
       ${captionOf(m, lang) ? `<figcaption>${esc(captionOf(m, lang))}</figcaption>` : ''}
-      <a class="motiv__dl" href="${esc(src)}" download="${esc(src.split('/').pop())}" title="${L(lang, 'تحميل الصورة', 'Download image')}">${icon('download')}${L(lang, 'تحميل', 'Download')}</a>
     </figure>`;
   }).join('');
 
