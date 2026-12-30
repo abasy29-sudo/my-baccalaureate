@@ -61,6 +61,13 @@ const BOOKLETS = [
     title: 'مذكرة المحاضرة — أثر الكلمة وحفظ اللسان',
     file: '09-athar-alkalima.pdf',
   },
+  /* اللغة الإنجليزية — الوحدة الأولى */
+  {
+    youtube_id: 'EWeD5Es0AQc',
+    name: 'مذكرة الوحدة الأولى — Living Well.pdf',
+    title: 'مذكرة المحاضرة — الوحدة الأولى: Living Well',
+    file: '10-english-unit1-living-well.pdf',
+  },
 ];
 
 function seedLectureBooklets(db, config, now) {
