@@ -70,7 +70,29 @@
       "slug": "arabic",
       "name_ar": "عربي",
       "name_en": "Arabic",
-      "pages": []
+      "pages": [
+        {
+          "slug": "arabic-unit-1",
+          "title_ar": "عربي — الوحدة الأولى — مراجعة تفاعلية",
+          "title_en": "Arabic — Unit 1",
+          "desc_ar": "مراجعة تفاعلية: شرح وأسئلة وحلول، ونسخة PDF والنص الكامل.",
+          "file": "arabic-unit-1.html"
+        },
+        {
+          "slug": "arabic-unit-2",
+          "title_ar": "عربي — الوحدة الثانية — مراجعة تفاعلية",
+          "title_en": "Arabic — Unit 2",
+          "desc_ar": "مراجعة تفاعلية: شرح وأسئلة وحلول، ونسخة PDF والنص الكامل.",
+          "file": "arabic-unit-2.html"
+        },
+        {
+          "slug": "arabic-unit-3",
+          "title_ar": "عربي — الوحدة الثالثة — مراجعة تفاعلية",
+          "title_en": "Arabic — Unit 3",
+          "desc_ar": "مراجعة تفاعلية: شرح وأسئلة وحلول، ونسخة PDF والنص الكامل.",
+          "file": "arabic-unit-3.html"
+        }
+      ]
     },
     {
       "slug": "physics",
