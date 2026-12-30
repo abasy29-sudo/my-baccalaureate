@@ -224,6 +224,22 @@ function viewportFor(page, box){
   return page.getViewport({scale: parseFloat(box.style.width) / page.getViewport({scale:1}).width});
 }
 
+/* لو الرسم بالـcanvas فشل أو طلع ناقص على جهاز، بنعرض الصفحة كصورة جاهزة من السيرفر */
+function pageImage(box){
+  const id = (String((window.__MB__ && window.__MB__.file) || "").match(/\/files\/(\d+)\//) || [])[1];
+  if(!id) return false;
+  if(box.querySelector("img.pageimg")) return true;
+  const img = document.createElement("img");
+  img.className = "pageimg";
+  img.loading = "lazy";
+  img.alt = "صفحة " + box.dataset.n;
+  img.style.cssText = "display:block;width:100%;height:auto";
+  img.src = "/files/" + id + "/pages/" + box.dataset.n;
+  box.style.height = "auto";
+  box.prepend(img);
+  return true;
+}
+
 async function draw(box){
   if(box.job) return;
   const job = box.job = {};
@@ -234,7 +250,8 @@ async function draw(box){
     box.style.height = view.height + "px";
     box.querySelector("svg").setAttribute("viewBox", "0 0 1000 " + 1000 * view.height / view.width);
     // حد أقصى لحجم الصورة عشان الموبايل ميقفش مع التكبير العالي
-    const ratio = Math.min(window.devicePixelRatio || 1, 2, Math.sqrt(4e6 / (view.width * view.height)));
+    const dprCap = window.innerWidth <= 560 ? 1.5 : 2;
+    const ratio = Math.min(window.devicePixelRatio || 1, dprCap, Math.sqrt(4e6 / (view.width * view.height)));
     const c = document.createElement("canvas");
     c.className = "base";
     c.width = Math.floor(view.width * ratio);
@@ -244,8 +261,13 @@ async function draw(box){
     await job.task.promise;
     if(box.job !== job) return;
     box.prepend(c);
+    box.querySelector("img.pageimg")?.remove();
     later();
-  }catch(e){ if(box.job === job) fail(box.dataset.n, e); }
+  }catch(e){
+    if(box.job !== job) return;
+    if(e && e.name === "RenderingCancelledException") return;
+    if(!pageImage(box)) fail(box.dataset.n, e);
+  }
 }
 
 // عند التكبير بنرسم الجزء الظاهر بس بدقة عالية
