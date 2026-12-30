@@ -83,8 +83,8 @@
   function draw() {
     var root = state.tree;
     while (svg.firstChild) svg.removeChild(svg.firstChild);
-    if (!root) { svg.hidden = true; emptyEl.hidden = false; return; }
-    emptyEl.hidden = true; svg.hidden = false;
+    if (!root) { svg.setAttribute('hidden', ''); emptyEl.hidden = false; return; }
+    emptyEl.hidden = true; svg.removeAttribute('hidden');
     var L = layoutTree(root);
     var vertical = state.vertical;
     /* تحويل الإحداثيات: في الوضع العمودي نبدّل المحورين */
@@ -277,7 +277,7 @@
     if (!state.tree) {
       emptyEl.hidden = false;
       emptyEl.textContent = found ? 'الخريطة لسه متضافتش للدرس ده.' : 'اختار درس من القايمة على الجنب.';
-      svg.hidden = true;
+      svg.setAttribute('hidden', '');
       while (svg.firstChild) svg.removeChild(svg.firstChild);
     }
     draw();
