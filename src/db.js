@@ -770,6 +770,25 @@ function seedLectures() {
     }
     setSetting('salah_section_v2', '1');
   }
+  /* خانة لكل مدرس لوحده: أي خانة فيها محاضرات لأكتر من مدرس بتتنسخ لكل مدرس
+     عشان «روائع الأدب» بتاعة صلاح تبقى منفصلة عن بتاعة رمضان، ومايتلخبطوش. */
+  if (getSetting('teacher_chapters_v1') !== '1') {
+    const units = db.prepare('SELECT id, term_id, name_ar, name_en, sort FROM units').all();
+    units.forEach((u) => {
+      const groups = db.prepare('SELECT teacher_id, COUNT(*) AS c FROM lectures WHERE chapter_id = ? GROUP BY teacher_id ORDER BY c DESC, teacher_id').all(u.id);
+      if (groups.length < 2) return;
+      groups.slice(1).forEach((g) => {
+        const r = db.prepare('INSERT INTO units(term_id, name_ar, name_en, sort) VALUES(?,?,?,?)').run(u.term_id, u.name_ar, u.name_en, u.sort);
+        const newId = Number(r.lastInsertRowid);
+        if (g.teacher_id === null) db.prepare('UPDATE lectures SET chapter_id = ? WHERE chapter_id = ? AND teacher_id IS NULL').run(newId, u.id);
+        else db.prepare('UPDATE lectures SET chapter_id = ? WHERE chapter_id = ? AND teacher_id = ?').run(newId, u.id, g.teacher_id);
+      });
+    });
+    /* «النصوص» و«الأدب والنصوص» اسمهم الصح «روائع الأدب» */
+    db.prepare("UPDATE units SET name_ar = 'روائع الأدب', name_en = 'Literary classics' WHERE TRIM(name_ar) IN ('النصوص', 'الأدب والنصوص')").run();
+    setSetting('teacher_chapters_v1', '1');
+  }
+
   applyArabicReviews();
   applyArabicTextsMerge();
   applyTeacherContentChapters();

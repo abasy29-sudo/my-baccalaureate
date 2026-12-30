@@ -140,8 +140,11 @@ function lecturesIndex(ctx, data) {
     });
   })();
 
+  const nameCount = {};
+  chapterList.forEach((c) => { nameCount[c.name_ar] = (nameCount[c.name_ar] || 0) + 1; });
   const chapterOptions = chapterList.map((c) => {
-    const label = `${c.subject_ar ? c.subject_ar + ' · ' : ''}${c.name_ar}${c.lecture_count ? ` (${c.lecture_count})` : ''}`;
+    const who = nameCount[c.name_ar] > 1 && c.teacher_names ? ` — ${c.teacher_names}` : '';
+    const label = `${c.subject_ar ? c.subject_ar + ' · ' : ''}${c.name_ar}${who}${c.lecture_count ? ` (${c.lecture_count})` : ''}`;
     return `<option value="${c.id}" ${chapterId === c.id ? 'selected' : ''}>${esc(label)}</option>`;
   }).join('');
 

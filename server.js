@@ -1921,7 +1921,9 @@ get('/lectures', (ctx) => {
     }));
   const chapterRows = db.prepare(`
     SELECT u.id, u.name_ar, u.name_en, u.sort, s.name_ar AS subject_ar, s.slug AS subject_slug,
-           (SELECT COUNT(*) FROM lectures le WHERE le.chapter_id = u.id AND le.published = 1) AS lecture_count
+           (SELECT COUNT(*) FROM lectures le WHERE le.chapter_id = u.id AND le.published = 1) AS lecture_count,
+           (SELECT GROUP_CONCAT(DISTINCT t2.name) FROM lectures l2 JOIN teachers t2 ON t2.id = l2.teacher_id
+             WHERE l2.chapter_id = u.id AND l2.published = 1) AS teacher_names
     FROM units u
     JOIN terms tm ON tm.id = u.term_id
     JOIN subjects s ON s.id = tm.subject_id
