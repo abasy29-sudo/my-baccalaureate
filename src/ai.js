@@ -157,7 +157,8 @@ async function callGithub({ system, messages, maxTokens = 900, jsonMode = false,
 const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
 
 async function callGemini({ system, messages, maxTokens = 900, jsonMode = false, temperature = 0.6 }) {
-  if (!geminiKeys().length) {
+  /* Gemini is optional now: with no Gemini key the call goes straight to Groq / GitHub Models */
+  if (!geminiKeys().length && !groqKey() && !githubKey()) {
     const err = new Error('no key');
     err.code = 'NO_KEY';
     throw err;
