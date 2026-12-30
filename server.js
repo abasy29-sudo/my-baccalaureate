@@ -2778,7 +2778,8 @@ function uploadBooklet(req, res, url) {
   const subjectSlug = String(url.searchParams.get('subject') || 'english').trim();
   const unitName = String(url.searchParams.get('unit') || '').trim().slice(0, 80);
   const lessonName = String(url.searchParams.get('lesson') || 'ملزمة القصة كاملة').trim().slice(0, 80);
-  if (!title) return H.send(res, 400, 'bad title');
+  const targetId = Number(url.searchParams.get('file_id') || 0);
+  if (!title && !targetId) return H.send(res, 400, 'bad title');
   const dir = path.join(config.uploadsDir, 'files');
   try { fs.mkdirSync(dir, { recursive: true }); } catch (e) { return H.send(res, 500, 'mkdir failed'); }
   const full = path.join(dir, name);
@@ -2798,6 +2799,17 @@ function uploadBooklet(req, res, url) {
   out.on('finish', () => {
     if (failed) return;
     try {
+      const rel0 = path.join('uploads', 'files', name);
+      /* استبدال محتوى ملف موجود بنفس السجل (نفس العنوان والدرس) */
+      const target = targetId ? db.prepare('SELECT * FROM files WHERE id = ?').get(targetId) : null;
+      if (target) {
+        db.prepare(`UPDATE files SET stored_path = ?, mime = 'application/pdf', size = ?, published = 1,
+          allow_download = 1, title_ar = CASE WHEN ? <> '' THEN ? ELSE title_ar END WHERE id = ?`)
+          .run(rel0, size, title, title, targetId);
+        try { fs.rmSync(path.join(config.dataDir, 'pdfpages', String(targetId)), { recursive: true, force: true }); } catch (e) {}
+        console.log('[upload] booklet replaced', targetId, name, size, 'bytes');
+        return H.json(res, 200, { uploaded: true, replaced: true, file_id: targetId, bytes: size, path: rel0, url: '/library/f/' + targetId });
+      }
       const subject = db.prepare('SELECT id FROM subjects WHERE slug = ? LIMIT 1').get(subjectSlug);
       if (!subject) return H.send(res, 400, 'no such subject');
       let lessonId = null;
