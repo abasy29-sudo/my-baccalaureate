@@ -29,6 +29,9 @@ function inquiryForm(ctx, opts = {}) {
       <label class="field"><span>${L(lang, 'النوع', 'Type')}</span>
         <select class="input" name="kind">${KINDS.map((k) => `<option value="${k.id}">${esc(L(lang, k.ar, k.en))}</option>`).join('')}</select>
       </label>
+      <label class="field"><span>${L(lang, 'إيميل أو تليفون للتواصل (اختياري)', 'Email or phone for a follow-up (optional)')}</span>
+        <input class="input" type="text" name="contact" maxlength="120" value="${esc(opts.contact || '')}" placeholder="${L(lang, 'لو حابب نرد عليك بره الموقع', 'If you want the reply outside the site')}">
+      </label>
       <label class="field"><span>${L(lang, 'اكتب استفسارك', 'Your message')}</span>
         <textarea class="input input--area" name="body" rows="3" maxlength="1500" required placeholder="${L(lang, 'قول إيه اللي حصل بالتفصيل…', 'Say what happened in detail…')}"></textarea>
       </label>
@@ -52,6 +55,7 @@ function inquiryItem(ctx, q, opts = {}) {
     </div>
     ${q.lecture_title ? `<a class="inquiry__lec" href="/lectures/${q.lecture_id}">${icon('video')}${esc(q.lecture_title)}</a>` : q.page ? `<span class="tiny inquiry__lec">${esc(q.page)}</span>` : ''}
     <p class="inquiry__body">${esc(q.body)}</p>
+    ${opts.admin && q.contact ? `<p class="tiny">${icon('mail')}${esc(q.contact)}</p>` : ''}
     ${q.reply ? `<div class="inquiry__reply">
         <span class="tiny">${L(lang, 'رد المشرف', 'Admin reply')} · ${esc(fmtRelative(q.replied_at, lang))}</span>
         <p>${esc(q.reply)}</p>

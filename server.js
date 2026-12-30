@@ -1787,8 +1787,26 @@ post('/inquiries', (ctx) => {
   if (!body) return H.redirect(ctx.res, back + (back.includes('?') ? '&' : '?') + 'sent=0');
   const lectureId = Number(ctx.body.lecture_id) || null;
   const subjectId = Number(ctx.body.subject_id) || null;
-  db.prepare('INSERT INTO inquiries(user_id, kind, body, lecture_id, subject_id, page, status, created_at) VALUES(?,?,?,?,?,?,?,?)')
-    .run(ctx.user.id, kind, body, lectureId, subjectId, back, 'new', now());
+  const contact = String(ctx.body.contact || '').trim().slice(0, 120);
+  db.prepare('INSERT INTO inquiries(user_id, kind, body, lecture_id, subject_id, page, status, created_at, contact) VALUES(?,?,?,?,?,?,?,?,?)')
+    .run(ctx.user.id, kind, body, lectureId, subjectId, back, 'new', now(), contact);
+  /* the admin hears about every new inquiry right away (in-app + push) */
+  try {
+    const admins = db.prepare("SELECT id FROM users WHERE role = 'admin'").all();
+    admins.forEach((a) => {
+      db.prepare('INSERT INTO notifications(user_id, title, body, href, created_at) VALUES(?,?,?,?,?)')
+        .run(a.id, ctx.lang === 'en' ? 'New inquiry' : 'استفسار جديد', `${ctx.user.name}: ${body.slice(0, 120)}`, '/admin/inquiries', now());
+      try {
+        const p = require('./src/push').send(a.id, {
+          title: ctx.lang === 'en' ? 'New inquiry' : 'استفسار جديد',
+          body: `${ctx.user.name}: ${body.slice(0, 120)}`,
+          url: '/admin/inquiries',
+          tag: 'inquiry-' + Date.now(),
+        });
+        if (p && p.catch) p.catch(() => {});
+      } catch (e) {}
+    });
+  } catch (e) {}
   H.redirect(ctx.res, back + (back.includes('?') ? '&' : '?') + 'sent=1');
 });
 
