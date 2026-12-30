@@ -30,6 +30,7 @@ function groupBySubject(ctx, rows) {
         photo: l.teacher_image ? String(l.teacher_image).split('/').pop() : '',
         channel: l.teacher_channel || '',
         top: l.teacher_tier === 'top',
+        avatar: l.teacher_avatar || '',
         chapters: [],
         chapterIndex: new Map(),
         count: 0,
@@ -197,7 +198,9 @@ function lecturesIndex(ctx, data) {
           <div class="teacher-block__head">
             ${t.photo
               ? `<img class="teacher-block__photo" src="/uploads/images/${esc(t.photo)}" alt="${esc(t.name)}" loading="lazy">`
-              : `<span class="avatar avatar--lg" style="--av:${esc(g.color)}">${esc(t.name.charAt(0))}</span>`}
+              : t.avatar
+                ? `<img class="teacher-block__photo teacher-block__photo--round" src="${esc(t.avatar)}" alt="${esc(t.name)}" loading="lazy" width="56" height="56" referrerpolicy="no-referrer">`
+                : `<span class="avatar avatar--lg" style="--av:${esc(g.color)}">${esc(t.name.charAt(0))}</span>`}
             <div class="teacher-block__meta">
               <h3>${t.top ? '<span class="tier-star" aria-hidden="true">⭐</span> ' : ''}${esc(t.name)}${t.top ? ` <span class="tier-badge">${L(lang, 'الأفضل', 'Top')}</span>` : ''}</h3>
               <small>${t.count} ${L(lang, 'محاضرة', 'lectures')} · ${t.chapters.length} ${L(lang, 'فصل', 'chapters')}</small>

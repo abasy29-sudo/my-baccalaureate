@@ -1860,3 +1860,7 @@ html.fov-open, html.fov-open body { overflow: hidden; }
 .mcard__sub{font-size:.78rem;opacity:.75;margin:0}
 .mcard__meta{font-size:.72rem;opacity:.6;margin:.3rem 0 0}
 @media (max-width:520px){.mgrid{grid-template-columns:1fr 1fr;gap:.6rem}.mcard__title{font-size:.85rem}}
+
+
+/* صورة المدرس من قناته (دايرة) */
+.teacher-block__photo--round{width:56px;height:56px;border-radius:50%;object-fit:cover;flex:0 0 auto;background:rgba(255,255,255,.06)}

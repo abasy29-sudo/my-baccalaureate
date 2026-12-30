@@ -619,6 +619,8 @@ ensureColumn('ai_messages', 'image_path', "TEXT NOT NULL DEFAULT ''");
 ensureColumn('teachers', 'site_url', 'TEXT');
 /* 'top' = المدرس المميز (⭐ الأفضل) ويظهر أول القائمة */
 ensureColumn('teachers', 'tier', "TEXT NOT NULL DEFAULT ''");
+/* صورة القناة الرسمية على يوتيوب (بتتحمّل من يوتيوب نفسه، مش مرفوعة عندنا) */
+ensureColumn('teachers', 'avatar_url', "TEXT NOT NULL DEFAULT ''");
 ensureColumn('lecture_progress', 'watched_sec', 'INTEGER NOT NULL DEFAULT 0');
 ensureColumn('files', 'term', "TEXT NOT NULL DEFAULT 'term1'");
 ensureColumn('questions', 'image', 'TEXT');
@@ -797,6 +799,56 @@ function seedLectures() {
   removeSeededBooklets();
   /* files pulled from the teachers' own lecture pages + the platform chapter */
   require('./files-seed').seedFiles(db, config, now);
+  /* الدهبي: المنهج كامل للترم الأول (٣ وحدات + مراجعات + تقييمات)، وأي فيديو تاني بره */
+  if (getSetting('eldahaby_full_v1') !== '1') {
+    const seed = require('./history-seed');
+    const dahabi = db.prepare("SELECT * FROM teachers WHERE TRIM(name) = 'أحمد الدهبي'").get();
+    const subject = db.prepare("SELECT id FROM subjects WHERE slug = 'history'").get();
+    if (dahabi && subject) {
+      const term = db.prepare('SELECT id FROM terms WHERE subject_id = ? ORDER BY sort, id LIMIT 1').get(subject.id);
+      const wanted = {};
+      seed.TEACHERS.filter((x) => x.name === 'أحمد الدهبي').forEach((T) => {
+        T.chapters.forEach((ch) => {
+          ch.items.forEach((it, i) => { wanted[it[2]] = { chapter: ch.name, chapterSort: ch.sort || 0, title: it[0], sort: i + 1 }; });
+        });
+      });
+      const unitFor = (name, sort) => {
+        const found = db.prepare(`SELECT u.id FROM units u JOIN lectures le ON le.chapter_id = u.id
+          WHERE le.teacher_id = ? AND TRIM(u.name_ar) = ? LIMIT 1`).get(dahabi.id, name);
+        if (found) { db.prepare('UPDATE units SET sort = ? WHERE id = ?').run(sort, found.id); return Number(found.id); }
+        const r = db.prepare('INSERT INTO units(term_id, name_ar, name_en, sort) VALUES(?,?,?,?)').run(term.id, name, name, sort);
+        return Number(r.lastInsertRowid);
+      };
+      const mine = db.prepare('SELECT id, youtube_id FROM lectures WHERE teacher_id = ? ORDER BY id').all(dahabi.id);
+      const kept = new Set();
+      mine.forEach((row) => {
+        const want = wanted[row.youtube_id];
+        if (!want || kept.has(row.youtube_id)) { db.prepare('DELETE FROM lectures WHERE id = ?').run(row.id); return; }
+        kept.add(row.youtube_id);
+        const uid = unitFor(want.chapter, want.chapterSort);
+        db.prepare('UPDATE lectures SET chapter_id = ?, title = ?, sort = ? WHERE id = ?').run(uid, want.title, want.sort, row.id);
+      });
+      Object.keys(wanted).forEach((yt) => {
+        if (kept.has(yt)) return;
+        const w = wanted[yt];
+        const uid = unitFor(w.chapter, w.chapterSort);
+        db.prepare(`INSERT INTO lectures(teacher_id, subject_id, chapter_id, title, description, youtube_id, external_url, duration_sec, sort, published, term, created_at)
+          VALUES(?,?,?,?,?,?,?,?,?,?,?,?)`).run(dahabi.id, subject.id, uid, w.title, '', yt, null, 0, w.sort, 1, 'term1', now());
+      });
+      /* خاناته القديمة اللي فضيت تتشال */
+      db.prepare('DELETE FROM units WHERE id NOT IN (SELECT DISTINCT chapter_id FROM lectures WHERE chapter_id IS NOT NULL)').run();
+    }
+    setSetting('eldahaby_full_v1', '1');
+  }
+
+  /* صورة كل مدرس: أفاتار قناته الرسمية على يوتيوب */
+  if (getSetting('teacher_avatars_v1') !== '1') {
+    const avatars = {"جمعة السيد": "https://yt3.googleusercontent.com/zItUR24SwmnSAT0pi830jbnVQK6xbjjUXYQE4WNBTyXhf1lZPFXMayHp0tgavRjXQ7UZLZpmo_c=s176-c-k-c0x00ffffff-no-rj", "محمد صلاح": "https://yt3.googleusercontent.com/n6aKylT58nhklS4o8jf34DgsTf_oU5bUixd6pmojCUf1m_jo-AAG7Ny8aG7aSnyHDA5Z7xRWXaI=s176-c-k-c0x00ffffff-no-rj", "محمد عبد المعبود": "https://yt3.googleusercontent.com/ytc/AIdro_ljVUgpcQpDaqUpWC1InEXY6ez0g7N74i4Zrym33dGWD7w=s176-c-k-c0x00ffffff-no-rj", "أحمد الدهبي": "https://yt3.googleusercontent.com/vUSs4XvKy7xEzDmRZ4IAE_QytUc7-p8YTyWwckUjtUs9whMWR5xfss35uubGZWUpw1TAz6V9gW0=s176-c-k-c0x00ffffff-no-rj", "أحمد عادل": "https://yt3.googleusercontent.com/wOiE8YbSkCc7gsYdAgT430XT3MO2T7-Sfuyg4CBc1VkpbAFChRhbkom70-1l0hx0KzbikGTiZA=s176-c-k-c0x00ffffff-no-rj", "رضا الفاروق": "https://yt3.googleusercontent.com/75hrm3Dqk5xOF9RTv9cR1eSlR58vHpurntP9QnwRfog1HqvGUvcPAuM2oIjbeqkoeT-MQ64O=s176-c-k-c0x00ffffff-no-rj"};
+    const upd = db.prepare("UPDATE teachers SET avatar_url = ? WHERE TRIM(name) = ? AND (avatar_url IS NULL OR avatar_url = '')");
+    Object.keys(avatars).forEach((name) => { upd.run(avatars[name], name); });
+    setSetting('teacher_avatars_v1', '1');
+  }
+
   applySeedOrder();
   /* اسم «النصوص» الصح «روائع الأدب» — بعد كل خطوات الدمج عشان مايرجعش تاني */
   db.prepare("UPDATE units SET name_ar = 'روائع الأدب', name_en = 'Literary classics' WHERE TRIM(name_ar) IN ('النصوص', 'الأدب والنصوص')").run();
