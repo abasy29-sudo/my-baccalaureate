@@ -1795,3 +1795,8 @@ html.fov-open, html.fov-open body { overflow: hidden; }
 .install-chip__txt { font-size: 13px; }
 .install-chip__x { background: transparent; border: 0; color: var(--muted); font-size: 20px; line-height: 1; cursor: pointer; }
 @media (max-width: 720px) { .install-chip { inset-inline: 12px; bottom: 12px; justify-content: space-between; } }
+
+/* ── inquiries ────────────────────────────────────────────────────── */
+.inquiry-new { margin-bottom: 16px; }
+.inquiry-form__row { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+@media (max-width: 720px) { .inquiry-form__row { grid-template-columns: 1fr; } }

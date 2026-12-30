@@ -1786,7 +1786,8 @@ post('/inquiries', (ctx) => {
   const back = String(ctx.body.page || '').slice(0, 200) || '/lectures';
   if (!body) return H.redirect(ctx.res, back + (back.includes('?') ? '&' : '?') + 'sent=0');
   const lectureId = Number(ctx.body.lecture_id) || null;
-  const subjectId = Number(ctx.body.subject_id) || null;
+  const rawSubject = Number(ctx.body.subject_id) || 0;
+  const subjectId = rawSubject > 0 ? rawSubject : null;
   const contact = String(ctx.body.contact || '').trim().slice(0, 120);
   db.prepare('INSERT INTO inquiries(user_id, kind, body, lecture_id, subject_id, page, status, created_at, contact) VALUES(?,?,?,?,?,?,?,?,?)')
     .run(ctx.user.id, kind, body, lectureId, subjectId, back, 'new', now(), contact);
@@ -1819,7 +1820,25 @@ get('/inquiries', (ctx) => {
     LEFT JOIN lectures le ON le.id = q.lecture_id
     WHERE q.user_id = ?
     ORDER BY q.created_at DESC`).all(ctx.user.id);
-  H.html(ctx.res, 200, inquiryPages.inquiriesPage(ctx, { items }));
+  const subjects = db.prepare('SELECT id, name_ar, name_en FROM subjects ORDER BY id').all();
+  const lectures = db.prepare(`SELECT l.id, l.title, s.name_ar AS subject FROM lectures l
+    LEFT JOIN subjects s ON s.id = l.subject_id ORDER BY l.subject_id, l.sort, l.id`).all();
+  H.html(ctx.res, 200, inquiryPages.inquiriesPage(ctx, { items, subjects, lectures }));
+});
+
+/* read-only feed for the assistant: newest inquiries, guarded by INQUIRY_FEED_TOKEN */
+get('/api/inquiries/feed', (ctx) => {
+  const token = String(process.env.INQUIRY_FEED_TOKEN || '');
+  if (!token || String(ctx.query.token || '') !== token) return H.send(ctx.res, 404, 'not found');
+  const since = Number(ctx.query.since) || 0;
+  const rows = db.prepare(`SELECT q.id, q.kind, q.body, q.contact, q.status, q.created_at,
+      u.name AS user_name, s.name_ar AS subject, l.title AS lecture
+    FROM inquiries q
+    JOIN users u ON u.id = q.user_id
+    LEFT JOIN subjects s ON s.id = q.subject_id
+    LEFT JOIN lectures l ON l.id = q.lecture_id
+    WHERE q.id > ? ORDER BY q.id ASC LIMIT 50`).all(since);
+  H.json(ctx.res, 200, { inquiries: rows });
 });
 
 post('/inquiries/:id/close', (ctx) => {

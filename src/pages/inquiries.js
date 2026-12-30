@@ -77,6 +77,48 @@ function inquiryItem(ctx, q, opts = {}) {
   </article>`;
 }
 
+/* the general form on «استفساراتي»: a question on its own, a subject or «عام», and an
+   optional lecture — nothing else is required */
+function generalForm(ctx, data) {
+  const { lang } = ctx;
+  const subjects = data.subjects || [];
+  const lectures = data.lectures || [];
+  return `<section class="card inquiry-new">
+    <div class="card__head"><h3>${icon('chat')}${L(lang, 'استفسار جديد', 'New inquiry')}</h3></div>
+    <form method="post" action="/inquiries" class="inquiry-form">
+      <input type="hidden" name="page" value="/inquiries">
+      <div class="inquiry-form__row">
+        <label class="field"><span>${L(lang, 'القسم أو المادة', 'Subject')}</span>
+          <select class="input" name="subject_id">
+            <option value="0">${L(lang, 'عام — مش مرتبط بمادة', 'General — no subject')}</option>
+            ${subjects.map((s) => `<option value="${s.id}">${esc(L(lang, s.name_ar, s.name_en || s.name_ar))}</option>`).join('')}
+            <option value="-1">${L(lang, 'المنصة نفسها', 'The site itself')}</option>
+          </select>
+        </label>
+        <label class="field"><span>${L(lang, 'النوع', 'Type')}</span>
+          <select class="input" name="kind">${KINDS.map((k) => `<option value="${k.id}">${esc(L(lang, k.ar, k.en))}</option>`).join('')}</select>
+        </label>
+      </div>
+      <label class="field"><span>${L(lang, 'محاضرة معيّنة (اختياري)', 'A specific lecture (optional)')}</span>
+        <select class="input" name="lecture_id">
+          <option value="0">${L(lang, 'مش مرتبط بمحاضرة', 'Not tied to a lecture')}</option>
+          ${lectures.map((l) => `<option value="${l.id}">${esc((l.subject ? l.subject + ' — ' : '') + l.title)}</option>`).join('')}
+        </select>
+      </label>
+      <label class="field"><span>${L(lang, 'إيميل أو تليفون للتواصل (اختياري)', 'Email or phone for a follow-up (optional)')}</span>
+        <input class="input" type="text" name="contact" maxlength="120" placeholder="${L(lang, 'لو حابب نرد عليك بره الموقع', 'If you want the reply outside the site')}">
+      </label>
+      <label class="field"><span>${L(lang, 'اكتب استفسارك', 'Your question')}</span>
+        <textarea class="input input--area" name="body" rows="4" maxlength="1500" required placeholder="${L(lang, 'اكتب سؤالك بالتفصيل…', 'Write your question in detail…')}"></textarea>
+      </label>
+      <div class="inquiry-form__foot">
+        <span class="tiny">${L(lang, 'السؤال بس هو المطلوب، والباقي اختياري.', 'Only the question is required; the rest is optional.')}</span>
+        <button class="btn btn--primary btn--sm" type="submit">${L(lang, 'ابعت الاستفسار', 'Send')}</button>
+      </div>
+    </form>
+  </section>`;
+}
+
 function inquiriesPage(ctx, data) {
   const { lang } = ctx;
   const list = data.items.length
@@ -84,8 +126,9 @@ function inquiriesPage(ctx, data) {
     : `<div class="card"><div class="empty">${icon('chat')}<p>${L(lang, 'مفيش استفسارات لسه.', 'No inquiries yet.')}</p><small>${L(lang, 'أي استفسار تكتبه تحت أي محاضرة هيظهر هنا مع رد المشرف.', 'Anything you write under a lecture shows up here with the admin reply.')}</small></div></div>`;
   const body = `
   ${pageHead(ctx, L(lang, 'استفساراتي', 'My inquiries'), L(lang, 'كل اللي بعتّه وردود المشرف عليه.', 'Everything you sent and the admin replies.'))}
-  ${list}`;
+  ${generalForm(ctx, data)}
+  <div class="grid grid--1">${list}</div>`;
   return layout(ctx, { title: L(lang, 'استفساراتي', 'My inquiries'), active: 'inquiries', body });
 }
 
-module.exports = { KINDS, STATUS, kindLabel, inquiryForm, inquiryItem, inquiriesPage };
+module.exports = { KINDS, STATUS, kindLabel, inquiryForm, inquiryItem, inquiriesPage, generalForm };
