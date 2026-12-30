@@ -3173,6 +3173,80 @@ async function bookletPlace(req, res, url) {
   return H.json(res, 200, { placed: true, file_id: fileId, subject_id: subject.id, unit_id: unit.id, lesson_id: lessonId });
 }
 
+/* إضافة محاضرة يوتيوب لوحدة — سجل محاضرة عادي (مش رفع ملف)، محمي بـINQUIRY_FEED_TOKEN.
+   body JSON: youtube_id, title, subject, unit, teacher?, sort?, term?, token
+   - subject: slug المادة (أو اسمها العربي)
+   - unit: اسم الوحدة/الخانة زي ما هي في الموقع
+   - term: term1/term2 اختياري، ولو مش مبعوت ناخد ترم الوحدة نفسها
+   بترجع المحاضرة اللي اتضافت، أو اللي كانت موجودة لو نفس youtube_id في نفس الوحدة. */
+async function assistantAddLecture(req, res, url) {
+  const token = String(process.env.INQUIRY_FEED_TOKEN || '');
+  const body = await H.parseBody(req).then((b) => b.fields || {}).catch(() => ({}));
+  const given = String(body.token || url.searchParams.get('token') || '');
+  if (!token || given !== token) return H.send(res, 404, 'not found');
+  if (req.method !== 'POST') return H.send(res, 405, 'method not allowed');
+  const pick = (k) => String(body[k] != null ? body[k] : (url.searchParams.get(k) || '')).trim();
+  const yt = pick('youtube_id').replace(/[^A-Za-z0-9_\-]/g, '');
+  const title = pick('title');
+  const subjectKey = pick('subject');
+  const unitName = pick('unit');
+  if (!yt || !title || !subjectKey || !unitName) {
+    return H.json(res, 400, { error: 'youtube_id, title, subject, unit are required' });
+  }
+  const subject = db.prepare('SELECT * FROM subjects WHERE slug = ?').get(subjectKey)
+    || db.prepare('SELECT * FROM subjects WHERE TRIM(name_ar) = ? OR TRIM(name_en) = ?').get(subjectKey, subjectKey);
+  if (!subject) return H.json(res, 404, { error: 'no such subject', subject: subjectKey });
+  const termKey = pick('term');
+  const terms = db.prepare('SELECT id, name_ar FROM terms WHERE subject_id = ? ORDER BY sort, id').all(subject.id);
+  let termId = null;
+  if (termKey === 'term1' || termKey === 'term2') termId = (terms[termKey === 'term1' ? 0 : 1] || {}).id || null;
+  let unit = null;
+  if (termId) unit = db.prepare('SELECT * FROM units WHERE term_id = ? AND TRIM(name_ar) = ? LIMIT 1').get(termId, unitName);
+  if (!unit) {
+    unit = db.prepare(`SELECT u.* FROM units u JOIN terms t ON t.id = u.term_id
+      WHERE t.subject_id = ? AND TRIM(u.name_ar) = ? ORDER BY t.sort, u.sort, u.id LIMIT 1`).get(subject.id, unitName);
+  }
+  if (!unit) {
+    if (!termId) termId = (terms[0] || {}).id || null;
+    if (!termId) {
+      const rt = db.prepare('INSERT INTO terms(subject_id, name_ar, name_en, sort) VALUES(?,?,?,?)')
+        .run(subject.id, 'الترم الأول', 'Term 1', 0);
+      termId = Number(rt.lastInsertRowid);
+    }
+    const n = db.prepare('SELECT COALESCE(MAX(sort), 0) + 1 AS n FROM units WHERE term_id = ?').get(termId).n;
+    const ru = db.prepare('INSERT INTO units(term_id, name_ar, name_en, sort) VALUES(?,?,?,?)')
+      .run(termId, unitName, unitName, n);
+    unit = db.prepare('SELECT * FROM units WHERE id = ?').get(Number(ru.lastInsertRowid));
+  }
+  const termPos = Math.max(0, terms.findIndex((t) => Number(t.id) === Number(unit.term_id)));
+  const lectureTerm = termPos === 1 ? 'term2' : (termPos > 1 ? 'term' + (termPos + 1) : 'term1');
+  let teacherId = null;
+  const teacherName = pick('teacher');
+  if (teacherName) {
+    const t = db.prepare('SELECT id FROM teachers WHERE TRIM(name) = ? OR name LIKE ? ORDER BY id LIMIT 1')
+      .get(teacherName, '%' + teacherName + '%');
+    if (t) teacherId = t.id;
+  }
+  const sortGiven = Number(pick('sort'));
+  const sort = Number.isFinite(sortGiven) && sortGiven > 0 ? sortGiven
+    : (db.prepare('SELECT COALESCE(MAX(sort), 0) + 1 AS n FROM lectures WHERE chapter_id = ?').get(unit.id).n || 1);
+  const existing = db.prepare('SELECT * FROM lectures WHERE youtube_id = ? AND chapter_id = ? LIMIT 1').get(yt, unit.id);
+  if (existing) {
+    db.prepare(`UPDATE lectures SET title = ?, sort = ?, published = 1, subject_id = ?,
+      teacher_id = COALESCE(?, teacher_id), term = ? WHERE id = ?`)
+      .run(title, sort, subject.id, teacherId, lectureTerm, existing.id);
+    return H.json(res, 200, { created: false, updated: true, id: existing.id, title: title, youtube_id: yt,
+      subject: subject.slug, unit: unitName, unit_id: unit.id, term: lectureTerm, sort: sort });
+  }
+  const r = db.prepare(`INSERT INTO lectures(teacher_id, subject_id, chapter_id, title, description, youtube_id, external_url, duration_sec, sort, published, term, created_at)
+    VALUES(?,?,?,?,?,?,?,?,?,?,?,?)`)
+    .run(teacherId, subject.id, unit.id, title, '', yt, '', 0, sort, 1, lectureTerm, now());
+  console.log('[assistant] lecture added', yt, '→', subject.slug, unitName);
+  return H.json(res, 200, { created: true, id: Number(r.lastInsertRowid), title: title, youtube_id: yt,
+    subject: subject.slug, unit: unitName, unit_id: unit.id, term: lectureTerm, sort: sort,
+    teacher: teacherName || null, teacher_id: teacherId });
+}
+
 /* أرقام حقيقية من قاعدة البيانات: الحسابات، الدخول، النشاط، تسجيلات النهارده */
 function assistantSiteStats(req, res, url) {
   const token = String(process.env.INQUIRY_FEED_TOKEN || '');
@@ -3329,6 +3403,7 @@ const server = http.createServer(async (req, res) => {
     if (pathname === '/api/assistant/upload-booklet') return uploadBooklet(req, res, url);
     if (pathname === '/api/assistant/booklet-visibility') return bookletVisibility(req, res, url);
     if (pathname === '/api/assistant/booklet-place') return bookletPlace(req, res, url);
+    if (pathname === '/api/assistant/add-lecture') return assistantAddLecture(req, res, url);
     if (pathname === '/api/assistant/site-stats') return assistantSiteStats(req, res, url);
 
     /* باني الامتحانات القديم (/exams) بيقرا من جدول questions، والجدول ده فاضي —
