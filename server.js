@@ -1813,6 +1813,16 @@ function pdfViewerPage(ctx, data) {
   return html;
 }
 
+/* تحميل ملفات التطبيق من public/download (الـAPK مش تحت /static عشان ينزل كملف) */
+get('/download/:name', (ctx) => {
+  const name = String(ctx.params.name || '').replace(/[^\w.\-]/g, '');
+  const dir = path.join(config.publicDir, 'download');
+  const full = path.join(dir, name);
+  if (!name || !full.startsWith(dir)) return H.send(ctx.res, 404, 'not found');
+  const mime = /\.apk$/i.test(name) ? 'application/vnd.android.package-archive' : undefined;
+  H.serveFile(ctx.req, ctx.res, full, { mime: mime, download: true, name: name });
+});
+
 /* صفحة تحميل تطبيق الأندرويد (زرار واحد + ملاحظة إن الويب شغال عادي) */
 get('/app', (ctx) => {
   let html = '';
