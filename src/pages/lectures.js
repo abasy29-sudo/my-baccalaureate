@@ -29,6 +29,7 @@ function groupBySubject(ctx, rows) {
         name: l.teacher_name || L(ctx.lang, 'بدون مدرس', 'No teacher'),
         photo: l.teacher_image ? String(l.teacher_image).split('/').pop() : '',
         channel: l.teacher_channel || '',
+        top: l.teacher_tier === 'top',
         chapters: [],
         chapterIndex: new Map(),
         count: 0,
@@ -53,7 +54,7 @@ function groupBySubject(ctx, rows) {
   });
   groups.forEach((g) => {
     g.teachers.forEach((t) => t.chapters.sort((a, b) => (a.id === 0 ? 1 : 0) - (b.id === 0 ? 1 : 0)));
-    g.teachers.sort((a, b) => (a.id === 0 ? 1 : 0) - (b.id === 0 ? 1 : 0));
+    g.teachers.sort((a, b) => (a.id === 0 ? 1 : 0) - (b.id === 0 ? 1 : 0) || (b.top ? 1 : 0) - (a.top ? 1 : 0));
   });
   return groups;
 }
@@ -195,7 +196,7 @@ function lecturesIndex(ctx, data) {
               ? `<img class="teacher-block__photo" src="/uploads/images/${esc(t.photo)}" alt="${esc(t.name)}" loading="lazy">`
               : `<span class="avatar avatar--lg" style="--av:${esc(g.color)}">${esc(t.name.charAt(0))}</span>`}
             <div class="teacher-block__meta">
-              <h3>${esc(t.name)}</h3>
+              <h3>${t.top ? '<span class="tier-star" aria-hidden="true">⭐</span> ' : ''}${esc(t.name)}${t.top ? ` <span class="tier-badge">${L(lang, 'الأفضل', 'Top')}</span>` : ''}</h3>
               <small>${t.count} ${L(lang, 'محاضرة', 'lectures')} · ${t.chapters.length} ${L(lang, 'فصل', 'chapters')}</small>
             </div>
             ${t.channel ? `<a class="btn btn--ghost btn--sm teacher-block__ch" href="${esc(t.channel)}" target="_blank" rel="noopener">${icon('external')}${L(lang, 'قناته', 'Channel')}</a>` : ''}
