@@ -6,6 +6,9 @@ const CHAPTERS = [
   { file: 'videos/lost-world-ch1.mp4', ar: 'القصة — الفصل الأول (كامل)', en: 'The Lost World — Chapter 1 (full)', sec: 299, sort: 1, flag: 'lost_world_ch1_seeded' },
   { file: 'videos/lost-world-ch2.mp4', ar: 'القصة — الفصل التاني (كامل)', en: 'The Lost World — Chapter 2 (full)', sec: 301, sort: 2, flag: 'lost_world_ch2_seeded' },
   { file: 'videos/lost-world-ch3.mp4', ar: 'القصة — الفصل التالت (كامل)', en: 'The Lost World — Chapter 3 (full)', sec: 296, sort: 3, flag: 'lost_world_ch3_seeded' },
+  { file: 'videos/lost-world-p5-a.mp4', ar: 'القصة — الجزء الخامس: القسم الأول', en: 'The Lost World — Part 5, Section A', sec: 97, sort: 51, flag: 'lost_world_p5a_seeded' },
+  { file: 'videos/lost-world-p5-b.mp4', ar: 'القصة — الجزء الخامس: القسم الثاني', en: 'The Lost World — Part 5, Section B', sec: 100, sort: 52, flag: 'lost_world_p5b_seeded' },
+  { file: 'videos/lost-world-p5-c.mp4', ar: 'القصة — الجزء الخامس: القسم الثالث', en: 'The Lost World — Part 5, Section C', sec: 89, sort: 53, flag: 'lost_world_p5c_seeded' },
 ];
 
 function seedLostWorld(db, getSetting, setSetting, now) {
