@@ -1,5 +1,5 @@
 'use strict';
-const { esc, L, icon, layout, pageHead, badge, fmtDate, fmtRelative } = require('../views');
+const { esc, L, icon, layout, pageHead, badge, fmtDate, fmtRelative, mediaGrid } = require('../views');
 
 const KINDS = [
   { id: 'question', ar: 'استفسار', en: 'Question', ic: 'chat' },
@@ -22,7 +22,7 @@ function inquiryForm(ctx, opts = {}) {
   const { lang } = ctx;
   return `<details class="inquiry-box" ${opts.open ? 'open' : ''}>
     <summary>${icon('chat')}${L(lang, 'استفسار أو شكوى', 'Question or complaint')}</summary>
-    <form method="post" action="/inquiries" class="inquiry-form">
+    <form method="post" action="/inquiries" enctype="multipart/form-data" class="inquiry-form">
       <input type="hidden" name="lecture_id" value="${opts.lectureId || ''}">
       <input type="hidden" name="subject_id" value="${opts.subjectId || ''}">
       <input type="hidden" name="page" value="${esc(opts.page || '')}">
@@ -34,6 +34,9 @@ function inquiryForm(ctx, opts = {}) {
       </label>
       <label class="field"><span>${L(lang, 'اكتب استفسارك', 'Your message')}</span>
         <textarea class="input input--area" name="body" rows="3" maxlength="1500" required placeholder="${L(lang, 'قول إيه اللي حصل بالتفصيل…', 'Say what happened in detail…')}"></textarea>
+      </label>
+      <label class="field"><span>${L(lang, 'صور توضّح المشكلة (اختياري — حتى 4)', 'Pictures of the problem (optional — up to 4)')}</span>
+        <input class="input input--file" type="file" name="images" accept="image/*" multiple>
       </label>
       <div class="inquiry-form__foot">
         <span class="tiny">${L(lang, 'بيتسجّل مع اسمك والتاريخ أوتوماتيك.', 'Saved with your name and the date automatically.')}</span>
@@ -55,6 +58,7 @@ function inquiryItem(ctx, q, opts = {}) {
     </div>
     ${q.lecture_title ? `<a class="inquiry__lec" href="/lectures/${q.lecture_id}">${icon('video')}${esc(q.lecture_title)}</a>` : q.page ? `<span class="tiny inquiry__lec">${esc(q.page)}</span>` : ''}
     <p class="inquiry__body">${esc(q.body)}</p>
+    ${mediaGrid(q.media)}
     ${opts.admin && q.contact ? `<p class="tiny">${icon('mail')}${esc(q.contact)}</p>` : ''}
     ${q.reply ? `<div class="inquiry__reply">
         <span class="tiny">${L(lang, 'رد المشرف', 'Admin reply')} · ${esc(fmtRelative(q.replied_at, lang))}</span>
@@ -85,7 +89,7 @@ function generalForm(ctx, data) {
   const lectures = data.lectures || [];
   return `<section class="card inquiry-new">
     <div class="card__head"><h3>${icon('chat')}${L(lang, 'استفسار جديد', 'New inquiry')}</h3></div>
-    <form method="post" action="/inquiries" class="inquiry-form">
+    <form method="post" action="/inquiries" enctype="multipart/form-data" class="inquiry-form">
       <input type="hidden" name="page" value="/inquiries">
       <div class="inquiry-form__row">
         <label class="field"><span>${L(lang, 'القسم أو المادة', 'Subject')}</span>
@@ -110,6 +114,9 @@ function generalForm(ctx, data) {
       </label>
       <label class="field"><span>${L(lang, 'اكتب استفسارك', 'Your question')}</span>
         <textarea class="input input--area" name="body" rows="4" maxlength="1500" required placeholder="${L(lang, 'اكتب سؤالك بالتفصيل…', 'Write your question in detail…')}"></textarea>
+      </label>
+      <label class="field"><span>${L(lang, 'صور توضّح المشكلة (اختياري — حتى 4)', 'Pictures of the problem (optional — up to 4)')}</span>
+        <input class="input input--file" type="file" name="images" accept="image/*" multiple>
       </label>
       <div class="inquiry-form__foot">
         <span class="tiny">${L(lang, 'السؤال بس هو المطلوب، والباقي اختياري.', 'Only the question is required; the rest is optional.')}</span>

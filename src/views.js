@@ -8,6 +8,12 @@ function esc(value) {
     .replace(/"/g, '&quot;').replace(/'/g, '&#39;');
 }
 function L(lang, ar, en) { return lang === 'en' ? en : ar; }
+/** thumbnails that open the picture full size in its own tab */
+function mediaGrid(list) {
+  const urls = (list || []).filter(Boolean);
+  if (!urls.length) return '';
+  return `<div class="media-grid">${urls.map((u) => `<a class="media-grid__item" href="${esc(u)}" target="_blank" rel="noopener"><img src="${esc(u)}" alt="" loading="lazy"></a>`).join('')}</div>`;
+}
 /** English plural helper: n('en', 2, '', 'lesson') -> '2 lessons' */
 function n(lang, count, ar, en) {
   const c = Number(count) || 0;
@@ -373,6 +379,6 @@ function kindIcon(kind) { return (FILE_KINDS[kind] || FILE_KINDS.other).icon; }
 
 module.exports = {
   esc, L, n, fmtDuration, fmtSize, fmtDate, fmtRelative, icon, ICONS, NAV, countdownCard, examTarget,
-  layout, navLinks, avatar, avatarRow, pageHead, empty, progressBar, badge, subjectName,
+  layout, navLinks, avatar, avatarRow, pageHead, empty, progressBar, badge, subjectName, mediaGrid,
   FILE_KINDS, kindLabel, kindIcon, avatarInitial: (u) => ((u && u.name) || '?').charAt(0),
 };

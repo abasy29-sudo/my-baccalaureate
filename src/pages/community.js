@@ -1,5 +1,5 @@
 'use strict';
-const { esc, L, icon, layout, pageHead, badge, avatar, avatarRow } = require('../views');
+const { esc, L, icon, layout, pageHead, badge, avatar, avatarRow, mediaGrid } = require('../views');
 
 function timeAgo(iso, lang) {
   const diff = Date.now() - new Date(iso).getTime();
@@ -17,7 +17,7 @@ function communityPage(ctx, { posts, subjects, subjectId, savedOnly, mineOnly })
   const subjectOpts = subjects.map((s) => `<option value="${s.id}" ${Number(subjectId) === Number(s.id) ? 'selected' : ''}>${esc(lang === 'en' ? s.name_en : s.name_ar)}</option>`).join('');
   const items = posts.map((p) => {
     const subject = subjects.find((s) => Number(s.id) === Number(p.subject_id));
-    return `<article class="card post" data-post="${p.id}">
+    return `<article class="card post" id="post-${p.id}" data-post="${p.id}">
       <header class="post__head">
         ${avatarRow(p)}
         <div class="post__who"><strong>${esc(p.author_name)}</strong>
@@ -25,7 +25,7 @@ function communityPage(ctx, { posts, subjects, subjectId, savedOnly, mineOnly })
         ${p.user_id === ctx.user.id ? `<form method="post" action="/community/delete" onsubmit="return confirm('${L(lang, 'حذف البوست؟', 'Delete this post?')}')"><input type="hidden" name="id" value="${p.id}"><button class="iconbtn iconbtn--danger">${icon('trash')}</button></form>` : ''}
       </header>
       <p class="post__body">${esc(p.body)}</p>
-      ${p.image_url ? `<img class="post__img" src="${esc(p.image_url)}" alt="" loading="lazy">` : ''}
+      ${mediaGrid(p.media && p.media.length ? p.media : (p.image_url ? [p.image_url] : []))}
       <div class="post__actions">
         <form method="post" action="/community/like"><input type="hidden" name="id" value="${p.id}">
           <button class="post__btn ${p.liked ? 'is-on' : ''}">${icon('spark')}${p.likes}${p.liked ? ' · ' + L(lang, 'معجب', 'liked') : ''}</button></form>
@@ -37,11 +37,12 @@ function communityPage(ctx, { posts, subjects, subjectId, savedOnly, mineOnly })
       <div class="post__comments">
         ${p.comments.map((c) => `<div class="comment">
           ${avatarRow(c, 'avatar--sm')}
-          <div><strong>${esc(c.author_name)}</strong><span class="tiny">${esc(timeAgo(c.created_at, lang))}</span><p>${esc(c.body)}</p></div>
+          <div><strong>${esc(c.author_name)}</strong>${c.author_role === 'admin' ? `<span class="badge badge--brand badge--xs">${L(lang, 'الإدارة', 'Admin')}</span>` : ''}<span class="tiny">${esc(timeAgo(c.created_at, lang))}</span><p>${esc(c.body)}</p>${mediaGrid(c.media)}</div>
         </div>`).join('')}
-        <form method="post" action="/community/comment" class="comment-form">
+        <form method="post" action="/community/comment" enctype="multipart/form-data" class="comment-form">
           <input type="hidden" name="id" value="${p.id}">
-          <input class="input" name="body" required maxlength="1000" placeholder="${L(lang, 'اكتب تعليق…', 'Write a comment…')}">
+          <input class="input" name="body" maxlength="1000" placeholder="${L(lang, 'اكتب تعليق…', 'Write a comment…')}">
+          <label class="comment-form__file" title="${L(lang, 'أرفق صورة', 'Attach a picture')}">${icon('plus')}<input type="file" name="images" accept="image/*" multiple></label>
           <button class="btn btn--ghost btn--sm">${L(lang, 'تعليق', 'Comment')}</button>
         </form>
       </div>
@@ -59,7 +60,7 @@ function communityPage(ctx, { posts, subjects, subjectId, savedOnly, mineOnly })
           <select class="input" name="subject_id"><option value="">${L(lang, 'عام', 'General')}</option>${subjectOpts}</select></label>
         <label class="field"><span>${L(lang, 'اكتب سؤالك أو مشاركتك', 'What do you want to say?')}</span>
           <textarea class="input" name="body" rows="4" required maxlength="4000"></textarea></label>
-        <label class="field"><span>${L(lang, 'صورة (اختياري)', 'Image (optional)')}</span><input class="input input--file" type="file" name="image" accept="image/*"></label>
+        <label class="field"><span>${L(lang, 'صور (اختياري — حتى 4)', 'Pictures (optional — up to 4)')}</span><input class="input input--file" type="file" name="images" accept="image/*" multiple></label>
         <button class="btn btn--primary" type="submit">${icon('plus')}${L(lang, 'انشر', 'Post')}</button>
       </form>
     </section>

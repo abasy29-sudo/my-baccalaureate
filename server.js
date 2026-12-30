@@ -782,14 +782,15 @@ function postList(ctx, { subjectId, savedOnly, mineOnly }) {
   const likeStmt = db.prepare('SELECT COUNT(*) AS c FROM post_likes WHERE post_id = ?');
   const likedStmt = db.prepare('SELECT 1 FROM post_likes WHERE post_id = ? AND user_id = ?');
   const savedStmt = db.prepare('SELECT 1 FROM post_saves WHERE post_id = ? AND user_id = ?');
-  const commentStmt = db.prepare(`SELECT c.*, u.name AS author_name, u.avatar_color, u.avatar_path FROM post_comments c
+  const commentStmt = db.prepare(`SELECT c.*, u.name AS author_name, u.role AS author_role, u.avatar_color, u.avatar_path FROM post_comments c
     JOIN users u ON u.id = c.user_id WHERE c.post_id = ? AND c.hidden = 0 ORDER BY c.id LIMIT 50`);
   return posts.map((p) => ({
     ...p,
     likes: likeStmt.get(p.id).c,
     liked: Boolean(likedStmt.get(p.id, ctx.user.id)),
     saved: Boolean(savedStmt.get(p.id, ctx.user.id)),
-    comments: commentStmt.all(p.id),
+    media: mediaForPost(p.id),
+    comments: commentStmt.all(p.id).map((c) => ({ ...c, media: mediaForComment(c.id) })),
   }));
 }
 
@@ -816,14 +817,67 @@ function saveUpload(file) {
   return `/uploads/images/${name}`;
 }
 
+/** up to `max` pictures from one form field; each one is a real image under the size cap */
+function saveUploads(files, field, max = 4) {
+  return (files || [])
+    .filter((f) => f.field === field)
+    .slice(0, max)
+    .map((f) => saveUpload(f))
+    .filter(Boolean);
+}
+
+/** pictures attached to a post or a comment, oldest first */
+function mediaForPost(postId) {
+  return db.prepare('SELECT url FROM post_media WHERE post_id = ? ORDER BY id').all(postId).map((r) => r.url);
+}
+function mediaForComment(commentId) {
+  return db.prepare('SELECT url FROM post_media WHERE comment_id = ? ORDER BY id').all(commentId).map((r) => r.url);
+}
+function mediaForInquiry(inquiryId) {
+  return db.prepare('SELECT url FROM inquiry_media WHERE inquiry_id = ? ORDER BY id').all(inquiryId).map((r) => r.url);
+}
+function attachPostMedia(postId, urls) {
+  const ins = db.prepare('INSERT INTO post_media(post_id, comment_id, url, created_at) VALUES(?,?,?,?)');
+  urls.forEach((u) => ins.run(postId, null, u, now()));
+}
+function attachCommentMedia(commentId, urls) {
+  const ins = db.prepare('INSERT INTO post_media(post_id, comment_id, url, created_at) VALUES(?,?,?,?)');
+  urls.forEach((u) => ins.run(null, commentId, u, now()));
+}
+function attachInquiryMedia(inquiryId, urls) {
+  const ins = db.prepare('INSERT INTO inquiry_media(inquiry_id, url, created_at) VALUES(?,?,?)');
+  urls.forEach((u) => ins.run(inquiryId, u, now()));
+}
+/** tell the admins a new post is up, in-app and by push */
+function notifyAdminsNewPost(ctx, body) {
+  try {
+    const admins = db.prepare("SELECT id FROM users WHERE role = 'admin'").all();
+    admins.forEach((a) => {
+      db.prepare('INSERT INTO notifications(user_id, title, body, href, created_at) VALUES(?,?,?,?,?)')
+        .run(a.id, 'بوست جديد في المجتمع', `${ctx.user.name}: ${body.slice(0, 120)}`, '/community', now());
+      try {
+        const p = require('./src/push').send(a.id, {
+          title: 'بوست جديد في المجتمع',
+          body: `${ctx.user.name}: ${body.slice(0, 120)}`,
+          url: '/community',
+          tag: 'post-' + Date.now(),
+        });
+        if (p && p.catch) p.catch(() => {});
+      } catch (e) {}
+    });
+  } catch (e) {}
+}
+
 post('/community/post', (ctx) => {
   if (!needUser(ctx)) return;
   const body = String(ctx.body.body || '').trim().slice(0, 4000);
-  if (!body) return H.redirect(ctx.res, '/community?err=' + encodeURIComponent(ctx.lang === 'en' ? 'Write something first.' : 'اكتب حاجة الأول.'));
-  const image = saveUpload((ctx.files || []).find((f) => f.field === 'image'));
-  db.prepare('INSERT INTO posts(user_id, subject_id, body, image_url, created_at) VALUES(?,?,?,?,?)')
-    .run(ctx.user.id, Number(ctx.body.subject_id) || null, body, image, now());
+  const pictures = saveUploads(ctx.files, 'images', 4);
+  if (!body && !pictures.length) return H.redirect(ctx.res, '/community?err=' + encodeURIComponent(ctx.lang === 'en' ? 'Write something first.' : 'اكتب حاجة الأول.'));
+  const info = db.prepare('INSERT INTO posts(user_id, subject_id, body, image_url, created_at) VALUES(?,?,?,?,?)')
+    .run(ctx.user.id, Number(ctx.body.subject_id) || null, body, pictures[0] || null, now());
+  if (pictures.length) attachPostMedia(Number(info.lastInsertRowid), pictures);
   awardXp(ctx.user.id, 'post', 3);
+  notifyAdminsNewPost(ctx, body || '(صور)');
   H.redirect(ctx.res, '/community');
 });
 
@@ -831,9 +885,12 @@ post('/community/comment', (ctx) => {
   if (!needUser(ctx)) return;
   const postId = Number(ctx.body.id);
   const body = String(ctx.body.body || '').trim().slice(0, 1000);
+  const pictures = saveUploads(ctx.files, 'images', 4);
   const post = db.prepare('SELECT * FROM posts WHERE id = ? AND hidden = 0').get(postId);
-  if (post && body) {
-    db.prepare('INSERT INTO post_comments(post_id, user_id, body, created_at) VALUES(?,?,?,?)').run(postId, ctx.user.id, body, now());
+  if (post && (body || pictures.length)) {
+    const info = db.prepare('INSERT INTO post_comments(post_id, user_id, body, created_at) VALUES(?,?,?,?)')
+      .run(postId, ctx.user.id, body, now());
+    if (pictures.length) attachCommentMedia(Number(info.lastInsertRowid), pictures);
     awardXp(ctx.user.id, 'comment', 1);
   }
   H.redirect(ctx.res, '/community');
@@ -1789,8 +1846,10 @@ post('/inquiries', (ctx) => {
   const rawSubject = Number(ctx.body.subject_id) || 0;
   const subjectId = rawSubject > 0 ? rawSubject : null;
   const contact = String(ctx.body.contact || '').trim().slice(0, 120);
-  db.prepare('INSERT INTO inquiries(user_id, kind, body, lecture_id, subject_id, page, status, created_at, contact) VALUES(?,?,?,?,?,?,?,?,?)')
+  const pictures = saveUploads(ctx.files, 'images', 4);
+  const info = db.prepare('INSERT INTO inquiries(user_id, kind, body, lecture_id, subject_id, page, status, created_at, contact) VALUES(?,?,?,?,?,?,?,?,?)')
     .run(ctx.user.id, kind, body, lectureId, subjectId, back, 'new', now(), contact);
+  if (pictures.length) attachInquiryMedia(Number(info.lastInsertRowid), pictures);
   /* the admin hears about every new inquiry right away (in-app + push) */
   try {
     const admins = db.prepare("SELECT id FROM users WHERE role = 'admin'").all();
@@ -1819,7 +1878,7 @@ get('/inquiries', (ctx) => {
     JOIN users u ON u.id = q.user_id
     LEFT JOIN lectures le ON le.id = q.lecture_id
     WHERE q.user_id = ?
-    ORDER BY q.created_at DESC`).all(ctx.user.id);
+    ORDER BY q.created_at DESC`).all(ctx.user.id).map((q) => ({ ...q, media: mediaForInquiry(q.id) }));
   const subjects = db.prepare('SELECT id, name_ar, name_en FROM subjects ORDER BY id').all();
   const lectures = db.prepare(`SELECT l.id, l.title, s.name_ar AS subject FROM lectures l
     LEFT JOIN subjects s ON s.id = l.subject_id ORDER BY l.subject_id, l.sort, l.id`).all();
@@ -1873,8 +1932,79 @@ get('/api/inquiries/feed', (ctx) => {
     JOIN users u ON u.id = q.user_id
     LEFT JOIN subjects s ON s.id = q.subject_id
     LEFT JOIN lectures l ON l.id = q.lecture_id
-    WHERE q.id > ? ORDER BY q.id ASC LIMIT 50`).all(since);
+    WHERE q.id > ? ORDER BY q.id ASC LIMIT 50`).all(since).map((q) => ({ ...q, media: mediaForInquiry(q.id) }));
   H.json(ctx.res, 200, { inquiries: rows });
+});
+
+/* ── community: read the posts and answer them on the owner's behalf (INQUIRY_FEED_TOKEN) ── */
+function adminUser() {
+  return db.prepare("SELECT id, name FROM users WHERE role = 'admin' ORDER BY id LIMIT 1").get();
+}
+
+/* newest posts with their author, pictures and comments, guarded by INQUIRY_FEED_TOKEN */
+get('/api/community/feed', (ctx) => {
+  const token = String(process.env.INQUIRY_FEED_TOKEN || '');
+  if (!token || String(ctx.query.token || '') !== token) return H.send(ctx.res, 404, 'not found');
+  const sincePost = Number(ctx.query.since_post) || 0;
+  const sinceComment = Number(ctx.query.since_comment) || 0;
+  const posts = db.prepare(`SELECT p.id, p.body, p.created_at, p.subject_id, u.name AS author, u.email AS author_email,
+      s.name_ar AS subject
+    FROM posts p JOIN users u ON u.id = p.user_id
+    LEFT JOIN subjects s ON s.id = p.subject_id
+    WHERE p.id > ? AND p.hidden = 0 ORDER BY p.id ASC LIMIT 50`).all(sincePost)
+    .map((p) => ({
+      ...p,
+      media: mediaForPost(p.id),
+      comments: db.prepare(`SELECT c.id, c.body, c.created_at, u.name AS author, u.role AS author_role
+        FROM post_comments c JOIN users u ON u.id = c.user_id
+        WHERE c.post_id = ? AND c.hidden = 0 ORDER BY c.id ASC LIMIT 100`).all(p.id)
+        .map((c) => ({ ...c, media: mediaForComment(c.id) })),
+    }));
+  const comments = db.prepare(`SELECT c.id, c.post_id, c.body, c.created_at, u.name AS author, u.role AS author_role
+    FROM post_comments c JOIN users u ON u.id = c.user_id
+    WHERE c.id > ? AND c.hidden = 0 ORDER BY c.id ASC LIMIT 100`).all(sinceComment)
+    .map((c) => ({ ...c, media: mediaForComment(c.id) }));
+  const newest = db.prepare('SELECT COALESCE(MAX(id),0) AS p FROM posts').get().p;
+  const newestComment = db.prepare('SELECT COALESCE(MAX(id),0) AS c FROM post_comments').get().c;
+  H.json(ctx.res, 200, { posts, comments, newest_post_id: newest, newest_comment_id: newestComment });
+});
+
+/* publish a post as the site's admin account, guarded by INQUIRY_FEED_TOKEN */
+post('/api/community/post', (ctx) => {
+  const token = String(process.env.INQUIRY_FEED_TOKEN || '');
+  const sent = String((ctx.body && ctx.body.token) || ctx.query.token || '');
+  if (!token || sent !== token) return H.send(ctx.res, 404, 'not found');
+  const admin = adminUser();
+  if (!admin) return H.json(ctx.res, 409, { error: 'no admin account on this site' });
+  const body = String((ctx.body && ctx.body.body) || '').trim().slice(0, 4000);
+  if (!body) return H.json(ctx.res, 400, { error: 'body is required' });
+  const subjectId = Number((ctx.body && ctx.body.subject_id) || 0) || null;
+  const info = db.prepare('INSERT INTO posts(user_id, subject_id, body, image_url, created_at) VALUES(?,?,?,?,?)')
+    .run(admin.id, subjectId, body, null, now());
+  H.json(ctx.res, 200, { ok: true, id: Number(info.lastInsertRowid), author: admin.name, url: '/community#post-' + Number(info.lastInsertRowid) });
+});
+
+/* answer a post as the site's admin account, guarded by INQUIRY_FEED_TOKEN */
+post('/api/community/reply', (ctx) => {
+  const token = String(process.env.INQUIRY_FEED_TOKEN || '');
+  const sent = String((ctx.body && ctx.body.token) || ctx.query.token || '');
+  if (!token || sent !== token) return H.send(ctx.res, 404, 'not found');
+  const admin = adminUser();
+  if (!admin) return H.json(ctx.res, 409, { error: 'no admin account on this site' });
+  const postId = Number((ctx.body && ctx.body.post_id) || 0);
+  const body = String((ctx.body && ctx.body.body) || '').trim().slice(0, 1000);
+  if (!postId || !body) return H.json(ctx.res, 400, { error: 'post_id and body are required' });
+  const post = db.prepare('SELECT * FROM posts WHERE id = ? AND hidden = 0').get(postId);
+  if (!post) return H.json(ctx.res, 404, { error: 'no such post' });
+  const info = db.prepare('INSERT INTO post_comments(post_id, user_id, body, created_at) VALUES(?,?,?,?)')
+    .run(postId, admin.id, body, now());
+  try {
+    db.prepare('INSERT INTO notifications(user_id, title, body, href, created_at) VALUES(?,?,?,?,?)')
+      .run(post.user_id, 'رد الإدارة على بوستك', body.slice(0, 140), '/community', now());
+    const p = require('./src/push').send(post.user_id, { title: 'رد الإدارة على بوستك', body: body.slice(0, 140), url: '/community', tag: 'post-reply-' + postId });
+    if (p && p.catch) p.catch(() => {});
+  } catch (e) {}
+  H.json(ctx.res, 200, { ok: true, id: Number(info.lastInsertRowid), post_id: postId, author: admin.name });
 });
 
 post('/inquiries/:id/close', (ctx) => {
@@ -1895,7 +2025,8 @@ get('/admin/inquiries', adminPage((ctx) => {
     JOIN users u ON u.id = q.user_id
     LEFT JOIN lectures le ON le.id = q.lecture_id
     ${filter === 'all' ? '' : 'WHERE q.status = ?'}
-    ORDER BY CASE q.status WHEN 'new' THEN 0 WHEN 'replied' THEN 1 ELSE 2 END, q.created_at DESC`).all(...(filter === 'all' ? [] : [filter]));
+    ORDER BY CASE q.status WHEN 'new' THEN 0 WHEN 'replied' THEN 1 ELSE 2 END, q.created_at DESC`).all(...(filter === 'all' ? [] : [filter]))
+    .map((q) => ({ ...q, media: mediaForInquiry(q.id) }));
   H.html(ctx.res, 200, adminPages.inquiriesPage(ctx, { items, filter, counts }));
 }));
 
@@ -1979,8 +2110,12 @@ get('/avatars/:name', (ctx) => {
 });
 
 get('/uploads/:kind/:name', (ctx) => {
-  if (!ctx.user) return H.send(ctx.res, 403, 'forbidden');
-  const kind = String(ctx.params.kind || '');
+  const kindEarly = String(ctx.params.kind || '');
+  const feedToken = String(process.env.INQUIRY_FEED_TOKEN || '');
+  /* pictures attached to a post or an inquiry can be read with the assistant's token */
+  const tokenOk = Boolean(feedToken) && kindEarly === 'images' && String(ctx.query.token || '') === feedToken;
+  if (!ctx.user && !tokenOk) return H.send(ctx.res, 403, 'forbidden');
+  const kind = kindEarly;
   const name = path.basename(String(ctx.params.name || ''));
   if (!['images', 'files', 'videos', 'mindmaps', 'voice'].includes(kind)) return H.send(ctx.res, 404, 'not found');
   return H.serveFile(ctx.req, ctx.res, path.join(config.uploadsDir, kind, name));
