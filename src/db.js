@@ -631,11 +631,19 @@ function seedTeacherLectures(modulePath, flagKey) {
   if (!terms.length) return;
   const termIdFor = (key) => (terms.find((t) => (key === 'term2' ? t.sort === 1 : t.sort === 0)) || terms[0]).id;
 
-  const chapterFor = (termId, name) => {
-    const found = db.prepare('SELECT id FROM units WHERE term_id = ? AND TRIM(name_ar) = ? LIMIT 1').get(termId, name);
-    if (found) return Number(found.id);
+  const chapterFor = (termId, name, sort) => {
+    const found = db.prepare('SELECT id, sort FROM units WHERE term_id = ? AND TRIM(name_ar) = ? LIMIT 1').get(termId, name);
+    if (found) {
+      /* an explicit sort in the seed keeps the خانات in a fixed order whatever
+         order the teachers are listed in */
+      if (Number.isInteger(sort) && Number(found.sort) !== sort) {
+        db.prepare('UPDATE units SET sort = ? WHERE id = ?').run(sort, found.id);
+      }
+      return Number(found.id);
+    }
     const sortRow = db.prepare('SELECT COALESCE(MAX(sort), -1) + 1 AS n FROM units WHERE term_id = ?').get(termId);
-    const res = db.prepare('INSERT INTO units(term_id, name_ar, name_en, sort) VALUES(?,?,?,?)').run(termId, name, name, sortRow.n);
+    const res = db.prepare('INSERT INTO units(term_id, name_ar, name_en, sort) VALUES(?,?,?,?)')
+      .run(termId, name, name, Number.isInteger(sort) ? sort : sortRow.n);
     return Number(res.lastInsertRowid);
   };
 
@@ -654,7 +662,7 @@ function seedTeacherLectures(modulePath, flagKey) {
     }
     t.chapters.forEach((ch) => {
       const termKey = ch.term || 'term1';
-      const chapterId = chapterFor(termIdFor(termKey), ch.name);
+      const chapterId = chapterFor(termIdFor(termKey), ch.name, ch.sort);
       ch.items.forEach((item, i) => {
         const [title, dur, yt] = item;
         if (deleted.has(yt)) return;
@@ -680,6 +688,38 @@ function seedLectures() {
   seedTeacherLectures('./masdar-seed', 'masdar_lectures_seeded_v1');
   applyArabicReviews();
   applyArabicTextsMerge();
+  applyTeacherContentChapters();
+}
+
+/* One-off: every teacher's recurring extra content gets its own خانة inside his
+   section (المراجعات، حل التقييمات، حل كتاب الوافي، اختبر نفسك، بنك أسئلة), so the
+   lessons keep their own order. New lectures are seeded straight into these
+   chapters; this moves the ones that were already in the database. */
+function applyTeacherContentChapters() {
+  if (getSetting('teacher_content_chapters_v1') === '1') return;
+  const moves = [
+    ['physics', 'المراجعات', ['oz1evXv_h9g', 'M0hPjGlSZRE']],
+    ['physics', 'حل التقييمات', ['lFvsF9eIUYo', 'TTwEnljv5FA', 'v0yE9dm8l6s']],
+    ['physics', 'حل كتاب الوافي', ['7IMYZtneCFU', 'k5WnDQRA8Ps', 'WinCFmGdvfw', 'hasCeSDglFo', 'wI9kQ01xLpE', 'YcPzHJb81bY']],
+    ['history', 'المراجعات', ['PdnntmcaRRM', 'g4k5Fu8H0KQ']],
+    ['history', 'حل التقييمات', ['AkovgXA321I', 'bs9emO2Kt7Q', 'gTzc0RvSVjo']],
+    ['history', 'اختبر نفسك', ['znnsI60D90w', 'iGBuv79w3Q4', '8iAStOacoD4', 'R14CbgFqXuo', '7OcYc3pDzPQ',
+      'k-LMP0MuW-Y', 'PNWuEXOXGVA', 'p8yh7IQ6Mnw', 'sCNfFhcr3Qo']],
+    ['history', 'بنك أسئلة', ['0G0iUaEmFBw', 'bHh3kXr7Pic', 'dfZryu_UK9c']],
+  ];
+  let moved = 0;
+  moves.forEach(([slug, chapterName, ids]) => {
+    const subject = db.prepare('SELECT id FROM subjects WHERE slug = ?').get(slug);
+    if (!subject) return;
+    const term = db.prepare('SELECT id FROM terms WHERE subject_id = ? ORDER BY sort, id LIMIT 1').get(subject.id);
+    if (!term) return;
+    const chapter = db.prepare('SELECT id FROM units WHERE term_id = ? AND TRIM(name_ar) = ? LIMIT 1').get(term.id, chapterName);
+    if (!chapter) return;
+    const upd = db.prepare('UPDATE lectures SET chapter_id = ?, sort = ? WHERE youtube_id = ?');
+    ids.forEach((yt, i) => { moved += Number(upd.run(chapter.id, i + 1, yt).changes) || 0; });
+  });
+  console.log(`[seed] content chapters: ${moved} lecture(s) moved`);
+  setSetting('teacher_content_chapters_v1', '1');
 }
 
 /* One-off: النصوص informations, prose and بلاغة became one «النصوص» chapter. */
@@ -750,17 +790,70 @@ seed();
 seedLectures();
 seedMotivations();
 fixChapterTerms();
+repairLectureChapters();
 ensureOwnerAdmin();
 
 /* The baccalaureate physics terms: term 1 is chapters 1 and 2, term 2 starts at chapter 3.
    One-time repair for chapters that were filed under the wrong term. */
+/* Every lecture's chapter must belong to the lecture's own subject. A repair pass
+   that ran once moved some history chapters into the physics terms; this puts any
+   lecture that ended up in another subject's chapter back into the right chapter,
+   without touching chapters that are already correct. Runs on every boot. */
+function repairLectureChapters() {
+  const rows = db.prepare(`
+    SELECT le.id, le.subject_id, le.chapter_id, u.name_ar AS chapter_name, u.name_en AS chapter_en,
+           s2.id AS chapter_subject
+    FROM lectures le
+    JOIN units u ON u.id = le.chapter_id
+    JOIN terms t ON t.id = u.term_id
+    JOIN subjects s2 ON s2.id = t.subject_id
+    WHERE le.chapter_id IS NOT NULL AND s2.id <> le.subject_id`).all();
+  if (!rows.length) return;
+  let fixed = 0;
+  rows.forEach((r) => {
+    /* an existing chapter of the same name in the lecture's own subject wins,
+       term 1 first; only when there is none do we make one */
+    const existing = db.prepare(`SELECT u.id, t.sort AS tsort FROM units u JOIN terms t ON t.id = u.term_id
+      WHERE t.subject_id = ? AND TRIM(u.name_ar) = ? ORDER BY t.sort, u.id`).all(r.subject_id, r.chapter_name);
+    let chapter = existing.find((e) => Number(e.tsort) === 0) || existing[0];
+    let termSort = chapter ? Number(chapter.tsort) : 0;
+    if (!chapter) {
+      const term = db.prepare('SELECT id, sort FROM terms WHERE subject_id = ? ORDER BY sort, id LIMIT 1').get(r.subject_id);
+      if (!term) return;
+      termSort = Number(term.sort);
+      const sortRow = db.prepare('SELECT COALESCE(MAX(sort), -1) + 1 AS n FROM units WHERE term_id = ?').get(term.id);
+      const res = db.prepare('INSERT INTO units(term_id, name_ar, name_en, sort) VALUES(?,?,?,?)')
+        .run(term.id, r.chapter_name, r.chapter_en || r.chapter_name, sortRow.n);
+      chapter = { id: Number(res.lastInsertRowid) };
+    }
+    db.prepare('UPDATE lectures SET chapter_id = ?, term = ? WHERE id = ?')
+      .run(chapter.id, termSort === 1 ? 'term2' : 'term1', r.id);
+    fixed += 1;
+  });
+  /* a lecture's term follows its chapter's term */
+  const wrongTerm = db.prepare(`
+    SELECT le.id, t.sort AS tsort FROM lectures le
+    JOIN units u ON u.id = le.chapter_id
+    JOIN terms t ON t.id = u.term_id
+    WHERE le.chapter_id IS NOT NULL
+      AND ((t.sort = 1 AND le.term <> 'term2') OR (t.sort <> 1 AND le.term <> 'term1'))`).all();
+  wrongTerm.forEach((r) => {
+    db.prepare('UPDATE lectures SET term = ? WHERE id = ?').run(Number(r.tsort) === 1 ? 'term2' : 'term1', r.id);
+    fixed += 1;
+  });
+  if (fixed) console.log(`[seed] repaired ${fixed} lecture chapter/term row(s)`);
+}
+
 function fixChapterTerms() {
   if (getSetting('terms_chapters_fixed') === '1') return;
   const termRows = db.prepare('SELECT t.id, t.sort FROM terms t JOIN subjects s ON s.id = t.subject_id WHERE s.slug = ? ORDER BY t.sort, t.id').all('physics');
   if (!termRows.length) return;
   const term1 = (termRows.find((t) => t.sort === 0) || termRows[0]).id;
   const term2 = (termRows.find((t) => t.sort === 1) || termRows[0]).id;
-  const chapters = db.prepare('SELECT id, name_ar, term_id FROM units').all();
+  /* physics chapters only: the units table also holds every other subject's
+     chapters, and this repair must never drag them into a physics term */
+  const physicsId = db.prepare('SELECT id FROM subjects WHERE slug = ?').get('physics').id;
+  const chapters = db.prepare('SELECT u.id, u.name_ar, u.term_id FROM units u JOIN terms t ON t.id = u.term_id WHERE t.subject_id = ?').all(physicsId);
   chapters.forEach((c) => {
     const name = String(c.name_ar || '');
     const isEarly = /الأول|الاول|الثاني|التاني/.test(name);
