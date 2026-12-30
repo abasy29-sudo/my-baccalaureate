@@ -1,0 +1,628 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>الدرس الثاني: حركات التحرر الوطني ضد الاحتلال البريطاني والإسباني | ثانية ثانوي</title>
+<link href="https://fonts.googleapis.com/css2?family=Noto+Kufi+Arabic:wght@400;600;700;800;900&family=Readex+Pro:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<style>
+:root{
+  --bg:#f5f3ef;--surface:#ffffff;--ink:#111820;--ink2:#24303e;--dim:#4e5d6c;
+  --uk:#0b2545;--uk-l:#e6eef8;--uk-m:#134074;
+  --es:#9e1b1b;--es-l:#fbebeb;--es-m:#c12929;
+  --gold:#b8860b;--gold-l:#fdf6e2;
+  --res:#1b633e;--res-l:#e8f5ed;
+  --card-border:rgba(0,0,0,0.08);--shadow:0 3px 14px rgba(0,0,0,0.06);
+  --font-h:'Noto Kufi Arabic',sans-serif;--font-b:'Readex Pro',sans-serif;
+  --radius:14px;
+}
+[data-theme="dark"]{
+  --bg:#0d1117;--surface:#161b22;--ink:#f0f6fc;--ink2:#c9d1d9;--dim:#8b949e;
+  --uk-l:#122033;--es-l:#2b1214;--gold-l:#2a230f;--res-l:#0f2719;
+  --card-border:rgba(255,255,255,0.1);--shadow:0 4px 16px rgba(0,0,0,0.4);
+}
+*{margin:0;padding:0;box-sizing:border-box}
+html{scroll-behavior:smooth}
+body{font-family:var(--font-b);background:var(--bg);color:var(--ink);line-height:1.9;font-size:17px;transition:background .3s,color .3s}
+h1,h2,h3,h4{font-family:var(--font-h);color:var(--ink);line-height:1.5}
+
+/* Hero Section */
+.hero{background:linear-gradient(135deg,var(--uk),#1a3a60 40%,var(--es) 100%);color:#fff;padding:3rem 1.2rem 2.5rem;text-align:center;position:relative;overflow:hidden}
+.hero::before{content:'';position:absolute;inset:0;background:url("data:image/svg+xml,%3Csvg width='80' height='80' viewBox='0 0 80 80' xmlns='http://www.w3.org/2000/svg'%3E%3Cg fill='none' fill-rule='evenodd'%3E%3Cg fill='%23ffffff' fill-opacity='0.04'%3E%3Cpath d='M50 50V0h-2v48H0v2h48v48h2V50h48v-2H50z'/%3E%3C/g%3E%3C/g%3E%3C/svg%3E")}
+.hero h1{font-size:clamp(1.4rem,4.5vw,2.2rem);margin-bottom:.6rem;font-weight:900;position:relative;z-index:1;text-shadow:0 2px 6px rgba(0,0,0,.3)}
+.hero p{font-size:1.05rem;opacity:.95;max-width:750px;margin:0 auto;position:relative;z-index:1;font-weight:500}
+.hero-badges{display:flex;gap:.5rem;justify-content:center;flex-wrap:wrap;margin-top:1rem;position:relative;z-index:1}
+.badge{background:rgba(255,255,255,0.16);backdrop-filter:blur(6px);padding:.3rem .9rem;border-radius:20px;font-size:.85rem;border:1px solid rgba(255,255,255,0.25);font-weight:600}
+
+/* Top Sticky Bar */
+.sticky-bar{position:sticky;top:0;z-index:200;background:var(--surface);border-bottom:1.5px solid var(--card-border);box-shadow:0 2px 8px rgba(0,0,0,.04);transition:background .3s}
+.controls{display:flex;gap:.5rem;justify-content:center;align-items:center;flex-wrap:wrap;padding:.6rem 1rem}
+.btn{font-family:var(--font-b);padding:.4rem .9rem;border-radius:8px;border:1.5px solid var(--dim);background:var(--surface);color:var(--ink);cursor:pointer;font-size:.85rem;font-weight:600;display:inline-flex;align-items:center;gap:.35rem;transition:all .2s}
+.btn:hover{background:var(--uk-m);color:#fff;border-color:var(--uk-m)}
+.btn-es:hover{background:var(--es);color:#fff;border-color:var(--es)}
+
+/* Progress */
+.progress-container{height:6px;background:rgba(0,0,0,.06);width:100%}
+[data-theme="dark"] .progress-container{background:rgba(255,255,255,.08)}
+.progress-bar{height:100%;width:0%;background:linear-gradient(90deg,var(--uk-m),var(--gold),var(--es));transition:width .25s ease}
+
+/* Chips Nav */
+.chips-wrap{display:flex;gap:.4rem;overflow-x:auto;padding:.5rem 1rem;scrollbar-width:none}
+.chips-wrap::-webkit-scrollbar{display:none}
+.chip{padding:.35rem .85rem;border-radius:20px;border:1.5px solid var(--card-border);background:var(--bg);color:var(--ink2);cursor:pointer;font-size:.82rem;font-weight:600;white-space:nowrap;transition:all .2s;font-family:var(--font-b)}
+.chip:hover,.chip.active{background:var(--uk-m);color:#fff;border-color:var(--uk-m)}
+
+/* Container */
+.container{max-width:880px;margin:1.5rem auto;padding:0 1rem}
+
+/* Cards & Sections */
+.card{background:var(--surface);border-radius:var(--radius);padding:1.6rem;margin-bottom:1.5rem;box-shadow:var(--shadow);border:1.5px solid var(--card-border);border-right:6px solid var(--uk-m);transition:all .3s}
+.card.es-card{border-right-color:var(--es)}
+.card.res-card{border-right-color:var(--res)}
+.card.gold-card{border-right-color:var(--gold)}
+
+.card-title{font-size:1.35rem;font-weight:800;margin-bottom:1rem;display:flex;align-items:center;gap:.6rem;color:var(--ink)}
+.card-subtitle{font-size:1.1rem;font-weight:700;margin:1.2rem 0 .6rem;color:var(--ink2);display:flex;align-items:center;gap:.4rem}
+
+/* Alert / Info Boxes */
+.box{padding:1.1rem;border-radius:10px;margin:1rem 0;font-weight:500;border-right:4px solid;font-size:.95rem}
+.box-uk{background:var(--uk-l);border-right-color:var(--uk-m);color:var(--ink)}
+.box-es{background:var(--es-l);border-right-color:var(--es);color:var(--ink)}
+.box-res{background:var(--res-l);border-right-color:var(--res);color:var(--ink)}
+.box-gold{background:var(--gold-l);border-right-color:var(--gold);color:var(--ink)}
+.box strong{font-weight:800;color:var(--ink)}
+
+/* Tables */
+.tbl-wrap{overflow-x:auto;margin:1rem 0;border-radius:10px;border:1.5px solid var(--card-border)}
+table{width:100%;border-collapse:collapse;font-size:.93rem}
+thead{background:var(--uk);color:#fff}
+.tbl-es thead{background:var(--es)}
+.tbl-res thead{background:var(--res)}
+th{padding:.75rem .8rem;font-family:var(--font-h);font-weight:700;text-align:right;color:#fff}
+td{padding:.75rem .8rem;border-bottom:1px solid var(--card-border);color:var(--ink);font-weight:500}
+td.k{font-weight:800;color:var(--ink);background:var(--uk-l);width:24%}
+.tbl-es td.k{background:var(--es-l)}
+.tbl-res td.k{background:var(--res-l)}
+tbody tr:hover{background:rgba(0,0,0,0.02)}
+[data-theme="dark"] tbody tr:hover{background:rgba(255,255,255,0.03)}
+
+/* Lists */
+ul,ol{padding-right:1.4rem;margin:.7rem 0}
+li{margin-bottom:.5rem;color:var(--ink);font-weight:500}
+li strong{color:var(--ink);font-weight:800}
+
+/* Persona Grid */
+.persona-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(250px,1fr));gap:1rem;margin:1rem 0}
+.p-card{background:var(--bg);border-radius:12px;padding:1.2rem;border:1.5px solid var(--card-border);transition:transform .2s,box-shadow .2s}
+.p-card:hover{transform:translateY(-3px);box-shadow:var(--shadow)}
+.p-badge{display:inline-block;padding:.2rem .6rem;border-radius:15px;font-size:.78rem;font-weight:700;margin-bottom:.5rem}
+.p-name{font-family:var(--font-h);font-size:1.15rem;font-weight:800;margin-bottom:.3rem;color:var(--ink)}
+.p-desc{font-size:.9rem;color:var(--ink2);line-height:1.6}
+
+/* Interactive Accordions */
+.acc-item{margin:.6rem 0;border:1.5px solid var(--card-border);border-radius:10px;overflow:hidden}
+.acc-btn{width:100%;text-align:right;padding:.85rem 1.1rem;background:var(--surface);border:none;cursor:pointer;font-family:var(--font-h);font-size:.96rem;font-weight:700;color:var(--ink);display:flex;justify-content:space-between;align-items:center;transition:background .2s}
+.acc-btn:hover{background:var(--uk-l)}
+.acc-btn::after{content:'+';font-size:1.3rem;font-weight:800;color:var(--dim);transition:transform .3s}
+.acc-btn.open::after{transform:rotate(45deg);color:var(--uk-m)}
+.acc-body{max-height:0;overflow:hidden;transition:max-height .35s ease;background:var(--bg);padding:0 1.1rem}
+.acc-body.open{max-height:500px;padding:1rem 1.1rem}
+.acc-body p{color:var(--ink2);font-size:.93rem;font-weight:500}
+
+/* Section Checklist / Done Tracker */
+.tracker-row{display:flex;justify-content:space-between;align-items:center;margin-top:1.2rem;padding-top:1rem;border-top:1px dashed var(--card-border)}
+.done-toggle{font-family:var(--font-b);font-size:.85rem;font-weight:700;padding:.4rem 1rem;border-radius:8px;border:1.5px solid var(--res);background:var(--res-l);color:var(--res);cursor:pointer;display:inline-flex;align-items:center;gap:.4rem;transition:all .2s}
+.done-toggle.checked{background:var(--res);color:#fff}
+
+/* Interactive Self-Test */
+.quiz-card{background:var(--surface);border:1.5px solid var(--card-border);border-radius:10px;padding:1rem;margin-bottom:.8rem}
+.quiz-q{font-weight:700;margin-bottom:.6rem;color:var(--ink);font-size:.95rem}
+.quiz-opts{display:flex;flex-direction:column;gap:.4rem}
+.quiz-opt{padding:.5rem .8rem;border:1.5px solid var(--card-border);border-radius:6px;background:var(--bg);cursor:pointer;font-size:.88rem;font-weight:600;text-align:right;color:var(--ink);transition:all .2s}
+.quiz-opt:hover{border-color:var(--uk-m)}
+.quiz-opt.correct{background:#d4edda;border-color:#28a745;color:#155724}
+.quiz-opt.wrong{background:#f8d7da;border-color:#dc3545;color:#721c24}
+
+/* FAB Top Button */
+.fab{position:fixed;bottom:1.5rem;left:1.5rem;width:48px;height:48px;border-radius:50%;background:var(--uk-m);color:#fff;border:none;font-size:1.2rem;cursor:pointer;box-shadow:0 4px 14px rgba(0,0,0,.25);display:none;z-index:300;transition:transform .2s}
+.fab:hover{transform:scale(1.1)}
+
+/* Footer */
+.footer{text-align:center;padding:2rem 1rem;color:var(--dim);font-size:.88rem;border-top:1.5px solid var(--card-border);margin-top:2rem}
+
+/* Print CSS */
+@media print{
+  .sticky-bar,.fab,.chips-wrap,.done-toggle,.acc-btn::after,.quiz-opts{display:none!important}
+  .acc-body{max-height:none!important;padding:.5rem 0!important}
+  body{background:#fff;color:#000;font-size:11pt}
+  .card{break-inside:avoid;box-shadow:none;border:1px solid #ccc;margin-bottom:1rem}
+  .hero{background:#222!important;-webkit-print-color-adjust:exact;print-color-adjust:exact}
+}
+
+@media(max-width:600px){
+  .container{padding:0 .6rem}
+  .card{padding:1.1rem}
+  table{font-size:.82rem}
+  th,td{padding:.5rem .4rem}
+  td.k{width:30%}
+}
+</style>
+</head>
+<body>
+
+<!-- Hero -->
+<header class="hero">
+  <h1>🇬🇧 حركات التحرر ضد الاحتلال البريطاني والإسباني 🇪🇸</h1>
+  <p>شرح تفاعلي شامل ومبسط للدرس الثاني – الوحدة الثالثة | تاريخ ثانية ثانوي (باكالوريا)</p>
+  <div class="hero-badges">
+    <span class="badge">📍 الوحدة الثالثة</span>
+    <span class="badge">🎯 نقد الخطاب الاستعماري</span>
+    <span class="badge">⚡ ثورة الريف & ثورة ١٩١٩ & ثورة ١٩٢٠</span>
+  </div>
+</header>
+
+<!-- Sticky Controls & Progress -->
+<div class="sticky-bar">
+  <div class="controls">
+    <button class="btn" onclick="toggleTheme()" id="themeBtn">🌙 الوضع الليلي</button>
+    <button class="btn" onclick="window.print()">🖨️ طباعة المذكرة</button>
+    <button class="btn btn-es" onclick="resetProgress()">🔄 تصفير التقدم</button>
+    <span style="font-size:.82rem;font-weight:700;color:var(--dim)" id="progScore">المكتمل: ٠ / ٦</span>
+  </div>
+  <div class="progress-container">
+    <div class="progress-bar" id="pBar"></div>
+  </div>
+  <div class="chips-wrap" id="navChips">
+    <button class="chip active" onclick="scrollToId('sec1')">١. السيطرة العسكرية</button>
+    <button class="chip" onclick="scrollToId('sec2')">٢. السيطرة السياسية</button>
+    <button class="chip" onclick="scrollToId('sec3')">٣. الاستغلال الاقتصادي</button>
+    <button class="chip" onclick="scrollToId('sec4')">٤. الهيمنة الثقافية والاجتماعية</button>
+    <button class="chip" onclick="scrollToId('sec5')">٥. الاستعمار الإسباني بالمغرب</button>
+    <button class="chip" onclick="scrollToId('sec6')">٦. أشكال المقاومة والرموز</button>
+    <button class="chip" onclick="scrollToId('sec-test')">✍️ اختبر فهمك</button>
+  </div>
+</div>
+
+<main class="container">
+
+  <!-- Section 1 -->
+  <article class="card" id="sec1">
+    <h2 class="card-title">⚓ ١. السيطرة العسكرية البريطانية: تأمين الممرات الحيوية</h2>
+    <p>اعتمدت بريطانيا على القوة العسكرية لتأمين شريان حياتها الإمبراطوري <strong>(طريق المواصلات نحو الهند)</strong> ومحاصرة أي قوى منافسة عبر إنشاء القواعد والتحكم بالمضايق والموانئ الإستراتيجية.</p>
+
+    <div class="tbl-wrap">
+      <table>
+        <thead>
+          <tr>
+            <th>المنطقة / الدولة</th>
+            <th>تاريخ / آلية الوجود</th>
+            <th>الهدف الإستراتيجي لبريطانيا</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td class="k">عدن (جنوب اليمن)</td>
+            <td>احتلال عسكري مبكر (١٨٣٩م)</td>
+            <td>السيطرة على مدخل البحر الأحمر وتأمين الملاحة للهند</td>
+          </tr>
+          <tr>
+            <td class="k">الخليج العربي</td>
+            <td>معاهدة الصلح العامة (١٨٢٠م)</td>
+            <td>فرض النفوذ البحري والعسكري بحجة محاربة القرصنة</td>
+          </tr>
+          <tr>
+            <td class="k">مصر</td>
+            <td>احتلال عسكري مباشر (١٨٨٢م)</td>
+            <td>السيطرة على <strong>قناة السويس</strong> والقرار السيادي</td>
+          </tr>
+          <tr>
+            <td class="k">السودان</td>
+            <td>حكم ثنائي / احتلال عسكري</td>
+            <td>تأمين العمق الإستراتيجي لمصر ومنابع نهر النيل</td>
+          </tr>
+          <tr>
+            <td class="k">العراق وفلسطين</td>
+            <td>نظام الانتداب (١٩٢٠م)</td>
+            <td>السيطرة على حقول النفط وموقع فلسطين الإستراتيجي</td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+
+    <div class="box box-uk">
+      💡 <strong>قاعدة امتحانية:</strong> تنوعت أدوات الوجود العسكري البريطاني ما بين (احتلال مباشر، معاهدات حماية، ونظام انتداب) تبعاً للأهمية الجغرافية والاقتصادية لكل بلد.
+    </div>
+
+    <div class="tracker-row">
+      <span style="font-size:.85rem;color:var(--dim)">انتهيت من فهم هذا الجزء؟</span>
+      <button class="done-toggle" onclick="markCard('sec1',this)">⬜ حدد كمكتمل</button>
+    </div>
+  </article>
+
+  <!-- Section 2 -->
+  <article class="card" id="sec2">
+    <h2 class="card-title">🏛️ ٢. السيطرة السياسية البريطانية: "الحكم غير المباشر"</h2>
+    <p>لم تتجه بريطانيا إلى إلغاء الأنظمة الحاكمة القائمة؛ بل تركت الحكام المحليين في مناصبهم مع تجريدهم من السلطة الفعلية وتوجيه قراراتهم من وراء الستار بما يخدم المصالح الاستعمارية بأقل تكلفة بشرية وعسكرية.</p>
+
+    <h3 class="card-subtitle">🎯 آليات تنفيذ السيطرة السياسية:</h3>
+    <ul>
+      <li><strong>المستشارون البريطانيون:</strong> زرع مستشارين في الوزارات الحيوية (المالية، الداخلية، التعليم، الجيش) لتوجيه السياسات وفق الرؤية البريطانية.</li>
+      <li><strong>التحكم في القرار السيادي:</strong> في مصر كان الخديوي/الملك يملك ولا يحكم، بينما السلطة الفعلية للمعتمد البريطاني.</li>
+      <li><strong>المعاهدات مع شيوخ القبائل:</strong> في الخليج العربي لضمان نفوذ غير مباشر وحظر العلاقات مع دول أجنبية أخرى.</li>
+      <li><strong>نظام الانتداب:</strong> فرض الوصاية الدولية في العراق وفلسطين لإخضاعهما للإشراف البريطاني التام.</li>
+    </ul>
+
+    <div class="box box-gold">
+      🧠 <strong>مهارة نقد المصادر وتحليل الخطاب الاستعماري:</strong><br>
+      المستعمر يغلف أهدافه بمصطلحات براقة:
+      <ul style="margin-top:.4rem">
+        <li><strong>الانتداب:</strong> يبدو في ظاهره "مساعدة الدول للوصول للاستقلال"، وفي حقيقته "استعمار مقنع ونهب منظم".</li>
+        <li><strong>معاهدات الصلح ومكافحة القرصنة:</strong> تبدو "عملاً إنسانياً"، وفي حقيقتها "احتكار الممرات البحرية لصالح الأسطول البريطاني".</li>
+      </ul>
+    </div>
+
+    <div class="tracker-row">
+      <span style="font-size:.85rem;color:var(--dim)">انتهيت من فهم هذا الجزء؟</span>
+      <button class="done-toggle" onclick="markCard('sec2',this)">⬜ حدد كمكتمل</button>
+    </div>
+  </article>
+
+  <!-- Section 3 -->
+  <article class="card" id="sec3">
+    <h2 class="card-title">💰 ٣. الاستغلال الاقتصادي: تحويل الدول لاقتصادات تابعة</h2>
+    <p>وظفت بريطانيا اقتصاديات الوطن العربي لإشباع احتياجات مصانعها، وجعلت البلاد العربية مصدراً للمواد الخام وسوقاً استهلاكية لمنتجاتها الصناعية.</p>
+
+    <div class="tbl-wrap">
+      <table>
+        <thead>
+          <tr>
+            <th>المجال / الدولة</th>
+            <th>صورة الاستغلال الاقتصادي</th>
+            <th>النتيجة المباشرة</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td class="k">مصر (الزراعة)</td>
+            <td>التوسع الإجباري في زراعة <strong>القطن طويل التيلة</strong> لمصانع لانكشير وإهمال الحبوب</td>
+            <td>تعريض مصر للمجاعات وربط اقتصادها بالبورصات الإنجليزية</td>
+          </tr>
+          <tr>
+            <td class="k">مصر (التجارة)</td>
+            <td>السيطرة على عوائد وإدارة <strong>قناة السويس</strong></td>
+            <td>حرمان مصر من أرباح موقعها الإستراتيجي الحيوي</td>
+          </tr>
+          <tr>
+            <td class="k">العراق</td>
+            <td>السيطرة على امتيازات استخراج وتصدير <strong>النفط</strong></td>
+            <td>حرمان الشعب العراقي من عوائد ثروته الطبيعية</td>
+          </tr>
+          <tr>
+            <td class="k">الخليج العربي</td>
+            <td>احتكار التجارة البحرية والأسواق المحلية</td>
+            <td>تدمير الحرف والتجارة التقليدية الوطنية</td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+
+    <div class="box box-uk">
+      📌 <strong>النتائج الكلية للاستغلال الاقتصادي:</strong>
+      <ol style="margin-top:.3rem">
+        <li>تحقيق مكاسب مالية وصناعية هائلة لبريطانيا.</li>
+        <li>إضعاف فرص بناء اقتصاد وطني مستقل وتدمير الصناعات المحلية.</li>
+        <li>خلق تبعية اقتصادية عميقة للمستعمر الإنجليزي.</li>
+      </ol>
+    </div>
+
+    <div class="tracker-row">
+      <span style="font-size:.85rem;color:var(--dim)">انتهيت من فهم هذا الجزء؟</span>
+      <button class="done-toggle" onclick="markCard('sec3',this)">⬜ حدد كمكتمل</button>
+    </div>
+  </article>
+
+  <!-- Section 4 -->
+  <article class="card" id="sec4">
+    <h2 class="card-title">🎭 ٤. الهيمنة الثقافية وتفكيك البنية الاجتماعية</h2>
+    
+    <h3 class="card-subtitle">📖 الهيمنة الثقافية (القوة الناعمة):</h3>
+    <p>استخدمت بريطانيا المدارس التبشيرية والبعثات لنشر الثقافة الغربية واللغة الإنجليزية في مجالات الإدارة والتجارة بهدف غرس التبعية الفكرية دون حاجة للصدام المباشر.</p>
+
+    <div class="box box-gold">
+      ⚡ <strong>مقارنة محورية: النجلزة vs الفرنسة</strong><br>
+      • <strong>سياسة الفرنسة:</strong> نجحت إلى حد كبير في المغرب العربي (الجزائر وتونس والمغرب) بسبب القمع الثقافي ومحاصرة التعليم العربي.<br>
+      • <strong>سياسة النجلزة:</strong> <strong>فشلت في مصر</strong> بفضل قوة الشخصية المصرية والهوية الوطنية وعراقة الأزهر والمؤسسات التعليمية الوطنية.
+    </div>
+
+    <h3 class="card-subtitle">👥 تفكيك البنية الاجتماعية:</h3>
+    <ul>
+      <li><strong>دعم النخب الموالية:</strong> مساندة طبقات من كبار الملاك والتجار المرتبطين بمصالح المستعمر للدفاع عن بقائه.</li>
+      <li><strong>إضعاف الروابط التقليدية:</strong> تفكيك البنى العشائرية والاجتماعية في مصر والعراق وفلسطين لتشتيت الوحدة الشعبية وتطبيق سياسة "فرّق تسُد".</li>
+    </ul>
+
+    <div class="tracker-row">
+      <span style="font-size:.85rem;color:var(--dim)">انتهيت من فهم هذا الجزء؟</span>
+      <button class="done-toggle" onclick="markCard('sec4',this)">⬜ حدد كمكتمل</button>
+    </div>
+  </article>
+
+  <!-- Section 5 -->
+  <article class="card es-card" id="sec5">
+    <h2 class="card-title" style="color:var(--es)">🇪🇸 ٥. الاستعمار الإسباني في شمال المغرب</h2>
+    <p>تركز الاستعمار الإسباني في شمال المغرب بالمناطق الساحلية ومنطقة الريف ومدينتي <strong>(سبتة ومليلية)</strong>، واعتمد على القبضة العسكرية المباشرة والقمع المشابه للاستعمار الفرنسي والإيطالي.</p>
+
+    <div class="tbl-wrap tbl-es">
+      <table>
+        <thead>
+          <tr>
+            <th>وجه المقارنة</th>
+            <th>🇬🇧 الاستعمار البريطاني</th>
+            <th>🇪🇸 الاستعمار الإسباني</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td class="k">النمط والأسلوب</td>
+            <td>استعمار غير مباشر (معاهدات، انتداب، مستشارون)</td>
+            <td>استعمار عسكري مباشر وتدخل قمعي خشن</td>
+          </tr>
+          <tr>
+            <td class="k">المناطق</td>
+            <td>مصر، السودان، العراق، فلسطين، الخليج، عدن</td>
+            <td>شمال المغرب (الريف، سبتة، مليلية)</td>
+          </tr>
+          <tr>
+            <td class="k">الهدف الأساسي</td>
+            <td>تأمين طرق المواصلات وحقول النفط وقناة السويس</td>
+            <td>توسع استعماري تقليدي وتأمين سواحل البحر المتوسط</td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+
+    <div class="tracker-row">
+      <span style="font-size:.85rem;color:var(--dim)">انتهيت من فهم هذا الجزء؟</span>
+      <button class="done-toggle" onclick="markCard('sec5',this)">⬜ حدد كمكتمل</button>
+    </div>
+  </article>
+
+  <!-- Section 6 -->
+  <article class="card res-card" id="sec6">
+    <h2 class="card-title" style="color:var(--res)">⚔️ ٦. أشكال المقاومة الوطنية والرموز التاريخية</h2>
+    <p>تنوعت إستراتيجيات الشعوب العربية لمواجهة المستعمر بين الكفاح المسلح، العمل السياسي المنظم، والقيادة الواعية.</p>
+
+    <!-- Sub 1 -->
+    <h3 class="card-subtitle">💥 ١) المقاومة المسلحة:</h3>
+    <ul>
+      <li><strong>مصر:</strong> تشكيل جمعيات سرية فدائية لاغتيال جنود الاحتلال (مثل <strong>جمعية الانتقام</strong>)، والعمل المسلح في <strong>ثورة ١٩١٩م</strong> وقطع خطوط المواصلات.</li>
+      <li><strong>العراق:</strong> تفجير <strong>ثورة العشرين (١٩٢٠م)</strong> المسلحة التي أجبرت بريطانيا على تعديل سياستها وتأسيس حكومة وطنية.</li>
+      <li><strong>فلسطين:</strong> انتفاضات وثورات مسلحة متتالية ضد الاحتلال البريطاني والمشروع الصهيوني (مثل ثورة ١٩٣٦م).</li>
+      <li><strong>المغرب:</strong> حرب الريف التحررية الملحمية ضد الإسبان بقيادة عبد الكريم الخطابي وهزيمتهم في <strong>معركة أنوال ١٩٢١م</strong>.</li>
+    </ul>
+
+    <!-- Sub 2 -->
+    <h3 class="card-subtitle">📜 ٢) العمل السياسي والتنظيمي:</h3>
+    <ul>
+      <li><strong>مصر:</strong> قيادة <strong>حزب الوفد</strong> للحركة الوطنية والمطالبة بالدستور والاستقلال والدخول في مفاوضات دولية.</li>
+      <li><strong>العراق:</strong> النضال السياسي لإنهاء الانتداب ونيل العضوية المستقلة في عصبة الأمم.</li>
+      <li><strong>فلسطين:</strong> عقد المؤتمرات الوطنية وتأسيس الأحزاب المناهضة للاستعمار والوعد المشؤوم.</li>
+    </ul>
+
+    <!-- Sub 3: Personas -->
+    <h3 class="card-subtitle">👤 ٣) ثلاثية القيادة الوطنية الملهمة:</h3>
+    <div class="persona-grid">
+      <div class="p-card">
+        <span class="p-badge" style="background:var(--es-l);color:var(--es)">🇲🇦 المغرب – ضد إسبانيا</span>
+        <h4 class="p-name">محمد بن عبد الكريم الخطابي</h4>
+        <p class="p-desc">قائد ثورة الريف، ابتكر تكتيكات حرب العصابات وحفر الخنادق، وسحق الجيش الإسباني في معركة أنوال الخالدة (١٩٢١م).</p>
+      </div>
+      <div class="p-card">
+        <span class="p-badge" style="background:var(--uk-l);color:var(--uk-m)">🇪🇬 مصر – ضد بريطانيا</span>
+        <h4 class="p-name">جمال عبد الناصر</h4>
+        <p class="p-desc">قائد ثورة ٢٣ يوليو، أنجز اتفاقية الجلاء ١٩٥٤م وخروج الإنجليز، وأمم قناة السويس ١٩٥٦م وقاد دعم حركات التحرر العربية والإفريقية.</p>
+      </div>
+      <div class="p-card">
+        <span class="p-badge" style="background:var(--res-l);color:var(--res)">🇮🇶 العراق – ضد بريطانيا</span>
+        <h4 class="p-name">رشيد عالي الكيلاني</h4>
+        <p class="p-desc">رئيس وزراء العراق وزعيم حركة مايس ١٩٤١م القومية المسلحة لمناهضة النفوذ العسكري والسياسي البريطاني.</p>
+      </div>
+    </div>
+
+    <!-- Accordions -->
+    <h3 class="card-subtitle">❓ أسئلة التفكير والتحليل العميق:</h3>
+    <div class="acc-item">
+      <button class="acc-btn" onclick="toggleAcc(this)">هل يعتبر العمل السياسي بديلاً عن المقاومة المسلحة؟</button>
+      <div class="acc-body">
+        <p><strong>لا، ليس بديلاً بل مكملاً له؛</strong> المقاومة المسلحة تخلق ضغطاً عسكرياً على الأرض وتجبر المحتل على التراجع، بينما يقوم العمل السياسي والدبلوماسي بترجمة هذه الانتصارات الميدانية إلى معاهدات استقلال واعتراف دولي بمطالب الشعب.</p>
+      </div>
+    </div>
+    <div class="acc-item">
+      <button class="acc-btn" onclick="toggleAcc(this)">ما الوسائل غير التقليدية التي استخدمتها الشعوب العربية لمقاومة المحتل؟</button>
+      <div class="acc-body">
+        <p>• المقاطعة الاقتصادية للبضائع والشركات الاستعمارية (مثل مقاطعة لجنة ملنر في مصر).<br>• تأسيس اقتصاد وطني بديل (مثل إنشاء طلعت حرب لـ <strong>بنك مصر</strong> ١٩٢٠م).<br>• العصيان المدني والإضرابات الشاملة والمظاهرات السلمية.</p>
+      </div>
+    </div>
+
+    <div class="tracker-row">
+      <span style="font-size:.85rem;color:var(--dim)">انتهيت من فهم هذا الجزء؟</span>
+      <button class="done-toggle" onclick="markCard('sec6',this)">⬜ حدد كمكتمل</button>
+    </div>
+  </article>
+
+  <!-- Interactive Test -->
+  <article class="card gold-card" id="sec-test">
+    <h2 class="card-title" style="color:var(--gold)">✍️ بنك الأسئلة التفاعلي: اختبر فهمك الآن!</h2>
+    <p style="margin-bottom:1rem;color:var(--dim)">اضغط على الإجابة الصحيحة وشوف تقييمك الفوري:</p>
+
+    <div class="quiz-card">
+      <div class="quiz-q">١. أي مما يلي يُعد دليلاً على استخدام بريطانيا لأسلوب "الحكم غير المباشر" في مصر؟</div>
+      <div class="quiz-opts">
+        <div class="quiz-opt" onclick="checkAnswer(this,false)">إلغاء منصب الخديوي وتعيين حاكم إنجليزي عسكري</div>
+        <div class="quiz-opt" onclick="checkAnswer(this,true)">إبقاء النظام الحاكم مع تعيين مستشارين إنجليز بالوزارات وتوجيه القرار</div>
+        <div class="quiz-opt" onclick="checkAnswer(this,false)">طرد جميع الموظفين المصريين وإحلال إنجليز بدلاً منهم</div>
+      </div>
+    </div>
+
+    <div class="quiz-card">
+      <div class="quiz-q">٢. فشلت سياسة "النجلزة" في مصر بينما نجحت سياسة "الفرنسة" في المغرب العربي بسبب:</div>
+      <div class="quiz-opts">
+        <div class="quiz-opt" onclick="checkAnswer(this,true)">قوة الهوية الوطنية وعراقة المؤسسات التعليمية والأزهر بمصر</div>
+        <div class="quiz-opt" onclick="checkAnswer(this,false)">عدم اهتمام بريطانيا بالمدارس الأجنبية</div>
+        <div class="quiz-opt" onclick="checkAnswer(this,false)">ترحيب المغاربة باللغة الفرنسية</div>
+      </div>
+    </div>
+
+    <div class="quiz-card">
+      <div class="quiz-q">٣. البطل العربي الذي قاد ثورة الريف وسحق الجيش الإسباني في معركة أنوال ١٩٢١م هو:</div>
+      <div class="quiz-opts">
+        <div class="quiz-opt" onclick="checkAnswer(this,false)">رشيد عالي الكيلاني</div>
+        <div class="quiz-opt" onclick="checkAnswer(this,false)">سلطان باشا الأطرش</div>
+        <div class="quiz-opt" onclick="checkAnswer(this,true)">محمد بن عبد الكريم الخطابي</div>
+      </div>
+    </div>
+
+    <div class="quiz-card">
+      <div class="quiz-q">٤. الهدف البريطاني الرئيسي من وراء توجيه الزراعة المصرية نحو القطن طويل التيلة كان:</div>
+      <div class="quiz-opts">
+        <div class="quiz-opt" onclick="checkAnswer(this,false)">مساعدة الفلاحين المصريين على زيادة أرباحهم</div>
+        <div class="quiz-opt" onclick="checkAnswer(this,true)">توفير المادة الخام لمصانع الغزل والنسيج الإنجليزية</div>
+        <div class="quiz-opt" onclick="checkAnswer(this,false)">تحقيق الاكتفاء الذاتي من الغذاء لمصر</div>
+      </div>
+    </div>
+  </article>
+
+</main>
+
+<footer class="footer">
+  <p>🎓 منصة <strong>كل مايخص البكالوريا</strong> – تاريخ ثانية ثانوي | إعداد المنهج الحديث</p>
+  <p style="margin-top:.4rem;font-size:.8rem">جميع حقوق المادة التعليمية محفوظة للأستاذ والطالب ✌️</p>
+</footer>
+
+<button class="fab" id="fabBtn" onclick="window.scrollTo({top:0,behavior:'smooth'})">⬆</button>
+
+<script>
+const PFX = 'u3d2_exp_';
+const cards = ['sec1','sec2','sec3','sec4','sec5','sec6'];
+
+// Theme Management
+function toggleTheme(){
+  const isDark = document.documentElement.getAttribute('data-theme')==='dark';
+  const target = isDark ? '' : 'dark';
+  document.documentElement.setAttribute('data-theme', target);
+  localStorage.setItem(PFX+'theme', target);
+  document.getElementById('themeBtn').textContent = isDark ? '🌙 الوضع الليلي' : '☀️ الوضع النهاري';
+}
+(function initTheme(){
+  const saved = localStorage.getItem(PFX+'theme');
+  if(saved==='dark'){
+    document.documentElement.setAttribute('data-theme','dark');
+    document.getElementById('themeBtn').textContent = '☀️ الوضع النهاري';
+  }
+})();
+
+// Scroll Spy & Navigation
+function scrollToId(id){
+  const el = document.getElementById(id);
+  if(el){
+    const offset = 110;
+    const bodyRect = document.body.getBoundingClientRect().top;
+    const elementRect = el.getBoundingClientRect().top;
+    const elementPosition = elementRect - bodyRect;
+    const offsetPosition = elementPosition - offset;
+    window.scrollTo({top: offsetPosition, behavior: 'smooth'});
+  }
+}
+
+window.addEventListener('scroll', ()=>{
+  // FAB
+  const fab = document.getElementById('fabBtn');
+  fab.style.display = window.scrollY > 350 ? 'block' : 'none';
+
+  // Active Chip
+  const chips = document.querySelectorAll('.chip');
+  const allSecs = [...cards, 'sec-test'];
+  let cur = 0;
+  allSecs.forEach((id, idx)=>{
+    const el = document.getElementById(id);
+    if(el && el.getBoundingClientRect().top <= 180) cur = idx;
+  });
+  chips.forEach((c, i)=> c.classList.toggle('active', i === cur));
+});
+
+// Accordions
+function toggleAcc(btn){
+  btn.classList.toggle('open');
+  const body = btn.nextElementSibling;
+  body.classList.toggle('open');
+}
+
+// Card Completion Tracker
+function markCard(id, btn){
+  const key = PFX + 'done_' + id;
+  const isDone = localStorage.getItem(key) === '1';
+  if(isDone){
+    localStorage.setItem(key, '0');
+    btn.classList.remove('checked');
+    btn.textContent = '⬜ حدد كمكتمل';
+  } else {
+    localStorage.setItem(key, '1');
+    btn.classList.add('checked');
+    btn.textContent = '✅ تم الإنجاز!';
+  }
+  updateProgress();
+}
+
+function updateProgress(){
+  let doneCount = 0;
+  cards.forEach(id=>{
+    const saved = localStorage.getItem(PFX + 'done_' + id);
+    const btn = document.querySelector(`#${id} .done-toggle`);
+    if(saved === '1'){
+      doneCount++;
+      if(btn){
+        btn.classList.add('checked');
+        btn.textContent = '✅ تم الإنجاز!';
+      }
+    } else {
+      if(btn){
+        btn.classList.remove('checked');
+        btn.textContent = '⬜ حدد كمكتمل';
+      }
+    }
+  });
+
+  const pct = Math.round((doneCount / cards.length) * 100);
+  document.getElementById('pBar').style.width = pct + '%';
+  document.getElementById('progScore').textContent = `المكتمل: ${doneCount} / ${cards.length}`;
+}
+
+// Interactive Quiz Handler
+function checkAnswer(opt, isCorrect){
+  const parent = opt.parentElement;
+  if(parent.getAttribute('data-answered')) return;
+  parent.setAttribute('data-answered', 'true');
+  
+  const allOpts = parent.querySelectorAll('.quiz-opt');
+  allOpts.forEach(o => o.style.pointerEvents = 'none');
+
+  if(isCorrect){
+    opt.classList.add('correct');
+    opt.textContent += '  ✔️ (إجابة صحيحة ممتازة!)';
+  } else {
+    opt.classList.add('wrong');
+    opt.textContent += '  ❌ (إجابة خاطئة)';
+  }
+}
+
+// Reset
+function resetProgress(){
+  if(!confirm('هل تريد تصفير تقدمك في هذا الدرس؟')) return;
+  cards.forEach(id => localStorage.removeItem(PFX + 'done_' + id));
+  updateProgress();
+}
+
+// Initial Call
+updateProgress();
+</script>
+</body>
+</html>

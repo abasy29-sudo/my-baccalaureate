@@ -1,0 +1,310 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>ملخص شامل — الوحدة الثانية: تحولات القوة وبناء الوعي بمصر</title>
+<link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800;900&display=swap" rel="stylesheet">
+<style>
+:root{
+--bg:#f5f3ee;--bg2:#ece8e0;--card:#fff;--card2:#faf8f4;
+--ink:#111820;--ink2:#293542;--dim:#4a5666;
+--c1:#1b3a73;--c1L:#e8eef8;--c1B:#b0c0e0;
+--c2:#8b1a1a;--c2L:#fdeaea;--c2B:#e8c4c4;
+--c3:#3d5a1e;--c3L:#eaf2e0;--c3B:#c4d8a8;
+--c4:#0d3b66;--c4L:#e4eef8;--c4B:#b0c8e8;
+--gd:#7a5a10;--gdL:#fdf5e0;
+--brd:#d6cfc4;
+--sh:0 2px 10px rgba(0,0,0,.07);--sh2:0 4px 16px rgba(0,0,0,.11);
+--r:12px;--r2:8px;
+--font:'Cairo',sans-serif;
+}
+[data-theme="dark"]{
+--bg:#0f1117;--bg2:#181b24;--card:#1e2230;--card2:#242838;
+--ink:#e8e6e1;--ink2:#c8c4bc;--dim:#9a9690;
+--c1L:#151e30;--c1B:#1a3050;--c2L:#2a1515;--c2B:#5a2020;
+--c3L:#1a2810;--c3B:#2a4a18;--c4L:#0e1e30;--c4B:#1a3050;
+--gdL:#2a2410;--brd:#2e3344;
+--sh:0 2px 10px rgba(0,0,0,.3);--sh2:0 4px 16px rgba(0,0,0,.4);
+}
+*{margin:0;padding:0;box-sizing:border-box}
+html{scroll-behavior:smooth;font-size:15px}
+body{font-family:var(--font);background:var(--bg);color:var(--ink);line-height:1.8;transition:background .3s,color .3s}
+::selection{background:var(--c1);color:#fff}
+#progWrap{position:fixed;top:0;right:0;left:0;height:4px;background:var(--bg2);z-index:1000}
+#progBar{height:100%;width:0;background:linear-gradient(90deg,var(--c1),var(--c2),var(--c3),var(--c4));border-radius:0 3px 3px 0;transition:width .15s}
+.topCtrl{position:fixed;top:10px;left:12px;z-index:999;display:flex;gap:6px}
+.topCtrl button{width:36px;height:36px;border-radius:50%;border:1.5px solid var(--brd);background:var(--card);color:var(--ink);font-size:16px;cursor:pointer;display:flex;align-items:center;justify-content:center;box-shadow:var(--sh);transition:all .2s}
+.topCtrl button:hover{background:var(--c1);color:#fff;border-color:var(--c1)}
+.navChips{position:sticky;top:4px;z-index:998;background:var(--bg);padding:6px 0;border-bottom:1px solid var(--brd);overflow-x:auto;white-space:nowrap;scrollbar-width:none}
+.navChips::-webkit-scrollbar{display:none}
+.navChips .inner{display:flex;gap:5px;padding:0 12px;min-width:max-content}
+.chip{display:inline-flex;align-items:center;gap:3px;padding:5px 12px;border-radius:18px;font-size:.73rem;font-weight:700;background:var(--card);border:1.5px solid var(--brd);color:var(--ink2);cursor:pointer;transition:all .2s;text-decoration:none}
+.chip:hover,.chip.active{background:var(--c1);color:#fff;border-color:var(--c1)}
+.chip.d2.active{background:var(--c2);border-color:var(--c2)}
+.chip.d3.active{background:var(--c3);border-color:var(--c3)}
+.chip.d4.active{background:var(--c4);border-color:var(--c4)}
+.container{max-width:820px;margin:0 auto;padding:12px}
+.hero{text-align:center;padding:30px 16px 22px;background:linear-gradient(135deg,var(--c1) 0%,var(--c2) 35%,var(--c3) 70%,var(--c4) 100%);border-radius:var(--r);margin:14px 0 18px;color:#fff;position:relative;overflow:hidden}
+.hero::before{content:"🇪🇬";position:absolute;font-size:90px;opacity:.06;top:-5px;left:5px}
+.hero .unit{font-size:.76rem;opacity:.85;font-weight:600}
+.hero h1{font-size:1.2rem;font-weight:900;margin:6px 0 4px;line-height:1.5}
+.hero .sub{font-size:.78rem;opacity:.75;font-weight:600}
+.sec{margin-bottom:18px}
+.secHead{display:flex;align-items:center;gap:8px;margin-bottom:8px;padding-bottom:6px}
+.secHead h2{font-size:.98rem;font-weight:800;color:var(--ink)}
+.secHead .icon{font-size:18px}
+.b1{border-bottom:2.5px solid var(--c1)}.b2{border-bottom:2.5px solid var(--c2)}.b3{border-bottom:2.5px solid var(--c3)}.b4{border-bottom:2.5px solid var(--c4)}
+.card{background:var(--card);border:1.5px solid var(--brd);border-radius:var(--r);padding:14px;margin-bottom:10px;box-shadow:var(--sh)}
+.card h3{font-size:.9rem;font-weight:800;margin-bottom:6px}
+.card h4{font-size:.84rem;font-weight:700;color:var(--ink);margin:6px 0 4px}
+.card p,.card li{color:var(--ink2);font-weight:600;font-size:.83rem}
+.card ul{padding-right:16px;margin:4px 0}
+.card li{margin-bottom:3px}
+.h3-1{color:var(--c1)}.h3-2{color:var(--c2)}.h3-3{color:var(--c3)}.h3-4{color:var(--c4)}
+.hbox{border-radius:var(--r2);padding:10px 14px;margin:8px 0;font-weight:700;font-size:.82rem;line-height:1.7}
+.hbox-1{background:var(--c1L);border-right:3px solid var(--c1);color:var(--c1)}
+.hbox-2{background:var(--c2L);border-right:3px solid var(--c2);color:var(--c2)}
+.hbox-3{background:var(--c3L);border-right:3px solid var(--c3);color:var(--c3)}
+.hbox-4{background:var(--c4L);border-right:3px solid var(--c4);color:var(--c4)}
+[data-theme="dark"] .hbox-1{color:#70a8e0}[data-theme="dark"] .hbox-2{color:#f0a0a0}
+[data-theme="dark"] .hbox-3{color:#90c860}[data-theme="dark"] .hbox-4{color:#70a8e0}
+.tblWrap{overflow-x:auto;margin:8px 0;border-radius:var(--r2);border:1.5px solid var(--brd)}
+table{width:100%;border-collapse:collapse;font-size:.79rem}
+thead th{padding:7px 9px;font-weight:800;text-align:right;white-space:nowrap;color:#fff}
+.t1 thead{background:var(--c1)}.t2 thead{background:var(--c2)}.t3 thead{background:var(--c3)}.t4 thead{background:var(--c4)}
+tbody td{padding:7px 9px;border-bottom:1px solid var(--brd);color:var(--ink);font-weight:600}
+tbody tr:nth-child(even){background:var(--bg2)}
+td.k{font-weight:800;color:var(--ink);white-space:nowrap}
+.tl{position:relative;padding-right:24px;margin:10px 0}
+.tl::before{content:"";position:absolute;right:8px;top:0;bottom:0;width:3px;background:linear-gradient(var(--c1),var(--c2),var(--c3),var(--c4));border-radius:3px}
+.tl-i{position:relative;margin-bottom:8px;padding:8px 12px;background:var(--card);border:1.5px solid var(--brd);border-radius:var(--r2)}
+.tl-i::before{content:"";position:absolute;right:-20px;top:12px;width:10px;height:10px;border-radius:50%;border:2px solid var(--card)}
+.tl-i:nth-child(odd)::before{background:var(--c1)}
+.tl-i:nth-child(even)::before{background:var(--c2)}
+.tl-i:nth-child(3n)::before{background:var(--c3)}
+.tl-i:nth-child(4n)::before{background:var(--c4)}
+.tl-i h4{font-size:.8rem;font-weight:800;color:var(--c1);margin-bottom:2px}
+.tl-i p{font-size:.76rem;color:var(--ink2);font-weight:600}
+.tl-d{display:inline-block;background:var(--c1L);color:var(--c1);padding:1px 7px;border-radius:8px;font-size:.68rem;font-weight:800;margin-bottom:2px}
+.trap{background:var(--c2L);border:1.5px solid var(--c2B);border-radius:var(--r2);padding:6px 10px;margin:4px 0;display:flex;align-items:flex-start;gap:6px}
+.trap .num{background:var(--c2);color:#fff;width:18px;height:18px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:.66rem;font-weight:800;flex-shrink:0}
+.trap p{font-size:.77rem;font-weight:700;color:var(--c2)}
+[data-theme="dark"] .trap p{color:#f0a0a0}
+.checklist{list-style:none;padding:0;margin:8px 0}
+.checklist li{display:flex;align-items:center;gap:7px;padding:6px 10px;border-bottom:1px solid var(--brd);font-weight:600;font-size:.8rem;color:var(--ink)}
+.checklist li:last-child{border-bottom:none}
+.checklist input[type="checkbox"]{width:16px;height:16px;accent-color:var(--c3);cursor:pointer;flex-shrink:0}
+.checklist li.checked{text-decoration:line-through;color:var(--dim)}
+#fab{position:fixed;bottom:18px;left:18px;width:40px;height:40px;border-radius:50%;background:var(--c1);color:#fff;border:none;font-size:18px;cursor:pointer;box-shadow:var(--sh2);display:none;align-items:center;justify-content:center;z-index:999}
+#fab:hover{transform:scale(1.1)}
+.footer{text-align:center;padding:14px;color:var(--dim);font-size:.72rem;font-weight:600;border-top:1px solid var(--brd);margin-top:14px}
+@media print{
+.topCtrl,.navChips,#fab,#progWrap{display:none!important}
+body{background:#fff;color:#000;font-size:9.5pt}
+.card,.hbox{break-inside:avoid;box-shadow:none;border:1px solid #ccc}
+.hero{background:#333!important;-webkit-print-color-adjust:exact;print-color-adjust:exact}
+.container{max-width:100%;padding:0}
+}
+</style>
+</head>
+<body>
+<div id="progWrap"><div id="progBar"></div></div>
+<div class="topCtrl">
+<button onclick="toggleDark()" id="darkBtn" title="الوضع الليلي">🌙</button>
+<button onclick="window.print()" title="طباعة">🖨️</button>
+</div>
+<nav class="navChips"><div class="inner">
+<a class="chip" href="#overview"><span>🏠</span>نظرة عامة</a>
+<a class="chip" href="#d1"><span>1️⃣</span>الاحتلال</a>
+<a class="chip d2" href="#d2"><span>2️⃣</span>المقاومة</a>
+<a class="chip d3" href="#d3"><span>3️⃣</span>يوليو</a>
+<a class="chip d4" href="#d4"><span>4️⃣</span>الهوية</a>
+<a class="chip" href="#timeline"><span>🕐</span>التimeline</a>
+<a class="chip" href="#traps"><span>⚠️</span>الفخوخ</a>
+<a class="chip" href="#check"><span>✅</span>مراجعة</a>
+</div></nav>
+<div class="container">
+
+<div class="hero">
+<div class="unit">ملخص شامل — الوحدة الثانية</div>
+<h1>تحولات القوة وبناء الوعي بمصر في العصر الحديث والمعاصر</h1>
+<div class="sub">ثانية ثانوي — باكالوريا — تاريخ | 4 دروس في ملف واحد</div>
+</div>
+
+<!-- نظرة عامة -->
+<div class="sec" id="overview">
+<div class="secHead b1"><span class="icon">🎯</span><h2>نظرة عامة على الوحدة</h2></div>
+<div class="card">
+<p>الوحدة بتحكي <strong>قصة مصر من الاحتلال لحد العصر الرقمي</strong> — إزاي الشعب واجه الاستعمار (فرنسا + بريطانيا)، وبنى وعيه القومي، وعمل ثورات، ولحد ما وصل لمواجهة الاستعمار الجديد.</p>
+</div>
+<div class="card">
+<div class="tblWrap"><table class="t1">
+<thead><tr><th>الدرس</th><th>العنوان</th><th>الفترة</th><th>المفتاح</th></tr></thead>
+<tbody>
+<tr><td class="k">1️⃣</td><td>سياسات الاحتلال</td><td>1798-1882</td><td>الهيمنة</td></tr>
+<tr><td class="k">2️⃣</td><td>صمود الشعب</td><td>1795-1919</td><td>المقاومة</td></tr>
+<tr><td class="k">3️⃣</td><td>ثورة 23 يوليو</td><td>1952-1956</td><td>التحرير</td></tr>
+<tr><td class="k">4️⃣</td><td>الهوية الوطنية</td><td>العصر الحالي</td><td>المناعة</td></tr>
+</tbody>
+</table></div>
+</div>
+</div>
+
+<!-- الدرس 1 -->
+<div class="sec" id="d1">
+<div class="secHead b1"><span class="icon">1️⃣</span><h2>الدرس الأول: سياسات الاحتلال</h2></div>
+<div class="card">
+<h3 class="h3-1">الاحتلال الفرنسي (1798-1801) — 3 سياسات</h3>
+<div class="tblWrap"><table class="t1">
+<thead><tr><th>السياسة</th><th>الهدف</th><th>الوسائل</th></tr></thead>
+<tbody>
+<tr><td class="k">التقرب</td><td>كسب ود المصريين</td><td>احترام الإسلام + الأزهر + المجمع العلمي</td></tr>
+<tr><td class="k">القمع</td><td>إخضاع المقاومة</td><td>إعدام + حرق قرى + ضرائب</td></tr>
+<tr><td class="k">التثبيت</td><td>البقاء أطول</td><td>الدواوين + استغلال الموارد</td></tr>
+</tbody>
+</table></div>
+</div>
+<div class="card">
+<h3 class="h3-1">التدخل الأجنبي — 5 خطوات</h3>
+<p>بلطة ليمان (1838) → لندن (1840) → ديون → رقابة ثنائية (1876) → احتلال (1882)</p>
+<h3 class="h3-1" style="margin-top:8px">الاحتلال البريطاني — 5 سياسات</h3>
+<p>سياسية (إضعاف) + عسكرية (تقليص) + قضائية (محاكم مختلطة) + اقتصادية (قطن) + تعليمية (إهمال)</p>
+<div class="hbox hbox-1">🎯 معادلة الاستقلال = جيش قوي + موارد + هوية وطنية</div>
+</div>
+</div>
+
+<!-- الدرس 2 -->
+<div class="sec" id="d2">
+<div class="secHead b2"><span class="icon">2️⃣</span><h2>الدرس الثاني: صمود الشعب ومقاومة الاحتلال</h2></div>
+<div class="card">
+<h3 class="h3-2">المراحل السبع لتطور الوعي القومي</h3>
+<div class="tblWrap"><table class="t2">
+<thead><tr><th>#</th><th>المرحلة</th><th>الإنجاز</th></tr></thead>
+<tbody>
+<tr><td class="k">1</td><td>الحملة الفرنسية 1798</td><td>كسر العزلة + مجمع علمي + دواوين</td></tr>
+<tr><td class="k">2</td><td>محمد علي</td><td>جيش + اقتصاد + تعليم (ترابط)</td></tr>
+<tr><td class="k">3</td><td>المثقفون</td><td>طهطاوي (ألسن) + أفغاني (جامعة) + عبده (عقل)</td></tr>
+<tr><td class="k">4</td><td>العرابية 1881-82</td><td>"مصر للمصريين" = سيادة</td></tr>
+<tr><td class="k">5</td><td>كامل وفريد</td><td>اللواء + دنشواي + نقابات</td></tr>
+<tr><td class="k">6</td><td>سعد زغلول 1919</td><td>هلال+صليب → تصريح 1922 + دستور 1923</td></tr>
+<tr><td class="k">7</td><td>المرأة</td><td>هدى شعراوي + صفية زغلول</td></tr>
+</tbody>
+</table></div>
+</div>
+</div>
+
+<!-- الدرس 3 -->
+<div class="sec" id="d3">
+<div class="secHead b3"><span class="icon">3️⃣</span><h2>الدرس الثالث: ثورة 23 يوليو 1952م</h2></div>
+<div class="card">
+<h3 class="h3-3">العوامل</h3>
+<p><strong>سياسية:</strong> دستور شكلي + وفد 7 سنين + 4 فبراير 1942 + نكبة 1948</p>
+<p><strong>اجتماعية:</strong> النصف في المائة (0.5%) + تهميش</p>
+<p><strong>اقتصادية:</strong> بطء تصنيع + بطالة + قطن + عشوائيات</p>
+<h3 class="h3-3">المقدمات</h3>
+<p>إلغاء المعاهدة (أكتوبر 51) → نادي الضباط (ديسمبر 51) → الإسماعيلية (25 يناير 52) → حريق القاهرة (26 يناير 52)</p>
+<h3 class="h3-3">النتائج</h3>
+<div class="tblWrap"><table class="t3">
+<thead><tr><th>الإنجاز</th><th>التاريخ</th></tr></thead>
+<tbody>
+<tr><td class="k">الجلاء البريطاني</td><td>1954م</td></tr>
+<tr><td class="k">تأميم القناة</td><td>1956م</td></tr>
+<tr><td class="k">الإصلاح الزراعي + تعليم مجاني + تمصير</td><td>—</td></tr>
+<tr><td class="k">المرأة في البرلمان</td><td>1957م</td></tr>
+</tbody>
+</table></div>
+</div>
+</div>
+
+<!-- الدرس 4 -->
+<div class="sec" id="d4">
+<div class="secHead b4"><span class="icon">4️⃣</span><h2>الدرس الرابع: الهوية الوطنية والاستعمار الجديد</h2></div>
+<div class="card">
+<h3 class="h3-4">الاستعمار الجديد vs القديم</h3>
+<div class="tblWrap"><table class="t4">
+<thead><tr><th></th><th>القديم</th><th>الجديد</th></tr></thead>
+<tbody>
+<tr><td class="k">الوسيلة</td><td>جيش</td><td>إعلام + تكنولوجيا</td></tr>
+<tr><td class="k">الهدف</td><td>الأرض</td><td>العقل والقرار</td></tr>
+<tr><td class="k">الشكل</td><td>واضح</td><td>خفي</td></tr>
+</tbody>
+</table></div>
+<h3 class="h3-4">6 أدوات لحروب الجيل الرابع</h3>
+<p>📺 إعلام مضلل + 📱 منصات رقمية + 🎯 استقطاب شباب + 🎭 قيادات وهمية + 🏛️ تشويه تاريخ + 💣 إرهاب</p>
+<h3 class="h3-4">3 أدوار لحماية الهوية</h3>
+<p>👨‍👩‍👧‍👦 أسرة + 🏫🕌 تعليم ودين + 📰 إعلام وطني</p>
+<div class="hbox hbox-4">🎯 الهدف الرئيسي لحروب الجيل الرابع: تشويه الهوية (الدين + اللغة + التاريخ)</div>
+</div>
+</div>
+
+<!-- Timeline -->
+<div class="sec" id="timeline">
+<div class="secHead b1"><span class="icon">🕐</span><h2>Timeline شامل للوحدة</h2></div>
+<div class="tl">
+<div class="tl-i"><span class="tl-d">1795</span><h4>حركة علماء الأزهر ضد المماليك</h4><p>الشرقاوي + مطالب رفع المظالم (درس 2)</p></div>
+<div class="tl-i"><span class="tl-d">1798</span><h4>الحملة الفرنسية</h4><p>احتلال + دواوين + مجمع علمي + بداية الوعي (درس 1، 2)</p></div>
+<div class="tl-i"><span class="tl-d">1838</span><h4>بلطة ليمان</h4><p>أول خطوة تدخل أجنبي (درس 1)</p></div>
+<div class="tl-i"><span class="tl-d">1876</span><h4>الرقابة الثنائية</h4><p>سيطرة مالية أجنبية (درس 1)</p></div>
+<div class="tl-i"><span class="tl-d">1881-82</span><h4>الثورة العرابية</h4><p>"مصر للمصريين" (درس 2)</p></div>
+<div class="tl-i"><span class="tl-d">1882</span><h4>الاحتلال البريطاني</h4><p>5 سياسات (درس 1)</p></div>
+<div class="tl-i"><span class="tl-d">1919</span><h4>ثورة 1919</h4><p>هلال مع صليب + سعد زغلول (درس 2)</p></div>
+<div class="tl-i"><span class="tl-d">1922-23</span><h4>تصريح + دستور</h4><p>استقلال شكلي + أول دستور (درس 2)</p></div>
+<div class="tl-i"><span class="tl-d">1942</span><h4>حادث 4 فبراير</h4><p>بريطانيا تحاصر القصر (درس 3)</p></div>
+<div class="tl-i"><span class="tl-d">1952</span><h4>ثورة 23 يوليو</h4><p>الضباط الأحرار + سقوط الملكية (درس 3)</p></div>
+<div class="tl-i"><span class="tl-d">1954-56</span><h4>جلاء + تأميم</h4><p>استقلال فعلي + سيادة القناة (درس 3)</p></div>
+<div class="tl-i"><span class="tl-d">الآن</span><h4>حروب الجيل الرابع</h4><p>استعمار رقمي + حماية الهوية (درس 4)</p></div>
+</div>
+</div>
+
+<!-- الفخوخ -->
+<div class="sec" id="traps">
+<div class="secHead b2"><span class="icon">⚠️</span><h2>أهم 15 نقطة فخ في الوحدة</h2></div>
+<div class="card">
+<div class="trap"><div class="num">1</div><p>الدواوين = <strong>تقرب</strong> فرنسي (مش قمع)</p></div>
+<div class="trap"><div class="num">2</div><p>بلطة ليمان = <strong>1838</strong> (أول خطوة)</p></div>
+<div class="trap"><div class="num">3</div><p>الرقابة الثنائية = <strong>1876</strong> (مش 1882)</p></div>
+<div class="trap"><div class="num">4</div><p>الوعي × محمد علي = <strong>ترابط</strong></p></div>
+<div class="trap"><div class="num">5</div><p>علماء الأزهر × المماليك = <strong>سببية</strong></p></div>
+<div class="trap"><div class="num">6</div><p>الجامعة الإسلامية = <strong>الأفغاني</strong></p></div>
+<div class="trap"><div class="num">7</div><p>"مصر للمصريين" = <strong>العرابية</strong></p></div>
+<div class="trap"><div class="num">8</div><p>دنشواي = <strong>مصطفى كامل</strong></p></div>
+<div class="trap"><div class="num">9</div><p>النقابات = <strong>محمد فريد</strong></p></div>
+<div class="trap"><div class="num">10</div><p>"الدين لله والوطن للجميع" = <strong>مكرم عبيد</strong></p></div>
+<div class="trap"><div class="num">11</div><p>الوفد حكم <strong>7 سنين</strong> بس من 28</p></div>
+<div class="trap"><div class="num">12</div><p>حريق القاهرة = <strong>26 يناير</strong> (بعد الإسماعيلية بيوم)</p></div>
+<div class="trap"><div class="num">13</div><p>الجلاء = <strong>1954</strong> | التأميم = <strong>1956</strong></p></div>
+<div class="trap"><div class="num">14</div><p>حروب الجيل الرابع = <strong>تشويه الهوية</strong></p></div>
+<div class="trap"><div class="num">15</div><p>الإرهاب <strong>لا دين له</strong></p></div>
+</div>
+</div>
+
+<!-- Checklist -->
+<div class="sec" id="check">
+<div class="secHead b3"><span class="icon">✅</span><h2>قائمة المراجعة النهائية — الوحدة كاملة</h2></div>
+<div class="card"><ul class="checklist" id="checklist">
+<li><input type="checkbox" data-ck="u2c1" onchange="saveCheck(this)"><span>الدرس 1: 3 سياسات فرنسية + 5 خطوات تدخل + 5 سياسات بريطانية</span></li>
+<li><input type="checkbox" data-ck="u2c2" onchange="saveCheck(this)"><span>الدرس 2: 7 مراحل وعي قومي + نتائج 1919</span></li>
+<li><input type="checkbox" data-ck="u2c3" onchange="saveCheck(this)"><span>الدرس 3: عوامل + مقدمات + أحداث + نتائج ثورة يوليو</span></li>
+<li><input type="checkbox" data-ck="u2c4" onchange="saveCheck(this)"><span>الدرس 4: استعمار جديد + 6 أدوات + 3 أدوار حماية</span></li>
+<li><input type="checkbox" data-ck="u2c5" onchange="saveCheck(this)"><span>Timeline شامل من 1795 للعصر الحالي</span></li>
+<li><input type="checkbox" data-ck="u2c6" onchange="saveCheck(this)"><span>15 نقطة فخ في الامتحان</span></li>
+</ul></div>
+</div>
+
+<div class="footer">كل مايخص البكالوريا — ملخص شامل الوحدة الثانية 🇪🇬 | 4 دروس في ملف واحد</div>
+</div>
+
+<button id="fab" onclick="window.scrollTo({top:0,behavior:'smooth'})">⬆</button>
+<script>
+function toggleDark(){const d=document.documentElement;const t=d.getAttribute('data-theme')==='dark'?'light':'dark';d.setAttribute('data-theme',t);localStorage.setItem('u2-theme',t);document.getElementById('darkBtn').textContent=t==='dark'?'☀️':'🌙';}
+(function(){const s=localStorage.getItem('u2-theme');if(s){document.documentElement.setAttribute('data-theme',s);document.getElementById('darkBtn').textContent=s==='dark'?'☀️':'🌙';}})();
+window.addEventListener('scroll',function(){const h=document.documentElement.scrollHeight-window.innerHeight;document.getElementById('progBar').style.width=(h>0?(window.scrollY/h)*100:0)+'%';document.getElementById('fab').style.display=window.scrollY>300?'flex':'none';});
+const chips=document.querySelectorAll('.chip');const secs=document.querySelectorAll('.sec');
+const obs=new IntersectionObserver(entries=>{entries.forEach(e=>{if(e.isIntersecting){chips.forEach(c=>c.classList.remove('active'));const a=document.querySelector('.chip[href="#'+e.target.id+'"]');if(a)a.classList.add('active');}});},{threshold:0.15,rootMargin:'-50px 0px -60% 0px'});
+secs.forEach(s=>obs.observe(s));
+function saveCheck(cb){localStorage.setItem(cb.getAttribute('data-ck'),cb.checked?'1':'0');cb.parentElement.classList.toggle('checked',cb.checked);}
+document.querySelectorAll('.checklist input').forEach(cb=>{if(localStorage.getItem(cb.getAttribute('data-ck'))==='1'){cb.checked=true;cb.parentElement.classList.add('checked');}});
+</script>
+</body>
+</html>

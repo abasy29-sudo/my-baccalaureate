@@ -1,0 +1,210 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>ملخص الدرس الرابع: الهوية الوطنية في مواجهة الاستعمار الجديد</title>
+<link href="https://fonts.googleapis.com/css2?family=Rubik:wght@400;500;700;800;900&display=swap" rel="stylesheet">
+<style>
+:root{
+--bg:#f2f4f8;--bg2:#e8ecf2;--card:#fff;--card2:#f8f9fc;
+--ink:#111820;--ink2:#293542;--dim:#4a5666;
+--cy:#0d3b66;--cy2:#145a9e;--cyL:#e4eef8;--cyB:#b0c8e8;
+--sh:#146b3a;--shL:#e4f4ea;--shB:#a8d8b8;
+--warn:#b85a10;--warnL:#fdf0e4;
+--r1:#8b1a1a;--rL:#fdeaea;--rB:#e8c4c4;
+--brd:#c8d0dc;
+--shd:0 2px 10px rgba(0,0,0,.07);--shd2:0 4px 16px rgba(0,0,0,.11);
+--r:12px;--r2:8px;
+--font:'Rubik',sans-serif;
+}
+[data-theme="dark"]{
+--bg:#0c1018;--bg2:#141820;--card:#1a2030;--card2:#202838;
+--ink:#e8e6e1;--ink2:#c8c4bc;--dim:#9a9690;
+--cyL:#0e1e30;--cyB:#1a3050;--shL:#0e2818;--shB:#1a4028;
+--warnL:#2a1e10;--rL:#2a1515;--rB:#5a2020;--brd:#2a3040;
+--shd:0 2px 10px rgba(0,0,0,.3);--shd2:0 4px 16px rgba(0,0,0,.4);
+}
+*{margin:0;padding:0;box-sizing:border-box}
+html{scroll-behavior:smooth;font-size:15px}
+body{font-family:var(--font);background:var(--bg);color:var(--ink);line-height:1.8;transition:background .3s,color .3s}
+::selection{background:var(--cy);color:#fff}
+#progWrap{position:fixed;top:0;right:0;left:0;height:4px;background:var(--bg2);z-index:1000}
+#progBar{height:100%;width:0;background:linear-gradient(90deg,var(--cy),var(--warn),var(--sh));border-radius:0 3px 3px 0;transition:width .15s}
+.topCtrl{position:fixed;top:10px;left:12px;z-index:999;display:flex;gap:6px}
+.topCtrl button{width:36px;height:36px;border-radius:50%;border:1.5px solid var(--brd);background:var(--card);color:var(--ink);font-size:16px;cursor:pointer;display:flex;align-items:center;justify-content:center;box-shadow:var(--shd);transition:all .2s}
+.topCtrl button:hover{background:var(--cy);color:#fff;border-color:var(--cy)}
+.container{max-width:800px;margin:0 auto;padding:14px}
+.hero{text-align:center;padding:30px 16px 22px;background:linear-gradient(135deg,var(--cy),#081e38 60%,var(--sh));border-radius:var(--r);margin:14px 0 18px;color:#fff;position:relative;overflow:hidden}
+.hero::before{content:"🛡️";position:absolute;font-size:70px;opacity:.07;top:0;left:10px}
+.hero .unit{font-size:.76rem;opacity:.8;font-weight:600}
+.hero h1{font-size:1.2rem;font-weight:800;margin:6px 0 4px;line-height:1.5}
+.hero .sub{font-size:.78rem;opacity:.75;font-weight:600}
+.sec{margin-bottom:16px}
+.secHead{display:flex;align-items:center;gap:8px;margin-bottom:8px;padding-bottom:6px;border-bottom:2px solid var(--cy)}
+.secHead h2{font-size:.98rem;font-weight:800;color:var(--ink)}
+.secHead .icon{font-size:18px}
+.card{background:var(--card);border:1.5px solid var(--brd);border-radius:var(--r);padding:14px;margin-bottom:10px;box-shadow:var(--shd)}
+.card h3{font-size:.9rem;font-weight:800;color:var(--cy);margin-bottom:6px}
+.card h4{font-size:.84rem;font-weight:700;color:var(--ink);margin:6px 0 4px}
+.card p,.card li{color:var(--ink2);font-weight:600;font-size:.83rem}
+.card ul{padding-right:16px;margin:4px 0}
+.card li{margin-bottom:3px}
+.hbox{border-radius:var(--r2);padding:10px 14px;margin:8px 0;font-weight:700;font-size:.82rem;line-height:1.7}
+.hbox-cy{background:var(--cyL);border-right:3px solid var(--cy);color:var(--cy)}
+.hbox-sh{background:var(--shL);border-right:3px solid var(--sh);color:var(--sh)}
+.hbox-r{background:var(--rL);border-right:3px solid var(--r1);color:var(--r1)}
+[data-theme="dark"] .hbox-cy{color:#70a8e0}
+[data-theme="dark"] .hbox-sh{color:#70d090}
+[data-theme="dark"] .hbox-r{color:#f0a0a0}
+.tblWrap{overflow-x:auto;margin:8px 0;border-radius:var(--r2);border:1.5px solid var(--brd)}
+table{width:100%;border-collapse:collapse;font-size:.8rem}
+thead{background:var(--cy);color:#fff}
+thead th{padding:7px 10px;font-weight:800;text-align:right;white-space:nowrap}
+tbody td{padding:7px 10px;border-bottom:1px solid var(--brd);color:var(--ink);font-weight:600}
+tbody tr:nth-child(even){background:var(--bg2)}
+td.k{font-weight:800;color:var(--ink);white-space:nowrap}
+[data-theme="dark"] thead{background:var(--cy2)}
+.def{background:var(--cyL);border:2px solid var(--cyB);border-radius:var(--r2);padding:12px 14px;margin:8px 0;position:relative}
+.def::before{content:"📝 تعريف";position:absolute;top:-10px;right:12px;background:var(--cy);color:#fff;padding:1px 10px;border-radius:8px;font-size:.7rem;font-weight:800}
+.def p{color:var(--ink);font-weight:700;font-size:.84rem;line-height:1.8;padding-top:4px}
+.tools-grid{display:grid;grid-template-columns:1fr 1fr 1fr;gap:8px;margin:10px 0}
+@media(max-width:600px){.tools-grid{grid-template-columns:1fr 1fr}}
+@media(max-width:400px){.tools-grid{grid-template-columns:1fr}}
+.tool-card{background:var(--card);border:1.5px solid var(--rB);border-radius:var(--r2);padding:10px;border-top:3px solid var(--r1);text-align:center}
+.tool-card .emoji{font-size:24px}
+.tool-card h4{color:var(--r1);font-size:.8rem;margin:4px 0}
+.tool-card p{font-size:.75rem;color:var(--ink2);font-weight:600}
+.shield-row{display:grid;grid-template-columns:1fr 1fr 1fr;gap:8px;margin:10px 0}
+@media(max-width:600px){.shield-row{grid-template-columns:1fr}}
+.shield-card{background:var(--shL);border:1.5px solid var(--shB);border-radius:var(--r2);padding:12px;text-align:center}
+.shield-card .emoji{font-size:28px}
+.shield-card h4{color:var(--sh);font-size:.85rem;margin:4px 0}
+.shield-card p{font-size:.76rem;color:var(--ink2);font-weight:600}
+.trap{background:var(--rL);border:1.5px solid var(--rB);border-radius:var(--r2);padding:7px 12px;margin:4px 0;display:flex;align-items:flex-start;gap:8px}
+.trap .num{background:var(--r1);color:#fff;width:20px;height:20px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:.7rem;font-weight:800;flex-shrink:0}
+.trap p{font-size:.79rem;font-weight:700;color:var(--r1)}
+[data-theme="dark"] .trap p{color:#f0a0a0}
+.checklist{list-style:none;padding:0;margin:8px 0}
+.checklist li{display:flex;align-items:center;gap:8px;padding:7px 12px;border-bottom:1px solid var(--brd);font-weight:600;font-size:.82rem;color:var(--ink)}
+.checklist li:last-child{border-bottom:none}
+.checklist input[type="checkbox"]{width:18px;height:18px;accent-color:var(--sh);cursor:pointer;flex-shrink:0}
+.checklist li.checked{text-decoration:line-through;color:var(--dim)}
+#fab{position:fixed;bottom:20px;left:20px;width:42px;height:42px;border-radius:50%;background:var(--cy);color:#fff;border:none;font-size:18px;cursor:pointer;box-shadow:var(--shd2);display:none;align-items:center;justify-content:center;z-index:999;transition:all .2s}
+#fab:hover{transform:scale(1.1)}
+.footer{text-align:center;padding:14px;color:var(--dim);font-size:.73rem;font-weight:600;border-top:1px solid var(--brd);margin-top:14px}
+@media print{
+.topCtrl,#fab,#progWrap{display:none!important}
+body{background:#fff;color:#000;font-size:10pt}
+.card,.hbox,.def{break-inside:avoid;box-shadow:none;border:1px solid #ccc}
+.hero{background:#222!important;-webkit-print-color-adjust:exact;print-color-adjust:exact}
+.container{max-width:100%;padding:0}
+}
+</style>
+</head>
+<body>
+<div id="progWrap"><div id="progBar"></div></div>
+<div class="topCtrl">
+<button onclick="toggleDark()" id="darkBtn" title="الوضع الليلي">🌙</button>
+<button onclick="window.print()" title="طباعة">🖨️</button>
+</div>
+<div class="container">
+
+<div class="hero">
+<div class="unit">الوحدة الثانية — ملخص المراجعة</div>
+<h1>الدرس الرابع: الهوية الوطنية في مواجهة الاستعمار الجديد</h1>
+<div class="sub">ثانية ثانوي — باكالوريا — تاريخ</div>
+</div>
+
+<!-- الفكرة -->
+<div class="sec">
+<div class="secHead"><span class="icon">🎯</span><h2>الفكرة الرئيسية</h2></div>
+<div class="card"><p>الاستعمار اتغيّر — بقى مش بجيش لكن بإعلام وتكنولوجيا وديون. <strong>الهوية الوطنية</strong> هي الدرع، و<strong>المناعة الفكرية</strong> هي الحل.</p></div>
+</div>
+
+<!-- الاستعمار الجديد -->
+<div class="sec">
+<div class="secHead"><span class="icon">1️⃣</span><h2>الاستعمار الجديد</h2></div>
+<div class="def"><p><strong>الاستعمار الجديد:</strong> هيمنة الدول المتقدمة على النامية <strong>بدون احتلال عسكري</strong>، عبر أدوات اقتصادية وتكنولوجية وثقافية → تبعية + سيطرة على القرار.</p></div>
+<div class="card">
+<div class="tblWrap"><table>
+<thead><tr><th></th><th>القديم</th><th>الجديد</th></tr></thead>
+<tbody>
+<tr><td class="k">الوسيلة</td><td>جيش</td><td>إعلام + تكنولوجيا</td></tr>
+<tr><td class="k">الهدف</td><td>الأرض</td><td>العقل والقرار</td></tr>
+<tr><td class="k">الشكل</td><td>واضح</td><td>خفي</td></tr>
+</tbody>
+</table></div>
+<h4>الخصائص:</h4>
+<p>غزو ثقافي + تأثير في القرار + إعلام وتكنولوجيا + إضعاف الاستقلال</p>
+<h4>الأدوات:</h4>
+<p>💰 اقتصادية (فخ الديون) + 💻 تكنولوجية (إستونيا 2007) + ⚔️ حروب الجيل الرابع</p>
+</div>
+</div>
+
+<!-- حروب الجيل الرابع -->
+<div class="sec">
+<div class="secHead"><span class="icon">2️⃣</span><h2>أدوات حروب الجيل الرابع (6 أدوات)</h2></div>
+<div class="def"><p><strong>حروب الجيل الرابع:</strong> حروب غير تقليدية (شائعات + إعلام + هجمات إلكترونية) لإضعاف الدولة <strong>بدون مواجهة عسكرية</strong>. هدفها الرئيسي: <strong>تشويه الهوية</strong> (الدين + اللغة + التاريخ).</p></div>
+<div class="tools-grid">
+<div class="tool-card"><div class="emoji">📺</div><h4>الإعلام المضلل</h4><p>تضخيم سلبيات + إخفاء إنجازات (العراق 2003)</p></div>
+<div class="tool-card"><div class="emoji">📱</div><h4>المنصات الرقمية</h4><p>فقاعات معلوماتية + خوارزميات موجهة</p></div>
+<div class="tool-card"><div class="emoji">🎯</div><h4>استقطاب الشباب</h4><p>إحباط + تحويل الطاقة لهدم (ليبيريا/سيراليون)</p></div>
+<div class="tool-card"><div class="emoji">🎭</div><h4>قيادات وهمية</h4><p>صراعات وهمية + تفتيت رأي عام</p></div>
+<div class="tool-card"><div class="emoji">🏛️</div><h4>تشويه التاريخ</h4><p>فصل عن الجذور (سرقة الأهرامات)</p></div>
+<div class="tool-card"><div class="emoji">💣</div><h4>الإرهاب</h4><p>استنزاف من الداخل + تفكيك مجتمع</p></div>
+</div>
+</div>
+
+<!-- الحماية -->
+<div class="sec">
+<div class="secHead"><span class="icon">3️⃣</span><h2>حماية الهوية (3 أدوار)</h2></div>
+<div class="shield-row">
+<div class="shield-card"><div class="emoji">👨‍👩‍👧‍👦</div><h4>الأسرة</h4><p>قيم + لغة + انتماء + حوار + وعي ديني معتدل + متابعة</p></div>
+<div class="shield-card"><div class="emoji">🏫🕌</div><h4>التعليم والدين</h4><p>خطاب وسطي + تسامح + وعي تاريخي + تنوع ثقافي</p></div>
+<div class="shield-card"><div class="emoji">📰</div><h4>الإعلام الوطني</h4><p>إدراك متوازن + مواجهة شائعات + قدوات حقيقية</p></div>
+</div>
+<div class="hbox hbox-cy">🎯 حماية الدولة = وعي + عمل + ثقة في المؤسسات (مش سلاح بس!)</div>
+</div>
+
+<!-- نقاط الفخ -->
+<div class="sec">
+<div class="secHead"><span class="icon">⚠️</span><h2>8 نقاط فخ في الامتحان</h2></div>
+<div class="card">
+<div class="trap"><div class="num">1</div><p>الاستعمار الجديد = <strong>بدون</strong> احتلال عسكري</p></div>
+<div class="trap"><div class="num">2</div><p>حروب الجيل الرابع هدفها <strong>تشويه الهوية</strong> (مش القوة العسكرية)</p></div>
+<div class="trap"><div class="num">3</div><p>الفقاعات المعلوماتية = <strong>محتوى موجه</strong> يعزل الفرد</p></div>
+<div class="trap"><div class="num">4</div><p>إستونيا <strong>2007م</strong> = هجوم سيبراني</p></div>
+<div class="trap"><div class="num">5</div><p>العراق <strong>2003م</strong> = أسلحة دمار شامل ملفقة</p></div>
+<div class="trap"><div class="num">6</div><p>الأهرامات = الحفائر أثبتت إن <strong>المصريين</strong> بناةها</p></div>
+<div class="trap"><div class="num">7</div><p>الإرهاب <strong>لا دين له</strong></p></div>
+<div class="trap"><div class="num">8</div><p>حماية الدولة = <strong>وعي + عمل + ثقة</strong> (مش سلاح بس)</p></div>
+</div>
+</div>
+
+<!-- Checklist -->
+<div class="sec">
+<div class="secHead"><span class="icon">✅</span><h2>قائمة المراجعة النهائية</h2></div>
+<div class="card"><ul class="checklist" id="checklist">
+<li><input type="checkbox" data-ck="d4s1" onchange="saveCheck(this)"><span>تعريف الاستعمار الجديد + الفرق بينه وبين القديم</span></li>
+<li><input type="checkbox" data-ck="d4s2" onchange="saveCheck(this)"><span>4 خصائص + 3 أدوات للاستعمار الجديد</span></li>
+<li><input type="checkbox" data-ck="d4s3" onchange="saveCheck(this)"><span>تعريف حروب الجيل الرابع + هدفها</span></li>
+<li><input type="checkbox" data-ck="d4s4" onchange="saveCheck(this)"><span>6 أدوات لحروب الجيل الرابع</span></li>
+<li><input type="checkbox" data-ck="d4s5" onchange="saveCheck(this)"><span>3 أدوار لحماية الهوية (أسرة + تعليم + إعلام)</span></li>
+<li><input type="checkbox" data-ck="d4s6" onchange="saveCheck(this)"><span>8 نقاط الفخ في الامتحان</span></li>
+</ul></div>
+</div>
+
+<div class="footer">كل مايخص البكالوريا — ملخص الدرس الرابع 🛡️🇪🇬</div>
+</div>
+
+<button id="fab" onclick="window.scrollTo({top:0,behavior:'smooth'})">⬆</button>
+<script>
+function toggleDark(){const d=document.documentElement;const t=d.getAttribute('data-theme')==='dark'?'light':'dark';d.setAttribute('data-theme',t);localStorage.setItem('d4s-theme',t);document.getElementById('darkBtn').textContent=t==='dark'?'☀️':'🌙';}
+(function(){const s=localStorage.getItem('d4s-theme');if(s){document.documentElement.setAttribute('data-theme',s);document.getElementById('darkBtn').textContent=s==='dark'?'☀️':'🌙';}})();
+window.addEventListener('scroll',function(){const h=document.documentElement.scrollHeight-window.innerHeight;document.getElementById('progBar').style.width=(h>0?(window.scrollY/h)*100:0)+'%';document.getElementById('fab').style.display=window.scrollY>300?'flex':'none';});
+function saveCheck(cb){localStorage.setItem(cb.getAttribute('data-ck'),cb.checked?'1':'0');cb.parentElement.classList.toggle('checked',cb.checked);}
+document.querySelectorAll('.checklist input').forEach(cb=>{if(localStorage.getItem(cb.getAttribute('data-ck'))==='1'){cb.checked=true;cb.parentElement.classList.add('checked');}});
+</script>
+</body>
+</html>

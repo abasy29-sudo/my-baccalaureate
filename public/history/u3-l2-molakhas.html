@@ -1,0 +1,358 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>ملخص الدرس الثاني – الوحدة الثالثة | تاريخ ثانية ثانوي</title>
+<link href="https://fonts.googleapis.com/css2?family=Noto+Kufi+Arabic:wght@400;600;700;800;900&family=Readex+Pro:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<style>
+:root{
+  --bg:#f5f3ef;--surface:#ffffff;--ink:#111820;--ink2:#24303e;--dim:#4e5d6c;
+  --uk:#0b2545;--uk-l:#e6eef8;--uk-m:#134074;
+  --es:#9e1b1b;--es-l:#fbebeb;--es-m:#c12929;
+  --gold:#b8860b;--gold-l:#fdf6e2;
+  --res:#1b633e;--res-l:#e8f5ed;
+  --border:rgba(0,0,0,0.08);--shadow:0 3px 12px rgba(0,0,0,0.06);
+  --font-h:'Noto Kufi Arabic',sans-serif;--font-b:'Readex Pro',sans-serif;
+  --radius:12px;
+}
+[data-theme="dark"]{
+  --bg:#0d1117;--surface:#161b22;--ink:#f0f6fc;--ink2:#c9d1d9;--dim:#8b949e;
+  --uk-l:#122033;--es-l:#2b1214;--gold-l:#2a230f;--res-l:#0f2719;
+  --border:rgba(255,255,255,0.1);--shadow:0 4px 16px rgba(0,0,0,0.4);
+}
+*{margin:0;padding:0;box-sizing:border-box}
+html{scroll-behavior:smooth}
+body{font-family:var(--font-b);background:var(--bg);color:var(--ink);line-height:1.85;font-size:16.5px;transition:background .3s,color .3s}
+h1,h2,h3,h4{font-family:var(--font-h);color:var(--ink);line-height:1.45}
+
+/* Hero */
+.hero{background:linear-gradient(135deg,var(--uk),#1a3a60 45%,var(--es) 100%);color:#fff;padding:2.2rem 1.2rem 1.8rem;text-align:center;position:relative;overflow:hidden}
+.hero h1{font-size:clamp(1.25rem,4vw,1.9rem);font-weight:900;margin-bottom:.4rem}
+.hero p{font-size:.95rem;opacity:.92}
+.badge{display:inline-block;background:rgba(255,255,255,.18);padding:.25rem .8rem;border-radius:20px;font-size:.82rem;margin-top:.6rem;font-weight:600}
+
+/* Sticky Controls */
+.sticky-bar{position:sticky;top:0;z-index:100;background:var(--surface);border-bottom:1.5px solid var(--border);box-shadow:0 2px 8px rgba(0,0,0,.04)}
+.controls{display:flex;gap:.45rem;justify-content:center;align-items:center;flex-wrap:wrap;padding:.5rem 1rem}
+.btn{font-family:var(--font-b);padding:.38rem .85rem;border-radius:8px;border:1.5px solid var(--dim);background:var(--surface);color:var(--ink);cursor:pointer;font-size:.82rem;font-weight:600;transition:all .2s;display:inline-flex;align-items:center;gap:.3rem}
+.btn:hover{background:var(--uk-m);color:#fff;border-color:var(--uk-m)}
+
+/* Progress */
+.progress-container{height:5px;background:rgba(0,0,0,.06);width:100%}
+.progress-bar{height:100%;width:0%;background:linear-gradient(90deg,var(--uk-m),var(--gold),var(--es));transition:width .25s}
+
+/* Nav chips */
+.chips-wrap{display:flex;gap:.35rem;overflow-x:auto;padding:.45rem 1rem;scrollbar-width:none}
+.chips-wrap::-webkit-scrollbar{display:none}
+.chip{padding:.3rem .75rem;border-radius:20px;border:1.5px solid var(--border);background:var(--bg);color:var(--ink2);cursor:pointer;font-size:.78rem;font-weight:600;white-space:nowrap;transition:all .2s;font-family:var(--font-b)}
+.chip:hover,.chip.active{background:var(--uk-m);color:#fff;border-color:var(--uk-m)}
+
+/* Container */
+.container{max-width:840px;margin:1.2rem auto;padding:0 .8rem}
+
+/* Sections */
+.card{background:var(--surface);border-radius:var(--radius);padding:1.3rem;margin-bottom:1.2rem;box-shadow:var(--shadow);border:1.5px solid var(--border);border-right:5px solid var(--uk-m);transition:background .3s}
+.card.es-card{border-right-color:var(--es)}
+.card.res-card{border-right-color:var(--res)}
+.card.gold-card{border-right-color:var(--gold)}
+.card-title{font-size:1.18rem;font-weight:800;margin-bottom:.8rem;display:flex;align-items:center;gap:.5rem}
+
+/* Tables */
+.tbl-wrap{overflow-x:auto;margin:.7rem 0;border-radius:8px;border:1.5px solid var(--border)}
+table{width:100%;border-collapse:collapse;font-size:.9rem}
+thead{background:var(--uk);color:#fff}
+.tbl-es thead{background:var(--es)}
+.tbl-res thead{background:var(--res)}
+th{padding:.65rem .7rem;font-family:var(--font-h);font-weight:700;text-align:right;color:#fff}
+td{padding:.65rem .7rem;border-bottom:1px solid var(--border);color:var(--ink);font-weight:500}
+td.k{font-weight:800;color:var(--ink);background:var(--uk-l);width:26%}
+.tbl-es td.k{background:var(--es-l)}
+.tbl-res td.k{background:var(--res-l)}
+tbody tr:hover{background:rgba(0,0,0,0.02)}
+[data-theme="dark"] tbody tr:hover{background:rgba(255,255,255,0.03)}
+
+/* Boxes */
+.box{padding:.9rem;border-radius:8px;margin:.7rem 0;font-size:.92rem;font-weight:500;border-right:3.5px solid}
+.box-uk{background:var(--uk-l);border-right-color:var(--uk-m)}
+.box-es{background:var(--es-l);border-right-color:var(--es)}
+.box-res{background:var(--res-l);border-right-color:var(--res)}
+.box-gold{background:var(--gold-l);border-right-color:var(--gold)}
+.box strong{font-weight:800}
+
+/* Lists */
+ul{padding-right:1.3rem;margin:.4rem 0}
+li{margin-bottom:.35rem;font-weight:500}
+li strong{font-weight:800}
+
+/* Accordions */
+.acc-item{margin:.45rem 0;border:1.5px solid var(--border);border-radius:8px;overflow:hidden}
+.acc-btn{width:100%;text-align:right;padding:.7rem .9rem;background:var(--surface);border:none;cursor:pointer;font-family:var(--font-h);font-size:.9rem;font-weight:700;color:var(--ink);display:flex;justify-content:space-between;align-items:center;transition:background .2s}
+.acc-btn:hover{background:var(--uk-l)}
+.acc-btn::after{content:'+';font-size:1.2rem;font-weight:800;color:var(--dim);transition:transform .3s}
+.acc-btn.open::after{transform:rotate(45deg);color:var(--uk-m)}
+.acc-body{max-height:0;overflow:hidden;transition:max-height .3s ease;background:var(--bg);padding:0 .9rem}
+.acc-body.open{max-height:400px;padding:.8rem .9rem}
+.acc-body p{color:var(--ink2);font-size:.88rem;font-weight:500}
+
+/* Checklist */
+.check-item{display:flex;align-items:center;gap:.55rem;padding:.45rem 0;border-bottom:1px dashed var(--border);cursor:pointer}
+.check-item input{width:18px;height:18px;accent-color:var(--uk-m);cursor:pointer}
+.check-item label{cursor:pointer;font-weight:600;font-size:.9rem;color:var(--ink)}
+.check-item.done label{text-decoration:line-through;color:var(--dim)}
+
+/* Section Done Btn */
+.done-btn{font-family:var(--font-b);font-size:.8rem;font-weight:700;padding:.35rem .85rem;border-radius:6px;border:1.5px solid var(--res);background:var(--res-l);color:var(--res);cursor:pointer;margin-top:.6rem;display:inline-flex;align-items:center;gap:.3rem;transition:all .2s}
+.done-btn.checked{background:var(--res);color:#fff}
+
+/* FAB */
+.fab{position:fixed;bottom:1.5rem;left:1.5rem;width:44px;height:44px;border-radius:50%;background:var(--uk-m);color:#fff;border:none;font-size:1.1rem;cursor:pointer;box-shadow:0 3px 12px rgba(0,0,0,.25);display:none;z-index:200}
+
+/* Footer */
+.footer{text-align:center;padding:1.5rem;color:var(--dim);font-size:.82rem;border-top:1.5px solid var(--border);margin-top:1.5rem}
+
+/* Print */
+@media print{
+  .sticky-bar,.fab,.chips-wrap,.done-btn,.acc-btn::after{display:none!important}
+  .acc-body{max-height:none!important;padding:.4rem 0!important}
+  body{background:#fff;color:#000;font-size:10.5pt}
+  .card{break-inside:avoid;box-shadow:none;border:1px solid #ccc;margin-bottom:.8rem}
+  .hero{background:#222!important;-webkit-print-color-adjust:exact;print-color-adjust:exact}
+}
+</style>
+</head>
+<body>
+
+<header class="hero">
+  <h1>📋 ملخص الدرس الثاني – الوحدة الثالثة</h1>
+  <p>حركات التحرر ضد الاحتلال البريطاني والإسباني</p>
+  <div class="badge">تاريخ – ثانية ثانوي (باكالوريا) | كبسولة الامتحان</div>
+</header>
+
+<div class="sticky-bar">
+  <div class="controls">
+    <button class="btn" onclick="toggleTheme()" id="themeBtn">🌙 الوضع الليلي</button>
+    <button class="btn" onclick="window.print()">🖨️ طباعة الملخص</button>
+    <button class="btn" onclick="resetProgress()">🔄 تصفير</button>
+    <span style="font-size:.8rem;font-weight:700;color:var(--dim)" id="progScore">المكتمل: ٠ / ٦</span>
+  </div>
+  <div class="progress-container"><div class="progress-bar" id="pBar"></div></div>
+  <div class="chips-wrap">
+    <button class="chip active" onclick="scrollToId('m1')">آليات بريطانيا</button>
+    <button class="chip" onclick="scrollToId('m2')">استعمار إسبانيا</button>
+    <button class="chip" onclick="scrollToId('m3')">أشكال المقاومة</button>
+    <button class="chip" onclick="scrollToId('m4')">جدول الزعماء</button>
+    <button class="chip" onclick="scrollToId('m5')">المقارنة الشاملة</button>
+    <button class="chip" onclick="scrollToId('m6')">مراجعة & تشيك ليست</button>
+  </div>
+</div>
+
+<main class="container">
+
+  <!-- M1 -->
+  <article class="card" id="m1">
+    <h2 class="card-title">🇬🇧 ١. آليات الاستعمار البريطاني (٥ آليات)</h2>
+    <div class="tbl-wrap">
+      <table>
+        <thead><tr><th>الآلية</th><th>أهم الشواهد والأمثلة</th></tr></thead>
+        <tbody>
+          <tr><td class="k">١. عسكريًا</td><td>احتلال عدن (١٨٣٩م)، معاهدة الصلح بالخليج (١٨٢٠م)، احتلال مصر (١٨٨٢م)، الانتداب بالعراق وفلسطين (١٩٢٠م).</td></tr>
+          <tr><td class="k">٢. سياسيًا</td><td><strong>الحكم غير المباشر</strong>، تعيين مستشارين بريطانيين لتوجيه الوزارات، معاهدات الحماية بالخليج.</td></tr>
+          <tr><td class="k">٣. اقتصاديًا</td><td>زراعة <strong>القطن</strong> بمصر لمصانع لانكشير، احتكار قناة السويس، استغلال <strong>نفط العراق</strong>، وتجارة الخليج.</td></tr>
+          <tr><td class="k">٤. ثقافيًا</td><td>سياسة <strong>النجلزة</strong> (مدارس أجنبية، نشر الإنجليزية) - <strong>فشلت في مصر</strong> بفضل الأزهر والوعي الوطني.</td></tr>
+          <tr><td class="k">٥. اجتماعيًا</td><td>دعم نخب موالية للاستعمار، وتفكيك البنى الاجتماعية التقليدية (سياسة فرّق تسُد).</td></tr>
+        </tbody>
+      </table>
+    </div>
+    <button class="done-btn" onclick="markCard('m1',this)">⬜ حدد كمكتمل</button>
+  </article>
+
+  <!-- M2 -->
+  <article class="card es-card" id="m2">
+    <h2 class="card-title" style="color:var(--es)">🇪🇸 ٢. الاستعمار الإسباني بشمال المغرب</h2>
+    <div class="box box-es">
+      • <strong>المناطق:</strong> شمال المغرب (الريف الساحلي)، ومدينتي <strong>سبتة ومليلية</strong>.<br>
+      • <strong>الأسلوب:</strong> احتلال عسكري مباشر وقمع دموي شبيه بالاستعمار الفرنسي والإيطالي.
+    </div>
+    <button class="done-btn" onclick="markCard('m2',this)">⬜ حدد كمكتمل</button>
+  </article>
+
+  <!-- M3 -->
+  <article class="card res-card" id="m3">
+    <h2 class="card-title" style="color:var(--res)">⚔️ ٣. أشكال المقاومة الوطنية (٣ مسارات)</h2>
+    <ul>
+      <li><strong>المقاومة المسلحة:</strong> جمعية الانتقام وثورة ١٩١٩ بمصر | ثورة العشرين (١٩٢٠م) بالعراق | انتفاضات فلسطين | حرب الريف بالمغرب.</li>
+      <li><strong>العمل السياسي:</strong> نشاط حزب الوفد والمفاوضات بمصر | نضال إنهاء الانتداب بالعراق | المؤتمرات المناهضة لوعد بلفور بفلسطين.</li>
+      <li><strong>المقاومة غير التقليدية:</strong> المقاطعة الاقتصادية | تأسيس <strong>بنك مصر (١٩٢٠م)</strong> لكسر التبعية الأجنبية.</li>
+    </ul>
+    <button class="done-btn" onclick="markCard('m3',this)">⬜ حدد كمكتمل</button>
+  </article>
+
+  <!-- M4 -->
+  <article class="card gold-card" id="m4">
+    <h2 class="card-title" style="color:var(--gold)">👤 ٤. ثلاثية الزعامة الوطنية التاريخية</h2>
+    <div class="tbl-wrap">
+      <table>
+        <thead style="background:var(--gold)"><tr><th>الزعيم</th><th>الدولة</th><th>المستعمر</th><th>أبرز إنجازاته</th></tr></thead>
+        <tbody>
+          <tr><td class="k">محمد بن عبد الكريم الخطابي</td><td>المغرب 🇲🇦</td><td>إسبانيا</td><td>قائد ثورة الريف، سحق الإسبان في <strong>معركة أنوال (١٩٢١م)</strong>، ابتكر تكتيكات حرب الخنادق.</td></tr>
+          <tr><td class="k">جمال عبد الناصر</td><td>مصر 🇪🇬</td><td>بريطانيا</td><td>قائد ثورة ٢٣ يوليو، أنجز <strong>اتفاقية الجلاء ١٩٥٤م</strong>، أمم قناة السويس ١٩٥٦م، ودعم الثورات العربية.</td></tr>
+          <tr><td class="k">رشيد عالي الكيلاني</td><td>العراق 🇮🇶</td><td>بريطانيا</td><td>رئيس وزراء العراق وقائد <strong>حركة مايس ١٩٤١م</strong> لمناهضة الوجود العسكري البريطاني.</td></tr>
+        </tbody>
+      </table>
+    </div>
+    <button class="done-btn" onclick="markCard('m4',this)">⬜ حدد كمكتمل</button>
+  </article>
+
+  <!-- M5 -->
+  <article class="card" id="m5">
+    <h2 class="card-title">⚖️ ٥. مقارنة سريعة: بريطانيا vs إسبانيا</h2>
+    <div class="tbl-wrap">
+      <table>
+        <thead style="background:linear-gradient(90deg,var(--uk),var(--es))"><tr><th>وجه المقارنة</th><th>🇬🇧 بريطانيا</th><th>🇪🇸 إسبانيا</th></tr></thead>
+        <tbody>
+          <tr><td class="k">أسلوب الحكم</td><td>غير مباشر (مستشارون، انتداب، معاهدات)</td><td>عسكري مباشر وقمع خشن</td></tr>
+          <tr><td class="k">الهدف الأبرز</td><td>تأمين طريق الهند، القطن، النفط، قناة السويس</td><td>توسع استعماري تقليدي وتأمين سواحل المتوسط</td></tr>
+          <tr><td class="k">طبيعة الرد الشعبي</td><td>تكامل بين النضال المسلح والعمل الحزبي السياسي</td><td>حرب عصابات وثورة مسلحة عنيفة (حرب الريف)</td></tr>
+        </tbody>
+      </table>
+    </div>
+    <button class="done-btn" onclick="markCard('m5',this)">⬜ حدد كمكتمل</button>
+  </article>
+
+  <!-- M6 -->
+  <article class="card gold-card" id="m6">
+    <h2 class="card-title" style="color:var(--gold)">🧠 ٦. راجع نفسك وقائمة المراجعة السريعة</h2>
+    
+    <div class="acc-item">
+      <button class="acc-btn" onclick="toggleAcc(this)">لماذا فشلت النجلزة في مصر ونجحت الفرنسة بالمغرب؟</button>
+      <div class="acc-body"><p>بسبب قوة الهوية والشخصية الوطنية المصرية وعراقة الأزهر والمؤسسات التعليمية الوطنية التي وقفت سداً منيعاً ضد التغريب.</p></div>
+    </div>
+    <div class="acc-item">
+      <button class="acc-btn" onclick="toggleAcc(this)">ما دلالة تشكيل بنك مصر ١٩٢٠ في مواجهة الاحتلال؟</button>
+      <div class="acc-body"><p>يُعد نموذجاً للمقاومة الاقتصادية غير التقليدية لكسر الاحتكار المالي الأجنبي وبناء اقتصاد وطني مستقل.</p></div>
+    </div>
+
+    <h3 style="font-size:1rem;margin:1rem 0 .5rem">☑️ تشيك ليست الامتحان:</h3>
+    <div class="check-item" onclick="toggleCheck(this)"><input type="checkbox" id="ck1"><label for="ck1">حفظت آليات الاستعمار البريطاني الـ ٥</label></div>
+    <div class="check-item" onclick="toggleCheck(this)"><input type="checkbox" id="ck2"><label for="ck2">أفهم مفهوم الحكم غير المباشر والمستشارين</label></div>
+    <div class="check-item" onclick="toggleCheck(this)"><input type="checkbox" id="ck3"><label for="ck3">أعرف الفرق بين النجلزة والفرنسة</label></div>
+    <div class="check-item" onclick="toggleCheck(this)"><input type="checkbox" id="ck4"><label for="ck4">حفظت دور الخطابي وعبد الناصر والكيلاني</label></div>
+    <div class="check-item" onclick="toggleCheck(this)"><input type="checkbox" id="ck5"><label for="ck5">أعرف تفاصيل معركة أنوال وثورة ١٩٢٠ بالعراق</label></div>
+    
+    <button class="done-btn" onclick="markCard('m6',this)" style="margin-top:1rem">⬜ حدد كمكتمل</button>
+  </article>
+
+</main>
+
+<footer class="footer">
+  كل مايخص البكالوريا 🎓 | ملخص تاريخ ثانية ثانوي – الوحدة الثالثة (الدرس الثاني)
+</footer>
+
+<button class="fab" id="fabBtn" onclick="window.scrollTo({top:0,behavior:'smooth'})">⬆</button>
+
+<script>
+const PFX = 'u3d2_sum_';
+const cards = ['m1','m2','m3','m4','m5','m6'];
+
+function toggleTheme(){
+  const isDark = document.documentElement.getAttribute('data-theme')==='dark';
+  const target = isDark ? '' : 'dark';
+  document.documentElement.setAttribute('data-theme', target);
+  localStorage.setItem(PFX+'theme', target);
+  document.getElementById('themeBtn').textContent = isDark ? '🌙 الوضع الليلي' : '☀️ الوضع النهاري';
+}
+(function initTheme(){
+  const saved = localStorage.getItem(PFX+'theme');
+  if(saved==='dark'){
+    document.documentElement.setAttribute('data-theme','dark');
+    document.getElementById('themeBtn').textContent = '☀️ الوضع النهاري';
+  }
+})();
+
+function scrollToId(id){
+  const el = document.getElementById(id);
+  if(el){
+    const offset = 100;
+    const pos = el.getBoundingClientRect().top + window.pageYOffset - offset;
+    window.scrollTo({top: pos, behavior:'smooth'});
+  }
+}
+
+window.addEventListener('scroll', ()=>{
+  document.getElementById('fabBtn').style.display = window.scrollY > 300 ? 'block' : 'none';
+  const chips = document.querySelectorAll('.chip');
+  let cur = 0;
+  cards.forEach((id, idx)=>{
+    const el = document.getElementById(id);
+    if(el && el.getBoundingClientRect().top <= 160) cur = idx;
+  });
+  chips.forEach((c, i)=> c.classList.toggle('active', i === cur));
+});
+
+function toggleAcc(btn){
+  btn.classList.toggle('open');
+  const b = btn.nextElementSibling;
+  b.classList.toggle('open');
+}
+
+function markCard(id, btn){
+  const key = PFX + 'done_' + id;
+  const isDone = localStorage.getItem(key) === '1';
+  localStorage.setItem(key, isDone ? '0' : '1');
+  updateProgress();
+}
+
+function toggleCheck(item){
+  const cb = item.querySelector('input');
+  cb.checked = !cb.checked;
+  item.classList.toggle('done', cb.checked);
+  localStorage.setItem(PFX+'chk_'+cb.id, cb.checked ? '1' : '0');
+}
+
+for(let i=1; i<=5; i++){
+  const saved = localStorage.getItem(PFX+'chk_ck'+i);
+  if(saved === '1'){
+    const item = document.getElementById('ck'+i)?.closest('.check-item');
+    if(item){
+      item.querySelector('input').checked = true;
+      item.classList.add('done');
+    }
+  }
+}
+
+function updateProgress(){
+  let doneCount = 0;
+  cards.forEach(id=>{
+    const saved = localStorage.getItem(PFX + 'done_' + id);
+    const btn = document.querySelector(`#${id} .done-btn`);
+    if(saved === '1'){
+      doneCount++;
+      if(btn){
+        btn.classList.add('checked');
+        btn.textContent = '✅ تم الإنجاز!';
+      }
+    } else {
+      if(btn){
+        btn.classList.remove('checked');
+        btn.textContent = '⬜ حدد كمكتمل';
+      }
+    }
+  });
+
+  const pct = Math.round((doneCount / cards.length) * 100);
+  document.getElementById('pBar').style.width = pct + '%';
+  document.getElementById('progScore').textContent = `المكتمل: ${doneCount} / ${cards.length}`;
+}
+
+function resetProgress(){
+  if(!confirm('تصفير التقدم بالكامل؟')) return;
+  cards.forEach(id => localStorage.removeItem(PFX + 'done_' + id));
+  for(let i=1; i<=5; i++) localStorage.removeItem(PFX+'chk_ck'+i);
+  location.reload();
+}
+
+updateProgress();
+</script>
+</body>
+</html>
