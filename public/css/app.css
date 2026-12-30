@@ -1789,3 +1789,9 @@ html.fov-open, html.fov-open body { overflow: hidden; }
 .fov__spin::after { content: ''; width: 34px; height: 34px; border-radius: 50%; border: 3px solid rgba(255, 255, 255, .25); border-top-color: #3b82f6; animation: fovspin .8s linear infinite; }
 @keyframes fovspin { to { transform: rotate(360deg); } }
 @media (max-width: 720px) { .fov__title { font-size: 13px; max-width: 40vw; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; } .fov__bar { padding: 8px 10px; gap: 6px; } }
+
+/* ── install chip ─────────────────────────────────────────────────── */
+.install-chip { position: fixed; inset-inline-start: 16px; bottom: 16px; z-index: 125; display: flex; align-items: center; gap: 10px; padding: 10px 12px; border-radius: 14px; border: 1px solid var(--stroke); background: #0b1220; color: var(--text); box-shadow: 0 10px 30px rgba(0, 0, 0, .35); }
+.install-chip__txt { font-size: 13px; }
+.install-chip__x { background: transparent; border: 0; color: var(--muted); font-size: 20px; line-height: 1; cursor: pointer; }
+@media (max-width: 720px) { .install-chip { inset-inline: 12px; bottom: 12px; justify-content: space-between; } }

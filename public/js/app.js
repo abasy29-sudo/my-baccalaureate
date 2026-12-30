@@ -48,3 +48,45 @@
     history.replaceState({}, '', url.pathname + (url.searchParams.toString() ? '?' + url.searchParams : ''));
   }
 })();
+
+/* ── install the app (PWA) ─────────────────────────────────────────── */
+(function () {
+  var deferred = null;
+  var chip = null;
+  window.__mbInstallable = false;
+
+  function removeChip() { if (chip && chip.parentNode) chip.parentNode.removeChild(chip); chip = null; }
+
+  function showChip() {
+    if (chip || !deferred) return;
+    chip = document.createElement('div');
+    chip.className = 'install-chip';
+    chip.innerHTML = '<span class="install-chip__txt">ثبّت التطبيق على جهازك</span>'
+      + '<button type="button" class="btn btn--primary btn--sm" data-install-go>ثبّت</button>'
+      + '<button type="button" class="install-chip__x" data-install-no aria-label="إغلاق">×</button>';
+    document.body.appendChild(chip);
+    chip.addEventListener('click', function (e) {
+      if (e.target.closest('[data-install-no]')) { removeChip(); return; }
+      if (e.target.closest('[data-install-go]')) {
+        var p = deferred;
+        deferred = null;
+        removeChip();
+        if (p) p.prompt().then(function () { return p.userChoice; }).catch(function () {});
+      }
+    });
+  }
+
+  window.addEventListener('beforeinstallprompt', function (e) {
+    e.preventDefault();
+    deferred = e;
+    window.__mbInstallable = true;
+    showChip();
+  });
+  window.addEventListener('appinstalled', function () { window.__mbInstallable = false; removeChip(); });
+
+  if ('serviceWorker' in navigator) {
+    window.addEventListener('load', function () {
+      navigator.serviceWorker.register('/sw.js').catch(function () {});
+    });
+  }
+})();
