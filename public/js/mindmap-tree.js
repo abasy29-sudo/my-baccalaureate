@@ -120,7 +120,8 @@
       rect.setAttribute('stroke', 'rgba(120,160,255,' + (n.depth === 0 ? '.8' : '.35') + ')');
       grp.appendChild(rect);
       var inner = el('g', { transform: vertical ? 'rotate(90,0,0)' : '' });
-      var y = PAD + FONT - 3;
+      var blockH = n.title.length * LH + n.note.length * (LH - 4);
+      var y = Math.max(PAD, (nodeH(n) - blockH) / 2) + FONT - 2;
       n.title.forEach(function (line) {
         var t = el('text', { x: PAD, y: y, 'font-size': FONT, fill: 'currentColor', direction: 'rtl' });
         t.textContent = line; inner.appendChild(t); y += LH;
