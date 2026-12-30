@@ -161,6 +161,100 @@ async function callGithub({ system, messages, maxTokens = 900, jsonMode = false,
   return { text, model: GH_MODEL, provider: 'github' };
 }
 
+/* ── OpenRouter: مزود إضافي بموديلات متعددة وتبديل تلقائي ─────────── */
+const OR_BASE = (process.env.OPENROUTER_BASE_URL || 'https://openrouter.ai/api/v1').replace(/\/+$/, '');
+function openrouterKey() { return String(process.env.OPENROUTER_API_KEY || '').trim(); }
+function openrouterModels() {
+  const raw = String(process.env.OPENROUTER_MODELS || '').split(',').map((x) => x.trim()).filter(Boolean);
+  return raw.length ? raw : ['google/gemini-2.5-flash', 'openai/gpt-4o-mini', 'anthropic/claude-3.5-haiku'];
+}
+function chosenOpenrouterModel() {
+  try {
+    const row = db.prepare("SELECT value FROM settings WHERE key = 'ai_openrouter_model'").get();
+    return row && row.value ? String(row.value) : '';
+  } catch (e) { return ''; }
+}
+function setChosenOpenrouterModel(model) {
+  const m = String(model || '').trim();
+  if (!m) return false;
+  try {
+    db.prepare("INSERT INTO settings(key, value) VALUES('ai_openrouter_model', ?) ON CONFLICT(key) DO UPDATE SET value = excluded.value").run(m);
+    return true;
+  } catch (e) { return false; }
+}
+
+/* بيرجع { text, model, provider, switchedFrom } — switchedFrom بيتحط لو الموديل المختار فشل وبدّلنا */
+async function callOpenRouter({ system, messages, maxTokens = 900, temperature = 0.6, jsonMode = false }) {
+  const key = openrouterKey();
+  if (!key) { const err = new Error('no openrouter key'); err.code = 'NO_KEY'; throw err; }
+  const preferred = chosenOpenrouterModel();
+  const chain = preferred ? [preferred, ...openrouterModels().filter((m) => m !== preferred)] : openrouterModels();
+  let lastErr = null;
+  for (const model of chain) {
+    try {
+      const res = await fetch(`${OR_BASE}/chat/completions`, {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json',
+          Authorization: `Bearer ${key}`,
+          'HTTP-Referer': process.env.OPENROUTER_REFERER || '',
+          'X-Title': process.env.OPENROUTER_TITLE || 'My Bac 2027',
+        },
+        body: JSON.stringify({
+          model,
+          messages: [
+            ...(system ? [{ role: 'system', content: String(system) }] : []),
+            ...messages.map((m) => ({ role: m.role === 'assistant' ? 'assistant' : 'user', content: String(m.content || '') })),
+          ],
+          max_tokens: maxTokens,
+          temperature,
+          ...(jsonMode ? { response_format: { type: 'json_object' } } : {}),
+        }),
+      });
+      if (!res.ok) {
+        /* 429 خلص الحد، 402 خلص الرصيد، 401/403 مفتاح غلط — كلهم معناهم جرّب اللي بعده */
+        lastErr = Object.assign(new Error('openrouter ' + res.status), { status: res.status, model });
+        continue;
+      }
+      const j = await res.json();
+      const text = (j.choices && j.choices[0] && j.choices[0].message && j.choices[0].message.content) || '';
+      if (!text) { lastErr = Object.assign(new Error('empty reply'), { status: 502, model }); continue; }
+      return { text, model, provider: 'openrouter', switchedFrom: model === chain[0] ? null : chain[0] };
+    } catch (e) {
+      lastErr = e;
+    }
+  }
+  throw lastErr || Object.assign(new Error('openrouter failed'), { status: 502 });
+}
+
+/* الرصيد المتبقي والاستهلاك من OpenRouter */
+async function openrouterCredits() {
+  const key = openrouterKey();
+  if (!key) return null;
+  const get = async (p) => {
+    const r = await fetch(`${OR_BASE}${p}`, { headers: { Authorization: `Bearer ${key}` } });
+    if (!r.ok) throw Object.assign(new Error('openrouter ' + p + ' ' + r.status), { status: r.status });
+    return r.json();
+  };
+  const out = { remaining: null, used: null, limit: null, usageDaily: null };
+  try {
+    const c = await get('/credits');
+    const d = (c && c.data) || {};
+    const total = Number(d.total_credits || 0);
+    const used = Number(d.total_usage || 0);
+    out.used = Math.round(used * 100) / 100;
+    out.remaining = Math.round((total - used) * 100) / 100;
+  } catch (e) { out.creditsError = String(e.message || e).slice(0, 80); }
+  try {
+    const k = await get('/key');
+    const d = (k && k.data) || {};
+    out.limit = d.limit === null || d.limit === undefined ? null : d.limit;
+    out.usageDaily = d.usage_daily === null || d.usage_daily === undefined ? null : d.usage_daily;
+    out.limitRemaining = d.limit_remaining === null || d.limit_remaining === undefined ? null : d.limit_remaining;
+  } catch (e) { out.keyError = String(e.message || e).slice(0, 80); }
+  return out;
+}
+
 /* ── the model call ───────────────────────────────────────────────── */
 const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
 
@@ -237,6 +331,15 @@ async function callGemini({ system, messages, maxTokens = 900, jsonMode = false,
   }
   }
 
+  /* OpenRouter قبل Groq: موديلات متعددة وتبديل تلقائي على 429/402 */
+  if (openrouterKey()) {
+    try {
+      return await callOpenRouter({ system, messages, maxTokens, jsonMode, temperature });
+    } catch (orErr) {
+      console.error('openrouter fallback failed', orErr && orErr.status, orErr && orErr.message);
+      if (orErr && (orErr.status === 429 || orErr.status === 402)) quotaErr = orErr;
+    }
+  }
   /* Gemini said no (quota, busy or missing) — answer through Groq instead, same prompt, same shape */
   if (groqKey()) {
     try {
@@ -430,4 +533,4 @@ async function imagePrompt(arabicText) {
   }
 }
 
-module.exports = { callGemini, callGroq, GROQ_MODEL, systemPrompt, curriculumContext, history, remember, clearHistory, ask, checkAnswer, models, baseUrl, liveSession, LIVE_MODEL, imagePrompt, isConfigured: () => Boolean(geminiKeys().length || groqKey() || githubKey()), geminiKeys, groqKeys, githubKey, callGithub, GH_MODEL, hasGroq: () => Boolean(groqKey()) };
+module.exports = { callOpenRouter, openrouterCredits, openrouterModels, openrouterKey, chosenOpenrouterModel, setChosenOpenrouterModel, callGemini, callGroq, GROQ_MODEL, systemPrompt, curriculumContext, history, remember, clearHistory, ask, checkAnswer, models, baseUrl, liveSession, LIVE_MODEL, imagePrompt, isConfigured: () => Boolean(geminiKeys().length || groqKey() || githubKey() || openrouterKey()), geminiKeys, groqKeys, githubKey, callGithub, GH_MODEL, hasGroq: () => Boolean(groqKey()) };
