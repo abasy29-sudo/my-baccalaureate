@@ -40,6 +40,9 @@ module.exports = {
     return db.prepare('SELECT data FROM lecture_exam_attempts WHERE uid = ? ORDER BY updated_at DESC LIMIT 200')
       .all(String(uid)).map(parse).filter(Boolean);
   },
+  remove(id) {
+    db.prepare('DELETE FROM lecture_exam_attempts WHERE id = ?').run(String(id));
+  },
   findOpen(uid, examId) {
     const row = db.prepare(`SELECT data FROM lecture_exam_attempts
       WHERE uid = ? AND exam_id = ? AND submitted = 0 ORDER BY updated_at DESC LIMIT 1`)
