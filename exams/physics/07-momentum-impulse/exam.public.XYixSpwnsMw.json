@@ -1,0 +1,1084 @@
+{
+ "schema": "mybac-exam/v1",
+ "exam_id": "ph-XYixSpwnsMw",
+ "generated_at": "2026-12-30T03:54:22+02:00",
+ "subject": {
+  "slug": "physics",
+  "name_ar": "الفيزياء",
+  "name_en": "Physics"
+ },
+ "teacher": {
+  "name_ar": "",
+  "name_en": ""
+ },
+ "lecture": {
+  "youtube_id": "XYixSpwnsMw",
+  "title_ar": "كمية التحرك والدفع",
+  "chapter_ar": "الفصل الأول — الميكانيكا",
+  "unit_ar": "الفصل الأول — الميكانيكا",
+  "lesson_ar": "الدرس ١-٧",
+  "url": "https://www.youtube.com/watch?v=XYixSpwnsMw",
+  "teacher_ar": "",
+  "lecture_ids": [
+   "a02cAaC4ZgQ",
+   "aNFoGkUMGKc",
+   "XYixSpwnsMw"
+  ]
+ },
+ "exam": {
+  "title_ar": "امتحان شامل على المحاضرة — كمية التحرك والدفع",
+  "scope": "lecture",
+  "scope_ref_ar": "محاضرة",
+  "unit_ar": "الفصل الأول — الميكانيكا",
+  "term_ar": "الترم الأول",
+  "lecture_ids": [
+   "a02cAaC4ZgQ",
+   "aNFoGkUMGKc",
+   "XYixSpwnsMw"
+  ],
+  "difficulty": "medium_hard",
+  "duration_options_minutes": [
+   90,
+   120
+  ],
+  "total_questions": 40,
+  "total_marks": 80,
+  "mcq": {
+   "count": 33,
+   "marks": 40
+  },
+  "essay": {
+   "count": 7,
+   "marks": 40
+  },
+  "sources_ar": [
+   "كتاب الفيزياء — الصف الثاني الثانوي بكالوريا 2027، الجزء الأول، الدرس ١-٧ (ص ٤٠–٤٥)",
+   "حل تقييمات الفيزياء الرسمي — الترم الأول (مرجع الإجابات النموذجية)"
+  ],
+  "instructions_ar": "امتحان المحاضرة: ٤٠ سؤالًا (٣٣ اختياريًا + ٧ مقالية)، الدرجات ٤٠ للاختياري و٤٠ للمقالي. الأسئلة على كمية التحرك p = mv والدفع J = FΔt = Δp وقانون نيوتن الثاني بصيغة كمية التحرك، مع حسابات وتجربة اختبار الدفع، على نمط تقييمات الوزارة.",
+  "answer_key_locked": true,
+  "answer_key_note_ar": "الإجابات في exam.json فقط، والنسخة exam.public.json بلا أي إجابة."
+ },
+ "passages": [
+  {
+   "id": "p1",
+   "order": 1,
+   "title_ar": "شكل ١.٧.١ — السقوط على وسادة وعلى بلاط صلب",
+   "image": "passages/p1.png",
+   "source_ar": "كتاب الفيزياء ج١، ص ٤٠",
+   "text_ar": ""
+  },
+  {
+   "id": "p2",
+   "order": 2,
+   "title_ar": "شكل ٢.٧.١ و٣.٧.١ — تجربة الدفع وكمية التحرك",
+   "image": "passages/p2.png",
+   "source_ar": "كتاب الفيزياء ج١، ص ٤١",
+   "text_ar": ""
+  },
+  {
+   "id": "p3",
+   "order": 3,
+   "title_ar": "شكل ٤.٧.١ و٥.٧.١ — كمية التحرك والدفع والمعادلات",
+   "image": "passages/p3.png",
+   "source_ar": "كتاب الفيزياء ج١، ص ٤٢",
+   "text_ar": ""
+  }
+ ],
+ "questions": [
+  {
+   "type": "mcq",
+   "marks": 2,
+   "difficulty": "medium",
+   "skill_ar": "المفاهيم",
+   "passage_id": "p3",
+   "stem_ar": "كمية التحرك لجسم تُحسب بالعلاقة:",
+   "options": [
+    {
+     "key": "أ",
+     "text_ar": "p = m v"
+    },
+    {
+     "key": "ب",
+     "text_ar": "p = m/v"
+    },
+    {
+     "key": "ج",
+     "text_ar": "p = m g"
+    },
+    {
+     "key": "د",
+     "text_ar": "p = ½ m v²"
+    }
+   ],
+   "no": 1,
+   "id": "q1"
+  },
+  {
+   "type": "mcq",
+   "marks": 2,
+   "difficulty": "medium",
+   "skill_ar": "المفاهيم",
+   "passage_id": "p3",
+   "stem_ar": "وحدة قياس كمية التحرك:",
+   "options": [
+    {
+     "key": "أ",
+     "text_ar": "kg·m/s"
+    },
+    {
+     "key": "ب",
+     "text_ar": "N·m"
+    },
+    {
+     "key": "ج",
+     "text_ar": "J"
+    },
+    {
+     "key": "د",
+     "text_ar": "m/s²"
+    }
+   ],
+   "no": 2,
+   "id": "q2"
+  },
+  {
+   "type": "mcq",
+   "marks": 2,
+   "difficulty": "medium",
+   "skill_ar": "المفاهيم",
+   "passage_id": "p3",
+   "stem_ar": "الدفع يُحسب بالعلاقة:",
+   "options": [
+    {
+     "key": "أ",
+     "text_ar": "J = F Δt = Δp"
+    },
+    {
+     "key": "ب",
+     "text_ar": "J = F/Δt"
+    },
+    {
+     "key": "ج",
+     "text_ar": "J = m v²"
+    },
+    {
+     "key": "د",
+     "text_ar": "J = p t"
+    }
+   ],
+   "no": 3,
+   "id": "q3"
+  },
+  {
+   "type": "mcq",
+   "marks": 2,
+   "difficulty": "medium",
+   "skill_ar": "المفاهيم",
+   "passage_id": "p3",
+   "stem_ar": "وحدة قياس الدفع:",
+   "options": [
+    {
+     "key": "أ",
+     "text_ar": "نيوتن·ثانية (N·s)"
+    },
+    {
+     "key": "ب",
+     "text_ar": "جول"
+    },
+    {
+     "key": "ج",
+     "text_ar": "وات"
+    },
+    {
+     "key": "د",
+     "text_ar": "كجم/م"
+    }
+   ],
+   "no": 4,
+   "id": "q4"
+  },
+  {
+   "type": "mcq",
+   "marks": 2,
+   "difficulty": "medium",
+   "skill_ar": "المفاهيم",
+   "passage_id": "p3",
+   "stem_ar": "قانون نيوتن الثاني بصيغة كمية التحرك يُكتب:",
+   "options": [
+    {
+     "key": "أ",
+     "text_ar": "F = Δp/Δt"
+    },
+    {
+     "key": "ب",
+     "text_ar": "F = m v"
+    },
+    {
+     "key": "ج",
+     "text_ar": "F = p/t²"
+    },
+    {
+     "key": "د",
+     "text_ar": "F = Δp × Δt"
+    }
+   ],
+   "no": 5,
+   "id": "q5"
+  },
+  {
+   "type": "mcq",
+   "marks": 2,
+   "difficulty": "medium",
+   "skill_ar": "المفاهيم",
+   "passage_id": "p1",
+   "stem_ar": "إذا زاد زمن التأثير مع بقاء التغير في كمية التحرك ثابتًا، فإن القوة المتوسطة:",
+   "options": [
+    {
+     "key": "أ",
+     "text_ar": "تقل"
+    },
+    {
+     "key": "ب",
+     "text_ar": "تزيد"
+    },
+    {
+     "key": "ج",
+     "text_ar": "لا تتغير"
+    },
+    {
+     "key": "د",
+     "text_ar": "تصبح صفرًا"
+    }
+   ],
+   "no": 6,
+   "id": "q6"
+  },
+  {
+   "type": "mcq",
+   "marks": 2,
+   "difficulty": "medium",
+   "skill_ar": "المفاهيم",
+   "passage_id": "p1",
+   "stem_ar": "لماذا لا تتحطم الشاشة عند سقوط الهاتف على وسادة مع أنه يسقط من الارتفاع نفسه الذي يكسرها على البلاط؟",
+   "options": [
+    {
+     "key": "أ",
+     "text_ar": "لأن زمن التوقف يزيد على الوسادة فتقل القوة المتوسطة"
+    },
+    {
+     "key": "ب",
+     "text_ar": "لأن كمية التحرك تتغير أكثر"
+    },
+    {
+     "key": "ج",
+     "text_ar": "لأن السرعة أكبر على الوسادة"
+    },
+    {
+     "key": "د",
+     "text_ar": "لأن الكتلة تتغير"
+    }
+   ],
+   "no": 7,
+   "id": "q7"
+  },
+  {
+   "type": "mcq",
+   "marks": 1,
+   "difficulty": "medium",
+   "skill_ar": "الحساب",
+   "passage_id": null,
+   "stem_ar": "جسم كتلته 2 kg يتحرك بسرعة 5 m/s. كمية تحركه:",
+   "options": [
+    {
+     "key": "أ",
+     "text_ar": "10 kg·m/s"
+    },
+    {
+     "key": "ب",
+     "text_ar": "2.5 kg·m/s"
+    },
+    {
+     "key": "ج",
+     "text_ar": "7 kg·m/s"
+    },
+    {
+     "key": "د",
+     "text_ar": "0.4 kg·m/s"
+    }
+   ],
+   "no": 8,
+   "id": "q8"
+  },
+  {
+   "type": "mcq",
+   "marks": 1,
+   "difficulty": "medium",
+   "skill_ar": "الحساب",
+   "passage_id": null,
+   "stem_ar": "قوة 100 N تؤثر لمدة 0.2 s. الدفع:",
+   "options": [
+    {
+     "key": "أ",
+     "text_ar": "20 N·s"
+    },
+    {
+     "key": "ب",
+     "text_ar": "500 N·s"
+    },
+    {
+     "key": "ج",
+     "text_ar": "0.002 N·s"
+    },
+    {
+     "key": "د",
+     "text_ar": "120 N·s"
+    }
+   ],
+   "no": 9,
+   "id": "q9"
+  },
+  {
+   "type": "mcq",
+   "marks": 1,
+   "difficulty": "medium",
+   "skill_ar": "الحساب",
+   "passage_id": null,
+   "stem_ar": "كرة كتلتها 0.5 kg تبدأ من السكون وتصل إلى سرعة 10 m/s. التغير في كمية تحركها:",
+   "options": [
+    {
+     "key": "أ",
+     "text_ar": "5 kg·m/s"
+    },
+    {
+     "key": "ب",
+     "text_ar": "0.05 kg·m/s"
+    },
+    {
+     "key": "ج",
+     "text_ar": "10 kg·m/s"
+    },
+    {
+     "key": "د",
+     "text_ar": "20 kg·m/s"
+    }
+   ],
+   "no": 10,
+   "id": "q10"
+  },
+  {
+   "type": "mcq",
+   "marks": 1,
+   "difficulty": "medium",
+   "skill_ar": "الحساب",
+   "passage_id": null,
+   "stem_ar": "في السؤال السابق، إذا كان زمن التأثير 0.1 s، فإن القوة المتوسطة:",
+   "options": [
+    {
+     "key": "أ",
+     "text_ar": "50 N"
+    },
+    {
+     "key": "ب",
+     "text_ar": "5 N"
+    },
+    {
+     "key": "ج",
+     "text_ar": "500 N"
+    },
+    {
+     "key": "د",
+     "text_ar": "0.5 N"
+    }
+   ],
+   "no": 11,
+   "id": "q11"
+  },
+  {
+   "type": "mcq",
+   "marks": 1,
+   "difficulty": "medium",
+   "skill_ar": "الحساب",
+   "passage_id": null,
+   "stem_ar": "كرة كتلتها 0.2 kg تتحرك بسرعة 5 m/s ثم ارتدت بسرعة 3 m/s في الاتجاه المعاكس. مقدار التغير في كمية تحركها:",
+   "options": [
+    {
+     "key": "أ",
+     "text_ar": "1.6 kg·m/s"
+    },
+    {
+     "key": "ب",
+     "text_ar": "0.4 kg·m/s"
+    },
+    {
+     "key": "ج",
+     "text_ar": "0.6 kg·m/s"
+    },
+    {
+     "key": "د",
+     "text_ar": "1.0 kg·m/s"
+    }
+   ],
+   "no": 12,
+   "id": "q12"
+  },
+  {
+   "type": "mcq",
+   "marks": 1,
+   "difficulty": "medium",
+   "skill_ar": "الحساب",
+   "passage_id": null,
+   "stem_ar": "في السؤال السابق، إذا كان زمن التلامس 0.02 s، فإن القوة المتوسطة:",
+   "options": [
+    {
+     "key": "أ",
+     "text_ar": "80 N"
+    },
+    {
+     "key": "ب",
+     "text_ar": "32 N"
+    },
+    {
+     "key": "ج",
+     "text_ar": "8 N"
+    },
+    {
+     "key": "د",
+     "text_ar": "0.032 N"
+    }
+   ],
+   "no": 13,
+   "id": "q13"
+  },
+  {
+   "type": "mcq",
+   "marks": 1,
+   "difficulty": "medium",
+   "skill_ar": "الحساب",
+   "passage_id": null,
+   "stem_ar": "سيارة كتلتها 1000 kg تتحرك بسرعة 20 m/s. كمية تحركها:",
+   "options": [
+    {
+     "key": "أ",
+     "text_ar": "20000 kg·m/s"
+    },
+    {
+     "key": "ب",
+     "text_ar": "50 kg·m/s"
+    },
+    {
+     "key": "ج",
+     "text_ar": "1000 kg·m/s"
+    },
+    {
+     "key": "د",
+     "text_ar": "200 kg·m/s"
+    }
+   ],
+   "no": 14,
+   "id": "q14"
+  },
+  {
+   "type": "mcq",
+   "marks": 1,
+   "difficulty": "medium",
+   "skill_ar": "الحساب",
+   "passage_id": null,
+   "stem_ar": "في السؤال السابق، إذا أوقفت السيارة في 4 s، فالقوة المتوسطة:",
+   "options": [
+    {
+     "key": "أ",
+     "text_ar": "5000 N"
+    },
+    {
+     "key": "ب",
+     "text_ar": "20000 N"
+    },
+    {
+     "key": "ج",
+     "text_ar": "80000 N"
+    },
+    {
+     "key": "د",
+     "text_ar": "125 N"
+    }
+   ],
+   "no": 15,
+   "id": "q15"
+  },
+  {
+   "type": "mcq",
+   "marks": 1,
+   "difficulty": "medium",
+   "skill_ar": "الحساب",
+   "passage_id": null,
+   "stem_ar": "جسم كتلته 4 kg، كمية تحركه 20 kg·m/s. سرعته:",
+   "options": [
+    {
+     "key": "أ",
+     "text_ar": "5 m/s"
+    },
+    {
+     "key": "ب",
+     "text_ar": "80 m/s"
+    },
+    {
+     "key": "ج",
+     "text_ar": "0.2 m/s"
+    },
+    {
+     "key": "د",
+     "text_ar": "24 m/s"
+    }
+   ],
+   "no": 16,
+   "id": "q16"
+  },
+  {
+   "type": "mcq",
+   "marks": 1,
+   "difficulty": "medium",
+   "skill_ar": "الحساب",
+   "passage_id": null,
+   "stem_ar": "إذا تضاعفت سرعة جسم مع ثبات كتلته، فإن كمية تحركه:",
+   "options": [
+    {
+     "key": "أ",
+     "text_ar": "تتضاعف"
+    },
+    {
+     "key": "ب",
+     "text_ar": "تقل إلى النصف"
+    },
+    {
+     "key": "ج",
+     "text_ar": "لا تتغير"
+    },
+    {
+     "key": "د",
+     "text_ar": "تصبح أربعة أمثالها"
+    }
+   ],
+   "no": 17,
+   "id": "q17"
+  },
+  {
+   "type": "mcq",
+   "marks": 1,
+   "difficulty": "medium",
+   "skill_ar": "الحساب",
+   "passage_id": null,
+   "stem_ar": "إذا تضاعفت الكتلة والسرعة معًا، فإن كمية التحرك:",
+   "options": [
+    {
+     "key": "أ",
+     "text_ar": "تصبح أربعة أمثالها"
+    },
+    {
+     "key": "ب",
+     "text_ar": "تتضاعف"
+    },
+    {
+     "key": "ج",
+     "text_ar": "لا تتغير"
+    },
+    {
+     "key": "د",
+     "text_ar": "تقل إلى النصف"
+    }
+   ],
+   "no": 18,
+   "id": "q18"
+  },
+  {
+   "type": "mcq",
+   "marks": 1,
+   "difficulty": "medium",
+   "skill_ar": "الحساب",
+   "passage_id": null,
+   "stem_ar": "إذا كان التغير في كمية التحرك 12 kg·m/s وزمن التأثير 0.4 s، فالقوة المتوسطة:",
+   "options": [
+    {
+     "key": "أ",
+     "text_ar": "30 N"
+    },
+    {
+     "key": "ب",
+     "text_ar": "4.8 N"
+    },
+    {
+     "key": "ج",
+     "text_ar": "12 N"
+    },
+    {
+     "key": "د",
+     "text_ar": "0.03 N"
+    }
+   ],
+   "no": 19,
+   "id": "q19"
+  },
+  {
+   "type": "mcq",
+   "marks": 1,
+   "difficulty": "medium",
+   "skill_ar": "الحساب",
+   "passage_id": null,
+   "stem_ar": "قوة متوسطة 60 N تؤثر لمدة 0.5 s. الدفع:",
+   "options": [
+    {
+     "key": "أ",
+     "text_ar": "30 N·s"
+    },
+    {
+     "key": "ب",
+     "text_ar": "120 N·s"
+    },
+    {
+     "key": "ج",
+     "text_ar": "0.008 N·s"
+    },
+    {
+     "key": "د",
+     "text_ar": "60 N·s"
+    }
+   ],
+   "no": 20,
+   "id": "q20"
+  },
+  {
+   "type": "mcq",
+   "marks": 1,
+   "difficulty": "medium",
+   "skill_ar": "الحساب",
+   "passage_id": null,
+   "stem_ar": "جسم كتلته 3 kg تحرك من سرعة 4 m/s إلى 10 m/s. الدفع المؤثر:",
+   "options": [
+    {
+     "key": "أ",
+     "text_ar": "18 N·s"
+    },
+    {
+     "key": "ب",
+     "text_ar": "42 N·s"
+    },
+    {
+     "key": "ج",
+     "text_ar": "12 N·s"
+    },
+    {
+     "key": "د",
+     "text_ar": "6 N·s"
+    }
+   ],
+   "no": 21,
+   "id": "q21"
+  },
+  {
+   "type": "mcq",
+   "marks": 1,
+   "difficulty": "medium",
+   "skill_ar": "الحساب",
+   "passage_id": null,
+   "stem_ar": "سيارة كتلتها 1200 kg تسير بسرعة 15 m/s وتوقفت بفعل قوة 9000 N. زمن التوقف:",
+   "options": [
+    {
+     "key": "أ",
+     "text_ar": "2 s"
+    },
+    {
+     "key": "ب",
+     "text_ar": "1.2 s"
+    },
+    {
+     "key": "ج",
+     "text_ar": "0.5 s"
+    },
+    {
+     "key": "د",
+     "text_ar": "3 s"
+    }
+   ],
+   "no": 22,
+   "id": "q22"
+  },
+  {
+   "type": "mcq",
+   "marks": 1,
+   "difficulty": "medium",
+   "skill_ar": "التحليل",
+   "passage_id": "p2",
+   "stem_ar": "في تجربة اختبار الدفع، لماذا يظل التغير في كمية التحرك ثابتًا عند تغيير نوع المصطدم؟",
+   "options": [
+    {
+     "key": "أ",
+     "text_ar": "لأن السرعة الابتدائية والنهائية والكتلة ثابتة"
+    },
+    {
+     "key": "ب",
+     "text_ar": "لأن القوة ثابتة"
+    },
+    {
+     "key": "ج",
+     "text_ar": "لأن الزمن ثابت"
+    },
+    {
+     "key": "د",
+     "text_ar": "لأن الكتلة تتغير"
+    }
+   ],
+   "no": 23,
+   "id": "q23"
+  },
+  {
+   "type": "mcq",
+   "marks": 1,
+   "difficulty": "medium",
+   "skill_ar": "التحليل",
+   "passage_id": "p2",
+   "stem_ar": "في التجربة نفسها، المصطدم الأكثر ليونة يعطي:",
+   "options": [
+    {
+     "key": "أ",
+     "text_ar": "زمن تلامس أطول وقوة متوسطة أقل"
+    },
+    {
+     "key": "ب",
+     "text_ar": "زمنًا أقصر وقوة أكبر"
+    },
+    {
+     "key": "ج",
+     "text_ar": "قوة أكبر وزمنًا أطول"
+    },
+    {
+     "key": "د",
+     "text_ar": "قوة أقل وزمنًا أقل"
+    }
+   ],
+   "no": 24,
+   "id": "q24"
+  },
+  {
+   "type": "mcq",
+   "marks": 1,
+   "difficulty": "medium",
+   "skill_ar": "التحليل",
+   "passage_id": null,
+   "stem_ar": "لماذا تُصنع الوسائد الهوائية من مواد تُطيل زمن التصادم؟",
+   "options": [
+    {
+     "key": "أ",
+     "text_ar": "لتقليل القوة المؤثرة في الراكب مع بقاء التغير في كمية التحرك"
+    },
+    {
+     "key": "ب",
+     "text_ar": "لزيادة الدفع"
+    },
+    {
+     "key": "ج",
+     "text_ar": "لزيادة كمية التحرك"
+    },
+    {
+     "key": "د",
+     "text_ar": "لتقليل الكتلة"
+    }
+   ],
+   "no": 25,
+   "id": "q25"
+  },
+  {
+   "type": "mcq",
+   "marks": 1,
+   "difficulty": "medium",
+   "skill_ar": "التحليل",
+   "passage_id": null,
+   "stem_ar": "أي العبارات صحيحة عن كمية التحرك؟",
+   "options": [
+    {
+     "key": "أ",
+     "text_ar": "كمية متجهة لها اتجاه السرعة نفسها"
+    },
+    {
+     "key": "ب",
+     "text_ar": "كمية قياسية"
+    },
+    {
+     "key": "ج",
+     "text_ar": "وحدتها الجول"
+    },
+    {
+     "key": "د",
+     "text_ar": "تساوي الشغل"
+    }
+   ],
+   "no": 26,
+   "id": "q26"
+  },
+  {
+   "type": "mcq",
+   "marks": 1,
+   "difficulty": "medium",
+   "skill_ar": "التحليل",
+   "passage_id": null,
+   "stem_ar": "إذا تحرك جسمان لهما كمية التحرك نفسها وكتلتان مختلفتان، فإن:",
+   "options": [
+    {
+     "key": "أ",
+     "text_ar": "الأقل كتلة له سرعة أكبر"
+    },
+    {
+     "key": "ب",
+     "text_ar": "الأقل كتلة له سرعة أقل"
+    },
+    {
+     "key": "ج",
+     "text_ar": "سرعتاهما متساويتان"
+    },
+    {
+     "key": "د",
+     "text_ar": "لا يمكن المقارنة"
+    }
+   ],
+   "no": 27,
+   "id": "q27"
+  },
+  {
+   "type": "mcq",
+   "marks": 1,
+   "difficulty": "medium",
+   "skill_ar": "التحليل",
+   "passage_id": "p2",
+   "stem_ar": "في تجربة الدفع، المساحة تحت منحنى (القوة-الزمن) تمثل:",
+   "options": [
+    {
+     "key": "أ",
+     "text_ar": "الدفع، وهو يساوي التغير في كمية التحرك"
+    },
+    {
+     "key": "ب",
+     "text_ar": "الشغل"
+    },
+    {
+     "key": "ج",
+     "text_ar": "القدرة"
+    },
+    {
+     "key": "د",
+     "text_ar": "التسارع"
+    }
+   ],
+   "no": 28,
+   "id": "q28"
+  },
+  {
+   "type": "mcq",
+   "marks": 1,
+   "difficulty": "medium",
+   "skill_ar": "الاستنتاج",
+   "passage_id": null,
+   "stem_ar": "كرة تصطدم بجدار وترتد بالسرعة نفسها؛ مقدار التغير في كمية تحركها مقارنة باصطدامها والتحامها بالجدار:",
+   "options": [
+    {
+     "key": "أ",
+     "text_ar": "أكبر في حالة الارتداد"
+    },
+    {
+     "key": "ب",
+     "text_ar": "أصغر في حالة الارتداد"
+    },
+    {
+     "key": "ج",
+     "text_ar": "متساوٍ في الحالتين"
+    },
+    {
+     "key": "د",
+     "text_ar": "صفر في الحالتين"
+    }
+   ],
+   "no": 29,
+   "id": "q29"
+  },
+  {
+   "type": "mcq",
+   "marks": 1,
+   "difficulty": "medium",
+   "skill_ar": "الاستنتاج",
+   "passage_id": null,
+   "stem_ar": "كرة تتحرك بسرعة ثابتة؛ ما الذي يحدث لكمية تحركها؟",
+   "options": [
+    {
+     "key": "أ",
+     "text_ar": "تبقى ثابتة"
+    },
+    {
+     "key": "ب",
+     "text_ar": "تزيد"
+    },
+    {
+     "key": "ج",
+     "text_ar": "تقل"
+    },
+    {
+     "key": "د",
+     "text_ar": "تنعدم"
+    }
+   ],
+   "no": 30,
+   "id": "q30"
+  },
+  {
+   "type": "mcq",
+   "marks": 1,
+   "difficulty": "medium",
+   "skill_ar": "التطبيق",
+   "passage_id": null,
+   "stem_ar": "لاعب يدفع كرة كتلتها 0.4 kg من السكون إلى سرعة 8 m/s في 0.1 s. القوة المتوسطة:",
+   "options": [
+    {
+     "key": "أ",
+     "text_ar": "32 N"
+    },
+    {
+     "key": "ب",
+     "text_ar": "3.2 N"
+    },
+    {
+     "key": "ج",
+     "text_ar": "8 N"
+    },
+    {
+     "key": "د",
+     "text_ar": "80 N"
+    }
+   ],
+   "no": 31,
+   "id": "q31"
+  },
+  {
+   "type": "essay",
+   "marks": 8,
+   "difficulty": "hard",
+   "skill_ar": "الشرح",
+   "passage_id": "p3",
+   "stem_ar": "عرّف كمية التحرك والدفع، واذكر العلاقة بينهما، ووحدة كل منهما، مع نص قانون نيوتن الثاني بصيغة كمية التحرك.",
+   "no": 32,
+   "id": "essay-32"
+  },
+  {
+   "type": "essay",
+   "marks": 6,
+   "difficulty": "hard",
+   "skill_ar": "التحليل",
+   "passage_id": "p1",
+   "stem_ar": "فسّر لماذا يقل احتمال تحطم الهاتف عند سقوطه على وسادة مقارنة بالبلاط مع أنه يسقط من الارتفاع نفسه.",
+   "no": 33,
+   "id": "essay-33"
+  },
+  {
+   "type": "essay",
+   "marks": 6,
+   "difficulty": "hard",
+   "skill_ar": "الحساب",
+   "passage_id": null,
+   "stem_ar": "كرة كتلتها 0.2 kg تتحرك بسرعة 5 m/s ثم ارتدت عن حائط بسرعة 3 m/s في الاتجاه المعاكس خلال 0.02 s. احسب التغير في كمية التحرك والقوة المتوسطة.",
+   "no": 34,
+   "id": "essay-34"
+  },
+  {
+   "type": "essay",
+   "marks": 5,
+   "difficulty": "hard",
+   "skill_ar": "الحساب",
+   "passage_id": null,
+   "stem_ar": "سيارة كتلتها 1000 kg تتحرك بسرعة 20 m/s وتوقفت في 4 s. احسب كمية تحركها الابتدائية والدفع المؤثر والقوة المتوسطة.",
+   "no": 35,
+   "id": "essay-35"
+  },
+  {
+   "type": "essay",
+   "marks": 5,
+   "difficulty": "hard",
+   "skill_ar": "المقارنة",
+   "passage_id": null,
+   "stem_ar": "قارن بين كمية التحرك والدفع من حيث التعريف والوحدة والاعتماد على الزمن، مع مثال.",
+   "no": 36,
+   "id": "essay-36"
+  },
+  {
+   "type": "essay",
+   "marks": 5,
+   "difficulty": "hard",
+   "skill_ar": "التطبيق",
+   "passage_id": "p2",
+   "stem_ar": "صمّم تجربة لاختبار نظرية الدفع وكمية التحرك، واذكر الأدوات والقياسات وكيف تتحقق من J = Δp.",
+   "no": 37,
+   "id": "essay-37"
+  },
+  {
+   "type": "essay",
+   "marks": 5,
+   "difficulty": "hard",
+   "skill_ar": "الاستنتاج",
+   "passage_id": null,
+   "stem_ar": "استنتج أثر مضاعفة زمن التصادم على القوة المتوسطة والدفع، مع التبرير الرياضي.",
+   "no": 38,
+   "id": "essay-38"
+  },
+  {
+   "type": "mcq",
+   "marks": 1,
+   "difficulty": "medium",
+   "skill_ar": "الحساب",
+   "passage_id": null,
+   "stem_ar": "كرة كتلتها 0.25 kg تسير بسرعة 12 m/s. كمية تحركها:",
+   "options": [
+    {
+     "key": "أ",
+     "text_ar": "3 kg·m/s"
+    },
+    {
+     "key": "ب",
+     "text_ar": "48 kg·m/s"
+    },
+    {
+     "key": "ج",
+     "text_ar": "0.02 kg·m/s"
+    },
+    {
+     "key": "د",
+     "text_ar": "12 kg·m/s"
+    }
+   ],
+   "no": 39,
+   "id": "q39"
+  },
+  {
+   "type": "mcq",
+   "marks": 1,
+   "difficulty": "medium",
+   "skill_ar": "الحساب",
+   "passage_id": null,
+   "stem_ar": "جسم كتلته 5 kg يتعرض لدفع 40 N·s بدءًا من السكون. سرعته النهائية:",
+   "options": [
+    {
+     "key": "أ",
+     "text_ar": "8 m/s"
+    },
+    {
+     "key": "ب",
+     "text_ar": "200 m/s"
+    },
+    {
+     "key": "ج",
+     "text_ar": "0.125 m/s"
+    },
+    {
+     "key": "د",
+     "text_ar": "45 m/s"
+    }
+   ],
+   "no": 40,
+   "id": "q40"
+  }
+ ]
+}

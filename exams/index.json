@@ -1,6 +1,6 @@
 {
  "schema": "mybac-exam-index/v1",
- "updated_at": "2026-12-30T03:53:17+02:00",
+ "updated_at": "2026-12-30T03:55:00+02:00",
  "notes_ar": "كل امتحان مربوط بالمحاضرة عن طريق lecture.youtube_id. النسخة الكاملة فيها الإجابات، وexam.public.json نسخة الطالب بدون أي إجابة. أنماط الأسئلة اتظبطت على كتاب الأداءات والتقييمات الرسمي: المقصود بالكلمة، علاقة الجملة بما قبلها، نوع الأسلوب، نوع الخطاب، زاوية الرؤية، الإملاء، وسؤال مقالي بصيغة «اكتب فقرة بعنوان … مراعيًا: تمهيد، مثال، شاهد، جملة ختامية». الوحدة الثالثة اتبنت على النمط ده من الأول، والوحدتان الأولى والثانية والمحاضرات الثلاث اتعدّلوا عليه امتحان الترم الأول (١٠٠ سؤال/٢٠٠ درجة) مبني بنفس النمط، ويجمع الوحدات الثلاث مع ١٩ صورة نص مادة العربي خلصت بالكامل: ٣ محاضرات نصية أصلية + ٨ محاضرات (٤ نحو + ٤ نصوص) + ٣ وحدات + امتحان الترم. كتاب إجابات تقييمات الوزارة المتاح خاص بالإنجليزي فقط الفيزياء: لكل درس نسخة exam.<youtube_id>.json لكل مدرس (٣ مدرسين)، بنفس الأسئلة وanswer-key.pdf المشترك.",
  "exams": [
   {
@@ -483,10 +483,238 @@
     "answer_pdf": "physics/04-torque/answer-key.pdf"
    },
    "note_ar": "نفس أسئلة الدرس، معرّف المحاضرة لمدرس مختلف؛ الإجابات مشتركة في exam.json الأصلي."
+  },
+  {
+   "exam_id": "ph-285t7k8KA6c",
+   "scope": "lecture",
+   "subject": "physics",
+   "youtube_id": "285t7k8KA6c",
+   "teacher_ar": "",
+   "title_ar": "اتزان القوى — الدرس 1-5",
+   "chapter_ar": "الفصل الأول — الميكانيكا",
+   "questions": 40,
+   "marks": 80,
+   "passages": 3,
+   "dir": "physics/05-equilibrium",
+   "files": {
+    "exam": "physics/05-equilibrium/exam.285t7k8KA6c.json",
+    "public": "physics/05-equilibrium/exam.public.285t7k8KA6c.json",
+    "answer_pdf": "physics/05-equilibrium/answer-key.pdf"
+   },
+   "note_ar": "نفس أسئلة الدرس، معرّف المحاضرة لمدرس مختلف؛ الإجابات مشتركة في exam.json الأصلي."
+  },
+  {
+   "exam_id": "ph-zXbP_LUJlIU",
+   "scope": "lecture",
+   "subject": "physics",
+   "youtube_id": "zXbP_LUJlIU",
+   "teacher_ar": "",
+   "title_ar": "اتزان القوى — الدرس 1-5",
+   "chapter_ar": "الفصل الأول — الميكانيكا",
+   "questions": 40,
+   "marks": 80,
+   "passages": 3,
+   "dir": "physics/05-equilibrium",
+   "files": {
+    "exam": "physics/05-equilibrium/exam.zXbP_LUJlIU.json",
+    "public": "physics/05-equilibrium/exam.public.zXbP_LUJlIU.json",
+    "answer_pdf": "physics/05-equilibrium/answer-key.pdf"
+   },
+   "note_ar": "نفس أسئلة الدرس، معرّف المحاضرة لمدرس مختلف؛ الإجابات مشتركة في exam.json الأصلي."
+  },
+  {
+   "exam_id": "ph-CsDNXvtTiT8",
+   "scope": "lecture",
+   "subject": "physics",
+   "youtube_id": "CsDNXvtTiT8",
+   "teacher_ar": "",
+   "title_ar": "اتزان القوى — الدرس 1-5",
+   "chapter_ar": "الفصل الأول — الميكانيكا",
+   "questions": 40,
+   "marks": 80,
+   "passages": 3,
+   "dir": "physics/05-equilibrium",
+   "files": {
+    "exam": "physics/05-equilibrium/exam.CsDNXvtTiT8.json",
+    "public": "physics/05-equilibrium/exam.public.CsDNXvtTiT8.json",
+    "answer_pdf": "physics/05-equilibrium/answer-key.pdf"
+   },
+   "note_ar": "نفس أسئلة الدرس، معرّف المحاضرة لمدرس مختلف؛ الإجابات مشتركة في exam.json الأصلي."
+  },
+  {
+   "exam_id": "ph-IArMTy4fuAE",
+   "scope": "lecture",
+   "subject": "physics",
+   "youtube_id": "IArMTy4fuAE",
+   "teacher_ar": "",
+   "title_ar": "القدرة والكفاءة — الدرس 1-6",
+   "chapter_ar": "الفصل الأول — الميكانيكا",
+   "questions": 40,
+   "marks": 80,
+   "passages": 3,
+   "dir": "physics/06-power-efficiency",
+   "files": {
+    "exam": "physics/06-power-efficiency/exam.IArMTy4fuAE.json",
+    "public": "physics/06-power-efficiency/exam.public.IArMTy4fuAE.json",
+    "answer_pdf": "physics/06-power-efficiency/answer-key.pdf"
+   },
+   "note_ar": "نفس أسئلة الدرس، معرّف المحاضرة لمدرس مختلف؛ الإجابات مشتركة في exam.json الأصلي."
+  },
+  {
+   "exam_id": "ph-1LrIJDMy6As",
+   "scope": "lecture",
+   "subject": "physics",
+   "youtube_id": "1LrIJDMy6As",
+   "teacher_ar": "",
+   "title_ar": "القدرة والكفاءة — الدرس 1-6",
+   "chapter_ar": "الفصل الأول — الميكانيكا",
+   "questions": 40,
+   "marks": 80,
+   "passages": 3,
+   "dir": "physics/06-power-efficiency",
+   "files": {
+    "exam": "physics/06-power-efficiency/exam.1LrIJDMy6As.json",
+    "public": "physics/06-power-efficiency/exam.public.1LrIJDMy6As.json",
+    "answer_pdf": "physics/06-power-efficiency/answer-key.pdf"
+   },
+   "note_ar": "نفس أسئلة الدرس، معرّف المحاضرة لمدرس مختلف؛ الإجابات مشتركة في exam.json الأصلي."
+  },
+  {
+   "exam_id": "ph-T7AijAm8bLk",
+   "scope": "lecture",
+   "subject": "physics",
+   "youtube_id": "T7AijAm8bLk",
+   "teacher_ar": "",
+   "title_ar": "القدرة والكفاءة — الدرس 1-6",
+   "chapter_ar": "الفصل الأول — الميكانيكا",
+   "questions": 40,
+   "marks": 80,
+   "passages": 3,
+   "dir": "physics/06-power-efficiency",
+   "files": {
+    "exam": "physics/06-power-efficiency/exam.T7AijAm8bLk.json",
+    "public": "physics/06-power-efficiency/exam.public.T7AijAm8bLk.json",
+    "answer_pdf": "physics/06-power-efficiency/answer-key.pdf"
+   },
+   "note_ar": "نفس أسئلة الدرس، معرّف المحاضرة لمدرس مختلف؛ الإجابات مشتركة في exam.json الأصلي."
+  },
+  {
+   "exam_id": "ph-a02cAaC4ZgQ",
+   "scope": "lecture",
+   "subject": "physics",
+   "youtube_id": "a02cAaC4ZgQ",
+   "teacher_ar": "",
+   "title_ar": "كمية التحرك والدفع — الدرس 1-7",
+   "chapter_ar": "الفصل الأول — الميكانيكا",
+   "questions": 40,
+   "marks": 80,
+   "passages": 3,
+   "dir": "physics/07-momentum-impulse",
+   "files": {
+    "exam": "physics/07-momentum-impulse/exam.a02cAaC4ZgQ.json",
+    "public": "physics/07-momentum-impulse/exam.public.a02cAaC4ZgQ.json",
+    "answer_pdf": "physics/07-momentum-impulse/answer-key.pdf"
+   },
+   "note_ar": "نفس أسئلة الدرس، معرّف المحاضرة لمدرس مختلف؛ الإجابات مشتركة في exam.json الأصلي."
+  },
+  {
+   "exam_id": "ph-aNFoGkUMGKc",
+   "scope": "lecture",
+   "subject": "physics",
+   "youtube_id": "aNFoGkUMGKc",
+   "teacher_ar": "",
+   "title_ar": "كمية التحرك والدفع — الدرس 1-7",
+   "chapter_ar": "الفصل الأول — الميكانيكا",
+   "questions": 40,
+   "marks": 80,
+   "passages": 3,
+   "dir": "physics/07-momentum-impulse",
+   "files": {
+    "exam": "physics/07-momentum-impulse/exam.aNFoGkUMGKc.json",
+    "public": "physics/07-momentum-impulse/exam.public.aNFoGkUMGKc.json",
+    "answer_pdf": "physics/07-momentum-impulse/answer-key.pdf"
+   },
+   "note_ar": "نفس أسئلة الدرس، معرّف المحاضرة لمدرس مختلف؛ الإجابات مشتركة في exam.json الأصلي."
+  },
+  {
+   "exam_id": "ph-XYixSpwnsMw",
+   "scope": "lecture",
+   "subject": "physics",
+   "youtube_id": "XYixSpwnsMw",
+   "teacher_ar": "",
+   "title_ar": "كمية التحرك والدفع — الدرس 1-7",
+   "chapter_ar": "الفصل الأول — الميكانيكا",
+   "questions": 40,
+   "marks": 80,
+   "passages": 3,
+   "dir": "physics/07-momentum-impulse",
+   "files": {
+    "exam": "physics/07-momentum-impulse/exam.XYixSpwnsMw.json",
+    "public": "physics/07-momentum-impulse/exam.public.XYixSpwnsMw.json",
+    "answer_pdf": "physics/07-momentum-impulse/answer-key.pdf"
+   },
+   "note_ar": "نفس أسئلة الدرس، معرّف المحاضرة لمدرس مختلف؛ الإجابات مشتركة في exam.json الأصلي."
+  },
+  {
+   "exam_id": "ph-9_TlsQVoUiw",
+   "scope": "lecture",
+   "subject": "physics",
+   "youtube_id": "9_TlsQVoUiw",
+   "teacher_ar": "",
+   "title_ar": "قانون حفظ كمية التحرك — الدرس 1-8",
+   "chapter_ar": "الفصل الأول — الميكانيكا",
+   "questions": 40,
+   "marks": 80,
+   "passages": 3,
+   "dir": "physics/08-conservation-momentum",
+   "files": {
+    "exam": "physics/08-conservation-momentum/exam.9_TlsQVoUiw.json",
+    "public": "physics/08-conservation-momentum/exam.public.9_TlsQVoUiw.json",
+    "answer_pdf": "physics/08-conservation-momentum/answer-key.pdf"
+   },
+   "note_ar": "نفس أسئلة الدرس، معرّف المحاضرة لمدرس مختلف؛ الإجابات مشتركة في exam.json الأصلي."
+  },
+  {
+   "exam_id": "ph-yrsp9kRJMho",
+   "scope": "lecture",
+   "subject": "physics",
+   "youtube_id": "yrsp9kRJMho",
+   "teacher_ar": "",
+   "title_ar": "قانون حفظ كمية التحرك — الدرس 1-8",
+   "chapter_ar": "الفصل الأول — الميكانيكا",
+   "questions": 40,
+   "marks": 80,
+   "passages": 3,
+   "dir": "physics/08-conservation-momentum",
+   "files": {
+    "exam": "physics/08-conservation-momentum/exam.yrsp9kRJMho.json",
+    "public": "physics/08-conservation-momentum/exam.public.yrsp9kRJMho.json",
+    "answer_pdf": "physics/08-conservation-momentum/answer-key.pdf"
+   },
+   "note_ar": "نفس أسئلة الدرس، معرّف المحاضرة لمدرس مختلف؛ الإجابات مشتركة في exam.json الأصلي."
+  },
+  {
+   "exam_id": "ph-vsCF-TmFEqI",
+   "scope": "lecture",
+   "subject": "physics",
+   "youtube_id": "vsCF-TmFEqI",
+   "teacher_ar": "",
+   "title_ar": "قانون حفظ كمية التحرك — الدرس 1-8",
+   "chapter_ar": "الفصل الأول — الميكانيكا",
+   "questions": 40,
+   "marks": 80,
+   "passages": 3,
+   "dir": "physics/08-conservation-momentum",
+   "files": {
+    "exam": "physics/08-conservation-momentum/exam.vsCF-TmFEqI.json",
+    "public": "physics/08-conservation-momentum/exam.public.vsCF-TmFEqI.json",
+    "answer_pdf": "physics/08-conservation-momentum/answer-key.pdf"
+   },
+   "note_ar": "نفس أسئلة الدرس، معرّف المحاضرة لمدرس مختلف؛ الإجابات مشتركة في exam.json الأصلي."
   }
  ],
  "queue_ar": [
-  "فيزياء — باقي دروس الفصل الأول (١-٥ إلى ١-١٢) ثم الفصل الثاني",
+  "فيزياء — باقي دروس الفصل الأول (١-٩ إلى ١-١٢) ثم الفصل الثاني",
   "تاريخ — الوحدات ١ و٢ و٣ ثم امتحان الترم",
   "إنجليزي — Units 1-5 + القصة ثم امتحان الترم"
  ],

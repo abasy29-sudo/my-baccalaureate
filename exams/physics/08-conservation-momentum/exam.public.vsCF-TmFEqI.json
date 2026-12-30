@@ -1,0 +1,1084 @@
+{
+ "schema": "mybac-exam/v1",
+ "exam_id": "ph-vsCF-TmFEqI",
+ "generated_at": "2026-12-30T03:54:41+02:00",
+ "subject": {
+  "slug": "physics",
+  "name_ar": "الفيزياء",
+  "name_en": "Physics"
+ },
+ "teacher": {
+  "name_ar": "",
+  "name_en": ""
+ },
+ "lecture": {
+  "youtube_id": "vsCF-TmFEqI",
+  "title_ar": "قانون حفظ كمية التحرك",
+  "chapter_ar": "الفصل الأول — الميكانيكا",
+  "unit_ar": "الفصل الأول — الميكانيكا",
+  "lesson_ar": "الدرس ١-٨",
+  "url": "https://www.youtube.com/watch?v=vsCF-TmFEqI",
+  "teacher_ar": "",
+  "lecture_ids": [
+   "9_TlsQVoUiw",
+   "yrsp9kRJMho",
+   "vsCF-TmFEqI"
+  ]
+ },
+ "exam": {
+  "title_ar": "امتحان شامل على المحاضرة — قانون حفظ كمية الحركة",
+  "scope": "lecture",
+  "scope_ref_ar": "محاضرة",
+  "unit_ar": "الفصل الأول — الميكانيكا",
+  "term_ar": "الترم الأول",
+  "lecture_ids": [
+   "9_TlsQVoUiw",
+   "yrsp9kRJMho",
+   "vsCF-TmFEqI"
+  ],
+  "difficulty": "medium_hard",
+  "duration_options_minutes": [
+   90,
+   120
+  ],
+  "total_questions": 40,
+  "total_marks": 80,
+  "mcq": {
+   "count": 33,
+   "marks": 40
+  },
+  "essay": {
+   "count": 7,
+   "marks": 40
+  },
+  "sources_ar": [
+   "كتاب الفيزياء — الصف الثاني الثانوي بكالوريا 2027، الجزء الأول، الدرس ١-٨ (ص ٤٦–٥٢)",
+   "حل تقييمات الفيزياء الرسمي — الترم الأول (مرجع الإجابات النموذجية)"
+  ],
+  "instructions_ar": "امتحان المحاضرة: ٤٠ سؤالًا (٣٣ اختياريًا + ٧ مقالية)، الدرجات ٤٠ للاختياري و٤٠ للمقالي. الأسئلة على النظام المعزول والقوى الداخلية والخارجية، وقانون حفظ كمية الحركة m₁v₁ + m₂v₂ = m₁v₁′ + m₂v₂′، والتصادم المرن وغير المرن والالتحام، وتجربة الكراسي الدوّارة، على نمط تقييمات الوزارة.",
+  "answer_key_locked": true,
+  "answer_key_note_ar": "الإجابات في exam.json فقط، والنسخة exam.public.json بلا أي إجابة."
+ },
+ "passages": [
+  {
+   "id": "p1",
+   "order": 1,
+   "title_ar": "شكل ١.٨.١ — القارب يتحرك للخلف عند النزول",
+   "image": "passages/p1.png",
+   "source_ar": "كتاب الفيزياء ج١، ص ٤٦",
+   "text_ar": ""
+  },
+  {
+   "id": "p2",
+   "order": 2,
+   "title_ar": "شكل ٢.٨.١ — نشاط تدافع طالبين على كرسيين دوّارين",
+   "image": "passages/p2.png",
+   "source_ar": "كتاب الفيزياء ج١، ص ٤٧",
+   "text_ar": ""
+  },
+  {
+   "id": "p3",
+   "order": 3,
+   "title_ar": "شكل ٣.٨.١ و٤.٨.١ — التصادم وحفظ كمية الحركة",
+   "image": "passages/p3.png",
+   "source_ar": "كتاب الفيزياء ج١، ص ٤٨",
+   "text_ar": ""
+  }
+ ],
+ "questions": [
+  {
+   "type": "mcq",
+   "marks": 2,
+   "difficulty": "medium",
+   "skill_ar": "المفاهيم",
+   "passage_id": "p3",
+   "stem_ar": "النظام المعزول هو:",
+   "options": [
+    {
+     "key": "أ",
+     "text_ar": "مجموعة من الأجسام لا تؤثر فيها قوى خارجية (أو محصلتها صفر)"
+    },
+    {
+     "key": "ب",
+     "text_ar": "أي مجموعة من الأجسام"
+    },
+    {
+     "key": "ج",
+     "text_ar": "جسم واحد فقط"
+    },
+    {
+     "key": "د",
+     "text_ar": "نظام لا يتحرك"
+    }
+   ],
+   "no": 1,
+   "id": "q1"
+  },
+  {
+   "type": "mcq",
+   "marks": 2,
+   "difficulty": "medium",
+   "skill_ar": "المفاهيم",
+   "passage_id": "p3",
+   "stem_ar": "القوى الداخلية في النظام هي:",
+   "options": [
+    {
+     "key": "أ",
+     "text_ar": "القوى التي تؤثر بها أجزاء النظام على بعضها"
+    },
+    {
+     "key": "ب",
+     "text_ar": "القوى التي تؤثر بها أجسام خارج النظام"
+    },
+    {
+     "key": "ج",
+     "text_ar": "قوى الجاذبية الأرضية فقط"
+    },
+    {
+     "key": "د",
+     "text_ar": "قوى الاحتكاك مع السطح"
+    }
+   ],
+   "no": 2,
+   "id": "q2"
+  },
+  {
+   "type": "mcq",
+   "marks": 2,
+   "difficulty": "medium",
+   "skill_ar": "المفاهيم",
+   "passage_id": "p3",
+   "stem_ar": "قانون حفظ كمية التحرك ينص على أن:",
+   "options": [
+    {
+     "key": "أ",
+     "text_ar": "كمية التحرك الكلية لنظام معزول تبقى ثابتة قبل التصادم وبعده"
+    },
+    {
+     "key": "ب",
+     "text_ar": "كمية التحرك تزيد بالتصادم"
+    },
+    {
+     "key": "ج",
+     "text_ar": "الطاقة تختفي"
+    },
+    {
+     "key": "د",
+     "text_ar": "القوى الداخلية تغير الكمية الكلية"
+    }
+   ],
+   "no": 3,
+   "id": "q3"
+  },
+  {
+   "type": "mcq",
+   "marks": 2,
+   "difficulty": "medium",
+   "skill_ar": "المفاهيم",
+   "passage_id": "p3",
+   "stem_ar": "شرط تطبيق قانون حفظ كمية التحرك على تصادم:",
+   "options": [
+    {
+     "key": "أ",
+     "text_ar": "أن تكون القوى الخارجية المؤثرة مهملة أو محصلتها صفر"
+    },
+    {
+     "key": "ب",
+     "text_ar": "أن يكون التصادم مرنًا فقط"
+    },
+    {
+     "key": "ج",
+     "text_ar": "أن تكون الكتل متساوية"
+    },
+    {
+     "key": "د",
+     "text_ar": "أن تكون السرعات متساوية"
+    }
+   ],
+   "no": 4,
+   "id": "q4"
+  },
+  {
+   "type": "mcq",
+   "marks": 2,
+   "difficulty": "medium",
+   "skill_ar": "المفاهيم",
+   "passage_id": null,
+   "stem_ar": "في تصادم تام عدم المرونة (يلتحم الجسمان) فإن:",
+   "options": [
+    {
+     "key": "أ",
+     "text_ar": "يتحركان بعده بسرعة واحدة مشتركة"
+    },
+    {
+     "key": "ب",
+     "text_ar": "يرتد كل منهما بسرعته"
+    },
+    {
+     "key": "ج",
+     "text_ar": "تختفي كمية التحرك"
+    },
+    {
+     "key": "د",
+     "text_ar": "تتضاعف السرعة"
+    }
+   ],
+   "no": 5,
+   "id": "q5"
+  },
+  {
+   "type": "mcq",
+   "marks": 2,
+   "difficulty": "medium",
+   "skill_ar": "المفاهيم",
+   "passage_id": "p3",
+   "stem_ar": "إذا كان الدفع الخارجي المؤثر في النظام صفرًا فإن:",
+   "options": [
+    {
+     "key": "أ",
+     "text_ar": "كمية التحرك الكلية محفوظة"
+    },
+    {
+     "key": "ب",
+     "text_ar": "الطاقة تختفي"
+    },
+    {
+     "key": "ج",
+     "text_ar": "الكتلة تزيد"
+    },
+    {
+     "key": "د",
+     "text_ar": "السرعة تتضاعف"
+    }
+   ],
+   "no": 6,
+   "id": "q6"
+  },
+  {
+   "type": "mcq",
+   "marks": 2,
+   "difficulty": "medium",
+   "skill_ar": "المفاهيم",
+   "passage_id": null,
+   "stem_ar": "في تصادم جسمين متساويي الكتلة أحدهما ساكن والآخر متحرك (تصادم مرن تام)، فإن:",
+   "options": [
+    {
+     "key": "أ",
+     "text_ar": "يتوقف الأول ويتحرك الثاني بسرعة الأول"
+    },
+    {
+     "key": "ب",
+     "text_ar": "يرتدان معًا"
+    },
+    {
+     "key": "ج",
+     "text_ar": "يلتحمان"
+    },
+    {
+     "key": "د",
+     "text_ar": "يتوقفان"
+    }
+   ],
+   "no": 7,
+   "id": "q7"
+  },
+  {
+   "type": "mcq",
+   "marks": 1,
+   "difficulty": "medium",
+   "skill_ar": "الحساب",
+   "passage_id": null,
+   "stem_ar": "جسم كتلته 2 kg يتحرك بسرعة 3 m/s واصطدم بجسم كتلته 1 kg ساكن والتحما. سرعتهما المشتركة:",
+   "options": [
+    {
+     "key": "أ",
+     "text_ar": "2 m/s"
+    },
+    {
+     "key": "ب",
+     "text_ar": "3 m/s"
+    },
+    {
+     "key": "ج",
+     "text_ar": "1.5 m/s"
+    },
+    {
+     "key": "د",
+     "text_ar": "6 m/s"
+    }
+   ],
+   "no": 8,
+   "id": "q8"
+  },
+  {
+   "type": "mcq",
+   "marks": 1,
+   "difficulty": "medium",
+   "skill_ar": "الحساب",
+   "passage_id": null,
+   "stem_ar": "جسم كتلته 4 kg يتحرك بسرعة 5 m/s واصطدم بجسم كتلته 2 kg ساكن والتحما. السرعة المشتركة:",
+   "options": [
+    {
+     "key": "أ",
+     "text_ar": "حوالي 3.3 m/s"
+    },
+    {
+     "key": "ب",
+     "text_ar": "5 m/s"
+    },
+    {
+     "key": "ج",
+     "text_ar": "10 m/s"
+    },
+    {
+     "key": "د",
+     "text_ar": "1.7 m/s"
+    }
+   ],
+   "no": 9,
+   "id": "q9"
+  },
+  {
+   "type": "mcq",
+   "marks": 1,
+   "difficulty": "medium",
+   "skill_ar": "الحساب",
+   "passage_id": null,
+   "stem_ar": "شخص كتلته 60 kg يقفز من قارب ساكن كتلته 120 kg بسرعة 3 m/s للأمام. سرعة ارتداد القارب:",
+   "options": [
+    {
+     "key": "أ",
+     "text_ar": "1.5 m/s في الاتجاه المعاكس"
+    },
+    {
+     "key": "ب",
+     "text_ar": "3 m/s في الاتجاه نفسه"
+    },
+    {
+     "key": "ج",
+     "text_ar": "0.5 m/s"
+    },
+    {
+     "key": "د",
+     "text_ar": "6 m/s"
+    }
+   ],
+   "no": 10,
+   "id": "q10"
+  },
+  {
+   "type": "mcq",
+   "marks": 1,
+   "difficulty": "medium",
+   "skill_ar": "الحساب",
+   "passage_id": null,
+   "stem_ar": "جسم كتلته 3 kg ساكن، اصطدم به جسم كتلته 1 kg بسرعة 8 m/s والتحما. السرعة المشتركة:",
+   "options": [
+    {
+     "key": "أ",
+     "text_ar": "2 m/s"
+    },
+    {
+     "key": "ب",
+     "text_ar": "8 m/s"
+    },
+    {
+     "key": "ج",
+     "text_ar": "4 m/s"
+    },
+    {
+     "key": "د",
+     "text_ar": "1 m/s"
+    }
+   ],
+   "no": 11,
+   "id": "q11"
+  },
+  {
+   "type": "mcq",
+   "marks": 1,
+   "difficulty": "medium",
+   "skill_ar": "الحساب",
+   "passage_id": null,
+   "stem_ar": "جسمان كتلتاهما 2 kg و 3 kg يتحركان في الاتجاه نفسه بسرعتين 4 m/s و 2 m/s والتحما. السرعة المشتركة:",
+   "options": [
+    {
+     "key": "أ",
+     "text_ar": "2.8 m/s"
+    },
+    {
+     "key": "ب",
+     "text_ar": "3 m/s"
+    },
+    {
+     "key": "ج",
+     "text_ar": "6 m/s"
+    },
+    {
+     "key": "د",
+     "text_ar": "1.6 m/s"
+    }
+   ],
+   "no": 12,
+   "id": "q12"
+  },
+  {
+   "type": "mcq",
+   "marks": 1,
+   "difficulty": "medium",
+   "skill_ar": "الحساب",
+   "passage_id": null,
+   "stem_ar": "في السؤال السابق، لو كان الجسم الثاني يتحرك في الاتجاه المعاكس بسرعة 2 m/s، فإن السرعة المشتركة:",
+   "options": [
+    {
+     "key": "أ",
+     "text_ar": "0.4 m/s في اتجاه الجسم الأول"
+    },
+    {
+     "key": "ب",
+     "text_ar": "2.8 m/s"
+    },
+    {
+     "key": "ج",
+     "text_ar": "1 m/s"
+    },
+    {
+     "key": "د",
+     "text_ar": "5.6 m/s"
+    }
+   ],
+   "no": 13,
+   "id": "q13"
+  },
+  {
+   "type": "mcq",
+   "marks": 1,
+   "difficulty": "medium",
+   "skill_ar": "الحساب",
+   "passage_id": null,
+   "stem_ar": "كرة كتلتها 0.5 kg بسرعة 6 m/s اصطدمت بكرة ساكنة كتلتها 0.5 kg تصادمًا مرنًا. سرعة الكرة الثانية بعد التصادم:",
+   "options": [
+    {
+     "key": "أ",
+     "text_ar": "6 m/s"
+    },
+    {
+     "key": "ب",
+     "text_ar": "0"
+    },
+    {
+     "key": "ج",
+     "text_ar": "3 m/s"
+    },
+    {
+     "key": "د",
+     "text_ar": "12 m/s"
+    }
+   ],
+   "no": 14,
+   "id": "q14"
+  },
+  {
+   "type": "mcq",
+   "marks": 1,
+   "difficulty": "medium",
+   "skill_ar": "الحساب",
+   "passage_id": null,
+   "stem_ar": "قذيفة كتلتها 2 kg تنطلق من مدفع كتلته 500 kg بسرعة 200 m/s. سرعة ارتداد المدفع:",
+   "options": [
+    {
+     "key": "أ",
+     "text_ar": "حوالي 0.8 m/s"
+    },
+    {
+     "key": "ب",
+     "text_ar": "200 m/s"
+    },
+    {
+     "key": "ج",
+     "text_ar": "4 m/s"
+    },
+    {
+     "key": "د",
+     "text_ar": "0.4 m/s"
+    }
+   ],
+   "no": 15,
+   "id": "q15"
+  },
+  {
+   "type": "mcq",
+   "marks": 1,
+   "difficulty": "medium",
+   "skill_ar": "الحساب",
+   "passage_id": null,
+   "stem_ar": "جسم كتلته 6 kg يتحرك بسرعة 2 m/s، اصطدم بجسم كتلته 2 kg يتحرك في الاتجاه نفسه بسرعة 6 m/s. كمية التحرك الكلية:",
+   "options": [
+    {
+     "key": "أ",
+     "text_ar": "24 kg·m/s"
+    },
+    {
+     "key": "ب",
+     "text_ar": "16 kg·m/s"
+    },
+    {
+     "key": "ج",
+     "text_ar": "12 kg·m/s"
+    },
+    {
+     "key": "د",
+     "text_ar": "8 kg·m/s"
+    }
+   ],
+   "no": 16,
+   "id": "q16"
+  },
+  {
+   "type": "mcq",
+   "marks": 1,
+   "difficulty": "medium",
+   "skill_ar": "الحساب",
+   "passage_id": null,
+   "stem_ar": "إذا التحما في السؤال السابق، فالسرعة المشتركة:",
+   "options": [
+    {
+     "key": "أ",
+     "text_ar": "3 m/s"
+    },
+    {
+     "key": "ب",
+     "text_ar": "24 m/s"
+    },
+    {
+     "key": "ج",
+     "text_ar": "2 m/s"
+    },
+    {
+     "key": "د",
+     "text_ar": "6 m/s"
+    }
+   ],
+   "no": 17,
+   "id": "q17"
+  },
+  {
+   "type": "mcq",
+   "marks": 1,
+   "difficulty": "medium",
+   "skill_ar": "الحساب",
+   "passage_id": null,
+   "stem_ar": "شخص كتلته 50 kg يجلس في قارب ساكن كتلته 150 kg، ويدفع صندوقًا كتلته 10 kg بسرعة 4 m/s بعيدًا عنه. سرعة الشخص والقارب:",
+   "options": [
+    {
+     "key": "أ",
+     "text_ar": "0.2 m/s في الاتجاه المعاكس"
+    },
+    {
+     "key": "ب",
+     "text_ar": "4 m/s"
+    },
+    {
+     "key": "ج",
+     "text_ar": "1 m/s"
+    },
+    {
+     "key": "د",
+     "text_ar": "0.5 m/s"
+    }
+   ],
+   "no": 18,
+   "id": "q18"
+  },
+  {
+   "type": "mcq",
+   "marks": 1,
+   "difficulty": "medium",
+   "skill_ar": "التحليل",
+   "passage_id": "p1",
+   "stem_ar": "لماذا يتحرك القارب إلى الخلف عندما ينزل منه شخص إلى الرصيف؟",
+   "options": [
+    {
+     "key": "أ",
+     "text_ar": "لأن كمية التحرك الكلية للنظام محفوظة، فيكتسب القارب كمية تحرك معاكسة لكمية تحرك الشخص"
+    },
+    {
+     "key": "ب",
+     "text_ar": "لأن وزن القارب يزيد"
+    },
+    {
+     "key": "ج",
+     "text_ar": "لأن الاحتكاك يدفعه"
+    },
+    {
+     "key": "د",
+     "text_ar": "لأن الماء يدفع القارب"
+    }
+   ],
+   "no": 19,
+   "id": "q19"
+  },
+  {
+   "type": "mcq",
+   "marks": 1,
+   "difficulty": "medium",
+   "skill_ar": "التحليل",
+   "passage_id": "p2",
+   "stem_ar": "في تجربة تدافع طالبين على كرسيين دوّارين، أي الطالبين يتحرك مسافة أكبر؟",
+   "options": [
+    {
+     "key": "أ",
+     "text_ar": "الأقل كتلة"
+    },
+    {
+     "key": "ب",
+     "text_ar": "الأكبر كتلة"
+    },
+    {
+     "key": "ج",
+     "text_ar": "كلاهما بالتساوي"
+    },
+    {
+     "key": "د",
+     "text_ar": "لا يتحرك أي منهما"
+    }
+   ],
+   "no": 20,
+   "id": "q20"
+  },
+  {
+   "type": "mcq",
+   "marks": 1,
+   "difficulty": "medium",
+   "skill_ar": "التحليل",
+   "passage_id": "p2",
+   "stem_ar": "في التجربة نفسها، لماذا يتحرك الكرسيان معًا حتى لو دفع طالب واحد فقط؟",
+   "options": [
+    {
+     "key": "أ",
+     "text_ar": "لأن الدفع المتبادل يؤثر في الطرفين معًا كقوتين متساويتين ومتعاكستين"
+    },
+    {
+     "key": "ب",
+     "text_ar": "لأن الكرسيين متصلان"
+    },
+    {
+     "key": "ج",
+     "text_ar": "لأن الأرض تتحرك"
+    },
+    {
+     "key": "د",
+     "text_ar": "لأن الاحتكاك يدفعهما"
+    }
+   ],
+   "no": 21,
+   "id": "q21"
+  },
+  {
+   "type": "mcq",
+   "marks": 1,
+   "difficulty": "medium",
+   "skill_ar": "التحليل",
+   "passage_id": null,
+   "stem_ar": "في تصادم، أي العبارات صحيحة عن كمية التحرك الكلية؟",
+   "options": [
+    {
+     "key": "أ",
+     "text_ar": "تبقى ثابتة إذا كانت القوى الخارجية مهملة"
+    },
+    {
+     "key": "ب",
+     "text_ar": "تزيد دائمًا"
+    },
+    {
+     "key": "ج",
+     "text_ar": "تقل دائمًا"
+    },
+    {
+     "key": "د",
+     "text_ar": "تنعدم"
+    }
+   ],
+   "no": 22,
+   "id": "q22"
+  },
+  {
+   "type": "mcq",
+   "marks": 1,
+   "difficulty": "medium",
+   "skill_ar": "التحليل",
+   "passage_id": null,
+   "stem_ar": "في التصادم غير المرن، ما الذي يحدث للطاقة الحركية؟",
+   "options": [
+    {
+     "key": "أ",
+     "text_ar": "يقل مجموعها لأن جزءًا منها يتحول إلى صور أخرى"
+    },
+    {
+     "key": "ب",
+     "text_ar": "تزيد"
+    },
+    {
+     "key": "ج",
+     "text_ar": "تبقى ثابتة"
+    },
+    {
+     "key": "د",
+     "text_ar": "تنعدم تمامًا"
+    }
+   ],
+   "no": 23,
+   "id": "q23"
+  },
+  {
+   "type": "mcq",
+   "marks": 1,
+   "difficulty": "medium",
+   "skill_ar": "التحليل",
+   "passage_id": null,
+   "stem_ar": "عند تحليل تصادم في مستوى، يُحلَّل قانون الحفظ إلى:",
+   "options": [
+    {
+     "key": "أ",
+     "text_ar": "مركبتين: في اتجاه x وفي اتجاه y"
+    },
+    {
+     "key": "ب",
+     "text_ar": "مركبة واحدة فقط"
+    },
+    {
+     "key": "ج",
+     "text_ar": "ثلاث مركبات"
+    },
+    {
+     "key": "د",
+     "text_ar": "لا يُحلَّل"
+    }
+   ],
+   "no": 24,
+   "id": "q24"
+  },
+  {
+   "type": "mcq",
+   "marks": 1,
+   "difficulty": "medium",
+   "skill_ar": "الاستنتاج",
+   "passage_id": null,
+   "stem_ar": "كرة كتلتها 1 kg تتحرك بسرعة 4 m/s واصطدمت بكرة كتلتها 3 kg ساكنة والتحمتا؛ كمية التحرك الكلية بعد التصادم:",
+   "options": [
+    {
+     "key": "أ",
+     "text_ar": "4 kg·m/s"
+    },
+    {
+     "key": "ب",
+     "text_ar": "16 kg·m/s"
+    },
+    {
+     "key": "ج",
+     "text_ar": "1 kg·m/s"
+    },
+    {
+     "key": "د",
+     "text_ar": "3 kg·m/s"
+    }
+   ],
+   "no": 25,
+   "id": "q25"
+  },
+  {
+   "type": "mcq",
+   "marks": 1,
+   "difficulty": "medium",
+   "skill_ar": "الاستنتاج",
+   "passage_id": null,
+   "stem_ar": "في السؤال السابق، الطاقة الحركية قبل التصادم وبعده:",
+   "options": [
+    {
+     "key": "أ",
+     "text_ar": "تقل بعد التصادم"
+    },
+    {
+     "key": "ب",
+     "text_ar": "تزيد"
+    },
+    {
+     "key": "ج",
+     "text_ar": "تبقى ثابتة"
+    },
+    {
+     "key": "د",
+     "text_ar": "تنعدم"
+    }
+   ],
+   "no": 26,
+   "id": "q26"
+  },
+  {
+   "type": "mcq",
+   "marks": 1,
+   "difficulty": "medium",
+   "skill_ar": "الاستنتاج",
+   "passage_id": null,
+   "stem_ar": "إذا كان مجموع كمية التحرك لجسمين قبل التصادم 20 kg·m/s، فما مجموعه بعد التصادم في نظام معزول؟",
+   "options": [
+    {
+     "key": "أ",
+     "text_ar": "20 kg·m/s"
+    },
+    {
+     "key": "ب",
+     "text_ar": "صفر"
+    },
+    {
+     "key": "ج",
+     "text_ar": "40 kg·m/s"
+    },
+    {
+     "key": "د",
+     "text_ar": "10 kg·m/s"
+    }
+   ],
+   "no": 27,
+   "id": "q27"
+  },
+  {
+   "type": "mcq",
+   "marks": 1,
+   "difficulty": "medium",
+   "skill_ar": "الاستنتاج",
+   "passage_id": null,
+   "stem_ar": "جسمان كتلتاهما متساويتان وسرعتاهما متساويتان في الاتجاه نفسه؛ كمية التحرك الكلية:",
+   "options": [
+    {
+     "key": "أ",
+     "text_ar": "ضعف كمية تحرك أحدهما"
+    },
+    {
+     "key": "ب",
+     "text_ar": "تساوي كمية تحرك أحدهما"
+    },
+    {
+     "key": "ج",
+     "text_ar": "صفر"
+    },
+    {
+     "key": "د",
+     "text_ar": "أربعة أمثالها"
+    }
+   ],
+   "no": 28,
+   "id": "q28"
+  },
+  {
+   "type": "mcq",
+   "marks": 1,
+   "difficulty": "medium",
+   "skill_ar": "التطبيق",
+   "passage_id": null,
+   "stem_ar": "سيارة كتلتها 1000 kg تتحرك بسرعة 10 m/s واصطدمت بشاحنة ساكنة كتلتها 3000 kg والتحمتا. السرعة المشتركة:",
+   "options": [
+    {
+     "key": "أ",
+     "text_ar": "2.5 m/s"
+    },
+    {
+     "key": "ب",
+     "text_ar": "10 m/s"
+    },
+    {
+     "key": "ج",
+     "text_ar": "3.3 m/s"
+    },
+    {
+     "key": "د",
+     "text_ar": "5 m/s"
+    }
+   ],
+   "no": 29,
+   "id": "q29"
+  },
+  {
+   "type": "mcq",
+   "marks": 1,
+   "difficulty": "medium",
+   "skill_ar": "التطبيق",
+   "passage_id": null,
+   "stem_ar": "كرة كتلتها 0.2 kg تتحرك بسرعة 10 m/s واصطدمت بكرة كتلتها 0.8 kg ساكنة والتحمتا. السرعة المشتركة:",
+   "options": [
+    {
+     "key": "أ",
+     "text_ar": "2 m/s"
+    },
+    {
+     "key": "ب",
+     "text_ar": "10 m/s"
+    },
+    {
+     "key": "ج",
+     "text_ar": "0.4 m/s"
+    },
+    {
+     "key": "د",
+     "text_ar": "5 m/s"
+    }
+   ],
+   "no": 30,
+   "id": "q30"
+  },
+  {
+   "type": "mcq",
+   "marks": 1,
+   "difficulty": "medium",
+   "skill_ar": "التطبيق",
+   "passage_id": null,
+   "stem_ar": "جسم كتلته 2 kg يتحرك بسرعة 6 m/s نحو جسم كتلته 4 kg يتحرك نحوه بسرعة 3 m/s؛ كمية التحرك الكلية (باتجاه الأول موجب):",
+   "options": [
+    {
+     "key": "أ",
+     "text_ar": "صفر"
+    },
+    {
+     "key": "ب",
+     "text_ar": "18 kg·m/s"
+    },
+    {
+     "key": "ج",
+     "text_ar": "12 kg·m/s"
+    },
+    {
+     "key": "د",
+     "text_ar": "6 kg·m/s"
+    }
+   ],
+   "no": 31,
+   "id": "q31"
+  },
+  {
+   "type": "mcq",
+   "marks": 1,
+   "difficulty": "medium",
+   "skill_ar": "التطبيق",
+   "passage_id": null,
+   "stem_ar": "كرة كتلتها 5 kg ساكنة، اصطدمت بها كرة كتلتها 2 kg بسرعة 5 m/s والتحمتا. سرعتهما المشتركة:",
+   "options": [
+    {
+     "key": "أ",
+     "text_ar": "حوالي 1.43 m/s"
+    },
+    {
+     "key": "ب",
+     "text_ar": "2.5 m/s"
+    },
+    {
+     "key": "ج",
+     "text_ar": "5 m/s"
+    },
+    {
+     "key": "د",
+     "text_ar": "0.7 m/s"
+    }
+   ],
+   "no": 32,
+   "id": "q32"
+  },
+  {
+   "type": "mcq",
+   "marks": 1,
+   "difficulty": "medium",
+   "skill_ar": "الاستنتاج",
+   "passage_id": null,
+   "stem_ar": "جسمان كتلتاهما 1 kg و 4 kg، تحركا في اتجاهين متعاكسين بسرعتين 6 m/s و 2 m/s؛ كمية التحرك الكلية (باتجاه الأول موجب):",
+   "options": [
+    {
+     "key": "أ",
+     "text_ar": "−2 kg·m/s"
+    },
+    {
+     "key": "ب",
+     "text_ar": "14 kg·m/s"
+    },
+    {
+     "key": "ج",
+     "text_ar": "2 kg·m/s"
+    },
+    {
+     "key": "د",
+     "text_ar": "8 kg·m/s"
+    }
+   ],
+   "no": 33,
+   "id": "q33"
+  },
+  {
+   "type": "essay",
+   "marks": 8,
+   "difficulty": "hard",
+   "skill_ar": "الشرح",
+   "passage_id": "p3",
+   "stem_ar": "اشرح قانون حفظ كمية الحركة، واذكر شرط تطبيقه، واكتب معادلته لجسمين.",
+   "no": 34,
+   "id": "essay-34"
+  },
+  {
+   "type": "essay",
+   "marks": 6,
+   "difficulty": "hard",
+   "skill_ar": "التحليل",
+   "passage_id": "p1",
+   "stem_ar": "فسّر لماذا يتحرك القارب إلى الخلف عندما ينزل منه شخص إلى الرصيف، مع الاستناد إلى قانون الحفظ.",
+   "no": 35,
+   "id": "essay-35"
+  },
+  {
+   "type": "essay",
+   "marks": 6,
+   "difficulty": "hard",
+   "skill_ar": "الحساب",
+   "passage_id": null,
+   "stem_ar": "جسم كتلته 2 kg يتحرك بسرعة 3 m/s واصطدم بجسم كتلته 1 kg ساكن والتحما. احسب السرعة المشتركة، ثم احسب كمية التحرك قبل التصادم وبعده.",
+   "no": 36,
+   "id": "essay-36"
+  },
+  {
+   "type": "essay",
+   "marks": 5,
+   "difficulty": "hard",
+   "skill_ar": "الحساب",
+   "passage_id": null,
+   "stem_ar": "شخص كتلته 60 kg يقفز من قارب ساكن كتلته 120 kg بسرعة 3 m/s. احسب سرعة القارب بعد القفز واتجاهها.",
+   "no": 37,
+   "id": "essay-37"
+  },
+  {
+   "type": "essay",
+   "marks": 5,
+   "difficulty": "hard",
+   "skill_ar": "المقارنة",
+   "passage_id": null,
+   "stem_ar": "قارن بين التصادم المرن والتصادم غير المرن من حيث حفظ كمية التحرك والطاقة الحركية.",
+   "no": 38,
+   "id": "essay-38"
+  },
+  {
+   "type": "essay",
+   "marks": 5,
+   "difficulty": "hard",
+   "skill_ar": "التطبيق",
+   "passage_id": "p2",
+   "stem_ar": "صمّم تجربة لاختبار حفظ كمية التحرك باستخدام كرسيين دوّارين، واذكر القياسات وكيف تتحقق من القانون.",
+   "no": 39,
+   "id": "essay-39"
+  },
+  {
+   "type": "essay",
+   "marks": 5,
+   "difficulty": "hard",
+   "skill_ar": "الاستنتاج",
+   "passage_id": null,
+   "stem_ar": "استنتج ماذا يحدث لسرعة الجسمين بعد التحامهما إذا تضاعفت كتلة أحد الجسمين مع بقاء بقية القيم ثابتة.",
+   "no": 40,
+   "id": "essay-40"
+  }
+ ]
+}

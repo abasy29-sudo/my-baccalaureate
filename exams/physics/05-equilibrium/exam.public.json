@@ -1,0 +1,1078 @@
+{
+ "schema": "mybac-exam/v1",
+ "exam_id": "ph-285t7k8KA6c",
+ "generated_at": "2026-12-30T03:53:35+02:00",
+ "subject": {
+  "slug": "physics",
+  "name_ar": "الفيزياء",
+  "name_en": "Physics"
+ },
+ "teacher": {
+  "name_ar": "",
+  "name_en": ""
+ },
+ "lecture": {
+  "youtube_id": "285t7k8KA6c",
+  "title_ar": "اتزان القوى",
+  "chapter_ar": "الفصل الأول — الميكانيكا",
+  "unit_ar": "الفصل الأول — الميكانيكا",
+  "lesson_ar": "الدرس ١-٥",
+  "url": "https://www.youtube.com/watch?v=285t7k8KA6c"
+ },
+ "exam": {
+  "title_ar": "امتحان شامل على المحاضرة — اتزان القوى",
+  "scope": "lecture",
+  "scope_ref_ar": "محاضرة",
+  "unit_ar": "الفصل الأول — الميكانيكا",
+  "term_ar": "الترم الأول",
+  "lecture_ids": [
+   "285t7k8KA6c",
+   "zXbP_LUJlIU",
+   "CsDNXvtTiT8"
+  ],
+  "difficulty": "medium_hard",
+  "duration_options_minutes": [
+   90,
+   120
+  ],
+  "total_questions": 40,
+  "total_marks": 80,
+  "mcq": {
+   "count": 33,
+   "marks": 40
+  },
+  "essay": {
+   "count": 7,
+   "marks": 40
+  },
+  "sources_ar": [
+   "كتاب الفيزياء — الصف الثاني الثانوي بكالوريا 2027، الجزء الأول، الدرس ١-٥ (ص ٢٧–٣٢)",
+   "حل تقييمات الفيزياء الرسمي — الترم الأول (مرجع الإجابات النموذجية)"
+  ],
+  "instructions_ar": "امتحان المحاضرة: ٤٠ سؤالًا (٣٣ اختياريًا + ٧ مقالية)، الدرجات ٤٠ للاختياري و٤٠ للمقالي. الأسئلة على اتزان القوى: شرط الاتزان ΣF = 0 وتحليله إلى مركبتين، ومخطط الجسم الحر، والقوة العمودية والشد والمرونة، وتعليق الأجسام بحبلين مائلين، على نمط تقييمات الوزارة. استخدم g = 9.8 m/s² إلا إذا ذُكر غير ذلك.",
+  "answer_key_locked": true,
+  "answer_key_note_ar": "الإجابات في exam.json فقط، والنسخة exam.public.json بلا أي إجابة."
+ },
+ "passages": [
+  {
+   "id": "p1",
+   "order": 1,
+   "title_ar": "شكل ١.٥.١ — الكتاب على الطاولة واللافتة المعلقة",
+   "image": "passages/p1.png",
+   "source_ar": "كتاب الفيزياء ج١، ص ٢٧",
+   "text_ar": ""
+  },
+  {
+   "id": "p2",
+   "order": 2,
+   "title_ar": "شكل ٢.٥.١ — نشاط الشريطين المطاطيين",
+   "image": "passages/p2.png",
+   "source_ar": "كتاب الفيزياء ج١، ص ٢٨",
+   "text_ar": ""
+  },
+  {
+   "id": "p3",
+   "order": 3,
+   "title_ar": "شكل ٣.٥.١ و٤.٥.١ و٥.٥.١ — مخطط الجسم الحر وتحليل القوى",
+   "image": "passages/p3.png",
+   "source_ar": "كتاب الفيزياء ج١، ص ٢٩",
+   "text_ar": ""
+  }
+ ],
+ "questions": [
+  {
+   "type": "mcq",
+   "marks": 2,
+   "difficulty": "medium",
+   "skill_ar": "المفاهيم",
+   "passage_id": "p3",
+   "stem_ar": "شرط الاتزان الانتقالي لجسم هو:",
+   "options": [
+    {
+     "key": "أ",
+     "text_ar": "أن تكون محصلة القوى المؤثرة فيه صفرًا (ΣF = 0)"
+    },
+    {
+     "key": "ب",
+     "text_ar": "أن تكون سرعته كبيرة"
+    },
+    {
+     "key": "ج",
+     "text_ar": "أن تكون قوته كبيرة"
+    },
+    {
+     "key": "د",
+     "text_ar": "أن تكون كتلته صغيرة"
+    }
+   ],
+   "no": 1,
+   "id": "q1"
+  },
+  {
+   "type": "mcq",
+   "marks": 2,
+   "difficulty": "medium",
+   "skill_ar": "المفاهيم",
+   "passage_id": "p3",
+   "stem_ar": "يُحلَّل شرط الاتزان إلى مركبتين متعامدتين على شكل:",
+   "options": [
+    {
+     "key": "أ",
+     "text_ar": "ΣFx = 0 و ΣFy = 0"
+    },
+    {
+     "key": "ب",
+     "text_ar": "ΣFx = ΣFy"
+    },
+    {
+     "key": "ج",
+     "text_ar": "ΣF = 1"
+    },
+    {
+     "key": "د",
+     "text_ar": "ΣFx × ΣFy = 0"
+    }
+   ],
+   "no": 2,
+   "id": "q2"
+  },
+  {
+   "type": "mcq",
+   "marks": 2,
+   "difficulty": "medium",
+   "skill_ar": "المفاهيم",
+   "passage_id": "p3",
+   "stem_ar": "مخطط الجسم الحر هو:",
+   "options": [
+    {
+     "key": "أ",
+     "text_ar": "رسم يعزل الجسم ويوضح جميع القوى الخارجية المؤثرة فيه ومصدرها"
+    },
+    {
+     "key": "ب",
+     "text_ar": "رسم لشكل الجسم الخارجي"
+    },
+    {
+     "key": "ج",
+     "text_ar": "جدول للقوى"
+    },
+    {
+     "key": "د",
+     "text_ar": "رسم للمسار"
+    }
+   ],
+   "no": 3,
+   "id": "q3"
+  },
+  {
+   "type": "mcq",
+   "marks": 2,
+   "difficulty": "medium",
+   "skill_ar": "القوى",
+   "passage_id": null,
+   "stem_ar": "القوة العمودية المؤثرة على جسم ساكن على سطح أفقي تساوي:",
+   "options": [
+    {
+     "key": "أ",
+     "text_ar": "وزن الجسم mg"
+    },
+    {
+     "key": "ب",
+     "text_ar": "صفرًا"
+    },
+    {
+     "key": "ج",
+     "text_ar": "ضعف الوزن"
+    },
+    {
+     "key": "د",
+     "text_ar": "نصف الوزن"
+    }
+   ],
+   "no": 4,
+   "id": "q4"
+  },
+  {
+   "type": "mcq",
+   "marks": 2,
+   "difficulty": "medium",
+   "skill_ar": "القوى",
+   "passage_id": null,
+   "stem_ar": "قوة الشد في حبل يعلق جسمًا ساكنًا تساوي:",
+   "options": [
+    {
+     "key": "أ",
+     "text_ar": "وزن الجسم"
+    },
+    {
+     "key": "ب",
+     "text_ar": "صفرًا"
+    },
+    {
+     "key": "ج",
+     "text_ar": "ضعف الوزن"
+    },
+    {
+     "key": "د",
+     "text_ar": "نصف الوزن"
+    }
+   ],
+   "no": 5,
+   "id": "q5"
+  },
+  {
+   "type": "mcq",
+   "marks": 2,
+   "difficulty": "medium",
+   "skill_ar": "القوى",
+   "passage_id": "p3",
+   "stem_ar": "قوة المرونة في نابض تُعطى بالعلاقة:",
+   "options": [
+    {
+     "key": "أ",
+     "text_ar": "Fe = −kx"
+    },
+    {
+     "key": "ب",
+     "text_ar": "Fe = kx²"
+    },
+    {
+     "key": "ج",
+     "text_ar": "Fe = k/x"
+    },
+    {
+     "key": "د",
+     "text_ar": "Fe = mg"
+    }
+   ],
+   "no": 6,
+   "id": "q6"
+  },
+  {
+   "type": "mcq",
+   "marks": 2,
+   "difficulty": "medium",
+   "skill_ar": "الحساب",
+   "passage_id": "p2",
+   "stem_ar": "جسم وزنه 50 N معلق بحبلين متماثلين يصنع كل منهما زاوية 30° مع الرأسي. الشد في كل حبل:",
+   "options": [
+    {
+     "key": "أ",
+     "text_ar": "حوالي 28.9 N"
+    },
+    {
+     "key": "ب",
+     "text_ar": "25 N"
+    },
+    {
+     "key": "ج",
+     "text_ar": "50 N"
+    },
+    {
+     "key": "د",
+     "text_ar": "حوالي 43.3 N"
+    }
+   ],
+   "no": 7,
+   "id": "q7"
+  },
+  {
+   "type": "mcq",
+   "marks": 1,
+   "difficulty": "medium",
+   "skill_ar": "الحساب",
+   "passage_id": null,
+   "stem_ar": "مصباح كتلته 5.0 kg معلق بكابلين متماثلين يصنع كل منهما زاوية 40° مع الرأسي (g = 9.8 m/s²). الشد في كل كابل:",
+   "options": [
+    {
+     "key": "أ",
+     "text_ar": "حوالي 32 N"
+    },
+    {
+     "key": "ب",
+     "text_ar": "حوالي 49 N"
+    },
+    {
+     "key": "ج",
+     "text_ar": "حوالي 24.5 N"
+    },
+    {
+     "key": "د",
+     "text_ar": "حوالي 16 N"
+    }
+   ],
+   "no": 8,
+   "id": "q8"
+  },
+  {
+   "type": "mcq",
+   "marks": 1,
+   "difficulty": "medium",
+   "skill_ar": "الحساب",
+   "passage_id": null,
+   "stem_ar": "عندما تزيد الزاوية بين كل حبل والرأسي (مع بقاء الوزن ثابتًا) فإن الشد في الحبل:",
+   "options": [
+    {
+     "key": "أ",
+     "text_ar": "يزيد"
+    },
+    {
+     "key": "ب",
+     "text_ar": "يقل"
+    },
+    {
+     "key": "ج",
+     "text_ar": "لا يتغير"
+    },
+    {
+     "key": "د",
+     "text_ar": "ينعدم"
+    }
+   ],
+   "no": 9,
+   "id": "q9"
+  },
+  {
+   "type": "mcq",
+   "marks": 1,
+   "difficulty": "medium",
+   "skill_ar": "الحساب",
+   "passage_id": null,
+   "stem_ar": "إذا كان الحبلان رأسيين تمامًا (θ = 0)، فإن الشد في كل حبل:",
+   "options": [
+    {
+     "key": "أ",
+     "text_ar": "mg/2"
+    },
+    {
+     "key": "ب",
+     "text_ar": "mg"
+    },
+    {
+     "key": "ج",
+     "text_ar": "2mg"
+    },
+    {
+     "key": "د",
+     "text_ar": "صفر"
+    }
+   ],
+   "no": 10,
+   "id": "q10"
+  },
+  {
+   "type": "mcq",
+   "marks": 1,
+   "difficulty": "medium",
+   "skill_ar": "الحساب",
+   "passage_id": null,
+   "stem_ar": "جسم وزنه 100 N معلق بحبل واحد رأسي. الشد في الحبل:",
+   "options": [
+    {
+     "key": "أ",
+     "text_ar": "100 N"
+    },
+    {
+     "key": "ب",
+     "text_ar": "50 N"
+    },
+    {
+     "key": "ج",
+     "text_ar": "200 N"
+    },
+    {
+     "key": "د",
+     "text_ar": "صفر"
+    }
+   ],
+   "no": 11,
+   "id": "q11"
+  },
+  {
+   "type": "mcq",
+   "marks": 1,
+   "difficulty": "medium",
+   "skill_ar": "الحساب",
+   "passage_id": null,
+   "stem_ar": "جسم كتلته 10 kg ساكن على سطح أفقي (g = 9.8 m/s²). القوة العمودية:",
+   "options": [
+    {
+     "key": "أ",
+     "text_ar": "98 N"
+    },
+    {
+     "key": "ب",
+     "text_ar": "10 N"
+    },
+    {
+     "key": "ج",
+     "text_ar": "49 N"
+    },
+    {
+     "key": "د",
+     "text_ar": "196 N"
+    }
+   ],
+   "no": 12,
+   "id": "q12"
+  },
+  {
+   "type": "mcq",
+   "marks": 1,
+   "difficulty": "medium",
+   "skill_ar": "الحساب",
+   "passage_id": null,
+   "stem_ar": "إذا دفع شخص جسمًا على سطح أفقي بقوة أفقية 20 N ولم يتحرك، فإن قوة الاحتكاك:",
+   "options": [
+    {
+     "key": "أ",
+     "text_ar": "20 N في الاتجاه المعاكس"
+    },
+    {
+     "key": "ب",
+     "text_ar": "صفر"
+    },
+    {
+     "key": "ج",
+     "text_ar": "أكبر من 20 N"
+    },
+    {
+     "key": "د",
+     "text_ar": "أقل من 20 N"
+    }
+   ],
+   "no": 13,
+   "id": "q13"
+  },
+  {
+   "type": "mcq",
+   "marks": 1,
+   "difficulty": "medium",
+   "skill_ar": "الحساب",
+   "passage_id": null,
+   "stem_ar": "جسم معلق بحبلين متعامدين، الشد في الأول 30 N والثاني 40 N. وزن الجسم:",
+   "options": [
+    {
+     "key": "أ",
+     "text_ar": "50 N"
+    },
+    {
+     "key": "ب",
+     "text_ar": "70 N"
+    },
+    {
+     "key": "ج",
+     "text_ar": "10 N"
+    },
+    {
+     "key": "د",
+     "text_ar": "35 N"
+    }
+   ],
+   "no": 14,
+   "id": "q14"
+  },
+  {
+   "type": "mcq",
+   "marks": 1,
+   "difficulty": "medium",
+   "skill_ar": "الحساب",
+   "passage_id": null,
+   "stem_ar": "قوة 60 N تؤثر بزاوية 30° على سطح أفقي؛ مركبتها الأفقية:",
+   "options": [
+    {
+     "key": "أ",
+     "text_ar": "حوالي 52 N"
+    },
+    {
+     "key": "ب",
+     "text_ar": "30 N"
+    },
+    {
+     "key": "ج",
+     "text_ar": "60 N"
+    },
+    {
+     "key": "د",
+     "text_ar": "حوالي 35 N"
+    }
+   ],
+   "no": 15,
+   "id": "q15"
+  },
+  {
+   "type": "mcq",
+   "marks": 1,
+   "difficulty": "medium",
+   "skill_ar": "الحساب",
+   "passage_id": null,
+   "stem_ar": "في السؤال السابق، مركبتها الرأسية:",
+   "options": [
+    {
+     "key": "أ",
+     "text_ar": "30 N"
+    },
+    {
+     "key": "ب",
+     "text_ar": "52 N"
+    },
+    {
+     "key": "ج",
+     "text_ar": "60 N"
+    },
+    {
+     "key": "د",
+     "text_ar": "15 N"
+    }
+   ],
+   "no": 16,
+   "id": "q16"
+  },
+  {
+   "type": "mcq",
+   "marks": 1,
+   "difficulty": "medium",
+   "skill_ar": "الحساب",
+   "passage_id": null,
+   "stem_ar": "إذا كان مجموع القوى الرأسية المؤثرة في جسم: 80 N لأعلى و 80 N لأسفل، فإن:",
+   "options": [
+    {
+     "key": "أ",
+     "text_ar": "ΣFy = 0 والجسم في اتزان رأسي"
+    },
+    {
+     "key": "ب",
+     "text_ar": "الجسم يتسارع لأعلى"
+    },
+    {
+     "key": "ج",
+     "text_ar": "الجسم يتسارع لأسفل"
+    },
+    {
+     "key": "د",
+     "text_ar": "لا يمكن الحكم"
+    }
+   ],
+   "no": 17,
+   "id": "q17"
+  },
+  {
+   "type": "mcq",
+   "marks": 1,
+   "difficulty": "medium",
+   "skill_ar": "الحساب",
+   "passage_id": null,
+   "stem_ar": "جسم وزنه 40 N على سطح مائل أملس بزاوية 30°؛ مركبة الوزن الموازية للسطح:",
+   "options": [
+    {
+     "key": "أ",
+     "text_ar": "20 N"
+    },
+    {
+     "key": "ب",
+     "text_ar": "34.6 N"
+    },
+    {
+     "key": "ج",
+     "text_ar": "40 N"
+    },
+    {
+     "key": "د",
+     "text_ar": "10 N"
+    }
+   ],
+   "no": 18,
+   "id": "q18"
+  },
+  {
+   "type": "mcq",
+   "marks": 1,
+   "difficulty": "medium",
+   "skill_ar": "الحساب",
+   "passage_id": null,
+   "stem_ar": "في السؤال السابق، مركبة الوزن العمودية على السطح:",
+   "options": [
+    {
+     "key": "أ",
+     "text_ar": "حوالي 34.6 N"
+    },
+    {
+     "key": "ب",
+     "text_ar": "20 N"
+    },
+    {
+     "key": "ج",
+     "text_ar": "40 N"
+    },
+    {
+     "key": "د",
+     "text_ar": "حوالي 23 N"
+    }
+   ],
+   "no": 19,
+   "id": "q19"
+  },
+  {
+   "type": "mcq",
+   "marks": 1,
+   "difficulty": "medium",
+   "skill_ar": "التحليل",
+   "passage_id": "p2",
+   "stem_ar": "لماذا يزيد الشد في الحبال عند تعليق ثقل بزوايا كبيرة مع الرأسي؟",
+   "options": [
+    {
+     "key": "أ",
+     "text_ar": "لأن المركبة الرأسية لكل حبل تقل فيحتاج الحبل إلى شد أكبر لتعويض الوزن"
+    },
+    {
+     "key": "ب",
+     "text_ar": "لأن الوزن يزيد"
+    },
+    {
+     "key": "ج",
+     "text_ar": "لأن الحبل يقصر"
+    },
+    {
+     "key": "د",
+     "text_ar": "لأن الجاذبية تزيد"
+    }
+   ],
+   "no": 20,
+   "id": "q20"
+  },
+  {
+   "type": "mcq",
+   "marks": 1,
+   "difficulty": "medium",
+   "skill_ar": "التحليل",
+   "passage_id": "p2",
+   "stem_ar": "في تجربة الشريطين المطاطيين، ماذا يحدث لاستطالة كل شريط عند زيادة الزاوية بينهما؟",
+   "options": [
+    {
+     "key": "أ",
+     "text_ar": "تزيد الاستطالة، أي يزيد الشد"
+    },
+    {
+     "key": "ب",
+     "text_ar": "تقل الاستطالة"
+    },
+    {
+     "key": "ج",
+     "text_ar": "لا تتغير"
+    },
+    {
+     "key": "د",
+     "text_ar": "ينقطع الشريط"
+    }
+   ],
+   "no": 21,
+   "id": "q21"
+  },
+  {
+   "type": "mcq",
+   "marks": 1,
+   "difficulty": "medium",
+   "skill_ar": "التحليل",
+   "passage_id": "p2",
+   "stem_ar": "في التجربة، بقاء وزن الزجاجة ثابتًا مع زيادة الشد يدل على:",
+   "options": [
+    {
+     "key": "أ",
+     "text_ar": "أن الشد يعتمد على الزاوية لا على الوزن وحده"
+    },
+    {
+     "key": "ب",
+     "text_ar": "أن الوزن تغير"
+    },
+    {
+     "key": "ج",
+     "text_ar": "أن الزاوية لا تؤثر"
+    },
+    {
+     "key": "د",
+     "text_ar": "أن الشريطين غير مطاطين"
+    }
+   ],
+   "no": 22,
+   "id": "q22"
+  },
+  {
+   "type": "mcq",
+   "marks": 1,
+   "difficulty": "medium",
+   "skill_ar": "التحليل",
+   "passage_id": "p1",
+   "stem_ar": "عند تعليق لافتة بحبلين مائلين، أي العبارات صحيحة عن محصلة الشدين؟",
+   "options": [
+    {
+     "key": "أ",
+     "text_ar": "تساوي وزن اللافتة في المقدار وتعاكسه في الاتجاه"
+    },
+    {
+     "key": "ب",
+     "text_ar": "تساوي صفرًا"
+    },
+    {
+     "key": "ج",
+     "text_ar": "تساوي ضعف الوزن"
+    },
+    {
+     "key": "د",
+     "text_ar": "تساوي وزن اللافتة في الاتجاه نفسه"
+    }
+   ],
+   "no": 23,
+   "id": "q23"
+  },
+  {
+   "type": "mcq",
+   "marks": 1,
+   "difficulty": "medium",
+   "skill_ar": "التحليل",
+   "passage_id": null,
+   "stem_ar": "ماذا يحدث لجسم ساكن على سطح أفقي إذا أُضيفت قوة رأسية لأعلى تساوي نصف وزنه؟",
+   "options": [
+    {
+     "key": "أ",
+     "text_ar": "تقل القوة العمودية إلى نصف الوزن"
+    },
+    {
+     "key": "ب",
+     "text_ar": "تزيد القوة العمودية"
+    },
+    {
+     "key": "ج",
+     "text_ar": "تنعدم القوة العمودية"
+    },
+    {
+     "key": "د",
+     "text_ar": "يبقى الجسم معلقًا"
+    }
+   ],
+   "no": 24,
+   "id": "q24"
+  },
+  {
+   "type": "mcq",
+   "marks": 1,
+   "difficulty": "medium",
+   "skill_ar": "التحليل",
+   "passage_id": null,
+   "stem_ar": "إذا زادت القوة الرأسية لأعلى حتى تساوي الوزن، فإن القوة العمودية:",
+   "options": [
+    {
+     "key": "أ",
+     "text_ar": "تنعدم"
+    },
+    {
+     "key": "ب",
+     "text_ar": "تتضاعف"
+    },
+    {
+     "key": "ج",
+     "text_ar": "تبقى كما هي"
+    },
+    {
+     "key": "د",
+     "text_ar": "تساوي الوزن"
+    }
+   ],
+   "no": 25,
+   "id": "q25"
+  },
+  {
+   "type": "mcq",
+   "marks": 1,
+   "difficulty": "medium",
+   "skill_ar": "الرسم",
+   "passage_id": "p3",
+   "stem_ar": "في مخطط الجسم الحر لجسم معلق بحبلين، تُرسم القوى:",
+   "options": [
+    {
+     "key": "أ",
+     "text_ar": "من نقطة التعليق، سهمان للشد على امتداد الحبلين وسهم للوزن لأسفل"
+    },
+    {
+     "key": "ب",
+     "text_ar": "سهم واحد فقط"
+    },
+    {
+     "key": "ج",
+     "text_ar": "أسهم عشوائية"
+    },
+    {
+     "key": "د",
+     "text_ar": "سهم الوزن فقط"
+    }
+   ],
+   "no": 26,
+   "id": "q26"
+  },
+  {
+   "type": "mcq",
+   "marks": 1,
+   "difficulty": "medium",
+   "skill_ar": "الرسم",
+   "passage_id": "p3",
+   "stem_ar": "في مخطط الجسم الحر، طول السهم يعبّر عن:",
+   "options": [
+    {
+     "key": "أ",
+     "text_ar": "مقدار القوة"
+    },
+    {
+     "key": "ب",
+     "text_ar": "نوع القوة"
+    },
+    {
+     "key": "ج",
+     "text_ar": "كتلة الجسم"
+    },
+    {
+     "key": "د",
+     "text_ar": "زمن التأثير"
+    }
+   ],
+   "no": 27,
+   "id": "q27"
+  },
+  {
+   "type": "mcq",
+   "marks": 1,
+   "difficulty": "medium",
+   "skill_ar": "الرسم",
+   "passage_id": null,
+   "stem_ar": "جسم على سطح أفقي ساكن، ما القوتان الأساسيتان في مخططه الحر؟",
+   "options": [
+    {
+     "key": "أ",
+     "text_ar": "الوزن لأسفل والقوة العمودية لأعلى"
+    },
+    {
+     "key": "ب",
+     "text_ar": "الوزن والاحتكاك"
+    },
+    {
+     "key": "ج",
+     "text_ar": "الشد والمرونة"
+    },
+    {
+     "key": "د",
+     "text_ar": "قوتان أفقيتان"
+    }
+   ],
+   "no": 28,
+   "id": "q28"
+  },
+  {
+   "type": "mcq",
+   "marks": 1,
+   "difficulty": "medium",
+   "skill_ar": "الحساب",
+   "passage_id": null,
+   "stem_ar": "جسم وزنه 80 N معلق بحبلين متماثلين بزاوية 60° مع الرأسي. الشد في كل حبل:",
+   "options": [
+    {
+     "key": "أ",
+     "text_ar": "80 N"
+    },
+    {
+     "key": "ب",
+     "text_ar": "40 N"
+    },
+    {
+     "key": "ج",
+     "text_ar": "حوالي 69 N"
+    },
+    {
+     "key": "د",
+     "text_ar": "حوالي 92 N"
+    }
+   ],
+   "no": 29,
+   "id": "q29"
+  },
+  {
+   "type": "mcq",
+   "marks": 1,
+   "difficulty": "medium",
+   "skill_ar": "الحساب",
+   "passage_id": null,
+   "stem_ar": "لافتة وزنها 60 N معلقة بحبلين متماثلين بزاوية 45° مع الرأسي. الشد في كل حبل:",
+   "options": [
+    {
+     "key": "أ",
+     "text_ar": "حوالي 42.4 N"
+    },
+    {
+     "key": "ب",
+     "text_ar": "30 N"
+    },
+    {
+     "key": "ج",
+     "text_ar": "60 N"
+    },
+    {
+     "key": "د",
+     "text_ar": "حوالي 85 N"
+    }
+   ],
+   "no": 30,
+   "id": "q30"
+  },
+  {
+   "type": "mcq",
+   "marks": 1,
+   "difficulty": "medium",
+   "skill_ar": "الاستنتاج",
+   "passage_id": null,
+   "stem_ar": "كلما اقترب الحبلان من الأفق (زاوية كبيرة مع الرأسي)، فإن الشد:",
+   "options": [
+    {
+     "key": "أ",
+     "text_ar": "يزيد بشدة وقد ينقطع الحبل"
+    },
+    {
+     "key": "ب",
+     "text_ar": "يقل حتى يقترب من الوزن"
+    },
+    {
+     "key": "ج",
+     "text_ar": "يبقى ثابتًا"
+    },
+    {
+     "key": "د",
+     "text_ar": "ينعدم"
+    }
+   ],
+   "no": 31,
+   "id": "q31"
+  },
+  {
+   "type": "mcq",
+   "marks": 1,
+   "difficulty": "medium",
+   "skill_ar": "التطبيق",
+   "passage_id": null,
+   "stem_ar": "حبل يعلق جسمًا وزنه 200 N ويمر على بكرة ملساء؛ الشد في الحبل:",
+   "options": [
+    {
+     "key": "أ",
+     "text_ar": "200 N في كل جانب"
+    },
+    {
+     "key": "ب",
+     "text_ar": "100 N"
+    },
+    {
+     "key": "ج",
+     "text_ar": "400 N"
+    },
+    {
+     "key": "د",
+     "text_ar": "صفر"
+    }
+   ],
+   "no": 32,
+   "id": "q32"
+  },
+  {
+   "type": "essay",
+   "marks": 8,
+   "difficulty": "hard",
+   "skill_ar": "الشرح",
+   "passage_id": "p3",
+   "stem_ar": "اشرح شرط الاتزان الانتقالي، وكيف يُطبَّق عمليًّا باستخدام تحليل القوى إلى مركبتين، مع مثال.",
+   "no": 33,
+   "id": "essay-33"
+  },
+  {
+   "type": "essay",
+   "marks": 6,
+   "difficulty": "hard",
+   "skill_ar": "التحليل",
+   "passage_id": "p2",
+   "stem_ar": "فسّر لماذا يزيد الشد في حبال تعليق لافتة عند زيادة الزاوية التي يصنعها كل حبل مع الرأسي، مستندًا إلى المعادلة.",
+   "no": 34,
+   "id": "essay-34"
+  },
+  {
+   "type": "essay",
+   "marks": 6,
+   "difficulty": "hard",
+   "skill_ar": "الحساب",
+   "passage_id": null,
+   "stem_ar": "مصباح كتلته 5.0 kg معلق بكابلين متماثلين يصنع كل منهما زاوية 40° مع الرأسي. احسب الشد في كل كابل (g = 9.8 m/s²).",
+   "no": 35,
+   "id": "essay-35"
+  },
+  {
+   "type": "essay",
+   "marks": 5,
+   "difficulty": "hard",
+   "skill_ar": "الرسم",
+   "passage_id": "p3",
+   "stem_ar": "ارسم مخطط الجسم الحر لمصباح معلق بكابلين مائلين، وبيّن القوى ومصادرها وكيف تحقق الاتزان.",
+   "no": 36,
+   "id": "essay-36"
+  },
+  {
+   "type": "essay",
+   "marks": 5,
+   "difficulty": "hard",
+   "skill_ar": "الحساب",
+   "passage_id": null,
+   "stem_ar": "جسم كتلته 10 kg ساكن على سطح أفقي، أُثر عليه بقوة رأسية لأعلى مقدارها 40 N. احسب القوة العمودية (g = 9.8 m/s²).",
+   "no": 37,
+   "id": "essay-37"
+  },
+  {
+   "type": "essay",
+   "marks": 5,
+   "difficulty": "hard",
+   "skill_ar": "المقارنة",
+   "passage_id": null,
+   "stem_ar": "قارن بين قوة الشد والقوة العمودية من حيث المصدر والاتجاه وشرط الحساب في حالة الاتزان.",
+   "no": 38,
+   "id": "essay-38"
+  },
+  {
+   "type": "essay",
+   "marks": 5,
+   "difficulty": "hard",
+   "skill_ar": "التطبيق",
+   "passage_id": "p2",
+   "stem_ar": "صمّم تجربة تدرس بها أثر الزاوية على الشد في شريطين مطاطيين معلق بهما ثقل، واذكر القياسات والاستنتاج.",
+   "no": 39,
+   "id": "essay-39"
+  },
+  {
+   "type": "mcq",
+   "marks": 1,
+   "difficulty": "medium",
+   "skill_ar": "الاستنتاج",
+   "passage_id": null,
+   "stem_ar": "جسم ساكن على سطح أفقي دُفع بقوة أفقية ولم يتحرك، فإن محصلة القوى المؤثرة فيه:",
+   "options": [
+    {
+     "key": "أ",
+     "text_ar": "تساوي صفرًا"
+    },
+    {
+     "key": "ب",
+     "text_ar": "تساوي قوة الدفع"
+    },
+    {
+     "key": "ج",
+     "text_ar": "تساوي قوة الاحتكاك"
+    },
+    {
+     "key": "د",
+     "text_ar": "تساوي الوزن"
+    }
+   ],
+   "no": 40,
+   "id": "q40"
+  }
+ ]
+}
