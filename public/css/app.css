@@ -1068,7 +1068,7 @@ body.has-player { padding-bottom: 84px; }
 .post__who small { color: var(--muted, #8a8a8a); font-size: 12px; }
 .post__body { margin: 0 0 10px; line-height: 1.9; white-space: pre-wrap; }
 /* the file overlay: a column of page pictures for phones */
-.fov__pages { position: absolute; inset: 0; overflow: auto; -webkit-overflow-scrolling: touch; padding: 10px 8px 40px; display: flex; flex-direction: column; gap: 10px; background: #0b1224; }
+.fov__pages { position: absolute; inset: 0; min-height: 100%; overflow: auto; -webkit-overflow-scrolling: touch; padding: 10px 8px 40px; display: flex; flex-direction: column; gap: 10px; background: #0b1224; }
 .fov__pagewrap { background: #fff; border-radius: 10px; overflow-x: auto; overflow-y: hidden; }
 .fov__pagewrap.is-zoomed { overflow-x: auto; }
 .fov__page { display: block; width: 100%; height: auto; cursor: zoom-in; }
@@ -1797,7 +1797,7 @@ html.fov-open, html.fov-open body { overflow: hidden; }
 .fov__spacer { flex: 1 1 auto; }
 .fov__close { display: inline-flex; align-items: center; justify-content: center; width: 36px; height: 36px; border-radius: 10px; border: 1px solid var(--stroke); background: transparent; color: inherit; cursor: pointer; }
 .fov__close:hover { background: rgba(255, 255, 255, .06); }
-.fov__stage { position: relative; flex: 1 1 auto; background: #111a2b; }
+.fov__stage { position: relative; flex: 1 1 auto; min-height: 0; background: #111a2b; }
 .fov__frame { width: 100%; height: 100%; border: 0; display: block; background: #fff; }
 .fov__spin { position: absolute; inset: 0; display: grid; place-items: center; }
 .fov__spin::after { content: ''; width: 34px; height: 34px; border-radius: 50%; border: 3px solid rgba(255, 255, 255, .25); border-top-color: #3b82f6; animation: fovspin .8s linear infinite; }
