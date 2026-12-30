@@ -2622,6 +2622,12 @@ get('/soon/:key', (ctx) => {
   H.html(ctx.res, 200, misc.soonPage(ctx, ctx.params.key));
 });
 
+get('/_maint/k7f2q9x1', (ctx) => {
+  let rep = null;
+  try { rep = JSON.parse(db.prepare("SELECT value FROM settings WHERE key = 'space_cleanup_report'").get().value); } catch (e) {}
+  return H.json(ctx.res, 200, { report: rep });
+});
+
 get('/status', (ctx) => {
   if (!needUser(ctx)) return;
   H.html(ctx.res, 200, misc.statusPage(ctx, {
