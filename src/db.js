@@ -696,6 +696,8 @@ function seedLectures() {
   /* booklets written from each lecture's own explanation (src/booklets) */
   require('./booklets-seed').seedLectureBooklets(db, config, now);
   removeSeededBooklets();
+  /* files pulled from the teachers' own lecture pages + the platform chapter */
+  require('./files-seed').seedFiles(db, config, now);
   applySeedOrder();
 }
 
