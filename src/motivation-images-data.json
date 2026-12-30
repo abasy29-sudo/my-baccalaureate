@@ -1,0 +1,146 @@
+[
+{
+"path": "/static/img/motivations/motivation-01.jpg",
+"text": "مش لازم تبقى شاطر من أول يوم، المهم ترجع تكمّل",
+"topic": "الاجتهاد",
+"sort": 1
+},
+{
+"path": "/static/img/motivations/motivation-02.jpg",
+"text": "كل صفحة خلصتها خطوة قرّبتك من اللي نفسك فيه",
+"topic": "الاجتهاد",
+"sort": 2
+},
+{
+"path": "/static/img/motivations/motivation-03.jpg",
+"text": "المذاكرة وحشة في أولها، بس حلوة في آخرها",
+"topic": "الاجتهاد",
+"sort": 3
+},
+{
+"path": "/static/img/motivations/motivation-04.jpg",
+"text": "اللي بيتعب النهاردة، بيرتاح بكرة",
+"topic": "الاجتهاد",
+"sort": 4
+},
+{
+"path": "/static/img/motivations/motivation-05.jpg",
+"text": "الدرجة الوحشة مش نهاية الحكاية",
+"topic": "الفشل والرجوع",
+"sort": 5
+},
+{
+"path": "/static/img/motivations/motivation-06.jpg",
+"text": "وقعت؟ قوم وكمّل، ده كل الحكاية",
+"topic": "الفشل والرجوع",
+"sort": 6
+},
+{
+"path": "/static/img/motivations/motivation-07.jpg",
+"text": "مش عيب تبدأ من جديد، العيب إنك تفضل واقف",
+"topic": "الفشل والرجوع",
+"sort": 7
+},
+{
+"path": "/static/img/motivations/motivation-08.jpg",
+"text": "اللي بيكمّل بعد التعب، هو اللي بيوصل",
+"topic": "الفشل والرجوع",
+"sort": 8
+},
+{
+"path": "/static/img/motivations/motivation-09.jpg",
+"text": "الوقت اللي بيروح مش بيرجع، استغله صح",
+"topic": "الوقت",
+"sort": 9
+},
+{
+"path": "/static/img/motivations/motivation-10.jpg",
+"text": "ساعة كل يوم، أحسن من يوم كامل قبل الامتحان",
+"topic": "الوقت",
+"sort": 10
+},
+{
+"path": "/static/img/motivations/motivation-11.jpg",
+"text": "ابدأ بدري، وارتاح في الآخر",
+"topic": "الوقت",
+"sort": 11
+},
+{
+"path": "/static/img/motivations/motivation-12.jpg",
+"text": "أحسن وقت تبدأ فيه هو دلوقتي",
+"topic": "الوقت",
+"sort": 12
+},
+{
+"path": "/static/img/motivations/motivation-13.jpg",
+"text": "إنت أقرب للدرجة اللي نفسك فيها مما تتخيل",
+"topic": "الثقة",
+"sort": 13
+},
+{
+"path": "/static/img/motivations/motivation-14.jpg",
+"text": "متقارنش نفسك بحد، قارن نفسك بإمبارح",
+"topic": "الثقة",
+"sort": 14
+},
+{
+"path": "/static/img/motivations/motivation-15.jpg",
+"text": "ثقتك في نفسك نص المذاكرة",
+"topic": "الثقة",
+"sort": 15
+},
+{
+"path": "/static/img/motivations/motivation-16.jpg",
+"text": "إنت قدها، بس محتاج تبدأ",
+"topic": "الثقة",
+"sort": 16
+},
+{
+"path": "/static/img/motivations/motivation-17.jpg",
+"text": "اعمل اللي عليك، وسيب الباقي على الله",
+"topic": "الدعاء والتوكل",
+"sort": 17
+},
+{
+"path": "/static/img/motivations/motivation-18.jpg",
+"text": "ادعي واجتهد، ومتستسلمش",
+"topic": "الدعاء والتوكل",
+"sort": 18
+},
+{
+"path": "/static/img/motivations/motivation-19.jpg",
+"text": "ربنا مش بينسى تعبك",
+"topic": "الدعاء والتوكل",
+"sort": 19
+},
+{
+"path": "/static/img/motivations/motivation-20.jpg",
+"text": "نام بدري، وراجع بسرعة، وادخل واثق",
+"topic": "ليلة الامتحان",
+"sort": 20
+},
+{
+"path": "/static/img/motivations/motivation-21.jpg",
+"text": "ليلة الامتحان، راجع اللي إنت عارفه ومتقلقش",
+"topic": "ليلة الامتحان",
+"sort": 21
+},
+{
+"path": "/static/img/motivations/motivation-22.jpg",
+"text": "خد نفس عميق، وابدأ بالسؤال السهل",
+"topic": "ليلة الامتحان",
+"sort": 22
+},
+{
+"path": "/static/img/motivations/motivation-23.jpg",
+"text": "ساعة كل يوم بتبني فرق كبير بعد شهر",
+"topic": "ساعة كل يوم",
+"sort": 23
+},
+{
+"path": "/static/img/motivations/motivation-24.jpg",
+"text": "الاستمرار أهم من الشدة",
+"topic": "ساعة كل يوم",
+"sort": 24
+}
+]

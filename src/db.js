@@ -722,6 +722,7 @@ function seedLectures() {
   seedTeacherLectures('./english-seed', 'english_lectures_seeded_v1');
   require('./lost-world-seed').seedLostWorld(db, getSetting, setSetting, now);
   try { require('./history-pages-seed').seedHistoryPages(db, now); } catch (e) { console.error('[seed] history pages', e && e.message); }
+  try { require('./motivation-images-seed').seedMotivationImages(db, now); } catch (e) { console.error('[seed] motivation images', e && e.message); }
   /* محمد صلاح: خانة واحدة اسمها «روائع الأدب» بترتيب المنهج، والمراجعات والتأسيس في خاناتهم،
      و«زيد بن أرقم» برّه. بننقل المحاضرات الموجودة بدل ما نمسحها عشان تقدّم الطلاب ما يضيعش. */
   if (getSetting('salah_section_v2') !== '1') {
