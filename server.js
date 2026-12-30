@@ -2766,6 +2766,79 @@ function uploadLectureVideo(req, res, url) {
   out.on('error', (e) => { console.error('[upload] write', e && e.message); try { H.send(res, 500, 'write failed'); } catch (err) {} });
 }
 
+/* رفع ملزمة PDF على الفوليوم (مش في الريبو) وتسجيلها في المكتبة، محمي بـINQUIRY_FEED_TOKEN.
+   بيتسجل تحت المادة والوحدة اللي في الـquery، وبيرجع id الملف ولينكه. */
+function uploadBooklet(req, res, url) {
+  const token = String(process.env.INQUIRY_FEED_TOKEN || '');
+  if (!token || String(url.searchParams.get('token') || '') !== token) return H.send(res, 404, 'not found');
+  if (req.method !== 'POST') return H.send(res, 405, 'method not allowed');
+  const name = String(url.searchParams.get('name') || '').replace(/[^\w.\-]/g, '').slice(0, 80);
+  if (!/\.pdf$/i.test(name)) return H.send(res, 400, 'bad name');
+  const title = String(url.searchParams.get('title') || '').trim().slice(0, 160);
+  const subjectSlug = String(url.searchParams.get('subject') || 'english').trim();
+  const unitName = String(url.searchParams.get('unit') || '').trim().slice(0, 80);
+  const lessonName = String(url.searchParams.get('lesson') || 'ملزمة القصة كاملة').trim().slice(0, 80);
+  if (!title) return H.send(res, 400, 'bad title');
+  const dir = path.join(config.uploadsDir, 'files');
+  try { fs.mkdirSync(dir, { recursive: true }); } catch (e) { return H.send(res, 500, 'mkdir failed'); }
+  const full = path.join(dir, name);
+  const out = fs.createWriteStream(full);
+  let size = 0;
+  let failed = false;
+  req.on('data', (chunk) => {
+    size += chunk.length;
+    if (size > config.maxUploadBytes && !failed) {
+      failed = true;
+      req.destroy();
+      out.destroy();
+      try { fs.unlinkSync(full); } catch (e) {}
+    }
+  });
+  req.pipe(out);
+  out.on('finish', () => {
+    if (failed) return;
+    try {
+      const subject = db.prepare('SELECT id FROM subjects WHERE slug = ? LIMIT 1').get(subjectSlug);
+      if (!subject) return H.send(res, 400, 'no such subject');
+      let lessonId = null;
+      if (unitName) {
+        const unit = db.prepare('SELECT id FROM units WHERE name_ar = ? LIMIT 1').get(unitName);
+        if (unit) {
+          const lesson = db.prepare('SELECT id FROM lessons WHERE unit_id = ? AND TRIM(name_ar) = ? LIMIT 1').get(unit.id, lessonName);
+          if (lesson) lessonId = Number(lesson.id);
+          else {
+            const sortRow = db.prepare('SELECT COALESCE(MAX(sort), 0) + 1 AS n FROM lessons WHERE unit_id = ?').get(unit.id);
+            const r2 = db.prepare('INSERT INTO lessons(unit_id, name_ar, name_en, description, sort) VALUES(?,?,?,?,?)')
+              .run(unit.id, lessonName, lessonName, '', sortRow.n);
+            lessonId = Number(r2.lastInsertRowid);
+          }
+        }
+      }
+      const rel = path.join('uploads', 'files', name);
+      const existing = db.prepare('SELECT id FROM files WHERE original_name = ? LIMIT 1').get(name);
+      let fileId;
+      if (existing) {
+        fileId = Number(existing.id);
+        db.prepare(`UPDATE files SET title_ar = ?, kind = 'explanation', stored_path = ?, mime = 'application/pdf',
+          size = ?, published = 1, allow_download = 1, subject_id = ?, lesson_id = COALESCE(?, lesson_id) WHERE id = ?`)
+          .run(title, rel, size, subject.id, lessonId, fileId);
+      } else {
+        const r3 = db.prepare(`INSERT INTO files(lesson_id, subject_id, title_ar, title_en, kind, stored_path,
+          original_name, mime, size, published, allow_download, created_at)
+          VALUES(?,?,?,?,?,?,?,?,?,?,?,?)`)
+          .run(lessonId, subject.id, title, '', 'explanation', rel, name, 'application/pdf', size, 1, 1, new Date().toISOString());
+        fileId = Number(r3.lastInsertRowid);
+      }
+      console.log('[upload] booklet saved', name, size, 'bytes; file id', fileId);
+      return H.json(res, 200, { uploaded: true, file_id: fileId, bytes: size, path: rel, lesson_id: lessonId, url: '/library/f/' + fileId });
+    } catch (e) {
+      console.error('[upload] booklet', e && e.message);
+      return H.send(res, 500, 'register failed');
+    }
+  });
+  out.on('error', (e) => { console.error('[upload] write', e && e.message); try { H.send(res, 500, 'write failed'); } catch (err) {} });
+}
+
 const server = http.createServer(async (req, res) => {
   const url = new URL(req.url, `http://${req.headers.host || 'localhost'}`);
   const pathname = decodeURIComponent(url.pathname);
@@ -2773,6 +2846,7 @@ const server = http.createServer(async (req, res) => {
   try {
     if (pathname.startsWith('/static/')) return H.serveStatic(req, res, pathname);
     if (pathname === '/api/assistant/upload-video') return uploadLectureVideo(req, res, url);
+    if (pathname === '/api/assistant/upload-booklet') return uploadBooklet(req, res, url);
 
     /* باني الامتحانات القديم (/exams) بيقرا من جدول questions، والجدول ده فاضي —
        فزرار «ابدأ الامتحان» كان بيرجّع لنفس الصفحة من غير أي رسالة.
