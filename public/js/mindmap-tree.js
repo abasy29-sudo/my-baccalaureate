@@ -52,7 +52,7 @@
 
   function layoutTree(root) {
     var nodes = [], all = [];
-    build(root, 0, '0', all);
+    var top = build(root, 0, '0', all);
     /* عرض كل عمود */
     var colW = [];
     all.forEach(function (n) { colW[n.depth] = Math.max(colW[n.depth] || 0, n.w); });
@@ -67,11 +67,11 @@
       node.y = (first + last) / 2 - node.h / 2;
       nodes.push.apply(nodes, node.kids);
     }
-    place(root);
-    nodes.push(root);
+    place(top);
+    nodes.push(top);
     var totalW = acc - COL_GAP;
-    var totalH = Math.max(cursor - ROW_GAP, root.h);
-    return { nodes: nodes, root: root, w: totalW, h: totalH };
+    var totalH = Math.max(cursor - ROW_GAP, top.h);
+    return { nodes: nodes, root: top, w: totalW, h: totalH };
   }
 
   function el(name, attrs) {
