@@ -1768,6 +1768,113 @@ get('/files/:id/content', (ctx) => {
   });
 });
 
+/* ── PDF pages as pictures ──────────────────────────────────────────
+   A phone cannot show a PDF inside a frame (Chrome on Android leaves it blank, Safari shows
+   one page). These routes render each page to a JPEG with poppler, once, and keep it on disk,
+   so the student reads the file as a column of pages inside the page he is already on. */
+const { execFile } = require('child_process');
+
+function pdfTools() {
+  return { pdftoppm: process.env.PDFTOPPM_PATH || 'pdftoppm', pdfinfo: process.env.PDFINFO_PATH || 'pdfinfo' };
+}
+function pdfFileFor(ctx) {
+  const file = db.prepare('SELECT * FROM files WHERE id = ?').get(Number(ctx.params.id));
+  if (!file) return null;
+  if (!file.published && ctx.user.role !== 'admin') return null;
+  if (!/^application\/pdf\b/i.test(String(file.mime || ''))) return null;
+  return { file, full: path.join(config.dataDir, file.stored_path) };
+}
+function pdfPagesDir(file) {
+  const dir = path.join(config.dataDir, 'pdfpages', String(file.id));
+  fs.mkdirSync(dir, { recursive: true });
+  return dir;
+}
+/* the free volume is 0.5 GB: page pictures are a cache, not an archive, so the oldest
+   files' pages go first once the cache passes ~150 MB */
+function trimPageCache(keepId) {
+  try {
+    const root = path.join(config.dataDir, 'pdfpages');
+    const dirs = fs.readdirSync(root, { withFileTypes: true }).filter((d) => d.isDirectory());
+    let total = 0;
+    const sizes = dirs.map((d) => {
+      const full = path.join(root, d.name);
+      let bytes = 0;
+      for (const f of fs.readdirSync(full)) { try { bytes += fs.statSync(path.join(full, f)).size; } catch (e) {} }
+      total += bytes;
+      return { name: d.name, full, bytes, mtime: fs.statSync(full).mtimeMs };
+    });
+    if (total < 150 * 1024 * 1024) return;
+    sizes.sort((a, b) => a.mtime - b.mtime);
+    for (const item of sizes) {
+      if (total < 120 * 1024 * 1024) break;
+      if (item.name === String(keepId)) continue;
+      try { fs.rmSync(item.full, { recursive: true, force: true }); total -= item.bytes; } catch (e) {}
+    }
+  } catch (e) {}
+}
+function runTool(bin, args) {
+  return new Promise((resolve) => {
+    execFile(bin, args, { maxBuffer: 4 * 1024 * 1024, timeout: 45000 }, (err, stdout, stderr) => {
+      resolve({ err, stdout: String(stdout || ''), stderr: String(stderr || '') });
+    });
+  });
+}
+
+/* how many pages the file has, and whether the server can render them */
+get('/files/:id/pages', (ctx) => {
+  if (!needUser(ctx)) return;
+  const found = pdfFileFor(ctx);
+  if (!found) return H.json(ctx.res, 404, { error: 'no such pdf' });
+  const dir = pdfPagesDir(found.file);
+  const stamp = String(found.file.id);
+  const cacheFile = path.join(dir, 'meta.json');
+  if (fs.existsSync(cacheFile)) {
+    try { return H.json(ctx.res, 200, JSON.parse(fs.readFileSync(cacheFile, 'utf8'))); } catch (e) {}
+  }
+  return runTool(pdfTools().pdfinfo, [found.full]).then((r) => {
+    if (r.err) return H.json(ctx.res, 501, { error: 'pdf renderer unavailable' });
+    const m = /Pages:\s+(\d+)/i.exec(r.stdout);
+    const pages = m ? Number(m[1]) : 0;
+    const meta = { id: found.file.id, pages, stamp };
+    if (pages) { try { fs.writeFileSync(cacheFile, JSON.stringify(meta)); } catch (e) {} }
+    return H.json(ctx.res, 200, meta);
+  });
+});
+
+/* one page as a picture: /files/:id/pages/3?w=1400 */
+get('/files/:id/pages/:n', (ctx) => {
+  if (!needUser(ctx)) return;
+  const found = pdfFileFor(ctx);
+  if (!found) return H.send(ctx.res, 404, 'not found');
+  const n = Math.max(1, Number(ctx.params.n) || 1);
+  const width = Math.min(2000, Math.max(600, Number(ctx.query.w) || 1100));
+  const dir = pdfPagesDir(found.file);
+  const out = path.join(dir, `p${n}-w${width}.jpg`);
+  const deliver = () => {
+    res_file(ctx, out);
+  };
+  if (fs.existsSync(out)) return deliver();
+  return runTool(pdfTools().pdftoppm, ['-f', String(n), '-l', String(n), '-singlefile', '-scale-to-x', String(width), '-scale-to-y', '-1', '-jpeg', '-jpegopt', 'quality=72', '-r', '110', found.full, path.join(dir, `p${n}-w${width}`)]).then((r) => {
+    if (r.err) return H.send(ctx.res, 501, 'pdf renderer unavailable');
+    if (!fs.existsSync(out)) return H.send(ctx.res, 404, 'page not found');
+    trimPageCache(found.file.id);
+    return deliver();
+  });
+});
+
+function res_file(ctx, out) {
+  const st = fs.statSync(out);
+  const etag = `"${st.size}-${Math.round(st.mtimeMs)}"`;
+  if (ctx.req.headers['if-none-match'] === etag) { ctx.res.writeHead(304); return ctx.res.end(); }
+  ctx.res.writeHead(200, {
+    'Content-Type': 'image/jpeg',
+    'Content-Length': st.size,
+    'Cache-Control': 'private, max-age=604800',
+    ETag: etag,
+  });
+  fs.createReadStream(out).pipe(ctx.res);
+}
+
 get('/media/lecture/:id', (ctx) => {
   if (!needUser(ctx)) return;
   const lecture = db.prepare('SELECT * FROM lectures WHERE id = ?').get(Number(ctx.params.id));

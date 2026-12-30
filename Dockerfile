@@ -8,7 +8,8 @@ COPY package.json ./
 RUN npm install --omit=dev --no-audit --no-fund
 COPY . .
 
-RUN mkdir -p data
+RUN apk add --no-cache poppler-utils \
+ && mkdir -p data
 
 EXPOSE 3000
 CMD ["node", "server.js"]

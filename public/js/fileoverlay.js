@@ -1,12 +1,23 @@
-/* Opens a file inside the page the student is already on: a full-screen overlay with the
-   browser's own viewer (fit width), no navigation and no extra step. */
+/* Opens a file inside the page the student is already on, with no navigation and no extra step.
+   On a computer the browser's own PDF viewer fills the overlay. On a phone that viewer is blank
+   (Chrome on Android) or shows a single page (Safari), so there the same file is shown as a
+   column of page pictures rendered by the server, which scrolls and zooms like a normal page. */
 (function () {
   var box = null;
   var frame = null;
+  var pagesBox = null;
+  var noteEl = null;
   var titleEl = null;
   var dlEl = null;
   var openLink = null;
   var lastFocus = null;
+  var currentId = null;
+  var pagesLoaded = 0;
+
+  function onPhone() {
+    if (/Android|iPhone|iPad|iPod|Mobile|Opera Mini/i.test(navigator.userAgent)) return true;
+    return navigator.maxTouchPoints > 1 && window.matchMedia('(max-width: 900px)').matches;
+  }
 
   function build() {
     if (box) return box;
@@ -25,19 +36,32 @@
       '  <a class="btn btn--ghost btn--sm" data-fov-open target="_blank" rel="noopener">افتح في صفحة منفصلة</a>',
       '  <a class="btn btn--primary btn--sm" data-fov-download>تحميل</a>',
       '</div>',
-      '<div class="fov__stage"><div class="fov__spin" data-fov-spin></div><iframe class="fov__frame" data-fov-frame title="" loading="eager"></iframe></div>'
+      '<div class="fov__stage">',
+      '  <div class="fov__spin" data-fov-spin></div>',
+      '  <div class="fov__note" data-fov-note hidden></div>',
+      '  <iframe class="fov__frame" data-fov-frame title="" loading="eager"></iframe>',
+      '  <div class="fov__pages" data-fov-pages hidden></div>',
+      '</div>'
     ].join('');
     document.body.appendChild(box);
     frame = box.querySelector('[data-fov-frame]');
+    pagesBox = box.querySelector('[data-fov-pages]');
+    noteEl = box.querySelector('[data-fov-note]');
     titleEl = box.querySelector('[data-fov-title]');
     dlEl = box.querySelector('[data-fov-download]');
     openLink = box.querySelector('[data-fov-open]');
     frame.addEventListener('load', function () {
+      if (frame.getAttribute('src') === 'about:blank') return;
       var spin = box.querySelector('[data-fov-spin]');
       if (spin) spin.hidden = true;
     });
     box.addEventListener('click', function (e) {
       if (e.target === box || e.target.closest('[data-fov-close]')) close();
+      var shot = e.target.closest('[data-fov-shot]');
+      if (shot) {
+        var wrap = shot.parentNode;
+        if (wrap) wrap.classList.toggle('is-zoomed');
+      }
     });
     document.addEventListener('keydown', function (e) {
       if (e.key === 'Escape' && box && !box.hidden) close();
@@ -45,16 +69,71 @@
     return box;
   }
 
-  function open(id, title) {
-    build();
+  function reset() {
     var spin = box.querySelector('[data-fov-spin]');
     if (spin) spin.hidden = false;
+    if (noteEl) { noteEl.hidden = true; noteEl.textContent = ''; }
+    frame.style.display = 'none';
+    pagesBox.style.display = 'none';
+    pagesBox.innerHTML = '';
+    pagesLoaded = 0;
+  }
+
+  function openFrame(id, title) {
+    reset();
+    frame.style.display = 'block';
+    frame.title = title;
+    frame.src = '/files/' + id + '/content#view=FitH&pagemode=none&navpanes=0';
+  }
+
+  function openPages(id, title) {
+    reset();
+    pagesBox.style.display = 'flex';
+    var spin = box.querySelector('[data-fov-spin]');
+    fetch('/files/' + id + '/pages', { credentials: 'same-origin' })
+      .then(function (r) { return r.ok ? r.json() : null; })
+      .then(function (meta) {
+        if (spin) spin.hidden = true;
+        if (!meta || !meta.pages) return pagesUnavailable();
+        var frag = document.createDocumentFragment();
+        for (var i = 1; i <= meta.pages; i++) {
+          var wrap = document.createElement('div');
+          wrap.className = 'fov__pagewrap';
+          var img = document.createElement('img');
+          img.className = 'fov__page';
+          img.setAttribute('data-fov-shot', '1');
+          img.loading = 'lazy';
+          img.decoding = 'async';
+          img.alt = title + ' — صفحة ' + i;
+          img.src = '/files/' + id + '/pages/' + i + '?w=1400';
+          wrap.appendChild(img);
+          frag.appendChild(wrap);
+          pagesLoaded++;
+        }
+        pagesBox.appendChild(frag);
+      })
+      .catch(function () {
+        if (spin) spin.hidden = true;
+        pagesUnavailable();
+      });
+  }
+
+  function pagesUnavailable() {
+    if (!noteEl) return;
+    noteEl.hidden = false;
+    noteEl.textContent = 'الملف مش بيتعرض جوه الصفحة على الجهاز ده. استخدم «افتح في صفحة منفصلة» أو «تحميل».';
+    if (openLink) openLink.classList.add('btn--primary');
+  }
+
+  function open(id, title) {
+    build();
+    currentId = id;
     lastFocus = document.activeElement;
     titleEl.textContent = title || 'الملف';
-    frame.title = title || 'الملف';
-    frame.src = '/files/' + id + '/content#view=FitH&pagemode=none&navpanes=0';
     dlEl.href = '/files/' + id + '/content?download=1';
     openLink.href = '/files/' + id + '/content';
+    if (onPhone()) openPages(id, title || 'الملف');
+    else openFrame(id, title || 'الملف');
     box.hidden = false;
     document.documentElement.classList.add('fov-open');
     var closeBtn = box.querySelector('[data-fov-close]');
@@ -66,6 +145,7 @@
     box.hidden = true;
     document.documentElement.classList.remove('fov-open');
     frame.src = 'about:blank';
+    pagesBox.innerHTML = '';
     if (lastFocus && lastFocus.focus) lastFocus.focus();
   }
 

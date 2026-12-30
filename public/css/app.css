@@ -1067,6 +1067,14 @@ body.has-player { padding-bottom: 84px; }
 .post__who strong { display: block; }
 .post__who small { color: var(--muted, #8a8a8a); font-size: 12px; }
 .post__body { margin: 0 0 10px; line-height: 1.9; white-space: pre-wrap; }
+/* the file overlay: a column of page pictures for phones */
+.fov__pages { position: absolute; inset: 0; overflow: auto; -webkit-overflow-scrolling: touch; padding: 10px 8px 40px; display: flex; flex-direction: column; gap: 10px; background: #0b1224; }
+.fov__pagewrap { background: #fff; border-radius: 10px; overflow-x: auto; overflow-y: hidden; }
+.fov__pagewrap.is-zoomed { overflow-x: auto; }
+.fov__page { display: block; width: 100%; height: auto; cursor: zoom-in; }
+.fov__pagewrap.is-zoomed .fov__page { width: 220%; max-width: none; cursor: zoom-out; }
+.fov__note { position: absolute; inset: auto 16px 24px; z-index: 3; background: #14203a; color: #dbe4f7; border: 1px solid #24304d; border-radius: 12px; padding: 12px 14px; font-size: 13px; line-height: 1.6; }
+
 .post__img { max-width: 100%; border-radius: 12px; margin-bottom: 10px; }
 .media-grid { display: flex; flex-wrap: wrap; gap: 8px; margin: 4px 0 10px; }
 .media-grid__item { display: block; width: 132px; height: 132px; border-radius: 12px; overflow: hidden; border: 1px solid var(--line, #24304d); background: #0b1224; }
