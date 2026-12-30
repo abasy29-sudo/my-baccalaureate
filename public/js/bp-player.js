@@ -141,6 +141,103 @@
     }, 500);
   }
 
+
+  /* شريط التحكم لوحده — بيتركّب على مشغل جاهز (صفحة المحاضرة بتبني مشغلها بنفسها
+     وبتنادي window.bpAttach، فحفظ التقدّم والملاحظات والامتحان بتفضل زي ما هي). */
+  var BAR_TEMPLATE = [
+    '<div class="bp-bar">',
+    '  <input class="bp-seek" type="range" min="0" max="1000" value="0" aria-label="موضع الفيديو">',
+    '  <div class="bp-row">',
+    '    <button class="bp-play" type="button" aria-label="تشغيل"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5v14l11-7z"/></svg></button>',
+    '    <button class="bp-back" type="button" aria-label="رجوع ١٠ ثواني">−10</button>',
+    '    <button class="bp-fwd" type="button" aria-label="تقديم ١٠ ثواني">+10</button>',
+    '    <span class="bp-time">0:00 / 0:00</span>',
+    '    <button class="bp-mute" type="button" aria-label="كتم الصوت">🔊</button>',
+    '    <input class="bp-vol" type="range" min="0" max="100" value="100" aria-label="مستوى الصوت">',
+    '    <select class="bp-speed" aria-label="السرعة">',
+    '      <option value="0.75">0.75x</option><option value="1" selected>1x</option>',
+    '      <option value="1.25">1.25x</option><option value="1.5">1.5x</option><option value="2">2x</option>',
+    '    </select>',
+    '    <button class="bp-fs" type="button" aria-label="ملء الشاشة">⛶</button>',
+    '  </div>',
+    '  <p class="bp-msg" role="status"></p>',
+    '</div>'
+  ].join('');
+
+  /* window.bpAttach(yt, mount, videoId) — بيركّب الشريط على مشغل موجود */
+  window.bpAttach = function (yt, mount, videoId) {
+    if (!yt || !mount || mount.querySelector('.bp-bar')) return;
+    var bar = document.createElement('div');
+    bar.className = 'bp bp--attach';
+    bar.setAttribute('data-video', videoId || '');
+    bar.innerHTML = BAR_TEMPLATE;
+    mount.appendChild(bar);
+    var msg = bar.querySelector('.bp-msg');
+    var seek = bar.querySelector('.bp-seek');
+    var playBtn = bar.querySelector('.bp-play');
+    var dragging = false;
+    function state() { try { return yt.getPlayerState(); } catch (e) { return -1; } }
+    function paint(playing) {
+      playBtn.innerHTML = playing
+        ? '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 5h4v14H6zM14 5h4v14h-4z"/></svg>'
+        : '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5v14l11-7z"/></svg>';
+      playBtn.setAttribute('aria-label', playing ? 'إيقاف مؤقت' : 'تشغيل');
+    }
+    playBtn.addEventListener('click', function () {
+      if (state() === 1) yt.pauseVideo(); else yt.playVideo();
+    });
+    bar.querySelector('.bp-back').addEventListener('click', function () {
+      yt.seekTo(Math.max(0, (yt.getCurrentTime() || 0) - 10), true);
+    });
+    bar.querySelector('.bp-fwd').addEventListener('click', function () {
+      yt.seekTo((yt.getCurrentTime() || 0) + 10, true);
+    });
+    bar.querySelector('.bp-speed').addEventListener('change', function (e) {
+      try { yt.setPlaybackRate(Number(e.target.value)); } catch (err) {}
+    });
+    bar.querySelector('.bp-vol').addEventListener('input', function (e) {
+      try { yt.unMute(); yt.setVolume(Number(e.target.value)); } catch (err) {}
+      bar.querySelector('.bp-mute').textContent = '🔊';
+    });
+    bar.querySelector('.bp-mute').addEventListener('click', function () {
+      try {
+        var muted = yt.isMuted();
+        if (muted) yt.unMute(); else yt.mute();
+        bar.querySelector('.bp-mute').textContent = muted ? '🔊' : '🔇';
+      } catch (err) {}
+    });
+    seek.addEventListener('input', function () {
+      dragging = true;
+      seek.style.setProperty('--p', (seek.value / 10) + '%');
+    });
+    seek.addEventListener('change', function () {
+      var d = yt.getDuration ? yt.getDuration() : 0;
+      if (d) yt.seekTo((seek.value / 1000) * d, true);
+      dragging = false;
+    });
+    bar.querySelector('.bp-fs').addEventListener('click', function () {
+      var target = mount.closest('.player') || mount;
+      if (document.fullscreenElement) document.exitFullscreen();
+      else if (target.requestFullscreen) target.requestFullscreen().catch(function () { target.classList.toggle('bp-full'); });
+      else target.classList.toggle('bp-full');
+    });
+    if (window.YT && window.YT.PlayerState) {
+      /* حالة التشغيل بتيجي من player.js عن طريق setInterval بسيط */
+    }
+    var last = -1;
+    setInterval(function () {
+      var st = state();
+      if (st !== last) { last = st; paint(st === 1); if (st === 1) msg.textContent = ''; }
+      var t = yt.getCurrentTime ? yt.getCurrentTime() : 0;
+      var d = yt.getDuration ? yt.getDuration() : 0;
+      if (!d) return;
+      if (!dragging) seek.value = (t / d) * 1000;
+      seek.style.setProperty('--p', (seek.value / 10) + '%');
+      bar.querySelector('.bp-time').textContent = fmt(t) + ' / ' + fmt(d);
+    }, 500);
+    return bar;
+  };
+
   function videoIdFrom(iframe) {
     var src = iframe.getAttribute('src') || '';
     var m = /(?:youtube\.com\/embed\/|youtu\.be\/)([A-Za-z0-9_-]{6,})/.exec(src);

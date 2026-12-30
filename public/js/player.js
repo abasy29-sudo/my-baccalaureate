@@ -54,11 +54,14 @@
         videoId: ytId,
         playerVars: {
           rel: 0, modestbranding: 1, iv_load_policy: 3, cc_load_policy: 0, cc_lang_pref: 'ar',
-          playsinline: 1, controls: 1, fs: 1, origin: location.origin, enablejsapi: 1, hl: 'ar',
+          playsinline: 1, controls: (typeof window.bpAttach === 'function' ? 0 : 1), fs: 1, origin: location.origin, enablejsapi: 1, hl: 'ar',
         },
         events: {
           onReady: () => {
             window.__ytPlayer = yt;
+            if (typeof window.bpAttach === 'function') {
+              try { window.bpAttach(yt, host, ytId); } catch (e) {}
+            }
             adapter = {
               time: () => (yt.getCurrentTime ? yt.getCurrentTime() : 0),
               length: () => (yt.getDuration ? yt.getDuration() : 0),
