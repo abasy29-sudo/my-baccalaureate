@@ -54,13 +54,18 @@ const TEACHERS = [
     tier: 'top',
     channel_url: 'https://www.youtube.com/@mohamedsalah.basthalk',
     chapters: [
-      { name: 'الأدب والنصوص', term: 'term1', sort: 0, items: [
-        ["لما الحقيقة محدش يصدقها! — قصة زيد بن أرقم مع أ. محمد صلاح", '', 'ekKogeriUJg'],
-        ["قصة الأرض — من روائع الأدب — بكالوريا مع أ. محمد صلاح", '', 'gylGlHFadmo'],
-        ["قصة كفاح طيبة — من روائع الأدب — بكالوريا مع أ. محمد صلاح", '', 'k0hYZh2P_u4'],
+      { name: 'روائع الأدب', term: 'term1', sort: 0, items: [
+        ["قصة الأرض", '', 'gylGlHFadmo'],
+        ["قصة كفاح طيبة", '', 'k0hYZh2P_u4'],
+        ["قصة عودة الروح", '', '9HPehEfPWqY'],
+        ["قصة حكايات الغريب", '', 'hvqGyNibVdk'],
       ] },
       { name: 'المراجعات', term: 'term1', sort: 1, items: [
-        ["مراجعة الشهر الثاني — بكالوريا ٢٠٢٧ مع أ. محمد صلاح", '', '_lxUvqHJvzU'],
+        ["مراجعة شهر أكتوبر — المراجعة الشهرية الأولى", '', 'vigQbRS47wM'],
+        ["مراجعة الشهر الثاني", '', '_lxUvqHJvzU'],
+      ] },
+      { name: 'تأسيس النحو', term: 'term1', sort: 2, items: [
+        ["المحاضرة التأسيسية في النحو", '', '1l6-MzGJ5DA'],
       ] },
     ],
   },

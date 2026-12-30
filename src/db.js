@@ -717,6 +717,15 @@ function seedLectures() {
   seedTeacherLectures('./masdar-seed', 'masdar_lectures_seeded_v1');
   seedTeacherLectures('./english-seed', 'english_lectures_seeded_v1');
   require('./lost-world-seed').seedLostWorld(db, getSetting, setSetting, now);
+  /* محمد صلاح: اسم القسم «روائع الأدب»، و«زيد بن أرقم» مش مطلوب على الموقع */
+  if (getSetting('salah_section_fixed') !== '1') {
+    db.prepare("UPDATE units SET name_ar = 'روائع الأدب', name_en = 'Literary classics' WHERE TRIM(name_ar) IN ('الأدب والنصوص', 'النصوص')").run();
+    db.prepare("DELETE FROM lectures WHERE youtube_id = 'ekKogeriUJg'").run();
+    const gone = new Set(String(getSetting('deleted_lecture_ids') || '').split(',').map((x) => x.trim()).filter(Boolean));
+    gone.add('ekKogeriUJg');
+    setSetting('deleted_lecture_ids', Array.from(gone).join(','));
+    setSetting('salah_section_fixed', '1');
+  }
   applyArabicReviews();
   applyArabicTextsMerge();
   applyTeacherContentChapters();
