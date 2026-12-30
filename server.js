@@ -2890,9 +2890,9 @@ async function assistantAiStatus(req, res, url) {
     configured: Boolean(AI.isConfigured && AI.isConfigured()),
   };
   try {
-    const r = await AI.ask({ userId: 0, question: 'قول كلمة: تمام', lang: 'ar' });
+    const r = await AI.ask(0, 'قول كلمة: تمام');
     out.askOk = true;
-    out.sample = String((r && (r.reply || r.text)) || '').slice(0, 80);
+    out.sample = String(r || '').slice(0, 80);
   } catch (e) {
     out.askOk = false;
     out.askError = String((e && e.message) || e).slice(0, 200);
