@@ -1,6 +1,6 @@
 {
  "schema": "mybac-exam-index/v1",
- "updated_at": "2026-12-30T14:23:33+02:00",
+ "updated_at": "2026-12-30T14:25:29+02:00",
  "notes_ar": "خانة مستقلة للنماذج الاسترشادية (models_ar) تُضاف مادة مادة أول ما ينزل نموذج، وكل نموذج يخرج ملزمة بخط اليد. كل سؤال في أي امتحان يحمل source_ar: «كتاب الوزارة» أو «على نمط الكتب الخارجية»، والامتحان يخلط بين المصدرين.",
  "exams": [
   {
@@ -1790,6 +1790,41 @@
     "exam": "arabic/term1-model3/exam.json",
     "public": "arabic/term1-model3/exam.public.json",
     "answer_pdf": "arabic/term1-model3/answer-key.pdf"
+   }
+  },
+  {
+   "exam_id": "en-u1-unit",
+   "scope": "unit",
+   "subject": "english",
+   "youtube_id": null,
+   "lecture_ids": [
+    "UdqZzGugjvA",
+    "EWeD5Es0AQc",
+    "oW-GWNkug0k",
+    "jAk-6WISM2Y",
+    "u0OqTgxSLoU",
+    "adKC0g82JUA",
+    "akaR9EkpVSc",
+    "wSSZCFy93-I",
+    "SDttSd_IcHE",
+    "gvueO8en-88",
+    "Ia--VRGEo94",
+    "Y7mu0G7Bo2Q",
+    "rYM7T7VP5E0",
+    "U8ZE9CrIVKk",
+    "OJ7-E-1zZtk"
+   ],
+   "title_ar": "امتحان الوحدة الأولى — Living Well in a Complex World (Unit 1)",
+   "chapter_ar": "Unit 1 — Living Well in a Complex World",
+   "teacher_ar": "مستر انجلش / دكتور انجلش / عمرو رجب",
+   "questions": 50,
+   "marks": 100,
+   "passages": 0,
+   "dir": "english/02-u1-unit",
+   "files": {
+    "exam": "english/02-u1-unit/exam.json",
+    "public": "english/02-u1-unit/exam.public.json",
+    "answer_pdf": "english/02-u1-unit/answer-key.pdf"
    }
   }
  ],

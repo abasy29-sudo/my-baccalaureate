@@ -1,0 +1,1290 @@
+{
+ "schema": "mybac-exam/v1",
+ "exam_id": "en-u1-unit",
+ "generated_at": "2026-12-30",
+ "subject": {
+  "slug": "english",
+  "name_ar": "اللغة الإنجليزية",
+  "name_en": "English"
+ },
+ "teacher": {
+  "name_ar": "مستر انجلش / دكتور انجلش / عمرو رجب",
+  "name_en": "English teachers"
+ },
+ "lecture": {
+  "youtube_id": null,
+  "lecture_ids": [
+   "UdqZzGugjvA",
+   "EWeD5Es0AQc",
+   "oW-GWNkug0k",
+   "jAk-6WISM2Y",
+   "u0OqTgxSLoU",
+   "adKC0g82JUA",
+   "akaR9EkpVSc",
+   "wSSZCFy93-I",
+   "SDttSd_IcHE",
+   "gvueO8en-88",
+   "Ia--VRGEo94",
+   "Y7mu0G7Bo2Q",
+   "rYM7T7VP5E0",
+   "U8ZE9CrIVKk",
+   "OJ7-E-1zZtk"
+  ],
+  "title_ar": "امتحان الوحدة الأولى — Living Well in a Complex World",
+  "chapter_ar": "Unit 1 — Living Well in a Complex World",
+  "unit_ar": "Unit 1 — Living Well in a Complex World",
+  "lesson_ar": "امتحان شامل على الوحدة الأولى",
+  "url": ""
+ },
+ "exam": {
+  "title_ar": "امتحان الوحدة الأولى — Living Well in a Complex World (Unit 1)",
+  "difficulty": "medium_hard",
+  "duration_options_minutes": [
+   120,
+   180
+  ],
+  "total_questions": 50,
+  "total_marks": 100,
+  "mcq": {
+   "count": 40,
+   "marks": 50
+  },
+  "essay": {
+   "count": 10,
+   "marks": 50
+  },
+  "sources_ar": [
+   "مذكرة المحاضرة — إنجليزي، الوحدة الأولى (Living Well in a Complex World)، ١٨ صفحة: الدروس الأربعة + القواعد + تمارين بنمط الامتحان",
+   "كتاب اللغة الإنجليزية — الصف الثاني الثانوي بكالوريا 2027 (مفردات وقواعد الوحدة الأولى)"
+  ],
+  "instructions_ar": "الامتحان ٥٠ سؤالًا: ٤٠ اختياريًا و١٠ مقالية، والدرجة الكلية ١٠٠. المفردات والقواعد من الوحدة الأولى زي ما هي في المذكرة، والتصحيح تلقائي للاختياري. راجع إجاباتك قبل التسليم.",
+  "answer_key_locked": true,
+  "answer_key_note_ar": "الإجابات والتفسيرات في exam.json فقط، ولا تُعرض قبل التسليم النهائي.",
+  "scope": "unit",
+  "scope_ref_ar": "Unit 1 — Living Well in a Complex World",
+  "kind_label_ar": "امتحان وحدة"
+ },
+ "passages": [],
+ "questions": [
+  {
+   "id": "q1",
+   "no": 1,
+   "type": "mcq",
+   "marks": 1,
+   "difficulty": "medium",
+   "skill_ar": "المفردات — Social Media and Self-Image",
+   "passage_id": null,
+   "stem_ar": "A post that shows only the perfect moments of someone’s life is best described as ……… .",
+   "options": [
+    {
+     "key": "أ",
+     "text_ar": "curated"
+    },
+    {
+     "key": "ب",
+     "text_ar": "sedentary"
+    },
+    {
+     "key": "ج",
+     "text_ar": "structural"
+    },
+    {
+     "key": "د",
+     "text_ar": "measurable"
+    }
+   ]
+  },
+  {
+   "id": "q2",
+   "no": 2,
+   "type": "mcq",
+   "marks": 1,
+   "difficulty": "medium",
+   "skill_ar": "المفردات — Social Media and Self-Image",
+   "passage_id": null,
+   "stem_ar": "Comparing your ordinary life with influencers’ best moments produces ……… .",
+   "options": [
+    {
+     "key": "أ",
+     "text_ar": "social comparison"
+    },
+    {
+     "key": "ب",
+     "text_ar": "mindfulness"
+    },
+    {
+     "key": "ج",
+     "text_ar": "agency"
+    },
+    {
+     "key": "د",
+     "text_ar": "nutrition"
+    }
+   ]
+  },
+  {
+   "id": "q3",
+   "no": 3,
+   "type": "mcq",
+   "marks": 1,
+   "difficulty": "medium",
+   "skill_ar": "المفردات — Reading Skills",
+   "passage_id": null,
+   "stem_ar": "A word such as “extremely” that strengthens the meaning of an adjective is an ……… .",
+   "options": [
+    {
+     "key": "أ",
+     "text_ar": "intensifier"
+    },
+    {
+     "key": "ب",
+     "text_ar": "antonym"
+    },
+    {
+     "key": "ج",
+     "text_ar": "idiom"
+    },
+    {
+     "key": "د",
+     "text_ar": "prefix"
+    }
+   ]
+  },
+  {
+   "id": "q4",
+   "no": 4,
+   "type": "mcq",
+   "marks": 1,
+   "difficulty": "medium",
+   "skill_ar": "المفردات — Reading Skills",
+   "passage_id": null,
+   "stem_ar": "A question that is asked for effect rather than to get an answer is a ……… .",
+   "options": [
+    {
+     "key": "أ",
+     "text_ar": "rhetorical question"
+    },
+    {
+     "key": "ب",
+     "text_ar": "relative clause"
+    },
+    {
+     "key": "ج",
+     "text_ar": "conditional"
+    },
+    {
+     "key": "د",
+     "text_ar": "nudge"
+    }
+   ]
+  },
+  {
+   "id": "q5",
+   "no": 5,
+   "type": "mcq",
+   "marks": 1,
+   "difficulty": "medium",
+   "skill_ar": "المفردات — Exploring Modern Lifestyles",
+   "passage_id": null,
+   "stem_ar": "Doctors advise people with a ……… routine to move more.",
+   "options": [
+    {
+     "key": "أ",
+     "text_ar": "active"
+    },
+    {
+     "key": "ب",
+     "text_ar": "energetic"
+    },
+    {
+     "key": "ج",
+     "text_ar": "sedentary"
+    },
+    {
+     "key": "د",
+     "text_ar": "mindful"
+    }
+   ]
+  },
+  {
+   "id": "q6",
+   "no": 6,
+   "type": "mcq",
+   "marks": 1,
+   "difficulty": "medium",
+   "skill_ar": "المفردات — Exploring Modern Lifestyles",
+   "passage_id": null,
+   "stem_ar": "Paying full attention to the present moment instead of acting automatically is ……… .",
+   "options": [
+    {
+     "key": "أ",
+     "text_ar": "mindfulness"
+    },
+    {
+     "key": "ب",
+     "text_ar": "mindlessness"
+    },
+    {
+     "key": "ج",
+     "text_ar": "bias"
+    },
+    {
+     "key": "د",
+     "text_ar": "resilience"
+    }
+   ]
+  },
+  {
+   "id": "q7",
+   "no": 7,
+   "type": "mcq",
+   "marks": 1,
+   "difficulty": "medium",
+   "skill_ar": "المفردات — Exploring Modern Lifestyles",
+   "passage_id": null,
+   "stem_ar": "Food that has added sugar, salt or chemicals is called ……… .",
+   "options": [
+    {
+     "key": "أ",
+     "text_ar": "whole food"
+    },
+    {
+     "key": "ب",
+     "text_ar": "processed food"
+    },
+    {
+     "key": "ج",
+     "text_ar": "balanced food"
+    },
+    {
+     "key": "د",
+     "text_ar": "measurable food"
+    }
+   ]
+  },
+  {
+   "id": "q8",
+   "no": 8,
+   "type": "mcq",
+   "marks": 1,
+   "difficulty": "medium",
+   "skill_ar": "المفردات — Exploring Modern Lifestyles",
+   "passage_id": null,
+   "stem_ar": "Results that can be measured and tracked are described as ……… .",
+   "options": [
+    {
+     "key": "أ",
+     "text_ar": "immeasurable"
+    },
+    {
+     "key": "ب",
+     "text_ar": "measurable"
+    },
+    {
+     "key": "ج",
+     "text_ar": "overrated"
+    },
+    {
+     "key": "د",
+     "text_ar": "unbalanced"
+    }
+   ]
+  },
+  {
+   "id": "q9",
+   "no": 9,
+   "type": "mcq",
+   "marks": 1,
+   "difficulty": "medium",
+   "skill_ar": "المفردات — Whose Responsibility Is It?",
+   "passage_id": null,
+   "stem_ar": "The belief that you can control what happens in your life is your ……… .",
+   "options": [
+    {
+     "key": "أ",
+     "text_ar": "locus of control"
+    },
+    {
+     "key": "ب",
+     "text_ar": "self-image"
+    },
+    {
+     "key": "ج",
+     "text_ar": "bias"
+    },
+    {
+     "key": "د",
+     "text_ar": "routine"
+    }
+   ]
+  },
+  {
+   "id": "q10",
+   "no": 10,
+   "type": "mcq",
+   "marks": 1,
+   "difficulty": "medium",
+   "skill_ar": "المفردات — Whose Responsibility Is It?",
+   "passage_id": null,
+   "stem_ar": "Conditions in the environment that limit a person’s real choices are ……… .",
+   "options": [
+    {
+     "key": "أ",
+     "text_ar": "structural barriers"
+    },
+    {
+     "key": "ب",
+     "text_ar": "nudges"
+    },
+    {
+     "key": "ج",
+     "text_ar": "intensifiers"
+    },
+    {
+     "key": "د",
+     "text_ar": "routines"
+    }
+   ]
+  },
+  {
+   "id": "q11",
+   "no": 11,
+   "type": "mcq",
+   "marks": 1,
+   "difficulty": "medium",
+   "skill_ar": "المفردات — Whose Responsibility Is It?",
+   "passage_id": null,
+   "stem_ar": "The ability to recover and adapt after hardship is ……… .",
+   "options": [
+    {
+     "key": "أ",
+     "text_ar": "resilience"
+    },
+    {
+     "key": "ب",
+     "text_ar": "agency"
+    },
+    {
+     "key": "ج",
+     "text_ar": "bias"
+    },
+    {
+     "key": "د",
+     "text_ar": "well-being"
+    }
+   ]
+  },
+  {
+   "id": "q12",
+   "no": 12,
+   "type": "mcq",
+   "marks": 1,
+   "difficulty": "medium",
+   "skill_ar": "المفردات — Whose Responsibility Is It?",
+   "passage_id": null,
+   "stem_ar": "A measure that leaves a person feeling powerless is ……… .",
+   "options": [
+    {
+     "key": "أ",
+     "text_ar": "empowering"
+    },
+    {
+     "key": "ب",
+     "text_ar": "disempowering"
+    },
+    {
+     "key": "ج",
+     "text_ar": "mindful"
+    },
+    {
+     "key": "د",
+     "text_ar": "balanced"
+    }
+   ]
+  },
+  {
+   "id": "q13",
+   "no": 13,
+   "type": "mcq",
+   "marks": 1,
+   "difficulty": "medium",
+   "skill_ar": "المفردات — Whose Responsibility Is It?",
+   "passage_id": null,
+   "stem_ar": "A small push that changes behaviour without force is a ……… .",
+   "options": [
+    {
+     "key": "أ",
+     "text_ar": "nudge"
+    },
+    {
+     "key": "ب",
+     "text_ar": "barrier"
+    },
+    {
+     "key": "ج",
+     "text_ar": "penalty"
+    },
+    {
+     "key": "د",
+     "text_ar": "reward"
+    }
+   ]
+  },
+  {
+   "id": "q14",
+   "no": 14,
+   "type": "mcq",
+   "marks": 1,
+   "difficulty": "medium",
+   "skill_ar": "القواعد — الجملة الوصلية",
+   "passage_id": null,
+   "stem_ar": "Choose the grammatically correct sentence.",
+   "options": [
+    {
+     "key": "أ",
+     "text_ar": "Students who sleep regularly concentrate better."
+    },
+    {
+     "key": "ب",
+     "text_ar": "Students slept regularly concentrate better."
+    },
+    {
+     "key": "ج",
+     "text_ar": "Students sleeping regularly, concentration improves."
+    },
+    {
+     "key": "د",
+     "text_ar": "Sleeping regularly, concentration improves the students."
+    }
+   ]
+  },
+  {
+   "id": "q15",
+   "no": 15,
+   "type": "mcq",
+   "marks": 1,
+   "difficulty": "medium",
+   "skill_ar": "القواعد — العبارة الوصفية",
+   "passage_id": null,
+   "stem_ar": "Choose the grammatically correct sentence.",
+   "options": [
+    {
+     "key": "أ",
+     "text_ar": "Choosing balanced meals, teenagers support steady energy."
+    },
+    {
+     "key": "ب",
+     "text_ar": "Chosen balanced meals, teenagers support steady energy."
+    },
+    {
+     "key": "ج",
+     "text_ar": "Choosing balanced meals, steady energy supports teenagers."
+    },
+    {
+     "key": "د",
+     "text_ar": "Choose balanced meals, teenagers supporting steady energy."
+    }
+   ]
+  },
+  {
+   "id": "q16",
+   "no": 16,
+   "type": "mcq",
+   "marks": 1,
+   "difficulty": "medium",
+   "skill_ar": "القواعد — الجملة الوصلية",
+   "passage_id": null,
+   "stem_ar": "Choose the grammatically correct sentence.",
+   "options": [
+    {
+     "key": "أ",
+     "text_ar": "The habits which reduce stress can be practised daily."
+    },
+    {
+     "key": "ب",
+     "text_ar": "The habits which reducing stress can be practised daily."
+    },
+    {
+     "key": "ج",
+     "text_ar": "The habits reducing stress, they can be practised daily."
+    },
+    {
+     "key": "د",
+     "text_ar": "The habits, that reduce stress can be practised daily."
+    }
+   ]
+  },
+  {
+   "id": "q17",
+   "no": 17,
+   "type": "mcq",
+   "marks": 1,
+   "difficulty": "medium",
+   "skill_ar": "القواعد — العبارة الوصفية",
+   "passage_id": null,
+   "stem_ar": "Choose the grammatically correct sentence.",
+   "options": [
+    {
+     "key": "أ",
+     "text_ar": "Supported by their families, many teenagers keep healthier routines."
+    },
+    {
+     "key": "ب",
+     "text_ar": "Supporting by their families, many teenagers keep healthier routines."
+    },
+    {
+     "key": "ج",
+     "text_ar": "Supported families, many teenagers keep healthier routines."
+    },
+    {
+     "key": "د",
+     "text_ar": "Many teenagers supported by families, they keep routines."
+    }
+   ]
+  },
+  {
+   "id": "q18",
+   "no": 18,
+   "type": "mcq",
+   "marks": 1,
+   "difficulty": "medium",
+   "skill_ar": "القواعد — اختزال الجملة الوصلية",
+   "passage_id": null,
+   "stem_ar": "Reduce the relative clause: “People who eat healthy food stay fit.”",
+   "options": [
+    {
+     "key": "أ",
+     "text_ar": "People eating healthy food stay fit."
+    },
+    {
+     "key": "ب",
+     "text_ar": "People eaten healthy food stay fit."
+    },
+    {
+     "key": "ج",
+     "text_ar": "People who eating healthy food stay fit."
+    },
+    {
+     "key": "د",
+     "text_ar": "People eat healthy food stay fit."
+    }
+   ]
+  },
+  {
+   "id": "q19",
+   "no": 19,
+   "type": "mcq",
+   "marks": 1,
+   "difficulty": "medium",
+   "skill_ar": "القواعد — اختزال الجملة الوصلية",
+   "passage_id": null,
+   "stem_ar": "Reduce the relative clause: “The report, which was published last week, warns us.”",
+   "options": [
+    {
+     "key": "أ",
+     "text_ar": "The report, published last week, warns us."
+    },
+    {
+     "key": "ب",
+     "text_ar": "The report, publishing last week, warns us."
+    },
+    {
+     "key": "ج",
+     "text_ar": "The report, which published last week, warns us."
+    },
+    {
+     "key": "د",
+     "text_ar": "The report published last week, it warns us."
+    }
+   ]
+  },
+  {
+   "id": "q20",
+   "no": 20,
+   "type": "mcq",
+   "marks": 1,
+   "difficulty": "medium",
+   "skill_ar": "القواعد — أخطاء شائعة",
+   "passage_id": null,
+   "stem_ar": "Which sentence is NOT correct?",
+   "options": [
+    {
+     "key": "أ",
+     "text_ar": "The habits which reduce stress help students."
+    },
+    {
+     "key": "ب",
+     "text_ar": "The habits which reducing stress help students."
+    },
+    {
+     "key": "ج",
+     "text_ar": "The habits reducing stress help students."
+    },
+    {
+     "key": "د",
+     "text_ar": "The habits that reduce stress help students."
+    }
+   ]
+  },
+  {
+   "id": "q21",
+   "no": 21,
+   "type": "mcq",
+   "marks": 1,
+   "difficulty": "medium",
+   "skill_ar": "القواعد — العبارة الوصفية",
+   "passage_id": null,
+   "stem_ar": "What is wrong with the sentence “Walking to school, the rain started.”?",
+   "options": [
+    {
+     "key": "أ",
+     "text_ar": "The participial phrase must describe the subject of the main clause."
+    },
+    {
+     "key": "ب",
+     "text_ar": "The participial phrase needs a relative pronoun."
+    },
+    {
+     "key": "ج",
+     "text_ar": "The verb “started” should be in the passive."
+    },
+    {
+     "key": "د",
+     "text_ar": "Nothing is wrong; the sentence is correct."
+    }
+   ]
+  },
+  {
+   "id": "q22",
+   "no": 22,
+   "type": "mcq",
+   "marks": 1,
+   "difficulty": "medium",
+   "skill_ar": "القواعد — العبارة الوصفية",
+   "passage_id": null,
+   "stem_ar": "Students ……… by families do better.",
+   "options": [
+    {
+     "key": "أ",
+     "text_ar": "encouraged"
+    },
+    {
+     "key": "ب",
+     "text_ar": "encouraging"
+    },
+    {
+     "key": "ج",
+     "text_ar": "encourage"
+    },
+    {
+     "key": "د",
+     "text_ar": "encourages"
+    }
+   ]
+  },
+  {
+   "id": "q23",
+   "no": 23,
+   "type": "mcq",
+   "marks": 1,
+   "difficulty": "medium",
+   "skill_ar": "القواعد — الجملة الوصلية",
+   "passage_id": null,
+   "stem_ar": "The habits, ……… reduce stress, can be practised daily.",
+   "options": [
+    {
+     "key": "أ",
+     "text_ar": "which"
+    },
+    {
+     "key": "ب",
+     "text_ar": "that"
+    },
+    {
+     "key": "ج",
+     "text_ar": "who"
+    },
+    {
+     "key": "د",
+     "text_ar": "what"
+    }
+   ]
+  },
+  {
+   "id": "q24",
+   "no": 24,
+   "type": "mcq",
+   "marks": 1,
+   "difficulty": "medium",
+   "skill_ar": "القواعد — العبارة الوصفية",
+   "passage_id": null,
+   "stem_ar": "In “Following healthy habits, teenagers improve their well-being.”, the participial phrase describes ……… .",
+   "options": [
+    {
+     "key": "أ",
+     "text_ar": "teenagers"
+    },
+    {
+     "key": "ب",
+     "text_ar": "habits"
+    },
+    {
+     "key": "ج",
+     "text_ar": "well-being"
+    },
+    {
+     "key": "د",
+     "text_ar": "improvement"
+    }
+   ]
+  },
+  {
+   "id": "q25",
+   "no": 25,
+   "type": "mcq",
+   "marks": 1,
+   "difficulty": "medium",
+   "skill_ar": "القواعد — العبارة الوصفية",
+   "passage_id": null,
+   "stem_ar": "Combine correctly: “Teenagers follow healthy habits. They improve their well-being.”",
+   "options": [
+    {
+     "key": "أ",
+     "text_ar": "Following healthy habits, teenagers improve their well-being."
+    },
+    {
+     "key": "ب",
+     "text_ar": "Followed healthy habits, teenagers improve their well-being."
+    },
+    {
+     "key": "ج",
+     "text_ar": "Following healthy habits, well-being improves teenagers."
+    },
+    {
+     "key": "د",
+     "text_ar": "Teenagers following healthy habits, they improve their well-being."
+    }
+   ]
+  },
+  {
+   "id": "q26",
+   "no": 26,
+   "type": "mcq",
+   "marks": 1,
+   "difficulty": "medium",
+   "skill_ar": "القواعد — Conditionals",
+   "passage_id": null,
+   "stem_ar": "“If schools offer counselling, stress levels may fall.” This is the ……… conditional.",
+   "options": [
+    {
+     "key": "أ",
+     "text_ar": "first (real)"
+    },
+    {
+     "key": "ب",
+     "text_ar": "second (hypothetical)"
+    },
+    {
+     "key": "ج",
+     "text_ar": "third (unreal past)"
+    },
+    {
+     "key": "د",
+     "text_ar": "zero"
+    }
+   ]
+  },
+  {
+   "id": "q27",
+   "no": 27,
+   "type": "mcq",
+   "marks": 1,
+   "difficulty": "medium",
+   "skill_ar": "القواعد — Conditionals",
+   "passage_id": null,
+   "stem_ar": "“If more schools offered counselling, students would feel supported.” This is the ……… conditional.",
+   "options": [
+    {
+     "key": "أ",
+     "text_ar": "second (hypothetical)"
+    },
+    {
+     "key": "ب",
+     "text_ar": "first (real)"
+    },
+    {
+     "key": "ج",
+     "text_ar": "third (unreal past)"
+    },
+    {
+     "key": "د",
+     "text_ar": "zero"
+    }
+   ]
+  },
+  {
+   "id": "q28",
+   "no": 28,
+   "type": "mcq",
+   "marks": 1,
+   "difficulty": "medium",
+   "skill_ar": "القواعد — Conditionals",
+   "passage_id": null,
+   "stem_ar": "“If the study had included more schools, the findings would have been more conclusive.” This is the ……… conditional.",
+   "options": [
+    {
+     "key": "أ",
+     "text_ar": "third (unreal past)"
+    },
+    {
+     "key": "ب",
+     "text_ar": "first (real)"
+    },
+    {
+     "key": "ج",
+     "text_ar": "second (hypothetical)"
+    },
+    {
+     "key": "د",
+     "text_ar": "zero"
+    }
+   ]
+  },
+  {
+   "id": "q29",
+   "no": 29,
+   "type": "mcq",
+   "marks": 1,
+   "difficulty": "medium",
+   "skill_ar": "القواعد — Hedging",
+   "passage_id": null,
+   "stem_ar": "In academic writing, which verb best replaces “proves”?",
+   "options": [
+    {
+     "key": "أ",
+     "text_ar": "suggests"
+    },
+    {
+     "key": "ب",
+     "text_ar": "definitely shows"
+    },
+    {
+     "key": "ج",
+     "text_ar": "always confirms"
+    },
+    {
+     "key": "د",
+     "text_ar": "guarantees"
+    }
+   ]
+  },
+  {
+   "id": "q30",
+   "no": 30,
+   "type": "mcq",
+   "marks": 1,
+   "difficulty": "medium",
+   "skill_ar": "القواعد — Conditionals",
+   "passage_id": null,
+   "stem_ar": "Complete: “If the sample ……… larger, the results would be more reliable.”",
+   "options": [
+    {
+     "key": "أ",
+     "text_ar": "were"
+    },
+    {
+     "key": "ب",
+     "text_ar": "is"
+    },
+    {
+     "key": "ج",
+     "text_ar": "will be"
+    },
+    {
+     "key": "د",
+     "text_ar": "had been"
+    }
+   ]
+  },
+  {
+   "id": "q31",
+   "no": 31,
+   "type": "mcq",
+   "marks": 2,
+   "difficulty": "medium",
+   "skill_ar": "القراءة الناقدة",
+   "passage_id": null,
+   "stem_ar": "Which of these is a sign of bias in a text?",
+   "options": [
+    {
+     "key": "أ",
+     "text_ar": "One opinion with no opposing view, absolute words, and statistics with no source"
+    },
+    {
+     "key": "ب",
+     "text_ar": "A relative clause used to add extra information"
+    },
+    {
+     "key": "ج",
+     "text_ar": "A hedged claim such as “the findings suggest”"
+    },
+    {
+     "key": "د",
+     "text_ar": "A text that mentions the sample size and who funded the study"
+    }
+   ]
+  },
+  {
+   "id": "q32",
+   "no": 32,
+   "type": "mcq",
+   "marks": 2,
+   "difficulty": "medium",
+   "skill_ar": "تقييم الدليل",
+   "passage_id": null,
+   "stem_ar": "To judge whether a single study supports a general conclusion, you should ask about ……… .",
+   "options": [
+    {
+     "key": "أ",
+     "text_ar": "the sample size, who funded it, and what it leaves out"
+    },
+    {
+     "key": "ب",
+     "text_ar": "the number of paragraphs in the report"
+    },
+    {
+     "key": "ج",
+     "text_ar": "the grammar of the abstract only"
+    },
+    {
+     "key": "د",
+     "text_ar": "the length of the title"
+    }
+   ]
+  },
+  {
+   "id": "q33",
+   "no": 33,
+   "type": "mcq",
+   "marks": 2,
+   "difficulty": "medium",
+   "skill_ar": "القراءة الناقدة",
+   "passage_id": null,
+   "stem_ar": "Which sentence uses appropriate academic hedging?",
+   "options": [
+    {
+     "key": "أ",
+     "text_ar": "The findings suggest that poor sleep may increase anxiety among teenagers."
+    },
+    {
+     "key": "ب",
+     "text_ar": "The findings prove that poor sleep always causes anxiety in all teenagers."
+    },
+    {
+     "key": "ج",
+     "text_ar": "The findings definitely show that every teenager is anxious."
+    },
+    {
+     "key": "د",
+     "text_ar": "The findings guarantee that sleep is the only cause of anxiety."
+    }
+   ]
+  },
+  {
+   "id": "q34",
+   "no": 34,
+   "type": "mcq",
+   "marks": 2,
+   "difficulty": "medium",
+   "skill_ar": "المفردات — Exploring Modern Lifestyles",
+   "passage_id": null,
+   "stem_ar": "The opposite of well-being is ……… .",
+   "options": [
+    {
+     "key": "أ",
+     "text_ar": "ill-health"
+    },
+    {
+     "key": "ب",
+     "text_ar": "mindfulness"
+    },
+    {
+     "key": "ج",
+     "text_ar": "resilience"
+    },
+    {
+     "key": "د",
+     "text_ar": "self-efficacy"
+    }
+   ]
+  },
+  {
+   "id": "q35",
+   "no": 35,
+   "type": "mcq",
+   "marks": 2,
+   "difficulty": "medium",
+   "skill_ar": "المفردات — Exploring Modern Lifestyles",
+   "passage_id": null,
+   "stem_ar": "If something cannot be measured or tracked, it is ……… .",
+   "options": [
+    {
+     "key": "أ",
+     "text_ar": "immeasurable"
+    },
+    {
+     "key": "ب",
+     "text_ar": "measurable"
+    },
+    {
+     "key": "ج",
+     "text_ar": "overrated"
+    },
+    {
+     "key": "د",
+     "text_ar": "balanced"
+    }
+   ]
+  },
+  {
+   "id": "q36",
+   "no": 36,
+   "type": "mcq",
+   "marks": 2,
+   "difficulty": "medium",
+   "skill_ar": "المفردات — Exploring Modern Lifestyles",
+   "passage_id": null,
+   "stem_ar": "Scrolling for two hours without noticing the time is an example of ……… behaviour.",
+   "options": [
+    {
+     "key": "أ",
+     "text_ar": "mindless"
+    },
+    {
+     "key": "ب",
+     "text_ar": "mindful"
+    },
+    {
+     "key": "ج",
+     "text_ar": "balanced"
+    },
+    {
+     "key": "د",
+     "text_ar": "measurable"
+    }
+   ]
+  },
+  {
+   "id": "q37",
+   "no": 37,
+   "type": "mcq",
+   "marks": 2,
+   "difficulty": "medium",
+   "skill_ar": "المفردات — Whose Responsibility Is It?",
+   "passage_id": null,
+   "stem_ar": "Which statement about a nudge is correct?",
+   "options": [
+    {
+     "key": "أ",
+     "text_ar": "It keeps the person’s freedom of choice."
+    },
+    {
+     "key": "ب",
+     "text_ar": "It removes the person’s freedom of choice."
+    },
+    {
+     "key": "ج",
+     "text_ar": "It is another word for force."
+    },
+    {
+     "key": "د",
+     "text_ar": "It always makes people feel powerless."
+    }
+   ]
+  },
+  {
+   "id": "q38",
+   "no": 38,
+   "type": "mcq",
+   "marks": 2,
+   "difficulty": "medium",
+   "skill_ar": "القواعد — الجملة الوصلية",
+   "passage_id": null,
+   "stem_ar": "Which sentence uses “that” correctly?",
+   "options": [
+    {
+     "key": "أ",
+     "text_ar": "The habits that reduce stress help students."
+    },
+    {
+     "key": "ب",
+     "text_ar": "The habits, that reduce stress, help students."
+    },
+    {
+     "key": "ج",
+     "text_ar": "The habits that reducing stress help students."
+    },
+    {
+     "key": "د",
+     "text_ar": "The habits that they reduce stress help students."
+    }
+   ]
+  },
+  {
+   "id": "q39",
+   "no": 39,
+   "type": "mcq",
+   "marks": 2,
+   "difficulty": "medium",
+   "skill_ar": "القواعد — العبارة الوصفية",
+   "passage_id": null,
+   "stem_ar": "Complete: “The report, ……… last week, warns us.”",
+   "options": [
+    {
+     "key": "أ",
+     "text_ar": "published"
+    },
+    {
+     "key": "ب",
+     "text_ar": "publishing"
+    },
+    {
+     "key": "ج",
+     "text_ar": "which published"
+    },
+    {
+     "key": "د",
+     "text_ar": "publish"
+    }
+   ]
+  },
+  {
+   "id": "q40",
+   "no": 40,
+   "type": "mcq",
+   "marks": 2,
+   "difficulty": "medium",
+   "skill_ar": "القواعد — Conditionals",
+   "passage_id": null,
+   "stem_ar": "The first conditional (If + present, will/may) is used to ……… .",
+   "options": [
+    {
+     "key": "أ",
+     "text_ar": "suggest a possible solution or real possibility"
+    },
+    {
+     "key": "ب",
+     "text_ar": "describe an imaginary present situation"
+    },
+    {
+     "key": "ج",
+     "text_ar": "talk about an impossible past change"
+    },
+    {
+     "key": "د",
+     "text_ar": "give a direct order"
+    }
+   ]
+  },
+  {
+   "id": "q41",
+   "no": 41,
+   "type": "essay",
+   "marks": 5,
+   "difficulty": "medium",
+   "skill_ar": "الكتابة القصيرة — Social Media and Self-Image",
+   "passage_id": null,
+   "stem_ar": "Why might curated accounts affect a user’s self-image?"
+  },
+  {
+   "id": "q42",
+   "no": 42,
+   "type": "essay",
+   "marks": 5,
+   "difficulty": "medium",
+   "skill_ar": "الكتابة القصيرة — Exploring Modern Lifestyles",
+   "passage_id": null,
+   "stem_ar": "Why is a balanced lifestyle more effective than a strict routine?"
+  },
+  {
+   "id": "q43",
+   "no": 43,
+   "type": "essay",
+   "marks": 5,
+   "difficulty": "hard",
+   "skill_ar": "تقييم الدليل (JRE)",
+   "passage_id": null,
+   "stem_ar": "To what extent can a single study support a general conclusion?"
+  },
+  {
+   "id": "q44",
+   "no": 44,
+   "type": "essay",
+   "marks": 5,
+   "difficulty": "medium",
+   "skill_ar": "القواعد التطبيقية — Participial Phrases",
+   "passage_id": null,
+   "stem_ar": "Combine into one sentence using a participial phrase: “Teenagers follow healthy habits. They improve their well-being.” Then explain which form you used and why."
+  },
+  {
+   "id": "q45",
+   "no": 45,
+   "type": "essay",
+   "marks": 5,
+   "difficulty": "medium",
+   "skill_ar": "القواعد التطبيقية — Conditionals & Hedging",
+   "passage_id": null,
+   "stem_ar": "Write two sentences with the second conditional about school counselling, and use one hedging verb (may / might / could / suggest)."
+  },
+  {
+   "id": "q46",
+   "no": 46,
+   "type": "essay",
+   "marks": 5,
+   "difficulty": "medium",
+   "skill_ar": "المفردات والتحليل — Whose Responsibility Is It?",
+   "passage_id": null,
+   "stem_ar": "Explain the difference between a nudge and force, and between agency and disempowering, with one example each."
+  },
+  {
+   "id": "q47",
+   "no": 47,
+   "type": "essay",
+   "marks": 5,
+   "difficulty": "medium",
+   "skill_ar": "القواعد التطبيقية — Relative Clauses",
+   "passage_id": null,
+   "stem_ar": "The sentence “The habits which reducing stress help students.” is incorrect. Identify the error, correct it, and state the rule."
+  },
+  {
+   "id": "q48",
+   "no": 48,
+   "type": "essay",
+   "marks": 5,
+   "difficulty": "medium",
+   "skill_ar": "القراءة الناقدة — Bias",
+   "passage_id": null,
+   "stem_ar": "Explain how an intensifier and a rhetorical question can make a text biased, with one example of each."
+  },
+  {
+   "id": "q49",
+   "no": 49,
+   "type": "essay",
+   "marks": 5,
+   "difficulty": "hard",
+   "skill_ar": "تقييم الدليل (JRE)",
+   "passage_id": null,
+   "stem_ar": "Read: “The study included 30 students from one school. It suggests that lack of sleep increases anxiety.” Make the claim appropriately hedged, and explain why the generalisation is limited."
+  },
+  {
+   "id": "q50",
+   "no": 50,
+   "type": "essay",
+   "marks": 5,
+   "difficulty": "medium",
+   "skill_ar": "القواعد التطبيقية — Writing",
+   "passage_id": null,
+   "stem_ar": "Write three or four sentences about how social media can affect self-image. Use at least one relative clause and one participial phrase."
+  }
+ ]
+}
