@@ -45,6 +45,41 @@ const hall = require('./src/hall');
 const adminPages = require('./src/admin/pages');
 const adminActions = require('./src/admin/actions');
 
+/* ── الملفات اللي أصلها في الريبو ─────────────────────────────────────
+   الفوليوم 500 ميجا بس، فمش بنحط على الفوليوم نسخة من أي ملف موجود في الريبو.
+   الملف بيتقرا من الريبو مباشرة، وأي ملف مرفوع من لوحة التحكم (مش في الريبو) بيتقرا
+   من الفوليوم زي ما هو. */
+const BOOKLET_REPO_FILES = (() => {
+  const map = {};
+  try {
+    require('./src/booklets-seed').BOOKLETS.forEach((b) => { map['booklet-' + b.youtube_id + '.pdf'] = b.file; });
+  } catch (e) {}
+  return map;
+})();
+
+function repoCopyFor(name) {
+  const cands = [];
+  if (BOOKLET_REPO_FILES[name]) cands.push(path.join(__dirname, 'src', 'booklets', BOOKLET_REPO_FILES[name]));
+  cands.push(path.join(__dirname, 'src', 'files', name));
+  cands.push(path.join(__dirname, 'src', 'booklets', name));
+  for (const p of cands) {
+    try { if (fs.existsSync(p)) return p; } catch (e) {}
+  }
+  return null;
+}
+
+/* المسار الحقيقي لملف مخزّن: الفوليوم الأول، وبعده نسخة الريبو لو الملف أصله في الريبو. */
+function dataPath(storedPath) {
+  const rel = String(storedPath || '');
+  const onVolume = path.join(config.dataDir, rel);
+  try { if (fs.existsSync(onVolume)) return onVolume; } catch (e) {}
+  if (/^uploads[\\/]files[\\/]/.test(rel)) {
+    const repo = repoCopyFor(path.basename(rel));
+    if (repo) return repo;
+  }
+  return onVolume;
+}
+
 /* ── router ───────────────────────────────────────────────────────── */
 const routes = [];
 const get = (p, h) => routes.push({ m: 'GET', p, h });
@@ -1903,7 +1938,7 @@ get('/files/:id/content', (ctx) => {
   if (download && !file.allow_download && ctx.user.role !== 'admin') {
     return H.send(ctx.res, 403, 'download disabled');
   }
-  H.serveFile(ctx.req, ctx.res, path.join(config.dataDir, file.stored_path), {
+  H.serveFile(ctx.req, ctx.res, dataPath(file.stored_path), {
     mime: file.mime, download, name: file.original_name, inlineName: !download,
   });
 });
@@ -1922,7 +1957,7 @@ function pdfFileFor(ctx) {
   if (!file) return null;
   if (!file.published && ctx.user.role !== 'admin') return null;
   if (!/^application\/pdf\b/i.test(String(file.mime || ''))) return null;
-  return { file, full: path.join(config.dataDir, file.stored_path) };
+  return { file, full: dataPath(file.stored_path) };
 }
 function pdfPagesDir(file) {
   const dir = path.join(config.dataDir, 'pdfpages', String(file.id));
@@ -1943,10 +1978,10 @@ function trimPageCache(keepId) {
       total += bytes;
       return { name: d.name, full, bytes, mtime: fs.statSync(full).mtimeMs };
     });
-    if (total < 150 * 1024 * 1024) return;
+    if (total < 40 * 1024 * 1024) return;
     sizes.sort((a, b) => a.mtime - b.mtime);
     for (const item of sizes) {
-      if (total < 120 * 1024 * 1024) break;
+      if (total < 25 * 1024 * 1024) break;
       if (item.name === String(keepId)) continue;
       try { fs.rmSync(item.full, { recursive: true, force: true }); total -= item.bytes; } catch (e) {}
     }
@@ -2405,7 +2440,8 @@ get('/uploads/:kind/:name', (ctx) => {
   const kind = kindEarly;
   const name = path.basename(String(ctx.params.name || ''));
   if (!['images', 'files', 'videos', 'mindmaps', 'voice'].includes(kind)) return H.send(ctx.res, 404, 'not found');
-  return H.serveFile(ctx.req, ctx.res, path.join(config.uploadsDir, kind, name));
+  const full = kind === 'files' ? dataPath(path.join('uploads', 'files', name)) : path.join(config.uploadsDir, kind, name);
+  return H.serveFile(ctx.req, ctx.res, full);
 });
 
 get('/lectures/:id', (ctx) => {
@@ -2959,6 +2995,40 @@ function assistantStorage(req, res, url) {
   H.json(res, 200, { count: out.length, total: out.reduce((a, f) => a + f.size, 0), files: out.slice(0, 400) });
 }
 
+/* مساحة الفوليوم: الكلي والفاضي وحجم كل مجلد، محمي بـINQUIRY_FEED_TOKEN. */
+function assistantDisk(req, res, url) {
+  const token = String(process.env.INQUIRY_FEED_TOKEN || '');
+  if (!token || String(url.searchParams.get('token') || '') !== token) return H.send(res, 404, 'not found');
+  const dirSize = (dir) => {
+    let total = 0;
+    const walk = (d) => {
+      let ents = [];
+      try { ents = fs.readdirSync(d, { withFileTypes: true }); } catch (e) { return; }
+      ents.forEach((e) => {
+        const full = path.join(d, e.name);
+        if (e.isDirectory()) walk(full);
+        else { try { total += fs.statSync(full).size; } catch (err) {} }
+      });
+    };
+    walk(dir);
+    return total;
+  };
+  const out = { dirs: {}, files: 0, total: 0 };
+  try {
+    const st = fs.statfsSync(config.dataDir);
+    out.volume = { total: st.blocks * st.bsize, free: st.bavail * st.bsize, used: (st.blocks - st.bavail) * st.bsize };
+  } catch (e) { out.volumeError = String(e).slice(0, 100); }
+  let ents = [];
+  try { ents = fs.readdirSync(config.dataDir, { withFileTypes: true }); } catch (e) {}
+  ents.forEach((e) => {
+    const full = path.join(config.dataDir, e.name);
+    if (e.isDirectory()) out.dirs[e.name] = dirSize(full);
+    else { try { out.dirs['(files)'] = (out.dirs['(files)'] || 0) + fs.statSync(full).size; } catch (err) {} }
+  });
+  out.total = Object.keys(out.dirs).reduce((a, k) => a + out.dirs[k], 0);
+  H.json(res, 200, out);
+}
+
 /* قائمة كل الملفات (JSON) — للاستخدام الداخلي، محمية بـINQUIRY_FEED_TOKEN. */
 function assistantFileList(req, res, url) {
   const token = String(process.env.INQUIRY_FEED_TOKEN || '');
@@ -3198,6 +3268,7 @@ const server = http.createServer(async (req, res) => {
     if (pathname === '/api/assistant/lectures') return assistantLectureList(req, res, url);
     if (pathname === '/api/assistant/files') return assistantFileList(req, res, url);
     if (pathname === '/api/assistant/storage') return assistantStorage(req, res, url);
+    if (pathname === '/api/assistant/disk') return assistantDisk(req, res, url);
     if (pathname === '/api/assistant/ai-status') return assistantAiStatus(req, res, url);
     if (pathname === '/api/assistant/upload-booklet') return uploadBooklet(req, res, url);
     if (pathname === '/api/assistant/booklet-visibility') return bookletVisibility(req, res, url);
@@ -3264,8 +3335,40 @@ const server = http.createServer(async (req, res) => {
   }
 });
 
+/* بعد ما السيرفر يشتغل: نمسح من الفوليوم أي نسخة بايت-بايت من ملف موجود في الريبو.
+   الخدمة بتقرا الملف من الريبو، فالنسخة دي مساحة ضايعة (٧٧ ميجا كانت بتوّدي الفوليوم لقفله).
+   بيشتغل بعد listen، فلو الحاوية فشلت وهي بتقلع مفيش حاجة بتتمسح. */
+function freeRepoCopies() {
+  const dir = path.join(config.uploadsDir, 'files');
+  const report = { deleted: 0, bytes: 0, names: [] };
+  const sha = (f) => crypto.createHash('sha1').update(fs.readFileSync(f)).digest('hex');
+  let names = [];
+  try { names = fs.readdirSync(dir); } catch (e) { return report; }
+  names.forEach((name) => {
+    const vol = path.join(dir, name);
+    let repo = null;
+    try { repo = repoCopyFor(name); } catch (e) { repo = null; }
+    if (!repo) return;
+    let a = null; let b = null;
+    try { a = fs.statSync(vol); b = fs.statSync(repo); } catch (e) { return; }
+    if (!a.isFile() || a.size !== b.size) return;
+    let same = false;
+    try { same = sha(vol) === sha(repo); } catch (e) { return; }
+    if (!same) return;
+    try { fs.unlinkSync(vol); report.deleted += 1; report.bytes += a.size; report.names.push(name); } catch (e) {}
+  });
+  return report;
+}
+
 server.listen(config.port, () => {
   notifier.start();
+  setTimeout(() => {
+    try {
+      const rep = freeRepoCopies();
+      console.log('[space] repo copies removed: ' + rep.deleted + ' files, ' + Math.round(rep.bytes / 1048576) + ' MB');
+      try { setSetting('repo_copies_cleanup', JSON.stringify({ at: now(), deleted: rep.deleted, bytes: rep.bytes })); } catch (e) {}
+    } catch (e) { console.error('[space]', e && e.message); }
+  }, 4000);
   /* متابعة قنوات المدرسين مرة كل ١٢ ساعة: أي فيديو جديد عن تانية بكالوريا
      ينزل لوحده على صفحة المحاضرات تحت مدرسه. أي خطأ بيتكتب في اللوج ومش بيوقف الموقع. */
   try {
