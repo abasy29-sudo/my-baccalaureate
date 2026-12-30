@@ -1827,7 +1827,7 @@ get('/files/:id/pages', (ctx) => {
   const found = pdfFileFor(ctx);
   if (!found) return H.json(ctx.res, 404, { error: 'no such pdf' });
   const dir = pdfPagesDir(found.file);
-  const stamp = String(found.file.id);
+  const stamp = String(found.file.id) + '-' + String(found.file.size || 0);
   const cacheFile = path.join(dir, 'meta.json');
   if (fs.existsSync(cacheFile)) {
     try { return H.json(ctx.res, 200, JSON.parse(fs.readFileSync(cacheFile, 'utf8'))); } catch (e) {}
@@ -2822,6 +2822,8 @@ function uploadBooklet(req, res, url) {
         db.prepare(`UPDATE files SET title_ar = ?, kind = 'explanation', stored_path = ?, mime = 'application/pdf',
           size = ?, published = 1, allow_download = 1, subject_id = ?, lesson_id = COALESCE(?, lesson_id) WHERE id = ?`)
           .run(title, rel, size, subject.id, lessonId, fileId);
+        /* الملف اتغيّر: صفحات الـPDF المرسومة القديمة بقت غلط، فبنمسح الكاش */
+        try { fs.rmSync(path.join(config.dataDir, 'pdfpages', String(fileId)), { recursive: true, force: true }); } catch (e) {}
       } else {
         const r3 = db.prepare(`INSERT INTO files(lesson_id, subject_id, title_ar, title_en, kind, stored_path,
           original_name, mime, size, published, allow_download, created_at)
