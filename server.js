@@ -2766,6 +2766,22 @@ function uploadLectureVideo(req, res, url) {
   out.on('error', (e) => { console.error('[upload] write', e && e.message); try { H.send(res, 500, 'write failed'); } catch (err) {} });
 }
 
+/* قائمة كل المحاضرات (JSON) — للاستخدام الداخلي، محمية بـINQUIRY_FEED_TOKEN. */
+function assistantLectureList(req, res, url) {
+  const token = String(process.env.INQUIRY_FEED_TOKEN || '');
+  if (!token || String(url.searchParams.get('token') || '') !== token) return H.send(res, 404, 'not found');
+  const rows = db.prepare(`
+    SELECT le.id, le.title, le.published, le.duration_sec, le.term, le.video_path, le.youtube_id,
+           s.slug AS subject_slug, s.name_ar AS subject_ar,
+           t.name AS teacher_name, u.name_ar AS chapter_ar
+    FROM lectures le
+    LEFT JOIN subjects s ON s.id = le.subject_id
+    LEFT JOIN teachers t ON t.id = le.teacher_id
+    LEFT JOIN units u ON u.id = le.chapter_id
+    ORDER BY s.sort, u.sort, le.sort, le.id`).all();
+  H.json(res, 200, { count: rows.length, lectures: rows });
+}
+
 /* حذف فيديو من الفوليوم بعد ما يبقى مش مستخدم في أي محاضرة (تنضيف مساحة). */
 function deleteLectureVideo(req, res, url) {
   const token = String(process.env.INQUIRY_FEED_TOKEN || '');
@@ -2900,6 +2916,7 @@ const server = http.createServer(async (req, res) => {
     if (pathname.startsWith('/static/')) return H.serveStatic(req, res, pathname);
     if (pathname === '/api/assistant/upload-video') return uploadLectureVideo(req, res, url);
     if (pathname === '/api/assistant/delete-video') return deleteLectureVideo(req, res, url);
+    if (pathname === '/api/assistant/lectures') return assistantLectureList(req, res, url);
     if (pathname === '/api/assistant/upload-booklet') return uploadBooklet(req, res, url);
     if (pathname === '/api/assistant/booklet-visibility') return bookletVisibility(req, res, url);
 
