@@ -686,6 +686,7 @@ function seedLectures() {
   seedTeacherLectures('./arabic-seed', 'arabic_lectures_seeded_v1');
   seedTeacherLectures('./history-seed', 'history_lectures_seeded_v1');
   seedTeacherLectures('./masdar-seed', 'masdar_lectures_seeded_v1');
+  seedTeacherLectures('./english-seed', 'english_lectures_seeded_v1');
   applyArabicReviews();
   applyArabicTextsMerge();
   applyTeacherContentChapters();
