@@ -620,8 +620,10 @@ ensureColumn('users', 'tz', "TEXT NOT NULL DEFAULT 'Africa/Cairo'");
 function seedTeacherLectures(modulePath, flagKey) {
   const { SUBJECT_SLUG, TEACHERS, sec } = require(modulePath);
 
-  /* the lectures are seeded once per content version; after that the admin panel owns them */
-  if (getSetting(flagKey) === '1') return;
+  /* The seed is idempotent on youtube_id and runs on every boot, so a lecture that
+     disappears is put back. A lecture deleted from the admin panel is remembered in
+     deleted_lecture_ids and never comes back. */
+  const deleted = new Set(String(getSetting('deleted_lecture_ids') || '').split(',').map((x) => x.trim()).filter(Boolean));
 
   const subject = db.prepare('SELECT * FROM subjects WHERE slug = ?').get(SUBJECT_SLUG);
   if (!subject) return;
@@ -655,6 +657,7 @@ function seedTeacherLectures(modulePath, flagKey) {
       const chapterId = chapterFor(termIdFor(termKey), ch.name);
       ch.items.forEach((item, i) => {
         const [title, dur, yt] = item;
+        if (deleted.has(yt)) return;
         if (db.prepare('SELECT 1 FROM lectures WHERE youtube_id = ?').get(yt)) return;
         ins.run(teacher.id, subject.id, chapterId, title, '', yt, null, sec(dur), i + 1, 1, termKey, now());
         added += 1;

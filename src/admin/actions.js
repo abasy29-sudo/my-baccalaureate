@@ -3,7 +3,7 @@ const fs = require('fs');
 const path = require('path');
 const crypto = require('crypto');
 const { config } = require('../config');
-const { db, now } = require('../db');
+const { db, now, getSetting, setSetting } = require('../db');
 const A = require('../auth');
 const { safeFileName } = require('../http');
 
@@ -340,6 +340,10 @@ async function handle(ctx, area, body, files) {
         if (row) {
           if (row.video_path) { try { fs.unlinkSync(path.join(config.dataDir, row.video_path)); } catch { /* gone */ } }
           db.prepare('DELETE FROM lectures WHERE id = ?').run(id);
+          if (row.youtube_id) {
+            const gone = String(getSetting('deleted_lecture_ids') || '').split(',').map((x) => x.trim()).filter(Boolean);
+            if (!gone.includes(row.youtube_id)) { gone.push(row.youtube_id); setSetting('deleted_lecture_ids', gone.join(',')); }
+          }
           A.audit(actor, 'lecture.delete', row.title);
         }
         return { redirect: '/admin/lectures' };
