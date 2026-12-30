@@ -124,6 +124,7 @@ const NAV = [
   { key: 'nexora', href: '/nexora', ar: 'Nexora AI', en: 'Nexora AI', icon: 'spark' },
   { key: 'notebook', href: '/notebook', ar: 'كشكول الملاحظات', en: 'Notebook', icon: 'pen' },
   { key: 'mindmaps', href: '/mindmaps', ar: 'خرائط ذهنية', en: 'Mind Maps', icon: 'map' },
+  { key: 'interactive', href: '/interactive', ar: 'مراجعات تفاعلية', en: 'Interactive reviews', icon: 'spark' },
   { key: 'qbank', href: '/questions', ar: 'بنك الأسئلة', en: 'Question Bank', icon: 'bank' },
   { key: 'exams', href: '/exams', ar: 'الامتحانات', en: 'Exams', icon: 'exam' },
   { key: 'lecture-exams', href: '/lecture-exams', ar: 'امتحانات المحاضرات', en: 'Lecture exams', icon: 'exam' },

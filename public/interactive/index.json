@@ -1,0 +1,24 @@
+{
+  "title_ar": "مراجعات تفاعلية",
+  "title_en": "Interactive reviews",
+  "note_ar": "كل مراجعة صفحة مستقلة. لإضافة صفحة جديدة: حط ملف HTML في public/interactive/pages/ وزوّد سطر في الملف ده تحت المادة بتاعتها.",
+  "subjects": [
+    {
+      "slug": "english",
+      "name_ar": "إنجليزي",
+      "name_en": "English",
+      "pages": [
+        {
+          "slug": "english-unit-1",
+          "title_ar": "Unit 1 — Interactive Review",
+          "title_en": "Unit 1 — Interactive Review",
+          "desc_ar": "كلمات وتعريفات، أسئلة وحلول، ونسخة PDF — وحدة ١ إنجليزي.",
+          "file": "english-unit-1.html"
+        }
+      ]
+    },
+    { "slug": "history", "name_ar": "تاريخ", "name_en": "History", "pages": [] },
+    { "slug": "arabic", "name_ar": "عربي", "name_en": "Arabic", "pages": [] },
+    { "slug": "physics", "name_ar": "فيزياء", "name_en": "Physics", "pages": [] }
+  ]
+}

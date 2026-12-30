@@ -28,6 +28,7 @@ const commPages = require('./src/pages/community');
 const statsPages = require('./src/pages/stats');
 const mmPages = require('./src/pages/mindmaps');
 const mmTree = require('./src/pages/mindmap-tree');
+const irPages = require('./src/pages/interactive');
 const dictPages = require('./src/pages/dictionary');
 const calcPages = require('./src/pages/calculator');
 const contentPages = require('./src/pages/content');
@@ -771,15 +772,17 @@ get('/mindmaps', (ctx) => {
 });
 
 /* ── خريطة ذهنية تفاعلية لمادة: كل درس في قسم لوحده (بيانات data/mindmaps/<key>.json) ── */
-/* صفحة تفاعلية جاهزة (HTML مستقل) — بتتقدم زي ما هي */
-get('/interactive/english-unit-1', (ctx) => {
+/* ── مراجعات تفاعلية: قسم مستقل، صفحة فهرس + صفحة لكل مراجعة ── */
+get('/interactive', (ctx) => {
   if (!needUser(ctx)) return;
-  const file = path.join(config.publicDir, 'interactive', 'english-unit-1.html');
-  let html = '';
-  try { html = fs.readFileSync(file, 'utf8'); } catch (e) {
-    return H.html(ctx.res, 404, authPages.errorPage(ctx, 404, ctx.lang === 'en' ? 'Interactive review is not installed.' : 'الصفحة التفاعلية مش موجودة.'));
-  }
-  H.html(ctx.res, 200, html);
+  H.html(ctx.res, 200, irPages.interactiveIndexPage(ctx));
+});
+
+get('/interactive/:slug', (ctx) => {
+  if (!needUser(ctx)) return;
+  const found = irPages.findPage(ctx.params.slug);
+  if (!found) return H.html(ctx.res, 404, authPages.errorPage(ctx, 404, ctx.lang === 'en' ? 'This review is not here yet.' : 'المراجعة دي مش موجودة.'));
+  H.html(ctx.res, 200, found.html);
 });
 
 get('/mindmaps/:key', (ctx) => {
