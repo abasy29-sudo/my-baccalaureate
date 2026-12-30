@@ -2986,6 +2986,47 @@ function deleteLectureVideo(req, res, url) {
 
 /* رفع ملزمة PDF على الفوليوم (مش في الريبو) وتسجيلها في المكتبة، محمي بـINQUIRY_FEED_TOKEN.
    بيتسجل تحت المادة والوحدة اللي في الـquery، وبيرجع id الملف ولينكه. */
+/* تنسيب ملزمة لمادة/وحدة/درس — بينشئ الوحدة والدرس لو مش موجودين. body JSON: token, file_id, subject, unit, lesson, sort */
+async function bookletPlace(req, res, url) {
+  const token = String(process.env.INQUIRY_FEED_TOKEN || '');
+  const body = await H.parseBody(req).then((b) => b.fields || {}).catch(() => ({}));
+  if (!token || String((body.token || url.searchParams.get('token') || '')) !== token) return H.send(res, 404, 'not found');
+  const fileId = Number(body.file_id || url.searchParams.get('file_id') || 0);
+  const subjectSlug = String(body.subject || url.searchParams.get('subject') || '').trim();
+  const unitName = String(body.unit || url.searchParams.get('unit') || '').trim();
+  const lessonName = String(body.lesson || url.searchParams.get('lesson') || '').trim();
+  const sort = Number(body.sort || url.searchParams.get('sort') || 0) || 0;
+  if (!fileId || !subjectSlug || !unitName) return H.json(res, 400, { error: 'file_id, subject, unit are required' });
+  const subject = db.prepare('SELECT * FROM subjects WHERE slug = ?').get(subjectSlug);
+  if (!subject) return H.json(res, 404, { error: 'no such subject' });
+  const file = db.prepare('SELECT * FROM files WHERE id = ?').get(fileId);
+  if (!file) return H.json(res, 404, { error: 'no such file' });
+  let term = db.prepare('SELECT t.id FROM terms t JOIN units u ON u.term_id = t.id WHERE t.subject_id = ? GROUP BY t.id ORDER BY COUNT(u.id) DESC LIMIT 1').get(subject.id);
+  if (!term) term = db.prepare('SELECT id FROM terms WHERE subject_id = ? ORDER BY id LIMIT 1').get(subject.id);
+  if (!term) {
+    const r = db.prepare('INSERT INTO terms(subject_id, name_ar, name_en, sort) VALUES(?,?,?,?)').run(subject.id, 'الترم الأول', 'Term 1', 0);
+    term = { id: Number(r.lastInsertRowid) };
+  }
+  let unit = db.prepare('SELECT id FROM units WHERE term_id = ? AND TRIM(name_ar) = ? LIMIT 1').get(term.id, unitName);
+  if (!unit) {
+    const n = db.prepare('SELECT COALESCE(MAX(sort), 0) + 1 AS n FROM units WHERE term_id = ?').get(term.id).n;
+    const r = db.prepare('INSERT INTO units(term_id, name_ar, name_en, sort) VALUES(?,?,?,?)').run(term.id, unitName, unitName, n);
+    unit = { id: Number(r.lastInsertRowid) };
+  }
+  let lessonId = null;
+  if (lessonName) {
+    let lesson = db.prepare('SELECT id FROM lessons WHERE unit_id = ? AND TRIM(name_ar) = ? LIMIT 1').get(unit.id, lessonName);
+    if (!lesson) {
+      const n = sort || (db.prepare('SELECT COALESCE(MAX(sort), 0) + 1 AS n FROM lessons WHERE unit_id = ?').get(unit.id).n);
+      const r = db.prepare('INSERT INTO lessons(unit_id, name_ar, name_en, description, sort) VALUES(?,?,?,?,?)').run(unit.id, lessonName, lessonName, '', n);
+      lesson = { id: Number(r.lastInsertRowid) };
+    }
+    lessonId = Number(lesson.id);
+  }
+  db.prepare('UPDATE files SET subject_id = ?, lesson_id = COALESCE(?, lesson_id), published = 1 WHERE id = ?').run(subject.id, lessonId, fileId);
+  return H.json(res, 200, { placed: true, file_id: fileId, subject_id: subject.id, unit_id: unit.id, lesson_id: lessonId });
+}
+
 function uploadBooklet(req, res, url) {
   const token = String(process.env.INQUIRY_FEED_TOKEN || '');
   if (!token || String(url.searchParams.get('token') || '') !== token) return H.send(res, 404, 'not found');
@@ -3111,6 +3152,7 @@ const server = http.createServer(async (req, res) => {
     if (pathname === '/api/assistant/ai-status') return assistantAiStatus(req, res, url);
     if (pathname === '/api/assistant/upload-booklet') return uploadBooklet(req, res, url);
     if (pathname === '/api/assistant/booklet-visibility') return bookletVisibility(req, res, url);
+    if (pathname === '/api/assistant/booklet-place') return bookletPlace(req, res, url);
 
     /* باني الامتحانات القديم (/exams) بيقرا من جدول questions، والجدول ده فاضي —
        فزرار «ابدأ الامتحان» كان بيرجّع لنفس الصفحة من غير أي رسالة.
