@@ -1,6 +1,6 @@
 {
  "schema": "mybac-exam-index/v1",
- "updated_at": "2026-12-30T03:55:00+02:00",
+ "updated_at": "2026-12-30T03:57:00+02:00",
  "notes_ar": "كل امتحان مربوط بالمحاضرة عن طريق lecture.youtube_id. النسخة الكاملة فيها الإجابات، وexam.public.json نسخة الطالب بدون أي إجابة. أنماط الأسئلة اتظبطت على كتاب الأداءات والتقييمات الرسمي: المقصود بالكلمة، علاقة الجملة بما قبلها، نوع الأسلوب، نوع الخطاب، زاوية الرؤية، الإملاء، وسؤال مقالي بصيغة «اكتب فقرة بعنوان … مراعيًا: تمهيد، مثال، شاهد، جملة ختامية». الوحدة الثالثة اتبنت على النمط ده من الأول، والوحدتان الأولى والثانية والمحاضرات الثلاث اتعدّلوا عليه امتحان الترم الأول (١٠٠ سؤال/٢٠٠ درجة) مبني بنفس النمط، ويجمع الوحدات الثلاث مع ١٩ صورة نص مادة العربي خلصت بالكامل: ٣ محاضرات نصية أصلية + ٨ محاضرات (٤ نحو + ٤ نصوص) + ٣ وحدات + امتحان الترم. كتاب إجابات تقييمات الوزارة المتاح خاص بالإنجليزي فقط الفيزياء: لكل درس نسخة exam.<youtube_id>.json لكل مدرس (٣ مدرسين)، بنفس الأسئلة وanswer-key.pdf المشترك.",
  "exams": [
   {
@@ -711,12 +711,241 @@
     "answer_pdf": "physics/08-conservation-momentum/answer-key.pdf"
    },
    "note_ar": "نفس أسئلة الدرس، معرّف المحاضرة لمدرس مختلف؛ الإجابات مشتركة في exam.json الأصلي."
+  },
+  {
+   "exam_id": "ph-aiH0dXlhOhc",
+   "scope": "lecture",
+   "subject": "physics",
+   "youtube_id": "aiH0dXlhOhc",
+   "teacher_ar": "",
+   "title_ar": "كمية التحرك والطاقة الميكانيكية — الدرس 1-9",
+   "chapter_ar": "الفصل الأول — الميكانيكا",
+   "questions": 40,
+   "marks": 80,
+   "passages": 3,
+   "dir": "physics/09-momentum-energy",
+   "files": {
+    "exam": "physics/09-momentum-energy/exam.aiH0dXlhOhc.json",
+    "public": "physics/09-momentum-energy/exam.public.aiH0dXlhOhc.json",
+    "answer_pdf": "physics/09-momentum-energy/answer-key.pdf"
+   },
+   "note_ar": "نفس أسئلة الدرس، معرّف المحاضرة لمدرس مختلف؛ الإجابات مشتركة في exam.json الأصلي."
+  },
+  {
+   "exam_id": "ph-KN4tfLjQUxQ",
+   "scope": "lecture",
+   "subject": "physics",
+   "youtube_id": "KN4tfLjQUxQ",
+   "teacher_ar": "",
+   "title_ar": "كمية التحرك والطاقة الميكانيكية — الدرس 1-9",
+   "chapter_ar": "الفصل الأول — الميكانيكا",
+   "questions": 40,
+   "marks": 80,
+   "passages": 3,
+   "dir": "physics/09-momentum-energy",
+   "files": {
+    "exam": "physics/09-momentum-energy/exam.KN4tfLjQUxQ.json",
+    "public": "physics/09-momentum-energy/exam.public.KN4tfLjQUxQ.json",
+    "answer_pdf": "physics/09-momentum-energy/answer-key.pdf"
+   },
+   "note_ar": "نفس أسئلة الدرس، معرّف المحاضرة لمدرس مختلف؛ الإجابات مشتركة في exam.json الأصلي."
+  },
+  {
+   "exam_id": "ph-yWIRzYvl_vU",
+   "scope": "lecture",
+   "subject": "physics",
+   "youtube_id": "yWIRzYvl_vU",
+   "teacher_ar": "",
+   "title_ar": "كمية التحرك والطاقة الميكانيكية — الدرس 1-9",
+   "chapter_ar": "الفصل الأول — الميكانيكا",
+   "questions": 40,
+   "marks": 80,
+   "passages": 3,
+   "dir": "physics/09-momentum-energy",
+   "files": {
+    "exam": "physics/09-momentum-energy/exam.yWIRzYvl_vU.json",
+    "public": "physics/09-momentum-energy/exam.public.yWIRzYvl_vU.json",
+    "answer_pdf": "physics/09-momentum-energy/answer-key.pdf"
+   },
+   "note_ar": "نفس أسئلة الدرس، معرّف المحاضرة لمدرس مختلف؛ الإجابات مشتركة في exam.json الأصلي."
+  },
+  {
+   "exam_id": "ph-IV1pR8qtsGM",
+   "scope": "lecture",
+   "subject": "physics",
+   "youtube_id": "IV1pR8qtsGM",
+   "teacher_ar": "",
+   "title_ar": "الحركة الدائرية المنتظمة والقوة المركزية — الدرس 1-10",
+   "chapter_ar": "الفصل الأول — الميكانيكا",
+   "questions": 40,
+   "marks": 80,
+   "passages": 3,
+   "dir": "physics/10-uniform-circular",
+   "files": {
+    "exam": "physics/10-uniform-circular/exam.IV1pR8qtsGM.json",
+    "public": "physics/10-uniform-circular/exam.public.IV1pR8qtsGM.json",
+    "answer_pdf": "physics/10-uniform-circular/answer-key.pdf"
+   },
+   "note_ar": "نفس أسئلة الدرس، معرّف المحاضرة لمدرس مختلف؛ الإجابات مشتركة في exam.json الأصلي."
+  },
+  {
+   "exam_id": "ph--ZFQGf6yi1o",
+   "scope": "lecture",
+   "subject": "physics",
+   "youtube_id": "-ZFQGf6yi1o",
+   "teacher_ar": "",
+   "title_ar": "الحركة الدائرية المنتظمة والقوة المركزية — الدرس 1-10",
+   "chapter_ar": "الفصل الأول — الميكانيكا",
+   "questions": 40,
+   "marks": 80,
+   "passages": 3,
+   "dir": "physics/10-uniform-circular",
+   "files": {
+    "exam": "physics/10-uniform-circular/exam.-ZFQGf6yi1o.json",
+    "public": "physics/10-uniform-circular/exam.public.-ZFQGf6yi1o.json",
+    "answer_pdf": "physics/10-uniform-circular/answer-key.pdf"
+   },
+   "note_ar": "نفس أسئلة الدرس، معرّف المحاضرة لمدرس مختلف؛ الإجابات مشتركة في exam.json الأصلي."
+  },
+  {
+   "exam_id": "ph-2E9B5joqKHk",
+   "scope": "lecture",
+   "subject": "physics",
+   "youtube_id": "2E9B5joqKHk",
+   "teacher_ar": "",
+   "title_ar": "الحركة الدائرية المنتظمة والقوة المركزية — الدرس 1-10",
+   "chapter_ar": "الفصل الأول — الميكانيكا",
+   "questions": 40,
+   "marks": 80,
+   "passages": 3,
+   "dir": "physics/10-uniform-circular",
+   "files": {
+    "exam": "physics/10-uniform-circular/exam.2E9B5joqKHk.json",
+    "public": "physics/10-uniform-circular/exam.public.2E9B5joqKHk.json",
+    "answer_pdf": "physics/10-uniform-circular/answer-key.pdf"
+   },
+   "note_ar": "نفس أسئلة الدرس، معرّف المحاضرة لمدرس مختلف؛ الإجابات مشتركة في exam.json الأصلي."
+  },
+  {
+   "exam_id": "ph-0TIR3Qcq1dU",
+   "scope": "lecture",
+   "subject": "physics",
+   "youtube_id": "0TIR3Qcq1dU",
+   "teacher_ar": "",
+   "title_ar": "الحركة الدائرية: الأفقية والرأسية — الدرس 1-11",
+   "chapter_ar": "الفصل الأول — الميكانيكا",
+   "questions": 40,
+   "marks": 80,
+   "passages": 3,
+   "dir": "physics/11-circular-horizontal-vertical",
+   "files": {
+    "exam": "physics/11-circular-horizontal-vertical/exam.0TIR3Qcq1dU.json",
+    "public": "physics/11-circular-horizontal-vertical/exam.public.0TIR3Qcq1dU.json",
+    "answer_pdf": "physics/11-circular-horizontal-vertical/answer-key.pdf"
+   },
+   "note_ar": "نفس أسئلة الدرس، معرّف المحاضرة لمدرس مختلف؛ الإجابات مشتركة في exam.json الأصلي."
+  },
+  {
+   "exam_id": "ph-5_ldXd1Mf4g",
+   "scope": "lecture",
+   "subject": "physics",
+   "youtube_id": "5_ldXd1Mf4g",
+   "teacher_ar": "",
+   "title_ar": "الحركة الدائرية: الأفقية والرأسية — الدرس 1-11",
+   "chapter_ar": "الفصل الأول — الميكانيكا",
+   "questions": 40,
+   "marks": 80,
+   "passages": 3,
+   "dir": "physics/11-circular-horizontal-vertical",
+   "files": {
+    "exam": "physics/11-circular-horizontal-vertical/exam.5_ldXd1Mf4g.json",
+    "public": "physics/11-circular-horizontal-vertical/exam.public.5_ldXd1Mf4g.json",
+    "answer_pdf": "physics/11-circular-horizontal-vertical/answer-key.pdf"
+   },
+   "note_ar": "نفس أسئلة الدرس، معرّف المحاضرة لمدرس مختلف؛ الإجابات مشتركة في exam.json الأصلي."
+  },
+  {
+   "exam_id": "ph-tL7QSF_deaA",
+   "scope": "lecture",
+   "subject": "physics",
+   "youtube_id": "tL7QSF_deaA",
+   "teacher_ar": "",
+   "title_ar": "الحركة الدائرية: الأفقية والرأسية — الدرس 1-11",
+   "chapter_ar": "الفصل الأول — الميكانيكا",
+   "questions": 40,
+   "marks": 80,
+   "passages": 3,
+   "dir": "physics/11-circular-horizontal-vertical",
+   "files": {
+    "exam": "physics/11-circular-horizontal-vertical/exam.tL7QSF_deaA.json",
+    "public": "physics/11-circular-horizontal-vertical/exam.public.tL7QSF_deaA.json",
+    "answer_pdf": "physics/11-circular-horizontal-vertical/answer-key.pdf"
+   },
+   "note_ar": "نفس أسئلة الدرس، معرّف المحاضرة لمدرس مختلف؛ الإجابات مشتركة في exam.json الأصلي."
+  },
+  {
+   "exam_id": "ph-hJFI0O_27_g",
+   "scope": "lecture",
+   "subject": "physics",
+   "youtube_id": "hJFI0O_27_g",
+   "teacher_ar": "",
+   "title_ar": "قوانين كبلر والجاذبية الكونية — الدرس 1-12",
+   "chapter_ar": "الفصل الأول — الميكانيكا",
+   "questions": 40,
+   "marks": 80,
+   "passages": 3,
+   "dir": "physics/12-kepler-gravitation",
+   "files": {
+    "exam": "physics/12-kepler-gravitation/exam.hJFI0O_27_g.json",
+    "public": "physics/12-kepler-gravitation/exam.public.hJFI0O_27_g.json",
+    "answer_pdf": "physics/12-kepler-gravitation/answer-key.pdf"
+   },
+   "note_ar": "نفس أسئلة الدرس، معرّف المحاضرة لمدرس مختلف؛ الإجابات مشتركة في exam.json الأصلي."
+  },
+  {
+   "exam_id": "ph-RQMp4I9oXNA",
+   "scope": "lecture",
+   "subject": "physics",
+   "youtube_id": "RQMp4I9oXNA",
+   "teacher_ar": "",
+   "title_ar": "قوانين كبلر والجاذبية الكونية — الدرس 1-12",
+   "chapter_ar": "الفصل الأول — الميكانيكا",
+   "questions": 40,
+   "marks": 80,
+   "passages": 3,
+   "dir": "physics/12-kepler-gravitation",
+   "files": {
+    "exam": "physics/12-kepler-gravitation/exam.RQMp4I9oXNA.json",
+    "public": "physics/12-kepler-gravitation/exam.public.RQMp4I9oXNA.json",
+    "answer_pdf": "physics/12-kepler-gravitation/answer-key.pdf"
+   },
+   "note_ar": "نفس أسئلة الدرس، معرّف المحاضرة لمدرس مختلف؛ الإجابات مشتركة في exam.json الأصلي."
+  },
+  {
+   "exam_id": "ph-UlhqI6SZTtA",
+   "scope": "lecture",
+   "subject": "physics",
+   "youtube_id": "UlhqI6SZTtA",
+   "teacher_ar": "",
+   "title_ar": "قوانين كبلر والجاذبية الكونية — الدرس 1-12",
+   "chapter_ar": "الفصل الأول — الميكانيكا",
+   "questions": 40,
+   "marks": 80,
+   "passages": 3,
+   "dir": "physics/12-kepler-gravitation",
+   "files": {
+    "exam": "physics/12-kepler-gravitation/exam.UlhqI6SZTtA.json",
+    "public": "physics/12-kepler-gravitation/exam.public.UlhqI6SZTtA.json",
+    "answer_pdf": "physics/12-kepler-gravitation/answer-key.pdf"
+   },
+   "note_ar": "نفس أسئلة الدرس، معرّف المحاضرة لمدرس مختلف؛ الإجابات مشتركة في exam.json الأصلي."
   }
  ],
  "queue_ar": [
-  "فيزياء — باقي دروس الفصل الأول (١-٩ إلى ١-١٢) ثم الفصل الثاني",
+  "فيزياء — امتحانات الوحدات (٥٠ سؤالًا) ثم امتحان الترم (١٠٠ سؤال)",
   "تاريخ — الوحدات ١ و٢ و٣ ثم امتحان الترم",
-  "إنجليزي — Units 1-5 + القصة ثم امتحان الترم"
+  "إنجليزي — Units 1-5 + القصة ثم امتحان الترم",
+  "مراجعة الإجابات النموذجية للعربي على حل تقييمات العربي المُجابة"
  ],
  "levels_ar": "lecture: 40 سؤال/80 درجة — unit: 50 سؤال/100 درجة (10 مقالي) — term: 100 سؤال/200 درجة (20 مقالي)",
  "assessment_alignment": {

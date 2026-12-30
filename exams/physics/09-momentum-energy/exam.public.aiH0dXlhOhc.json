@@ -1,0 +1,1085 @@
+{
+ "schema": "mybac-exam/v1",
+ "exam_id": "ph-aiH0dXlhOhc",
+ "generated_at": "2026-12-30T03:56:41+02:00",
+ "subject": {
+  "slug": "physics",
+  "name_ar": "الفيزياء",
+  "name_en": "Physics"
+ },
+ "teacher": {
+  "name_ar": "",
+  "name_en": ""
+ },
+ "lecture": {
+  "youtube_id": "aiH0dXlhOhc",
+  "title_ar": "كمية التحرك والطاقة الميكانيكية",
+  "chapter_ar": "الفصل الأول — الميكانيكا",
+  "unit_ar": "الفصل الأول — الميكانيكا",
+  "lesson_ar": "الدرس 1-9",
+  "url": "https://www.youtube.com/watch?v=aiH0dXlhOhc",
+  "teacher_ar": "",
+  "lecture_ids": [
+   "aiH0dXlhOhc",
+   "KN4tfLjQUxQ",
+   "yWIRzYvl_vU"
+  ]
+ },
+ "exam": {
+  "title_ar": "امتحان شامل على المحاضرة — كمية التحرك والطاقة الميكانيكية",
+  "scope": "lecture",
+  "scope_ref_ar": "محاضرة",
+  "unit_ar": "الفصل الأول — الميكانيكا",
+  "term_ar": "الترم الأول",
+  "lecture_ids": [
+   "aiH0dXlhOhc",
+   "KN4tfLjQUxQ",
+   "yWIRzYvl_vU"
+  ],
+  "difficulty": "medium_hard",
+  "duration_options_minutes": [
+   90,
+   120
+  ],
+  "total_questions": 40,
+  "total_marks": 80,
+  "mcq": {
+   "count": 33,
+   "marks": 40
+  },
+  "essay": {
+   "count": 7,
+   "marks": 40
+  },
+  "sources_ar": [
+   "كتاب الفيزياء — الصف الثاني الثانوي بكالوريا 2027، الجزء الأول، الدرس ٩-١ (ص ٥٣–٥٨)",
+   "حل تقييمات الفيزياء الرسمي — الترم الأول (مرجع الإجابات النموذجية)"
+  ],
+  "instructions_ar": "امتحان المحاضرة: ٤٠ سؤالًا (٣٣ اختياريًا + ٧ مقالية)، ٤٠ درجة للاختياري و٤٠ للمقالي. الأسئلة على حفظ كمية التحرك والطاقة الميكانيكية في التصادمات، ومعامل الارتداد، والتصادم المرن وغير المرن وغير المرن تمامًا، ومصير الطاقة المفقودة، على نمط تقييمات الوزارة.",
+  "answer_key_locked": true,
+  "answer_key_note_ar": "الإجابات في exam.json فقط، والنسخة exam.public.json بلا أي إجابة."
+ },
+ "passages": [
+  {
+   "id": "p1",
+   "order": 1,
+   "title_ar": "شكل ١.٩.١ — تصادم عربتين والتحامهما",
+   "image": "passages/p1.png",
+   "source_ar": "كتاب الفيزياء ج١، ص ٥٣",
+   "text_ar": ""
+  },
+  {
+   "id": "p2",
+   "order": 2,
+   "title_ar": "حقيقة أساسية — كمية التحرك محفوظة والطاقة تقل",
+   "image": "passages/p2.png",
+   "source_ar": "كتاب الفيزياء ج١، ص ٥٥",
+   "text_ar": ""
+  },
+  {
+   "id": "p3",
+   "order": 3,
+   "title_ar": "معامل الارتداد والعلاقة بين السرعتين",
+   "image": "passages/p3.png",
+   "source_ar": "كتاب الفيزياء ج١، ص ٥٦",
+   "text_ar": ""
+  }
+ ],
+ "questions": [
+  {
+   "type": "mcq",
+   "marks": 2,
+   "difficulty": "medium",
+   "skill_ar": "المفاهيم",
+   "passage_id": "p3",
+   "stem_ar": "معامل الارتداد بين جسمين هو:",
+   "options": [
+    {
+     "key": "أ",
+     "text_ar": "نسبة كتلتي الجسمين"
+    },
+    {
+     "key": "ب",
+     "text_ar": "نسبة السرعة النهائية إلى الابتدائية للجسم الأول"
+    },
+    {
+     "key": "ج",
+     "text_ar": "نسبة مقدار السرعة النسبية بعد التصادم إلى مقدارها قبله"
+    },
+    {
+     "key": "د",
+     "text_ar": "نسبة الطاقة الحركية بعد التصادم إلى قبلها"
+    }
+   ],
+   "no": 1,
+   "id": "q1"
+  },
+  {
+   "type": "mcq",
+   "marks": 2,
+   "difficulty": "medium",
+   "skill_ar": "المفاهيم",
+   "passage_id": "p3",
+   "stem_ar": "في تصادم مرن تمامًا يكون معامل الارتداد:",
+   "options": [
+    {
+     "key": "أ",
+     "text_ar": "e = 0"
+    },
+    {
+     "key": "ب",
+     "text_ar": "e أكبر من 1"
+    },
+    {
+     "key": "ج",
+     "text_ar": "e = 0.5"
+    },
+    {
+     "key": "د",
+     "text_ar": "e = 1"
+    }
+   ],
+   "no": 2,
+   "id": "q2"
+  },
+  {
+   "type": "mcq",
+   "marks": 2,
+   "difficulty": "medium",
+   "skill_ar": "المفاهيم",
+   "passage_id": "p3",
+   "stem_ar": "التصادم غير المرن تمامًا هو الذي فيه:",
+   "options": [
+    {
+     "key": "أ",
+     "text_ar": "e = 0 ويلتحم الجسمان ويصبحان جسمًا واحدًا"
+    },
+    {
+     "key": "ب",
+     "text_ar": "e = 1 وتُحفظ الطاقة"
+    },
+    {
+     "key": "ج",
+     "text_ar": "e أكبر من صفر وأقل من ١ فقط"
+    },
+    {
+     "key": "د",
+     "text_ar": "تزيد الطاقة الحركية"
+    }
+   ],
+   "no": 3,
+   "id": "q3"
+  },
+  {
+   "type": "mcq",
+   "marks": 2,
+   "difficulty": "medium",
+   "skill_ar": "المفاهيم",
+   "passage_id": null,
+   "stem_ar": "الطاقة الميكانيكية لنظام هي:",
+   "options": [
+    {
+     "key": "أ",
+     "text_ar": "الشغل المبذول على النظام"
+    },
+    {
+     "key": "ب",
+     "text_ar": "مجموع الطاقة الحركية وطاقة الوضع"
+    },
+    {
+     "key": "ج",
+     "text_ar": "الطاقة الحركية فقط"
+    },
+    {
+     "key": "د",
+     "text_ar": "طاقة الوضع فقط"
+    }
+   ],
+   "no": 4,
+   "id": "q4"
+  },
+  {
+   "type": "mcq",
+   "marks": 2,
+   "difficulty": "medium",
+   "skill_ar": "المفاهيم",
+   "passage_id": "p2",
+   "stem_ar": "في التصادم غير المرن فإن الطاقة الميكانيكية:",
+   "options": [
+    {
+     "key": "أ",
+     "text_ar": "تبقى كما هي"
+    },
+    {
+     "key": "ب",
+     "text_ar": "تنعدم تمامًا"
+    },
+    {
+     "key": "ج",
+     "text_ar": "تنقص"
+    },
+    {
+     "key": "د",
+     "text_ar": "تزيد"
+    }
+   ],
+   "no": 5,
+   "id": "q5"
+  },
+  {
+   "type": "mcq",
+   "marks": 2,
+   "difficulty": "medium",
+   "skill_ar": "المفاهيم",
+   "passage_id": null,
+   "stem_ar": "تعبير الطاقة الحركية لجسم كتلته m وسرعته v هو:",
+   "options": [
+    {
+     "key": "أ",
+     "text_ar": "Ek = m v"
+    },
+    {
+     "key": "ب",
+     "text_ar": "Ek = m v²"
+    },
+    {
+     "key": "ج",
+     "text_ar": "Ek = ½ m v"
+    },
+    {
+     "key": "د",
+     "text_ar": "Ek = ½ m v²"
+    }
+   ],
+   "no": 6,
+   "id": "q6"
+  },
+  {
+   "type": "mcq",
+   "marks": 2,
+   "difficulty": "medium",
+   "skill_ar": "المفاهيم",
+   "passage_id": "p3",
+   "stem_ar": "العلاقة الصحيحة بين السرعتين قبل التصادم وبعده ومعامل الارتداد:",
+   "options": [
+    {
+     "key": "أ",
+     "text_ar": "v₁′ − v₂′ = −e (v₁ − v₂)"
+    },
+    {
+     "key": "ب",
+     "text_ar": "v₁′ + v₂′ = e (v₁ + v₂)"
+    },
+    {
+     "key": "ج",
+     "text_ar": "v₁′ − v₂′ = e (v₁ + v₂)"
+    },
+    {
+     "key": "د",
+     "text_ar": "v₁ v₁′ = e v₂ v₂′"
+    }
+   ],
+   "no": 7,
+   "id": "q7"
+  },
+  {
+   "type": "mcq",
+   "marks": 1,
+   "difficulty": "medium",
+   "skill_ar": "الحساب",
+   "passage_id": null,
+   "stem_ar": "عربة كتلتها 1.0 kg تتحرك بسرعة 4.0 m/s وتصطدم بعربة ساكنة كتلتها 1.5 kg وتلتصق بها. السرعة المشتركة:",
+   "options": [
+    {
+     "key": "أ",
+     "text_ar": "0.6 m/s"
+    },
+    {
+     "key": "ب",
+     "text_ar": "1.6 m/s"
+    },
+    {
+     "key": "ج",
+     "text_ar": "2.5 m/s"
+    },
+    {
+     "key": "د",
+     "text_ar": "4.0 m/s"
+    }
+   ],
+   "no": 8,
+   "id": "q8"
+  },
+  {
+   "type": "mcq",
+   "marks": 1,
+   "difficulty": "medium",
+   "skill_ar": "الحساب",
+   "passage_id": null,
+   "stem_ar": "في السؤال السابق، الطاقة الحركية المفقودة:",
+   "options": [
+    {
+     "key": "أ",
+     "text_ar": "3.2 J"
+    },
+    {
+     "key": "ب",
+     "text_ar": "16 J"
+    },
+    {
+     "key": "ج",
+     "text_ar": "4.8 J"
+    },
+    {
+     "key": "د",
+     "text_ar": "8.0 J"
+    }
+   ],
+   "no": 9,
+   "id": "q9"
+  },
+  {
+   "type": "mcq",
+   "marks": 1,
+   "difficulty": "medium",
+   "skill_ar": "الحساب",
+   "passage_id": null,
+   "stem_ar": "كرة A كتلتها 2.0 kg تتحرك بسرعة 8.0 m/s فيصطدم بها من الخلف جسم B كتلته 1.0 kg يتحرك بسرعة 2.0 m/s في الاتجاه نفسه، وبعد التصادم تحركت A بسرعة 5.0 m/s وB بسرعة 8.0 m/s. كمية التحرك الكلية قبل التصادم:",
+   "options": [
+    {
+     "key": "أ",
+     "text_ar": "16 kg·m/s"
+    },
+    {
+     "key": "ب",
+     "text_ar": "10 kg·m/s"
+    },
+    {
+     "key": "ج",
+     "text_ar": "22 kg·m/s"
+    },
+    {
+     "key": "د",
+     "text_ar": "18 kg·m/s"
+    }
+   ],
+   "no": 10,
+   "id": "q10"
+  },
+  {
+   "type": "mcq",
+   "marks": 1,
+   "difficulty": "medium",
+   "skill_ar": "الحساب",
+   "passage_id": "p2",
+   "stem_ar": "في السؤال السابق، الطاقة الحركية المفقودة:",
+   "options": [
+    {
+     "key": "أ",
+     "text_ar": "9 J"
+    },
+    {
+     "key": "ب",
+     "text_ar": "18 J"
+    },
+    {
+     "key": "ج",
+     "text_ar": "4.5 J"
+    },
+    {
+     "key": "د",
+     "text_ar": "1 J"
+    }
+   ],
+   "no": 11,
+   "id": "q11"
+  },
+  {
+   "type": "mcq",
+   "marks": 1,
+   "difficulty": "medium",
+   "skill_ar": "الحساب",
+   "passage_id": null,
+   "stem_ar": "في السؤال نفسه، معامل الارتداد بين الكرتين:",
+   "options": [
+    {
+     "key": "أ",
+     "text_ar": "0.8"
+    },
+    {
+     "key": "ب",
+     "text_ar": "0.5"
+    },
+    {
+     "key": "ج",
+     "text_ar": "0.3"
+    },
+    {
+     "key": "د",
+     "text_ar": "1.0"
+    }
+   ],
+   "no": 12,
+   "id": "q12"
+  },
+  {
+   "type": "mcq",
+   "marks": 1,
+   "difficulty": "medium",
+   "skill_ar": "الحساب",
+   "passage_id": "p3",
+   "stem_ar": "كرة A كتلتها 1.0 kg تتحرك بسرعة 4.0 m/s وتصطدم بكرة ساكنة B كتلتها 1.5 kg ومعامل الارتداد 0.25. سرعة A بعد التصادم:",
+   "options": [
+    {
+     "key": "أ",
+     "text_ar": "0.5 m/s"
+    },
+    {
+     "key": "ب",
+     "text_ar": "3.0 m/s"
+    },
+    {
+     "key": "ج",
+     "text_ar": "1.0 m/s"
+    },
+    {
+     "key": "د",
+     "text_ar": "2.0 m/s"
+    }
+   ],
+   "no": 13,
+   "id": "q13"
+  },
+  {
+   "type": "mcq",
+   "marks": 1,
+   "difficulty": "medium",
+   "skill_ar": "الحساب",
+   "passage_id": null,
+   "stem_ar": "في السؤال السابق، الطاقة الميكانيكية المفقودة:",
+   "options": [
+    {
+     "key": "أ",
+     "text_ar": "8 J"
+    },
+    {
+     "key": "ب",
+     "text_ar": "2 J"
+    },
+    {
+     "key": "ج",
+     "text_ar": "3.5 J"
+    },
+    {
+     "key": "د",
+     "text_ar": "4.5 J"
+    }
+   ],
+   "no": 14,
+   "id": "q14"
+  },
+  {
+   "type": "mcq",
+   "marks": 1,
+   "difficulty": "medium",
+   "skill_ar": "الحساب",
+   "passage_id": null,
+   "stem_ar": "كرة كتلتها 2.0 kg تتحرك بسرعة 4.0 m/s وتصطدم بكرة ساكنة كتلتها 3.0 kg وتلتصق بها. السرعة المشتركة:",
+   "options": [
+    {
+     "key": "أ",
+     "text_ar": "1.6 m/s"
+    },
+    {
+     "key": "ب",
+     "text_ar": "2.0 m/s"
+    },
+    {
+     "key": "ج",
+     "text_ar": "2.4 m/s"
+    },
+    {
+     "key": "د",
+     "text_ar": "0.8 m/s"
+    }
+   ],
+   "no": 15,
+   "id": "q15"
+  },
+  {
+   "type": "mcq",
+   "marks": 1,
+   "difficulty": "medium",
+   "skill_ar": "الحساب",
+   "passage_id": null,
+   "stem_ar": "كرة كتلتها 0.5 kg تتحرك بسرعة 6.0 m/s، طاقتها الحركية:",
+   "options": [
+    {
+     "key": "أ",
+     "text_ar": "1.5 J"
+    },
+    {
+     "key": "ب",
+     "text_ar": "9 J"
+    },
+    {
+     "key": "ج",
+     "text_ar": "18 J"
+    },
+    {
+     "key": "د",
+     "text_ar": "3 J"
+    }
+   ],
+   "no": 16,
+   "id": "q16"
+  },
+  {
+   "type": "mcq",
+   "marks": 1,
+   "difficulty": "medium",
+   "skill_ar": "الحساب",
+   "passage_id": null,
+   "stem_ar": "جسم كتلته 2 kg يتحرك بسرعة 3 m/s، طاقته الحركية:",
+   "options": [
+    {
+     "key": "أ",
+     "text_ar": "12 J"
+    },
+    {
+     "key": "ب",
+     "text_ar": "18 J"
+    },
+    {
+     "key": "ج",
+     "text_ar": "9 J"
+    },
+    {
+     "key": "د",
+     "text_ar": "6 J"
+    }
+   ],
+   "no": 17,
+   "id": "q17"
+  },
+  {
+   "type": "mcq",
+   "marks": 1,
+   "difficulty": "medium",
+   "skill_ar": "الحساب",
+   "passage_id": null,
+   "stem_ar": "كرة تسقط على الأرض بسرعة 5.0 m/s وترتد بسرعة 3.0 m/s. معامل الارتداد بين الكرة والأرض:",
+   "options": [
+    {
+     "key": "أ",
+     "text_ar": "0.4"
+    },
+    {
+     "key": "ب",
+     "text_ar": "1.6"
+    },
+    {
+     "key": "ج",
+     "text_ar": "0.8"
+    },
+    {
+     "key": "د",
+     "text_ar": "0.6"
+    }
+   ],
+   "no": 18,
+   "id": "q18"
+  },
+  {
+   "type": "mcq",
+   "marks": 1,
+   "difficulty": "medium",
+   "skill_ar": "الحساب",
+   "passage_id": null,
+   "stem_ar": "كرة A كتلتها 1.0 kg بسرعة 4.0 m/s تصطدم بكرة ساكنة B كتلتها 1.5 kg ومعامل الارتداد 0.5. سرعة B بعد التصادم:",
+   "options": [
+    {
+     "key": "أ",
+     "text_ar": "2.4 m/s"
+    },
+    {
+     "key": "ب",
+     "text_ar": "2.0 m/s"
+    },
+    {
+     "key": "ج",
+     "text_ar": "1.0 m/s"
+    },
+    {
+     "key": "د",
+     "text_ar": "3.0 m/s"
+    }
+   ],
+   "no": 19,
+   "id": "q19"
+  },
+  {
+   "type": "mcq",
+   "marks": 1,
+   "difficulty": "medium",
+   "skill_ar": "الحساب",
+   "passage_id": null,
+   "stem_ar": "في السؤال السابق، الطاقة الحركية المفقودة:",
+   "options": [
+    {
+     "key": "أ",
+     "text_ar": "1.8 J"
+    },
+    {
+     "key": "ب",
+     "text_ar": "3.6 J"
+    },
+    {
+     "key": "ج",
+     "text_ar": "8 J"
+    },
+    {
+     "key": "د",
+     "text_ar": "4.4 J"
+    }
+   ],
+   "no": 20,
+   "id": "q20"
+  },
+  {
+   "type": "mcq",
+   "marks": 1,
+   "difficulty": "medium",
+   "skill_ar": "الحساب",
+   "passage_id": null,
+   "stem_ar": "عربتان كتلتاهما 1.0 kg و2.0 kg تتحركان في الاتجاه نفسه بسرعتين 3.0 m/s و1.5 m/s والتحمتا. الطاقة الحركية قبل التصادم:",
+   "options": [
+    {
+     "key": "أ",
+     "text_ar": "2.25 J"
+    },
+    {
+     "key": "ب",
+     "text_ar": "9 J"
+    },
+    {
+     "key": "ج",
+     "text_ar": "6.75 J"
+    },
+    {
+     "key": "د",
+     "text_ar": "4.5 J"
+    }
+   ],
+   "no": 21,
+   "id": "q21"
+  },
+  {
+   "type": "mcq",
+   "marks": 1,
+   "difficulty": "medium",
+   "skill_ar": "الحساب",
+   "passage_id": null,
+   "stem_ar": "في السؤال السابق، الطاقة الحركية بعد الالتحام:",
+   "options": [
+    {
+     "key": "أ",
+     "text_ar": "6.75 J"
+    },
+    {
+     "key": "ب",
+     "text_ar": "3 J"
+    },
+    {
+     "key": "ج",
+     "text_ar": "1.5 J"
+    },
+    {
+     "key": "د",
+     "text_ar": "6 J"
+    }
+   ],
+   "no": 22,
+   "id": "q22"
+  },
+  {
+   "type": "mcq",
+   "marks": 1,
+   "difficulty": "medium",
+   "skill_ar": "التحليل",
+   "passage_id": "p2",
+   "stem_ar": "لماذا تُحفظ كمية التحرك في التصادم رغم نقص الطاقة الميكانيكية؟",
+   "options": [
+    {
+     "key": "أ",
+     "text_ar": "لأن القوى الداخلية المتبادلة بين الجسمين متساوية ومتعاكسة فلا تغير الكمية الكلية، بينما تتحول الطاقة إلى صور أخرى"
+    },
+    {
+     "key": "ب",
+     "text_ar": "لأن الطاقة لا تهم"
+    },
+    {
+     "key": "ج",
+     "text_ar": "لأن الكتلة تزيد"
+    },
+    {
+     "key": "د",
+     "text_ar": "لأن السرعات لا تتغير"
+    }
+   ],
+   "no": 23,
+   "id": "q23"
+  },
+  {
+   "type": "mcq",
+   "marks": 1,
+   "difficulty": "medium",
+   "skill_ar": "التحليل",
+   "passage_id": "p2",
+   "stem_ar": "إلى أي صور من الطاقة تنتقل الطاقة الحركية المفقودة في التصادم غير المرن؟",
+   "options": [
+    {
+     "key": "أ",
+     "text_ar": "لا تنتقل إلى أي صورة"
+    },
+    {
+     "key": "ب",
+     "text_ar": "طاقة داخلية (تشوه واهتزاز وتسخين) وطاقة صوتية"
+    },
+    {
+     "key": "ج",
+     "text_ar": "طاقة وضع جاذبية فقط"
+    },
+    {
+     "key": "د",
+     "text_ar": "طاقة كهربية"
+    }
+   ],
+   "no": 24,
+   "id": "q24"
+  },
+  {
+   "type": "mcq",
+   "marks": 1,
+   "difficulty": "medium",
+   "skill_ar": "التحليل",
+   "passage_id": "p2",
+   "stem_ar": "ما الذي أثبته تجربة جول بالعجلة المجدافية عام 1850؟",
+   "options": [
+    {
+     "key": "أ",
+     "text_ar": "أن الطاقة الحركية تزيد بالاحتكاك"
+    },
+    {
+     "key": "ب",
+     "text_ar": "أن معامل الارتداد يساوي الواحد دائمًا"
+    },
+    {
+     "key": "ج",
+     "text_ar": "أن الشغل الميكانيكي يتحول إلى طاقة داخلية (حرارة) وأن الطاقة لا تفقد"
+    },
+    {
+     "key": "د",
+     "text_ar": "أن كمية التحرك غير محفوظة"
+    }
+   ],
+   "no": 25,
+   "id": "q25"
+  },
+  {
+   "type": "mcq",
+   "marks": 1,
+   "difficulty": "medium",
+   "skill_ar": "التحليل",
+   "passage_id": null,
+   "stem_ar": "أي التصادمات يكون فيه الفقد في الطاقة الحركية أكبر ما يمكن؟",
+   "options": [
+    {
+     "key": "أ",
+     "text_ar": "التصادم المرن تمامًا (e = 1)"
+    },
+    {
+     "key": "ب",
+     "text_ar": "التصادم الذي فيه e = 0.9"
+    },
+    {
+     "key": "ج",
+     "text_ar": "كل التصادمات متساوية"
+    },
+    {
+     "key": "د",
+     "text_ar": "التصادم غير المرن تمامًا (e = 0)"
+    }
+   ],
+   "no": 26,
+   "id": "q26"
+  },
+  {
+   "type": "mcq",
+   "marks": 1,
+   "difficulty": "medium",
+   "skill_ar": "التحليل",
+   "passage_id": null,
+   "stem_ar": "كرة تسقط من ارتفاع معين وترتد إلى ارتفاع أقل. هذا يدل على أن التصادم:",
+   "options": [
+    {
+     "key": "أ",
+     "text_ar": "غير مرن، وe أقل من ١"
+    },
+    {
+     "key": "ب",
+     "text_ar": "مرن تمامًا"
+    },
+    {
+     "key": "ج",
+     "text_ar": "غير مرن تمامًا بالضرورة"
+    },
+    {
+     "key": "د",
+     "text_ar": "لا علاقة له بمعامل الارتداد"
+    }
+   ],
+   "no": 27,
+   "id": "q27"
+  },
+  {
+   "type": "mcq",
+   "marks": 1,
+   "difficulty": "medium",
+   "skill_ar": "الاستنتاج",
+   "passage_id": null,
+   "stem_ar": "إذا كان معامل الارتداد صفرًا فإن السرعة النسبية للجسمين بعد التصادم:",
+   "options": [
+    {
+     "key": "أ",
+     "text_ar": "لا يمكن تحديدها"
+    },
+    {
+     "key": "ب",
+     "text_ar": "صفر، لأن الجسمين يتحركان بسرعة واحدة"
+    },
+    {
+     "key": "ج",
+     "text_ar": "مساوية لها قبله"
+    },
+    {
+     "key": "د",
+     "text_ar": "أكبر من السرعة النسبية قبل التصادم"
+    }
+   ],
+   "no": 28,
+   "id": "q28"
+  },
+  {
+   "type": "mcq",
+   "marks": 1,
+   "difficulty": "medium",
+   "skill_ar": "الاستنتاج",
+   "passage_id": null,
+   "stem_ar": "جسمان كتلتاهما متساويتان ويتصادمان تصادمًا مرنًا تمامًا، أحدهما ساكن. النتيجة:",
+   "options": [
+    {
+     "key": "أ",
+     "text_ar": "يلتحمان"
+    },
+    {
+     "key": "ب",
+     "text_ar": "يتحركان معًا بنصف السرعة"
+    },
+    {
+     "key": "ج",
+     "text_ar": "يتبادلان السرعتين فتتوقف الأولى وتتحرك الثانية بسرعة الأولى"
+    },
+    {
+     "key": "د",
+     "text_ar": "يرتد كل منهما بنصف سرعته"
+    }
+   ],
+   "no": 29,
+   "id": "q29"
+  },
+  {
+   "type": "mcq",
+   "marks": 1,
+   "difficulty": "medium",
+   "skill_ar": "الاستنتاج",
+   "passage_id": null,
+   "stem_ar": "إذا تضاعفت سرعة جسم إلى ثلاثة أمثالها، فإن طاقة حركته:",
+   "options": [
+    {
+     "key": "أ",
+     "text_ar": "تصبح ثلاثة أمثالها"
+    },
+    {
+     "key": "ب",
+     "text_ar": "تصبح ستة أمثالها"
+    },
+    {
+     "key": "ج",
+     "text_ar": "لا تتغير"
+    },
+    {
+     "key": "د",
+     "text_ar": "تصبح تسعة أمثالها"
+    }
+   ],
+   "no": 30,
+   "id": "q30"
+  },
+  {
+   "type": "mcq",
+   "marks": 1,
+   "difficulty": "medium",
+   "skill_ar": "التطبيق",
+   "passage_id": null,
+   "stem_ar": "سيارة كتلتها 1200 kg تتحرك بسرعة 10 m/s، طاقتها الحركية:",
+   "options": [
+    {
+     "key": "أ",
+     "text_ar": "60000 J"
+    },
+    {
+     "key": "ب",
+     "text_ar": "12000 J"
+    },
+    {
+     "key": "ج",
+     "text_ar": "6000 J"
+    },
+    {
+     "key": "د",
+     "text_ar": "120000 J"
+    }
+   ],
+   "no": 31,
+   "id": "q31"
+  },
+  {
+   "type": "mcq",
+   "marks": 1,
+   "difficulty": "medium",
+   "skill_ar": "التطبيق",
+   "passage_id": null,
+   "stem_ar": "عربة معملية كتلتها 0.5 kg تتحرك بسرعة 2.0 m/s وتصطدم بعربة ساكنة كتلتها 0.5 kg وتلتصق بها. السرعة المشتركة:",
+   "options": [
+    {
+     "key": "أ",
+     "text_ar": "4.0 m/s"
+    },
+    {
+     "key": "ب",
+     "text_ar": "1.0 m/s"
+    },
+    {
+     "key": "ج",
+     "text_ar": "2.0 m/s"
+    },
+    {
+     "key": "د",
+     "text_ar": "0.5 m/s"
+    }
+   ],
+   "no": 32,
+   "id": "q32"
+  },
+  {
+   "type": "mcq",
+   "marks": 1,
+   "difficulty": "medium",
+   "skill_ar": "التطبيق",
+   "passage_id": null,
+   "stem_ar": "في السؤال السابق، الطاقة الحركية المفقودة:",
+   "options": [
+    {
+     "key": "أ",
+     "text_ar": "0.25 J"
+    },
+    {
+     "key": "ب",
+     "text_ar": "2 J"
+    },
+    {
+     "key": "ج",
+     "text_ar": "0.5 J"
+    },
+    {
+     "key": "د",
+     "text_ar": "1 J"
+    }
+   ],
+   "no": 33,
+   "id": "q33"
+  },
+  {
+   "type": "essay",
+   "marks": 8,
+   "difficulty": "hard",
+   "skill_ar": "الشرح",
+   "passage_id": "p2",
+   "stem_ar": "اشرح لماذا تنخفض الطاقة الحركية الكلية في التصادم غير المرن رغم أن كمية التحرك الكلية محفوظة، وإلى أي صور من الطاقة تنتقل الطاقة المفقودة.",
+   "no": 34,
+   "id": "essay-34"
+  },
+  {
+   "type": "essay",
+   "marks": 6,
+   "difficulty": "hard",
+   "skill_ar": "الحساب",
+   "passage_id": "p3",
+   "stem_ar": "كرة A كتلتها 1.0 kg تتحرك بسرعة 4.0 m/s وتصطدم بكرة ساكنة B كتلتها 1.5 kg، ومعامل الارتداد بينهما 0.25. احسب سرعة كل كرة بعد التصادم والطاقة الميكانيكية المفقودة.",
+   "no": 35,
+   "id": "essay-35"
+  },
+  {
+   "type": "essay",
+   "marks": 6,
+   "difficulty": "hard",
+   "skill_ar": "الحساب",
+   "passage_id": "p2",
+   "stem_ar": "كرة A كتلتها 2.0 kg تتحرك بسرعة 8.0 m/s، وأمامها كرة B كتلتها 1.0 kg تتحرك بسرعة 2.0 m/s في الاتجاه نفسه. بعد التصادم تحركت A بسرعة 5.0 m/s وB بسرعة 8.0 m/s. تحقق من حفظ كمية التحرك، واحسب معامل الارتداد والطاقة الحركية المفقودة.",
+   "no": 36,
+   "id": "essay-36"
+  },
+  {
+   "type": "essay",
+   "marks": 5,
+   "difficulty": "hard",
+   "skill_ar": "المقارنة",
+   "passage_id": null,
+   "stem_ar": "قارن بين التصادم المرن تمامًا والتصادم غير المرن تمامًا من حيث معامل الارتداد والطاقة الحركية والسرعة النسبية بعد التصادم.",
+   "no": 37,
+   "id": "essay-37"
+  },
+  {
+   "type": "essay",
+   "marks": 5,
+   "difficulty": "hard",
+   "skill_ar": "التحليل",
+   "passage_id": "p2",
+   "stem_ar": "فسّر كيف استخدم جول العجلة المجدافية ليدلل على أن الطاقة الحركية المفقودة لا تفنى، ولماذا يُعد دليله أقوى من مجرد القول بأن الطاقة فُقدت.",
+   "no": 38,
+   "id": "essay-38"
+  },
+  {
+   "type": "essay",
+   "marks": 5,
+   "difficulty": "hard",
+   "skill_ar": "الحساب",
+   "passage_id": null,
+   "stem_ar": "عربتان كتلتاهما 1.0 kg و2.0 kg تتحركان في الاتجاه نفسه بسرعتين 3.0 m/s و1.5 m/s وتلتصقان معًا. احسب السرعة المشتركة والطاقة الحركية المفقودة.",
+   "no": 39,
+   "id": "essay-39"
+  },
+  {
+   "type": "essay",
+   "marks": 5,
+   "difficulty": "hard",
+   "skill_ar": "التطبيق",
+   "passage_id": null,
+   "stem_ar": "صمّم تجربة لقياس معامل الارتداد بين كرة وأرضية صلبة، واذكر القياسات والخطوات وكيف تحسب e.",
+   "no": 40,
+   "id": "essay-40"
+  }
+ ],
+ "answers_redistributed": true
+}

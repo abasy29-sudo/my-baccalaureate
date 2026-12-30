@@ -1,0 +1,1085 @@
+{
+ "schema": "mybac-exam/v1",
+ "exam_id": "ph-IV1pR8qtsGM",
+ "generated_at": "2026-12-30T03:56:43+02:00",
+ "subject": {
+  "slug": "physics",
+  "name_ar": "الفيزياء",
+  "name_en": "Physics"
+ },
+ "teacher": {
+  "name_ar": "",
+  "name_en": ""
+ },
+ "lecture": {
+  "youtube_id": "IV1pR8qtsGM",
+  "title_ar": "الحركة الدائرية المنتظمة والقوة المركزية",
+  "chapter_ar": "الفصل الأول — الميكانيكا",
+  "unit_ar": "الفصل الأول — الميكانيكا",
+  "lesson_ar": "الدرس 1-10",
+  "url": "https://www.youtube.com/watch?v=IV1pR8qtsGM",
+  "teacher_ar": "",
+  "lecture_ids": [
+   "IV1pR8qtsGM",
+   "-ZFQGf6yi1o",
+   "2E9B5joqKHk"
+  ]
+ },
+ "exam": {
+  "title_ar": "امتحان شامل على المحاضرة — الحركة الدائرية المنتظمة والقوة المركزية",
+  "scope": "lecture",
+  "scope_ref_ar": "محاضرة",
+  "unit_ar": "الفصل الأول — الميكانيكا",
+  "term_ar": "الترم الأول",
+  "lecture_ids": [
+   "IV1pR8qtsGM",
+   "-ZFQGf6yi1o",
+   "2E9B5joqKHk"
+  ],
+  "difficulty": "medium_hard",
+  "duration_options_minutes": [
+   90,
+   120
+  ],
+  "total_questions": 40,
+  "total_marks": 80,
+  "mcq": {
+   "count": 33,
+   "marks": 40
+  },
+  "essay": {
+   "count": 7,
+   "marks": 40
+  },
+  "sources_ar": [
+   "كتاب الفيزياء — الصف الثاني الثانوي بكالوريا 2027، الجزء الأول، الدرس ١٠-١ (ص ٥٩–٦٤)",
+   "حل تقييمات الفيزياء الرسمي — الترم الأول (مرجع الإجابات النموذجية)"
+  ],
+  "instructions_ar": "امتحان المحاضرة: ٤٠ سؤالًا (٣٣ اختياريًا + ٧ مقالية)، ٤٠ درجة للاختياري و٤٠ للمقالي. الأسئلة على الزمن الدوري والتردد والسرعة الزاوية والسرعة المماسية، والعجلة المركزية والقوة المركزية، وأنه لا توجد قوة طاردة مركزية، على نمط تقييمات الوزارة. استخدم g = 9.81 m/s².",
+  "answer_key_locked": true,
+  "answer_key_note_ar": "الإجابات في exam.json فقط، والنسخة exam.public.json بلا أي إجابة."
+ },
+ "passages": [
+  {
+   "id": "p1",
+   "order": 1,
+   "title_ar": "الظاهرة — كرة في دائرة والخيط يقطع",
+   "image": "passages/p1.png",
+   "source_ar": "كتاب الفيزياء ج١، ص ٥٩",
+   "text_ar": ""
+  },
+  {
+   "id": "p2",
+   "order": 2,
+   "title_ar": "من الملاحظة إلى النموذج — العجلة المركزية",
+   "image": "passages/p2.png",
+   "source_ar": "كتاب الفيزياء ج١، ص ٦١",
+   "text_ar": ""
+  },
+  {
+   "id": "p3",
+   "order": 3,
+   "title_ar": "صندوق المعادلات — ω و ac و Fc",
+   "image": "passages/p3.png",
+   "source_ar": "كتاب الفيزياء ج١، ص ٦٢",
+   "text_ar": ""
+  }
+ ],
+ "questions": [
+  {
+   "type": "mcq",
+   "marks": 2,
+   "difficulty": "medium",
+   "skill_ar": "المفاهيم",
+   "passage_id": "p1",
+   "stem_ar": "الحركة الدائرية المنتظمة هي حركة جسم في دائرة:",
+   "options": [
+    {
+     "key": "أ",
+     "text_ar": "بتسارع مقداره صفر"
+    },
+    {
+     "key": "ب",
+     "text_ar": "في خط مستقيم"
+    },
+    {
+     "key": "ج",
+     "text_ar": "بسرعة مقدارها ثابت مع تغيّر اتجاهها باستمرار"
+    },
+    {
+     "key": "د",
+     "text_ar": "بسرعة متجهة ثابتة"
+    }
+   ],
+   "no": 1,
+   "id": "q1"
+  },
+  {
+   "type": "mcq",
+   "marks": 2,
+   "difficulty": "medium",
+   "skill_ar": "المفاهيم",
+   "passage_id": "p1",
+   "stem_ar": "عندما يُقطع الخيط الذي يدير جسمًا في دائرة فإن الجسم يتحرك:",
+   "options": [
+    {
+     "key": "أ",
+     "text_ar": "في اتجاه نصف القطر إلى الخارج"
+    },
+    {
+     "key": "ب",
+     "text_ar": "في اتجاه نصف القطر إلى الداخل"
+    },
+    {
+     "key": "ج",
+     "text_ar": "يستمر في الدائرة"
+    },
+    {
+     "key": "د",
+     "text_ar": "في اتجاه المماس للدائرة عند نقطة القطع"
+    }
+   ],
+   "no": 2,
+   "id": "q2"
+  },
+  {
+   "type": "mcq",
+   "marks": 2,
+   "difficulty": "medium",
+   "skill_ar": "المفاهيم",
+   "passage_id": "p2",
+   "stem_ar": "القوة المركزية:",
+   "options": [
+    {
+     "key": "أ",
+     "text_ar": "هي القوة المحصلة المتجهة دائمًا نحو مركز الدائرة، وليست قوة إضافية"
+    },
+    {
+     "key": "ب",
+     "text_ar": "قوة خارجية إضافية على الجسم"
+    },
+    {
+     "key": "ج",
+     "text_ar": "قوة طاردة من المركز إلى الخارج"
+    },
+    {
+     "key": "د",
+     "text_ar": "قوة عمودية على مستوى الحركة"
+    }
+   ],
+   "no": 3,
+   "id": "q3"
+  },
+  {
+   "type": "mcq",
+   "marks": 2,
+   "difficulty": "medium",
+   "skill_ar": "المفاهيم",
+   "passage_id": null,
+   "stem_ar": "العلاقة بين الزمن الدوري T والتردد f:",
+   "options": [
+    {
+     "key": "أ",
+     "text_ar": "f = T/2"
+    },
+    {
+     "key": "ب",
+     "text_ar": "f = 1/T"
+    },
+    {
+     "key": "ج",
+     "text_ar": "f = T"
+    },
+    {
+     "key": "د",
+     "text_ar": "f = 2πT"
+    }
+   ],
+   "no": 4,
+   "id": "q4"
+  },
+  {
+   "type": "mcq",
+   "marks": 2,
+   "difficulty": "medium",
+   "skill_ar": "المفاهيم",
+   "passage_id": null,
+   "stem_ar": "وحدة قياس السرعة الزاوية ω هي:",
+   "options": [
+    {
+     "key": "أ",
+     "text_ar": "هرتز (Hz)"
+    },
+    {
+     "key": "ب",
+     "text_ar": "نيوتن (N)"
+    },
+    {
+     "key": "ج",
+     "text_ar": "راديان لكل ثانية (rad/s)"
+    },
+    {
+     "key": "د",
+     "text_ar": "متر لكل ثانية (m/s)"
+    }
+   ],
+   "no": 5,
+   "id": "q5"
+  },
+  {
+   "type": "mcq",
+   "marks": 2,
+   "difficulty": "medium",
+   "skill_ar": "المفاهيم",
+   "passage_id": "p3",
+   "stem_ar": "العجلة المركزية تُحسب من العلاقة:",
+   "options": [
+    {
+     "key": "أ",
+     "text_ar": "ac = v/r"
+    },
+    {
+     "key": "ب",
+     "text_ar": "ac = ω/r"
+    },
+    {
+     "key": "ج",
+     "text_ar": "ac = m v²"
+    },
+    {
+     "key": "د",
+     "text_ar": "ac = v²/r = ω²r"
+    }
+   ],
+   "no": 6,
+   "id": "q6"
+  },
+  {
+   "type": "mcq",
+   "marks": 2,
+   "difficulty": "medium",
+   "skill_ar": "المفاهيم",
+   "passage_id": null,
+   "stem_ar": "جسم يتحرك في دائرة بسرعة مقدارها ثابت. أي العبارات صحيحة؟",
+   "options": [
+    {
+     "key": "أ",
+     "text_ar": "له عجلة لأن اتجاه سرعته يتغير"
+    },
+    {
+     "key": "ب",
+     "text_ar": "عجلته صفر لأن السرعة ثابتة"
+    },
+    {
+     "key": "ج",
+     "text_ar": "لا تؤثر عليه قوة"
+    },
+    {
+     "key": "د",
+     "text_ar": "سرعته المتجهة ثابتة"
+    }
+   ],
+   "no": 7,
+   "id": "q7"
+  },
+  {
+   "type": "mcq",
+   "marks": 1,
+   "difficulty": "medium",
+   "skill_ar": "الحساب",
+   "passage_id": null,
+   "stem_ar": "جسم يتم 20 دورة كاملة في 5.0 s. الزمن الدوري:",
+   "options": [
+    {
+     "key": "أ",
+     "text_ar": "100 s"
+    },
+    {
+     "key": "ب",
+     "text_ar": "0.25 s"
+    },
+    {
+     "key": "ج",
+     "text_ar": "0.4 s"
+    },
+    {
+     "key": "د",
+     "text_ar": "4 s"
+    }
+   ],
+   "no": 8,
+   "id": "q8"
+  },
+  {
+   "type": "mcq",
+   "marks": 1,
+   "difficulty": "medium",
+   "skill_ar": "الحساب",
+   "passage_id": null,
+   "stem_ar": "في السؤال السابق، التردد:",
+   "options": [
+    {
+     "key": "أ",
+     "text_ar": "20 Hz"
+    },
+    {
+     "key": "ب",
+     "text_ar": "5 Hz"
+    },
+    {
+     "key": "ج",
+     "text_ar": "4 Hz"
+    },
+    {
+     "key": "د",
+     "text_ar": "0.25 Hz"
+    }
+   ],
+   "no": 9,
+   "id": "q9"
+  },
+  {
+   "type": "mcq",
+   "marks": 1,
+   "difficulty": "medium",
+   "skill_ar": "الحساب",
+   "passage_id": "p3",
+   "stem_ar": "في السؤال نفسه، السرعة الزاوية:",
+   "options": [
+    {
+     "key": "أ",
+     "text_ar": "4 rad/s"
+    },
+    {
+     "key": "ب",
+     "text_ar": "0.25 rad/s"
+    },
+    {
+     "key": "ج",
+     "text_ar": "50.3 rad/s"
+    },
+    {
+     "key": "د",
+     "text_ar": "25.1 rad/s"
+    }
+   ],
+   "no": 10,
+   "id": "q10"
+  },
+  {
+   "type": "mcq",
+   "marks": 1,
+   "difficulty": "medium",
+   "skill_ar": "الحساب",
+   "passage_id": null,
+   "stem_ar": "إذا كان نصف قطر الدائرة في السؤال السابق 0.20 m، فالسرعة المماسية:",
+   "options": [
+    {
+     "key": "أ",
+     "text_ar": "5.0 m/s"
+    },
+    {
+     "key": "ب",
+     "text_ar": "25.1 m/s"
+    },
+    {
+     "key": "ج",
+     "text_ar": "0.8 m/s"
+    },
+    {
+     "key": "د",
+     "text_ar": "1.26 m/s"
+    }
+   ],
+   "no": 11,
+   "id": "q11"
+  },
+  {
+   "type": "mcq",
+   "marks": 1,
+   "difficulty": "medium",
+   "skill_ar": "الحساب",
+   "passage_id": null,
+   "stem_ar": "جسم يتم 10 دورات في 2.0 s على دائرة نصف قطرها 0.40 m. الزمن الدوري:",
+   "options": [
+    {
+     "key": "أ",
+     "text_ar": "0.05 s"
+    },
+    {
+     "key": "ب",
+     "text_ar": "0.20 s"
+    },
+    {
+     "key": "ج",
+     "text_ar": "0.40 s"
+    },
+    {
+     "key": "د",
+     "text_ar": "5 s"
+    }
+   ],
+   "no": 12,
+   "id": "q12"
+  },
+  {
+   "type": "mcq",
+   "marks": 1,
+   "difficulty": "medium",
+   "skill_ar": "الحساب",
+   "passage_id": null,
+   "stem_ar": "في السؤال السابق، السرعة الزاوية:",
+   "options": [
+    {
+     "key": "أ",
+     "text_ar": "5 rad/s"
+    },
+    {
+     "key": "ب",
+     "text_ar": "62.8 rad/s"
+    },
+    {
+     "key": "ج",
+     "text_ar": "31.4 rad/s"
+    },
+    {
+     "key": "د",
+     "text_ar": "0.2 rad/s"
+    }
+   ],
+   "no": 13,
+   "id": "q13"
+  },
+  {
+   "type": "mcq",
+   "marks": 1,
+   "difficulty": "medium",
+   "skill_ar": "الحساب",
+   "passage_id": null,
+   "stem_ar": "في السؤال نفسه، السرعة المماسية:",
+   "options": [
+    {
+     "key": "أ",
+     "text_ar": "31.4 m/s"
+    },
+    {
+     "key": "ب",
+     "text_ar": "0.4 m/s"
+    },
+    {
+     "key": "ج",
+     "text_ar": "78.5 m/s"
+    },
+    {
+     "key": "د",
+     "text_ar": "12.6 m/s"
+    }
+   ],
+   "no": 14,
+   "id": "q14"
+  },
+  {
+   "type": "mcq",
+   "marks": 1,
+   "difficulty": "medium",
+   "skill_ar": "الحساب",
+   "passage_id": "p3",
+   "stem_ar": "كرة كتلتها 0.50 kg مربوطة بخيط طوله 2.0 m وتدور بسرعة زاوية 3.0 rad/s. عجلتها المركزية:",
+   "options": [
+    {
+     "key": "أ",
+     "text_ar": "18 m/s²"
+    },
+    {
+     "key": "ب",
+     "text_ar": "6 m/s²"
+    },
+    {
+     "key": "ج",
+     "text_ar": "4.5 m/s²"
+    },
+    {
+     "key": "د",
+     "text_ar": "36 m/s²"
+    }
+   ],
+   "no": 15,
+   "id": "q15"
+  },
+  {
+   "type": "mcq",
+   "marks": 1,
+   "difficulty": "medium",
+   "skill_ar": "الحساب",
+   "passage_id": null,
+   "stem_ar": "في السؤال السابق، سرعتها المماسية:",
+   "options": [
+    {
+     "key": "أ",
+     "text_ar": "18 m/s"
+    },
+    {
+     "key": "ب",
+     "text_ar": "6.0 m/s"
+    },
+    {
+     "key": "ج",
+     "text_ar": "1.5 m/s"
+    },
+    {
+     "key": "د",
+     "text_ar": "3.0 m/s"
+    }
+   ],
+   "no": 16,
+   "id": "q16"
+  },
+  {
+   "type": "mcq",
+   "marks": 1,
+   "difficulty": "medium",
+   "skill_ar": "الحساب",
+   "passage_id": null,
+   "stem_ar": "في السؤال نفسه، القوة المركزية اللازمة:",
+   "options": [
+    {
+     "key": "أ",
+     "text_ar": "18 N"
+    },
+    {
+     "key": "ب",
+     "text_ar": "1.5 N"
+    },
+    {
+     "key": "ج",
+     "text_ar": "9.0 N"
+    },
+    {
+     "key": "د",
+     "text_ar": "3.0 N"
+    }
+   ],
+   "no": 17,
+   "id": "q17"
+  },
+  {
+   "type": "mcq",
+   "marks": 1,
+   "difficulty": "medium",
+   "skill_ar": "الحساب",
+   "passage_id": null,
+   "stem_ar": "جسم كتلته 3.0 kg يتحرك في دائرة نصف قطرها 2.0 m وزمته الدوري 4.0 s. سرعته الزاوية:",
+   "options": [
+    {
+     "key": "أ",
+     "text_ar": "0.64 rad/s"
+    },
+    {
+     "key": "ب",
+     "text_ar": "12.6 rad/s"
+    },
+    {
+     "key": "ج",
+     "text_ar": "25.1 rad/s"
+    },
+    {
+     "key": "د",
+     "text_ar": "1.57 rad/s"
+    }
+   ],
+   "no": 18,
+   "id": "q18"
+  },
+  {
+   "type": "mcq",
+   "marks": 1,
+   "difficulty": "medium",
+   "skill_ar": "الحساب",
+   "passage_id": null,
+   "stem_ar": "في السؤال السابق، سرعته المماسية:",
+   "options": [
+    {
+     "key": "أ",
+     "text_ar": "3.14 m/s"
+    },
+    {
+     "key": "ب",
+     "text_ar": "1.57 m/s"
+    },
+    {
+     "key": "ج",
+     "text_ar": "6.28 m/s"
+    },
+    {
+     "key": "د",
+     "text_ar": "12.6 m/s"
+    }
+   ],
+   "no": 19,
+   "id": "q19"
+  },
+  {
+   "type": "mcq",
+   "marks": 1,
+   "difficulty": "medium",
+   "skill_ar": "الحساب",
+   "passage_id": null,
+   "stem_ar": "في السؤال نفسه، عجلته المركزية:",
+   "options": [
+    {
+     "key": "أ",
+     "text_ar": "2.47 m/s²"
+    },
+    {
+     "key": "ب",
+     "text_ar": "4.93 m/s²"
+    },
+    {
+     "key": "ج",
+     "text_ar": "1.57 m/s²"
+    },
+    {
+     "key": "د",
+     "text_ar": "9.86 m/s²"
+    }
+   ],
+   "no": 20,
+   "id": "q20"
+  },
+  {
+   "type": "mcq",
+   "marks": 1,
+   "difficulty": "medium",
+   "skill_ar": "الحساب",
+   "passage_id": "p3",
+   "stem_ar": "كرة كتلتها 0.50 kg مربوطة بنابض ثابتته 20 N/m وطوله الطبيعي 0.15 m، وتدور في دائرة نصف قطرها 0.25 m. استطالة النابض:",
+   "options": [
+    {
+     "key": "أ",
+     "text_ar": "0.40 m"
+    },
+    {
+     "key": "ب",
+     "text_ar": "0.15 m"
+    },
+    {
+     "key": "ج",
+     "text_ar": "0.10 m"
+    },
+    {
+     "key": "د",
+     "text_ar": "0.25 m"
+    }
+   ],
+   "no": 21,
+   "id": "q21"
+  },
+  {
+   "type": "mcq",
+   "marks": 1,
+   "difficulty": "medium",
+   "skill_ar": "الحساب",
+   "passage_id": null,
+   "stem_ar": "في السؤال السابق، قوة الشد في النابض:",
+   "options": [
+    {
+     "key": "أ",
+     "text_ar": "0.10 N"
+    },
+    {
+     "key": "ب",
+     "text_ar": "5.0 N"
+    },
+    {
+     "key": "ج",
+     "text_ar": "20 N"
+    },
+    {
+     "key": "د",
+     "text_ar": "2.0 N"
+    }
+   ],
+   "no": 22,
+   "id": "q22"
+  },
+  {
+   "type": "mcq",
+   "marks": 1,
+   "difficulty": "medium",
+   "skill_ar": "الحساب",
+   "passage_id": null,
+   "stem_ar": "في السؤال نفسه، سرعة الكرة:",
+   "options": [
+    {
+     "key": "أ",
+     "text_ar": "1.0 m/s"
+    },
+    {
+     "key": "ب",
+     "text_ar": "2.0 m/s"
+    },
+    {
+     "key": "ج",
+     "text_ar": "0.5 m/s"
+    },
+    {
+     "key": "د",
+     "text_ar": "4.0 m/s"
+    }
+   ],
+   "no": 23,
+   "id": "q23"
+  },
+  {
+   "type": "mcq",
+   "marks": 1,
+   "difficulty": "medium",
+   "skill_ar": "الحساب",
+   "passage_id": null,
+   "stem_ar": "في السؤال نفسه، عجلة الكرة المركزية:",
+   "options": [
+    {
+     "key": "أ",
+     "text_ar": "8.0 m/s²"
+    },
+    {
+     "key": "ب",
+     "text_ar": "4.0 m/s²"
+    },
+    {
+     "key": "ج",
+     "text_ar": "2.0 m/s²"
+    },
+    {
+     "key": "د",
+     "text_ar": "1.0 m/s²"
+    }
+   ],
+   "no": 24,
+   "id": "q24"
+  },
+  {
+   "type": "mcq",
+   "marks": 1,
+   "difficulty": "medium",
+   "skill_ar": "الحساب",
+   "passage_id": null,
+   "stem_ar": "كرة كتلتها 8.0×10⁻² kg مربوطة بنابض ثابتته 60 N/m وطوله الطبيعي 0.13 m، وتمدد إلى 0.15 m. قوة استعادة النابض:",
+   "options": [
+    {
+     "key": "أ",
+     "text_ar": "4.6 N"
+    },
+    {
+     "key": "ب",
+     "text_ar": "9.0 N"
+    },
+    {
+     "key": "ج",
+     "text_ar": "1.2 N"
+    },
+    {
+     "key": "د",
+     "text_ar": "0.02 N"
+    }
+   ],
+   "no": 25,
+   "id": "q25"
+  },
+  {
+   "type": "mcq",
+   "marks": 1,
+   "difficulty": "medium",
+   "skill_ar": "الحساب",
+   "passage_id": null,
+   "stem_ar": "في السؤال السابق، سرعة الكرة:",
+   "options": [
+    {
+     "key": "أ",
+     "text_ar": "0.08 m/s"
+    },
+    {
+     "key": "ب",
+     "text_ar": "2.25 m/s"
+    },
+    {
+     "key": "ج",
+     "text_ar": "0.5 m/s"
+    },
+    {
+     "key": "د",
+     "text_ar": "1.5 m/s"
+    }
+   ],
+   "no": 26,
+   "id": "q26"
+  },
+  {
+   "type": "mcq",
+   "marks": 1,
+   "difficulty": "medium",
+   "skill_ar": "الحساب",
+   "passage_id": null,
+   "stem_ar": "في السؤال نفسه، السرعة الزاوية للكرة:",
+   "options": [
+    {
+     "key": "أ",
+     "text_ar": "10 rad/s"
+    },
+    {
+     "key": "ب",
+     "text_ar": "1.5 rad/s"
+    },
+    {
+     "key": "ج",
+     "text_ar": "0.1 rad/s"
+    },
+    {
+     "key": "د",
+     "text_ar": "22.5 rad/s"
+    }
+   ],
+   "no": 27,
+   "id": "q27"
+  },
+  {
+   "type": "mcq",
+   "marks": 1,
+   "difficulty": "medium",
+   "skill_ar": "التحليل",
+   "passage_id": null,
+   "stem_ar": "إذا تضاعف نصف قطر الدائرة مع بقاء السرعة المماسية ثابتة، فإن العجلة المركزية:",
+   "options": [
+    {
+     "key": "أ",
+     "text_ar": "تنخفض إلى الربع"
+    },
+    {
+     "key": "ب",
+     "text_ar": "تنخفض إلى النصف"
+    },
+    {
+     "key": "ج",
+     "text_ar": "تتضاعف"
+    },
+    {
+     "key": "د",
+     "text_ar": "تبقى كما هي"
+    }
+   ],
+   "no": 28,
+   "id": "q28"
+  },
+  {
+   "type": "mcq",
+   "marks": 1,
+   "difficulty": "medium",
+   "skill_ar": "التحليل",
+   "passage_id": null,
+   "stem_ar": "إذا تضاعف نصف القطر مع بقاء السرعة الزاوية ثابتة، فإن العجلة المركزية:",
+   "options": [
+    {
+     "key": "أ",
+     "text_ar": "تبقى كما هي"
+    },
+    {
+     "key": "ب",
+     "text_ar": "تنخفض إلى الربع"
+    },
+    {
+     "key": "ج",
+     "text_ar": "تتضاعف"
+    },
+    {
+     "key": "د",
+     "text_ar": "تنخفض إلى النصف"
+    }
+   ],
+   "no": 29,
+   "id": "q29"
+  },
+  {
+   "type": "mcq",
+   "marks": 1,
+   "difficulty": "medium",
+   "skill_ar": "التحليل",
+   "passage_id": "p2",
+   "stem_ar": "في دورة عصر الغسالة يخرج الماء من الفتحات:",
+   "options": [
+    {
+     "key": "أ",
+     "text_ar": "في اتجاه المركز"
+    },
+    {
+     "key": "ب",
+     "text_ar": "في اتجاه نصف القطر إلى الخارج"
+    },
+    {
+     "key": "ج",
+     "text_ar": "لا يخرج"
+    },
+    {
+     "key": "د",
+     "text_ar": "في اتجاه المماس للمسار الدائري"
+    }
+   ],
+   "no": 30,
+   "id": "q30"
+  },
+  {
+   "type": "mcq",
+   "marks": 1,
+   "difficulty": "medium",
+   "skill_ar": "التحليل",
+   "passage_id": null,
+   "stem_ar": "لماذا لا تبذل القوة المركزية شغلًا على جسم يتحرك بسرعة ثابتة في دائرة؟",
+   "options": [
+    {
+     "key": "أ",
+     "text_ar": "لأنها دائمًا عمودية على اتجاه الحركة"
+    },
+    {
+     "key": "ب",
+     "text_ar": "لأنها صغيرة"
+    },
+    {
+     "key": "ج",
+     "text_ar": "لأنها لا توجد"
+    },
+    {
+     "key": "د",
+     "text_ar": "لأن الإزاحة صفر"
+    }
+   ],
+   "no": 31,
+   "id": "q31"
+  },
+  {
+   "type": "mcq",
+   "marks": 1,
+   "difficulty": "medium",
+   "skill_ar": "الاستنتاج",
+   "passage_id": null,
+   "stem_ar": "جسم يتحرك في دائرة بسرعة مقدارها ثابت؛ اتجاه عجلته:",
+   "options": [
+    {
+     "key": "أ",
+     "text_ar": "لا توجد عجلة"
+    },
+    {
+     "key": "ب",
+     "text_ar": "نحو مركز الدائرة"
+    },
+    {
+     "key": "ج",
+     "text_ar": "في اتجاه المماس"
+    },
+    {
+     "key": "د",
+     "text_ar": "إلى خارج الدائرة"
+    }
+   ],
+   "no": 32,
+   "id": "q32"
+  },
+  {
+   "type": "mcq",
+   "marks": 1,
+   "difficulty": "medium",
+   "skill_ar": "الاستنتاج",
+   "passage_id": null,
+   "stem_ar": "إذا تضاعف الزمن الدوري لجسم يدور في دائرة، فإن سرعته الزاوية:",
+   "options": [
+    {
+     "key": "أ",
+     "text_ar": "تبقى كما هي"
+    },
+    {
+     "key": "ب",
+     "text_ar": "تنخفض إلى الربع"
+    },
+    {
+     "key": "ج",
+     "text_ar": "تنخفض إلى النصف"
+    },
+    {
+     "key": "د",
+     "text_ar": "تتضاعف"
+    }
+   ],
+   "no": 33,
+   "id": "q33"
+  },
+  {
+   "type": "essay",
+   "marks": 8,
+   "difficulty": "hard",
+   "skill_ar": "الشرح",
+   "passage_id": "p1",
+   "stem_ar": "اشرح لماذا يتحرك الجسم في اتجاه المماس عند قطع الخيط، ولماذا لا توجد قوة طاردة مركزية حقيقية.",
+   "no": 34,
+   "id": "essay-34"
+  },
+  {
+   "type": "essay",
+   "marks": 6,
+   "difficulty": "hard",
+   "skill_ar": "الحساب",
+   "passage_id": "p3",
+   "stem_ar": "كرة كتلتها 0.50 kg مربوطة بنابض ثابتته 20 N/m وطوله الطبيعي 0.15 m، وتدور في دائرة نصف قطرها 0.25 m على سطح أفقي أملس. احسب قوة الشد في النابض، وسرعة الكرة، وعجلتها المركزية.",
+   "no": 35,
+   "id": "essay-35"
+  },
+  {
+   "type": "essay",
+   "marks": 6,
+   "difficulty": "hard",
+   "skill_ar": "الحساب",
+   "passage_id": null,
+   "stem_ar": "جسم يتم 20 دورة كاملة في 5.0 s على محيط دائرة نصف قطرها 0.20 m. احسب الزمن الدوري والتردد والسرعة الزاوية والسرعة المماسية.",
+   "no": 36,
+   "id": "essay-36"
+  },
+  {
+   "type": "essay",
+   "marks": 5,
+   "difficulty": "hard",
+   "skill_ar": "الحساب",
+   "passage_id": null,
+   "stem_ar": "كرة كتلتها 0.50 kg مربوطة بخيط طوله 2.0 m وتدور في دائرة أفقية بسرعة زاوية 3.0 rad/s. احسب سرعتها المماسية وعجلتها المركزية والقوة المركزية اللازمة.",
+   "no": 37,
+   "id": "essay-37"
+  },
+  {
+   "type": "essay",
+   "marks": 5,
+   "difficulty": "hard",
+   "skill_ar": "المقارنة",
+   "passage_id": null,
+   "stem_ar": "قارن بين الحركة الدائرية المنتظمة والحركة في خط مستقيم بسرعة ثابتة من حيث السرعة المتجهة والعجلة والقوة المحصلة.",
+   "no": 38,
+   "id": "essay-38"
+  },
+  {
+   "type": "essay",
+   "marks": 5,
+   "difficulty": "hard",
+   "skill_ar": "الحساب",
+   "passage_id": null,
+   "stem_ar": "جسم كتلته 3.0 kg يتحرك في دائرة نصف قطرها 2.0 m وزمنه الدوري 4.0 s. احسب سرعته الزاوية وسرعته المماسية وعجلته المركزية.",
+   "no": 39,
+   "id": "essay-39"
+  },
+  {
+   "type": "essay",
+   "marks": 5,
+   "difficulty": "hard",
+   "skill_ar": "التطبيق",
+   "passage_id": "p2",
+   "stem_ar": "صمّم تجربة باستخدام سدادة مطاطية وخيط وأنبوبة زجاجية للتحقق من العلاقة F = m v²/r، واذكر القياسات والخطوات.",
+   "no": 40,
+   "id": "essay-40"
+  }
+ ],
+ "answers_redistributed": true
+}
