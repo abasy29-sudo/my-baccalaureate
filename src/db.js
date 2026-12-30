@@ -617,6 +617,8 @@ ensureColumn('lectures', 'sort', 'INTEGER NOT NULL DEFAULT 0');
 ensureColumn('lectures', 'external_url', 'TEXT');
 ensureColumn('ai_messages', 'image_path', "TEXT NOT NULL DEFAULT ''");
 ensureColumn('teachers', 'site_url', 'TEXT');
+/* 'top' = المدرس المميز (⭐ الأفضل) ويظهر أول القائمة */
+ensureColumn('teachers', 'tier', "TEXT NOT NULL DEFAULT ''");
 ensureColumn('lecture_progress', 'watched_sec', 'INTEGER NOT NULL DEFAULT 0');
 ensureColumn('files', 'term', "TEXT NOT NULL DEFAULT 'term1'");
 ensureColumn('questions', 'image', 'TEXT');
@@ -680,12 +682,12 @@ function seedTeacherLectures(modulePath, flagKey) {
   TEACHERS.forEach((t) => {
     let teacher = db.prepare('SELECT * FROM teachers WHERE TRIM(name) = ? LIMIT 1').get(t.name);
     if (!teacher) {
-      const res = db.prepare('INSERT INTO teachers(name, subject_id, channel_url, site_url, grade, term, created_at) VALUES(?,?,?,?,?,?,?)')
-        .run(t.name, subject.id, t.channel_url || '', t.site_url || '', '2 Bac', 'term1', now());
+      const res = db.prepare('INSERT INTO teachers(name, subject_id, channel_url, site_url, grade, term, tier, created_at) VALUES(?,?,?,?,?,?,?,?)')
+        .run(t.name, subject.id, t.channel_url || '', t.site_url || '', '2 Bac', 'term1', t.tier || '', now());
       teacher = { id: Number(res.lastInsertRowid) };
     } else {
-      db.prepare("UPDATE teachers SET channel_url = COALESCE(NULLIF(channel_url, ''), ?), site_url = COALESCE(NULLIF(site_url, ''), ?) WHERE id = ?")
-        .run(t.channel_url || '', t.site_url || '', teacher.id);
+      db.prepare("UPDATE teachers SET channel_url = COALESCE(NULLIF(channel_url, ''), ?), site_url = COALESCE(NULLIF(site_url, ''), ?), tier = COALESCE(NULLIF(?, ''), tier) WHERE id = ?")
+        .run(t.channel_url || '', t.site_url || '', t.tier || '', teacher.id);
     }
     t.chapters.forEach((ch) => {
       const termKey = ch.term || 'term1';
