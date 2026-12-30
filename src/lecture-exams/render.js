@@ -68,7 +68,10 @@ function startForms(exam, opts, primaryClass = 'btn--primary') {
 }
 
 /* ---------------------------------------------------------------- hub ---- */
-function examCard(exam, opts, openAttempt) {
+function examCard(exam, opts, openAttempt, variants = null) {
+  const copies = Array.isArray(variants) && variants.length ? variants : [exam];
+  const teachers = [...new Set(copies.map((v) => v.teacher).filter(Boolean))];
+  const teacherLine = teachers.length ? ' · ' + teachers.join('، ') : (exam.teacher ? ' · ' + exam.teacher : '');
   const mcq = exam.questions.filter((q) => q.type === 'mcq').length;
   const essay = exam.questions.filter((q) => q.type === 'essay').length;
   return `
@@ -77,13 +80,14 @@ function examCard(exam, opts, openAttempt) {
         <h3>${esc(exam.title)}</h3>
         ${kindBadge(exam.kind)}
       </div>
-      <p class="lx-sub">${esc(exam.subject)}${exam.kind !== 'lecture' && exam.scopeRef ? ' · ' + esc(exam.scopeRef) : ''}${exam.kind === 'lecture' && exam.lecture.chapter ? ' · ' + esc(exam.lecture.chapter) : ''}${exam.teacher ? ' · ' + esc(exam.teacher) : ''}</p>
+      <p class="lx-sub">${esc(exam.subject)}${exam.kind !== 'lecture' && exam.scopeRef ? ' · ' + esc(exam.scopeRef) : ''}${exam.kind === 'lecture' && exam.lecture.chapter ? ' · ' + esc(exam.lecture.chapter) : ''}${esc(teacherLine)}</p>
       <div class="lx-meta">
         <span>${exam.questions.length} سؤال</span>
         <span>${mcq} اختياري + ${essay} مقالي</span>
         <span>${num(exam.marks.mcq, 0)} / ${num(exam.marks.essay, 0)} درجة</span>
         <span>${num(exam.totalMarks, 0)} درجة</span>
         ${exam.passages.length ? `<span>${exam.passages.length} صورة نص</span>` : ''}
+        ${copies.length > 1 ? `<span>${copies.length} نسخ — نسخة لكل مدرس</span>` : ''}
       </div>
       <div class="lx-start">
         ${startForms(exam, opts)}
@@ -120,8 +124,20 @@ function hub({ exams, attempts, opts, subject = '', kind = '' }) {
   const subjects = [...new Set(exams.map((e) => e.subjectSlug))];
   const subjectNames = new Map(exams.map((e) => [e.subjectSlug, e.subject]));
   const filtered = exams.filter((e) => (!subject || e.subjectSlug === subject) && (!kind || e.kind === kind));
-  const lectures = filtered.filter((e) => e.kind === 'lecture');
-  const comprehensive = filtered.filter((e) => e.kind !== 'lecture');
+  // The same lesson can arrive as one exam per teacher. Show the lesson once and
+  // count the copies, so the page never looks like it has duplicates.
+  const groupLessons = (list) => {
+    const byKey = new Map();
+    for (const exam of list) {
+      const key = `${exam.subjectSlug}|${exam.kind}|${exam.title}`;
+      const found = byKey.get(key);
+      if (found) found.variants.push(exam);
+      else byKey.set(key, { exam, variants: [exam] });
+    }
+    return [...byKey.values()];
+  };
+  const lectures = groupLessons(filtered.filter((e) => e.kind === 'lecture'));
+  const comprehensive = groupLessons(filtered.filter((e) => e.kind !== 'lecture'));
   const openFor = (exam) => attempts.find((a) => a.examId === exam.slug && !a.submittedAt);
 
   const chips = [`<a class="chip ${subject ? '' : 'is-active'}" href="${opts.basePath}">كل المواد</a>`]
@@ -140,13 +156,13 @@ function hub({ exams, attempts, opts, subject = '', kind = '' }) {
   <section class="lx-section"><h2 class="lx-section__title">امتحانات المحاضرات</h2>
     <p class="tiny">٤٠ سؤال: ٧ مقالي + ٣٣ اختياري · مدة ساعة ونص أو ساعتين</p></section>
   <div class="grid grid--2 grid--wide lx-grid">
-    ${lectures.length ? lectures.map((e) => examCard(e, opts, openFor(e))).join('') : '<div class="card"><div class="empty"><p>مفيش امتحانات محاضرات للمادة دي لسه.</p></div></div>'}
+    ${lectures.length ? lectures.map((g) => examCard(g.exam, opts, openFor(g.exam), g.variants)).join('') : '<div class="card"><div class="empty"><p>مفيش امتحانات محاضرات للمادة دي لسه.</p></div></div>'}
   </div>
 
   <section class="lx-section"><h2 class="lx-section__title">امتحانات شاملة</h2>
     <p class="tiny">امتحان على كل وحدة (٥٠ سؤال · ١٠ مقالي) وامتحان الترم كامل (١٠٠ سؤال · ٢٠ مقالي)</p></section>
   <div class="grid grid--2 grid--wide lx-grid">
-    ${comprehensive.length ? comprehensive.map((e) => examCard(e, opts, openFor(e))).join('') : '<div class="card"><div class="empty"><p>الامتحانات الشاملة لسه بتتجهّز — هتنزل هنا أول ما تخلص.</p></div></div>'}
+    ${comprehensive.length ? comprehensive.map((g) => examCard(g.exam, opts, openFor(g.exam), g.variants)).join('') : '<div class="card"><div class="empty"><p>الامتحانات الشاملة لسه بتتجهّز — هتنزل هنا أول ما تخلص.</p></div></div>'}
   </div>
 
   <section class="card">

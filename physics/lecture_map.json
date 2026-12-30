@@ -1,0 +1,187 @@
+{
+ "lessons": {
+  "1-1": {
+   "dir": "physics/01-speed-vectors",
+   "ids": [
+    "mkGyk0QTQS0",
+    "BPuXwLE0sc4",
+    "OHJEkR5UIbA"
+   ]
+  },
+  "1-2": {
+   "dir": "physics/02-horizontal-projectiles",
+   "ids": [
+    "3FfKycn_87E",
+    "NMsm0U6hwvU",
+    "MG9WqLzFcPY"
+   ]
+  },
+  "1-3": {
+   "dir": "physics/03-angled-projectiles",
+   "ids": [
+    "GzcA99ycDnI",
+    "yfPGNv8JQRM",
+    "zonBe4sdlhE"
+   ]
+  },
+  "1-4": {
+   "dir": "physics/04-torque",
+   "ids": [
+    "rH2sIhKas4w",
+    "kT67fs8yZSk",
+    "oi9skMKpwUA"
+   ]
+  },
+  "1-5": {
+   "dir": null,
+   "ids": [
+    "285t7k8KA6c",
+    "zXbP_LUJlIU",
+    "CsDNXvtTiT8"
+   ]
+  },
+  "1-6": {
+   "dir": null,
+   "ids": [
+    "IArMTy4fuAE",
+    "1LrIJDMy6As",
+    "T7AijAm8bLk"
+   ]
+  },
+  "1-7": {
+   "dir": null,
+   "ids": [
+    "a02cAaC4ZgQ",
+    "aNFoGkUMGKc",
+    "XYixSpwnsMw"
+   ]
+  },
+  "1-8": {
+   "dir": null,
+   "ids": [
+    "9_TlsQVoUiw",
+    "yrsp9kRJMho",
+    "vsCF-TmFEqI"
+   ]
+  },
+  "1-9": {
+   "dir": null,
+   "ids": [
+    "aiH0dXlhOhc",
+    "KN4tfLjQUxQ",
+    "yWIRzYvl_vU"
+   ]
+  },
+  "1-10": {
+   "dir": null,
+   "ids": [
+    "IV1pR8qtsGM",
+    "-ZFQGf6yi1o",
+    "2E9B5joqKHk"
+   ]
+  },
+  "1-11": {
+   "dir": null,
+   "ids": [
+    "0TIR3Qcq1dU",
+    "5_ldXd1Mf4g",
+    "tL7QSF_deaA"
+   ]
+  },
+  "1-12": {
+   "dir": null,
+   "ids": [
+    "hJFI0O_27_g",
+    "RQMp4I9oXNA",
+    "UlhqI6SZTtA"
+   ]
+  },
+  "2-1": {
+   "dir": null,
+   "ids": [
+    "FBNcoqMDK_A",
+    "C2rWreCN1Kg"
+   ]
+  },
+  "2-2": {
+   "dir": null,
+   "ids": [
+    "tWTcsgZ18T4",
+    "qcdtu0lpDw8"
+   ]
+  },
+  "2-3": {
+   "dir": null,
+   "ids": [
+    "3qINdWOLE_Q",
+    "zGP9z_Q8zN8"
+   ]
+  },
+  "2-4": {
+   "dir": null,
+   "ids": [
+    "6Rm0BTS61Xg",
+    "-oSMcJWGlSc"
+   ]
+  },
+  "2-5": {
+   "dir": null,
+   "ids": [
+    "vcPFlWWsYA0",
+    "JN9Kig-pRz4"
+   ]
+  },
+  "2-6": {
+   "dir": null,
+   "ids": [
+    "iYQhvO6Gyh4",
+    "F0oj6z5OTJ0"
+   ]
+  },
+  "2-7": {
+   "dir": null,
+   "ids": [
+    "NzZE2IySAO8",
+    "6cb1JYkkWW0"
+   ]
+  },
+  "2-8": {
+   "dir": null,
+   "ids": [
+    "x-vEg5OSCss"
+   ]
+  },
+  "2-9": {
+   "dir": null,
+   "ids": [
+    "HZNjnqZkf-A"
+   ]
+  },
+  "2-10": {
+   "dir": null,
+   "ids": [
+    "gk19iyj7DYc"
+   ]
+  },
+  "2-11": {
+   "dir": null,
+   "ids": [
+    "-qLDilGmkXo"
+   ]
+  }
+ },
+ "teachers": {
+  "mkGyk0QTQS0": "حسام خليل",
+  "BPuXwLE0sc4": "فارس العناني",
+  "OHJEkR5UIbA": "عادل بسيوني",
+  "3FfKycn_87E": "حسام خليل",
+  "NMsm0U6hwvU": "فارس العناني",
+  "MG9WqLzFcPY": "عادل بسيوني",
+  "GzcA99ycDnI": "حسام خليل",
+  "yfPGNv8JQRM": "فارس العناني",
+  "zonBe4sdlhE": "عادل بسيوني",
+  "rH2sIhKas4w": "حسام خليل",
+  "kT67fs8yZSk": "فارس العناني",
+  "oi9skMKpwUA": "عادل بسيوني"
+ }
+}

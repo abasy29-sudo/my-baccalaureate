@@ -244,6 +244,7 @@ function createLectureExams(options = {}) {
           subject: e.subject,
           subjectSlug: e.subjectSlug,
           youtubeId: e.lecture.youtubeId,
+          youtubeIds: e.lecture.youtubeIds,
           lectureTitle: e.lecture.title,
           unit: e.unit,
           term: e.term,
@@ -463,7 +464,20 @@ function createLectureExams(options = {}) {
   // Helpers for the rest of the site (lecture pages, subject pages, sitemap).
   lectureExams.exams = () => [...exams.values()];
   lectureExams.examById = (id) => exams.get(id) || null;
-  lectureExams.forYoutube = (youtubeId) => [...exams.values()].find((e) => e.lecture.youtubeId === youtubeId) || null;
+  // Exact lecture-video match first: when a lesson has one exam per teacher, the
+  // lecture page must open that teacher's copy, not whichever copy came first.
+  lectureExams.forYoutube = (youtubeId) => {
+    const id = String(youtubeId || '').trim();
+    if (!id) return null;
+    const all = [...exams.values()];
+    return all.find((e) => e.lecture.youtubeId === id)
+      || all.find((e) => e.lecture.youtubeIds.includes(id))
+      || null;
+  };
+  lectureExams.examsForYoutube = (youtubeId) => {
+    const id = String(youtubeId || '').trim();
+    return id ? [...exams.values()].filter((e) => e.lecture.youtubeIds.includes(id)) : [];
+  };
   lectureExams.examsForSubject = (slug) => [...exams.values()].filter((e) => e.subjectSlug === slug);
   lectureExams.store = store;
   lectureExams.urlFor = (examId) => `${base}/e/${encodeURIComponent(examId)}`;

@@ -1,7 +1,7 @@
 {
  "schema": "mybac-exam-index/v1",
- "updated_at": "2026-12-30T03:51:05+02:00",
- "notes_ar": "كل امتحان مربوط بالمحاضرة عن طريق lecture.youtube_id. النسخة الكاملة فيها الإجابات، وexam.public.json نسخة الطالب بدون أي إجابة. أنماط الأسئلة اتظبطت على كتاب الأداءات والتقييمات الرسمي: المقصود بالكلمة، علاقة الجملة بما قبلها، نوع الأسلوب، نوع الخطاب، زاوية الرؤية، الإملاء، وسؤال مقالي بصيغة «اكتب فقرة بعنوان … مراعيًا: تمهيد، مثال، شاهد، جملة ختامية». الوحدة الثالثة اتبنت على النمط ده من الأول، والوحدتان الأولى والثانية والمحاضرات الثلاث اتعدّلوا عليه امتحان الترم الأول (١٠٠ سؤال/٢٠٠ درجة) مبني بنفس النمط، ويجمع الوحدات الثلاث مع ١٩ صورة نص مادة العربي خلصت بالكامل: ٣ محاضرات نصية أصلية + ٨ محاضرات (٤ نحو + ٤ نصوص) + ٣ وحدات + امتحان الترم. كتاب إجابات تقييمات الوزارة المتاح خاص بالإنجليزي فقط.",
+ "updated_at": "2026-12-30T03:53:17+02:00",
+ "notes_ar": "كل امتحان مربوط بالمحاضرة عن طريق lecture.youtube_id. النسخة الكاملة فيها الإجابات، وexam.public.json نسخة الطالب بدون أي إجابة. أنماط الأسئلة اتظبطت على كتاب الأداءات والتقييمات الرسمي: المقصود بالكلمة، علاقة الجملة بما قبلها، نوع الأسلوب، نوع الخطاب، زاوية الرؤية، الإملاء، وسؤال مقالي بصيغة «اكتب فقرة بعنوان … مراعيًا: تمهيد، مثال، شاهد، جملة ختامية». الوحدة الثالثة اتبنت على النمط ده من الأول، والوحدتان الأولى والثانية والمحاضرات الثلاث اتعدّلوا عليه امتحان الترم الأول (١٠٠ سؤال/٢٠٠ درجة) مبني بنفس النمط، ويجمع الوحدات الثلاث مع ١٩ صورة نص مادة العربي خلصت بالكامل: ٣ محاضرات نصية أصلية + ٨ محاضرات (٤ نحو + ٤ نصوص) + ٣ وحدات + امتحان الترم. كتاب إجابات تقييمات الوزارة المتاح خاص بالإنجليزي فقط الفيزياء: لكل درس نسخة exam.<youtube_id>.json لكل مدرس (٣ مدرسين)، بنفس الأسئلة وanswer-key.pdf المشترك.",
  "exams": [
   {
    "exam_id": "ar-1AUBTSYFgl8",
@@ -255,12 +255,240 @@
     "public": "arabic/11-akhi-alinsan/exam.public.json",
     "answer_pdf": "arabic/11-akhi-alinsan/answer-key.pdf"
    }
+  },
+  {
+   "exam_id": "ph-mkGyk0QTQS0",
+   "scope": "lecture",
+   "subject": "physics",
+   "youtube_id": "mkGyk0QTQS0",
+   "teacher_ar": "حسام خليل",
+   "title_ar": "متجهات السرعة والسرعة النسبية — الدرس ١-١",
+   "chapter_ar": "الفصل الأول — الميكانيكا",
+   "questions": 40,
+   "marks": 80,
+   "passages": 3,
+   "dir": "physics/01-speed-vectors",
+   "files": {
+    "exam": "physics/01-speed-vectors/exam.mkGyk0QTQS0.json",
+    "public": "physics/01-speed-vectors/exam.public.mkGyk0QTQS0.json",
+    "answer_pdf": "physics/01-speed-vectors/answer-key.pdf"
+   },
+   "note_ar": "نفس أسئلة الدرس، معرّف المحاضرة لمدرس مختلف؛ الإجابات مشتركة في exam.json الأصلي."
+  },
+  {
+   "exam_id": "ph-BPuXwLE0sc4",
+   "scope": "lecture",
+   "subject": "physics",
+   "youtube_id": "BPuXwLE0sc4",
+   "teacher_ar": "فارس العناني",
+   "title_ar": "متجهات السرعة والسرعة النسبية — الدرس ١-١",
+   "chapter_ar": "الفصل الأول — الميكانيكا",
+   "questions": 40,
+   "marks": 80,
+   "passages": 3,
+   "dir": "physics/01-speed-vectors",
+   "files": {
+    "exam": "physics/01-speed-vectors/exam.BPuXwLE0sc4.json",
+    "public": "physics/01-speed-vectors/exam.public.BPuXwLE0sc4.json",
+    "answer_pdf": "physics/01-speed-vectors/answer-key.pdf"
+   },
+   "note_ar": "نفس أسئلة الدرس، معرّف المحاضرة لمدرس مختلف؛ الإجابات مشتركة في exam.json الأصلي."
+  },
+  {
+   "exam_id": "ph-OHJEkR5UIbA",
+   "scope": "lecture",
+   "subject": "physics",
+   "youtube_id": "OHJEkR5UIbA",
+   "teacher_ar": "عادل بسيوني",
+   "title_ar": "متجهات السرعة والسرعة النسبية — الدرس ١-١",
+   "chapter_ar": "الفصل الأول — الميكانيكا",
+   "questions": 40,
+   "marks": 80,
+   "passages": 3,
+   "dir": "physics/01-speed-vectors",
+   "files": {
+    "exam": "physics/01-speed-vectors/exam.OHJEkR5UIbA.json",
+    "public": "physics/01-speed-vectors/exam.public.OHJEkR5UIbA.json",
+    "answer_pdf": "physics/01-speed-vectors/answer-key.pdf"
+   },
+   "note_ar": "نفس أسئلة الدرس، معرّف المحاضرة لمدرس مختلف؛ الإجابات مشتركة في exam.json الأصلي."
+  },
+  {
+   "exam_id": "ph-3FfKycn_87E",
+   "scope": "lecture",
+   "subject": "physics",
+   "youtube_id": "3FfKycn_87E",
+   "teacher_ar": "حسام خليل",
+   "title_ar": "حركة المقذوفات الأفقية — الدرس ١-٢",
+   "chapter_ar": "الفصل الأول — الميكانيكا",
+   "questions": 40,
+   "marks": 80,
+   "passages": 3,
+   "dir": "physics/02-horizontal-projectiles",
+   "files": {
+    "exam": "physics/02-horizontal-projectiles/exam.3FfKycn_87E.json",
+    "public": "physics/02-horizontal-projectiles/exam.public.3FfKycn_87E.json",
+    "answer_pdf": "physics/02-horizontal-projectiles/answer-key.pdf"
+   },
+   "note_ar": "نفس أسئلة الدرس، معرّف المحاضرة لمدرس مختلف؛ الإجابات مشتركة في exam.json الأصلي."
+  },
+  {
+   "exam_id": "ph-NMsm0U6hwvU",
+   "scope": "lecture",
+   "subject": "physics",
+   "youtube_id": "NMsm0U6hwvU",
+   "teacher_ar": "فارس العناني",
+   "title_ar": "حركة المقذوفات الأفقية — الدرس ١-٢",
+   "chapter_ar": "الفصل الأول — الميكانيكا",
+   "questions": 40,
+   "marks": 80,
+   "passages": 3,
+   "dir": "physics/02-horizontal-projectiles",
+   "files": {
+    "exam": "physics/02-horizontal-projectiles/exam.NMsm0U6hwvU.json",
+    "public": "physics/02-horizontal-projectiles/exam.public.NMsm0U6hwvU.json",
+    "answer_pdf": "physics/02-horizontal-projectiles/answer-key.pdf"
+   },
+   "note_ar": "نفس أسئلة الدرس، معرّف المحاضرة لمدرس مختلف؛ الإجابات مشتركة في exam.json الأصلي."
+  },
+  {
+   "exam_id": "ph-MG9WqLzFcPY",
+   "scope": "lecture",
+   "subject": "physics",
+   "youtube_id": "MG9WqLzFcPY",
+   "teacher_ar": "عادل بسيوني",
+   "title_ar": "حركة المقذوفات الأفقية — الدرس ١-٢",
+   "chapter_ar": "الفصل الأول — الميكانيكا",
+   "questions": 40,
+   "marks": 80,
+   "passages": 3,
+   "dir": "physics/02-horizontal-projectiles",
+   "files": {
+    "exam": "physics/02-horizontal-projectiles/exam.MG9WqLzFcPY.json",
+    "public": "physics/02-horizontal-projectiles/exam.public.MG9WqLzFcPY.json",
+    "answer_pdf": "physics/02-horizontal-projectiles/answer-key.pdf"
+   },
+   "note_ar": "نفس أسئلة الدرس، معرّف المحاضرة لمدرس مختلف؛ الإجابات مشتركة في exam.json الأصلي."
+  },
+  {
+   "exam_id": "ph-GzcA99ycDnI",
+   "scope": "lecture",
+   "subject": "physics",
+   "youtube_id": "GzcA99ycDnI",
+   "teacher_ar": "حسام خليل",
+   "title_ar": "حركة المقذوفات بزاوية — الدرس ١-٣",
+   "chapter_ar": "الفصل الأول — الميكانيكا",
+   "questions": 40,
+   "marks": 80,
+   "passages": 3,
+   "dir": "physics/03-angled-projectiles",
+   "files": {
+    "exam": "physics/03-angled-projectiles/exam.GzcA99ycDnI.json",
+    "public": "physics/03-angled-projectiles/exam.public.GzcA99ycDnI.json",
+    "answer_pdf": "physics/03-angled-projectiles/answer-key.pdf"
+   },
+   "note_ar": "نفس أسئلة الدرس، معرّف المحاضرة لمدرس مختلف؛ الإجابات مشتركة في exam.json الأصلي."
+  },
+  {
+   "exam_id": "ph-yfPGNv8JQRM",
+   "scope": "lecture",
+   "subject": "physics",
+   "youtube_id": "yfPGNv8JQRM",
+   "teacher_ar": "فارس العناني",
+   "title_ar": "حركة المقذوفات بزاوية — الدرس ١-٣",
+   "chapter_ar": "الفصل الأول — الميكانيكا",
+   "questions": 40,
+   "marks": 80,
+   "passages": 3,
+   "dir": "physics/03-angled-projectiles",
+   "files": {
+    "exam": "physics/03-angled-projectiles/exam.yfPGNv8JQRM.json",
+    "public": "physics/03-angled-projectiles/exam.public.yfPGNv8JQRM.json",
+    "answer_pdf": "physics/03-angled-projectiles/answer-key.pdf"
+   },
+   "note_ar": "نفس أسئلة الدرس، معرّف المحاضرة لمدرس مختلف؛ الإجابات مشتركة في exam.json الأصلي."
+  },
+  {
+   "exam_id": "ph-zonBe4sdlhE",
+   "scope": "lecture",
+   "subject": "physics",
+   "youtube_id": "zonBe4sdlhE",
+   "teacher_ar": "عادل بسيوني",
+   "title_ar": "حركة المقذوفات بزاوية — الدرس ١-٣",
+   "chapter_ar": "الفصل الأول — الميكانيكا",
+   "questions": 40,
+   "marks": 80,
+   "passages": 3,
+   "dir": "physics/03-angled-projectiles",
+   "files": {
+    "exam": "physics/03-angled-projectiles/exam.zonBe4sdlhE.json",
+    "public": "physics/03-angled-projectiles/exam.public.zonBe4sdlhE.json",
+    "answer_pdf": "physics/03-angled-projectiles/answer-key.pdf"
+   },
+   "note_ar": "نفس أسئلة الدرس، معرّف المحاضرة لمدرس مختلف؛ الإجابات مشتركة في exam.json الأصلي."
+  },
+  {
+   "exam_id": "ph-rH2sIhKas4w",
+   "scope": "lecture",
+   "subject": "physics",
+   "youtube_id": "rH2sIhKas4w",
+   "teacher_ar": "حسام خليل",
+   "title_ar": "عزم القوة — الدرس ١-٤",
+   "chapter_ar": "الفصل الأول — الميكانيكا",
+   "questions": 40,
+   "marks": 80,
+   "passages": 3,
+   "dir": "physics/04-torque",
+   "files": {
+    "exam": "physics/04-torque/exam.rH2sIhKas4w.json",
+    "public": "physics/04-torque/exam.public.rH2sIhKas4w.json",
+    "answer_pdf": "physics/04-torque/answer-key.pdf"
+   },
+   "note_ar": "نفس أسئلة الدرس، معرّف المحاضرة لمدرس مختلف؛ الإجابات مشتركة في exam.json الأصلي."
+  },
+  {
+   "exam_id": "ph-kT67fs8yZSk",
+   "scope": "lecture",
+   "subject": "physics",
+   "youtube_id": "kT67fs8yZSk",
+   "teacher_ar": "فارس العناني",
+   "title_ar": "عزم القوة — الدرس ١-٤",
+   "chapter_ar": "الفصل الأول — الميكانيكا",
+   "questions": 40,
+   "marks": 80,
+   "passages": 3,
+   "dir": "physics/04-torque",
+   "files": {
+    "exam": "physics/04-torque/exam.kT67fs8yZSk.json",
+    "public": "physics/04-torque/exam.public.kT67fs8yZSk.json",
+    "answer_pdf": "physics/04-torque/answer-key.pdf"
+   },
+   "note_ar": "نفس أسئلة الدرس، معرّف المحاضرة لمدرس مختلف؛ الإجابات مشتركة في exam.json الأصلي."
+  },
+  {
+   "exam_id": "ph-oi9skMKpwUA",
+   "scope": "lecture",
+   "subject": "physics",
+   "youtube_id": "oi9skMKpwUA",
+   "teacher_ar": "عادل بسيوني",
+   "title_ar": "عزم القوة — الدرس ١-٤",
+   "chapter_ar": "الفصل الأول — الميكانيكا",
+   "questions": 40,
+   "marks": 80,
+   "passages": 3,
+   "dir": "physics/04-torque",
+   "files": {
+    "exam": "physics/04-torque/exam.oi9skMKpwUA.json",
+    "public": "physics/04-torque/exam.public.oi9skMKpwUA.json",
+    "answer_pdf": "physics/04-torque/answer-key.pdf"
+   },
+   "note_ar": "نفس أسئلة الدرس، معرّف المحاضرة لمدرس مختلف؛ الإجابات مشتركة في exam.json الأصلي."
   }
  ],
  "queue_ar": [
-  "فيزياء — محاضرات ووحدات الفصل الأول والثاني ثم امتحان الترم",
+  "فيزياء — باقي دروس الفصل الأول (١-٥ إلى ١-١٢) ثم الفصل الثاني",
   "تاريخ — الوحدات ١ و٢ و٣ ثم امتحان الترم",
-  "إنجليزي — Units 1-5 + القصة ثم امتحان الترم (كتاب الإجابات الرسمي متاح)"
+  "إنجليزي — Units 1-5 + القصة ثم امتحان الترم"
  ],
  "levels_ar": "lecture: 40 سؤال/80 درجة — unit: 50 سؤال/100 درجة (10 مقالي) — term: 100 سؤال/200 درجة (20 مقالي)",
  "assessment_alignment": {
