@@ -3,9 +3,9 @@ const fs = require('fs');
 const path = require('path');
 const { esc, L, layout, pageHead } = require('../views');
 
-const DATA_DIR = path.join(__dirname, '..', '..', 'public', 'data', 'mindmaps');
+const DATA_DIR = path.join(__dirname, '..', '..', 'public', 'mindmaps-data');
 
-/* خريطة مادة واحدة من ملف JSON في public/data/mindmaps/<key>.json */
+/* خريطة مادة واحدة من ملف JSON في public/mindmaps-data/<key>.json */
 function loadMap(key) {
   const k = String(key || '').trim();
   if (!/^[a-z0-9-]{2,32}$/.test(k)) return null;

@@ -774,7 +774,12 @@ get('/mindmaps/:key', (ctx) => {
   if (!needUser(ctx)) return;
   const map = mmPages.loadMap(ctx.params.key);
   if (!map) return H.html(ctx.res, 404, authPages.errorPage(ctx, 404, ctx.lang === 'en' ? 'No mind map for this subject yet.' : 'مفيش خرائط ذهنية للمادة دي لسه.'));
-  H.html(ctx.res, 200, mmPages.mindmapTreePage(ctx, map));
+  try {
+    H.html(ctx.res, 200, mmPages.mindmapTreePage(ctx, map));
+  } catch (e) {
+    console.error('[mindmap] render failed', e && e.message);
+    H.send(ctx.res, 500, 'mindmap render: ' + String((e && e.stack) || e).slice(0, 400));
+  }
 });
 
 /* ── community ────────────────────────────────────────────────────── */
