@@ -21,6 +21,9 @@ const SOURCE_FILES = [
   { youtube_id: 'a67kXKAvijA', file: 'tarikhawy-3-4.pdf', kind: 'explanation', title: 'ملزمة الدرس الرابع، الوحدة الثالثة: دور مصر في دعم حركات التحرر — تاريخاوي' },
   { youtube_id: 'PdnntmcaRRM', file: 'tarikhawy-rev-1.pdf', kind: 'final_review', title: 'ملزمة مراجعة أول ٣ دروس في الوحدة الأولى — تاريخاوي' },
   { youtube_id: 'g4k5Fu8H0KQ', file: 'tarikhawy-rev-2.pdf', kind: 'final_review', title: 'ملزمة مصر وفرنسا وإنجلترا بالترتيب — تاريخاوي' },
+  { youtube_id: '4gAObKll-dA', file: 'moreenglish-unit3.pdf', kind: 'explanation', title: 'ملزمة Unit 3 كاملة — More English (مس مي ماجدي)' },
+  { youtube_id: 'cTR7z9XdbYs', file: 'moreenglish-nov.pdf', kind: 'final_review', title: 'ملزمة نوفمبر لتانية بكالوريا — More English (مس مي ماجدي)' },
+  { youtube_id: 'pbFFcMYDcAY', file: 'fullmark-unit1-answers.pdf', kind: 'explanation', title: 'إجابات Unit 1 النموذجية — Fullmark in English (مستر عبدالحميد حامد)' },
 ];
 
 const PLATFORM_UNIT = { ar: 'مذكرات المنصة', en: 'Platform notes' };
