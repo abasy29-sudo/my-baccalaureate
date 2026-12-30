@@ -132,7 +132,6 @@ const NAV = [
   { key: 'dictionary', href: '/dictionary', ar: 'قاموس الكلمات', en: 'Word Dictionary', icon: 'book' },
   { key: 'calculator', href: '/calculator', ar: 'الآلة الحاسبة', en: 'Calculator', icon: 'exam' },
   { key: 'cards', href: '/cards', ar: 'بطاقات المراجعة', en: 'Flashcards', icon: 'cards' },
-  { key: 'motivations', href: '/motivations', ar: 'صور تحفيزية', en: 'Motivation images', icon: 'spark' },
   { key: 'schedule', href: '/schedule', ar: 'جدول المذاكرة', en: 'Study Schedule', icon: 'calendar' },
   { key: 'favorites', href: '/favorites', ar: 'المفضلة', en: 'Favourites', icon: 'star' },
   { key: 'inquiries', href: '/inquiries', ar: 'استفساراتي', en: 'My inquiries', icon: 'chat' },
