@@ -1,6 +1,6 @@
 {
  "schema": "mybac-exam-index/v1",
- "updated_at": "2026-12-30T14:39:59+02:00",
+ "updated_at": "2026-12-30T14:54:41+02:00",
  "notes_ar": "خانة مستقلة للنماذج الاسترشادية (models_ar) تُضاف مادة مادة أول ما ينزل نموذج، وكل نموذج يخرج ملزمة بخط اليد. كل سؤال في أي امتحان يحمل source_ar: «كتاب الوزارة» أو «على نمط الكتب الخارجية»، والامتحان يخلط بين المصدرين.",
  "exams": [
   {
@@ -499,19 +499,24 @@
    "scope": "lecture",
    "subject": "physics",
    "youtube_id": "285t7k8KA6c",
-   "teacher_ar": "",
-   "title_ar": "اتزان القوى — الدرس 1-5",
+   "lecture_ids": [
+    "285t7k8KA6c",
+    "zXbP_LUJlIU",
+    "CsDNXvtTiT8",
+    "wI9kQ01xLpE"
+   ],
+   "title_ar": "امتحان شامل على المحاضرة — اتزان القوى (الدرس 1-5)",
    "chapter_ar": "الفصل الأول — الميكانيكا",
+   "teacher_ar": "مدرّسو الفيزياء على المنصة",
    "questions": 40,
    "marks": 80,
-   "passages": 3,
-   "dir": "physics/05-equilibrium",
+   "passages": 4,
+   "dir": "physics/01-5-equilibrium",
    "files": {
-    "exam": "physics/05-equilibrium/exam.285t7k8KA6c.json",
-    "public": "physics/05-equilibrium/exam.public.285t7k8KA6c.json",
-    "answer_pdf": "physics/05-equilibrium/answer-key.pdf"
-   },
-   "note_ar": "نفس أسئلة الدرس، معرّف المحاضرة لمدرس مختلف؛ الإجابات مشتركة في exam.json الأصلي."
+    "exam": "physics/01-5-equilibrium/exam.json",
+    "public": "physics/01-5-equilibrium/exam.public.json",
+    "answer_pdf": "physics/01-5-equilibrium/answer-key.pdf"
+   }
   },
   {
    "exam_id": "ph-zXbP_LUJlIU",
