@@ -55,6 +55,9 @@ ${pageHead(ctx, title, L(lang, `كل درس في قسم لوحده — ${lessonC
   <section class="mm-main">
     <div class="mm-bar">
       <h2 class="mm-title" id="mmTitle">${L(lang, 'اختار درس', 'Pick a lesson')}</h2>
+      <select class="mm-pick" id="mmPick" aria-label="${L(lang, 'اختار درس', 'Pick a lesson')}">
+        ${(data.terms || []).map((term) => `<optgroup label="${esc(term.title)}">${(term.units || []).map((unit) => (unit.lessons || []).map((l) => `<option value="${esc(l.id)}">${esc(unit.title + ' · ' + l.title)}</option>`).join('')).join('')}</optgroup>`).join('')}
+      </select>
       <div class="mm-tools">
         <button class="mm-btn" type="button" data-mm="zoom-in" title="${L(lang, 'تكبير', 'Zoom in')}">+</button>
         <button class="mm-btn" type="button" data-mm="zoom-out" title="${L(lang, 'تصغير', 'Zoom out')}">−</button>
@@ -73,7 +76,16 @@ ${pageHead(ctx, title, L(lang, `كل درس في قسم لوحده — ${lessonC
 </div>
 <style>
 .mm-wrap{display:grid;grid-template-columns:300px minmax(0,1fr);gap:16px;align-items:start}
-@media(max-width:900px){.mm-wrap{grid-template-columns:1fr}}
+@media(max-width:900px){
+  .mm-wrap{grid-template-columns:1fr}
+  .mm-side{display:none}
+  .mm-main{order:-1}
+  .mm-pick{display:block}
+  .mm-stage{height:62vh;min-height:320px}
+  .mm-bar{padding:8px}
+  .mm-title{font-size:14px;flex:1 1 100%}
+}
+.mm-pick{display:none;width:100%;margin:0 0 8px;padding:8px 10px;border-radius:10px;border:1px solid rgba(120,160,255,.3);background:rgba(120,160,255,.10);color:inherit;font:inherit;font-size:13px}
 .mm-side{background:var(--card,#111726);border:1px solid var(--line,#22304d);border-radius:16px;padding:10px;max-height:74vh;overflow:auto}
 .mm-term__t{font-size:13px;opacity:.7;margin:6px 8px}
 .mm-unit{margin:0 0 10px}

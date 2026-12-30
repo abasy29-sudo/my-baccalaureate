@@ -275,6 +275,8 @@
     state.collapsed = {};
     state.tree = found && found.tree ? found.tree : null;
     titleEl.textContent = found ? found.title : 'اختار درس';
+    var pk = document.getElementById('mmPick');
+    if (pk && lessonId) pk.value = lessonId;
     Array.prototype.forEach.call(document.querySelectorAll('.mm-lesson'), function (b) {
       b.classList.toggle('is-active', b.getAttribute('data-lesson') === lessonId);
     });
@@ -295,6 +297,9 @@
   Array.prototype.forEach.call(document.querySelectorAll('.mm-lesson'), function (b) {
     b.addEventListener('click', function () { select(b.getAttribute('data-lesson'), true); });
   });
+
+  var pick = document.getElementById('mmPick');
+  if (pick) pick.addEventListener('change', function () { select(pick.value, true); });
 
   var want = new URL(location.href).searchParams.get('lesson');
   var firstWithTree = null;
