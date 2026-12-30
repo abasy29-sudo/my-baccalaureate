@@ -2877,6 +2877,23 @@ function uploadLectureVideo(req, res, url) {
   out.on('error', (e) => { console.error('[upload] write', e && e.message); try { H.send(res, 500, 'write failed'); } catch (err) {} });
 }
 
+/* فحص مباشر لمزوّد واحد — بيرجّع رسالة المزوّد الحرفية من غير أي مفتاح. */
+async function assistantAiProbe(req, res, url) {
+  const token = String(process.env.INQUIRY_FEED_TOKEN || '');
+  if (!token || String(url.searchParams.get('token') || '') !== token) return H.send(res, 404, 'not found');
+  const which = String(url.searchParams.get('provider') || 'groq');
+  const out = { provider: which, model: process.env.GROQ_MODEL || '(default)', base: process.env.GROQ_BASE_URL || '(default)', keyCount: 0 };
+  try {
+    const keys = AI.groqKeys ? AI.groqKeys() : [];
+    out.keyCount = keys.length;
+    const r = await AI.callGroq({ system: '', messages: [{ role: 'user', content: 'قول كلمة: تمام' }], maxTokens: 24, temperature: 0 });
+    out.ok = true; out.text = String(r.text || '').slice(0, 120); out.model = r.model;
+  } catch (e) {
+    out.ok = false; out.error = String((e && e.message) || e).slice(0, 400); out.status = e && e.status;
+  }
+  H.json(res, 200, out);
+}
+
 /* حالة مزوّدي الذكاء الاصطناعي (بدون أي مفاتيح): مين متظبط ودلوقتي شغال ولا لأ. */
 async function assistantAiStatus(req, res, url) {
   const token = String(process.env.INQUIRY_FEED_TOKEN || '');
@@ -3095,6 +3112,7 @@ const server = http.createServer(async (req, res) => {
     if (pathname === '/api/assistant/files') return assistantFileList(req, res, url);
     if (pathname === '/api/assistant/storage') return assistantStorage(req, res, url);
     if (pathname === '/api/assistant/ai-status') return assistantAiStatus(req, res, url);
+    if (pathname === '/api/assistant/ai-probe') return assistantAiProbe(req, res, url);
     if (pathname === '/api/assistant/upload-booklet') return uploadBooklet(req, res, url);
     if (pathname === '/api/assistant/booklet-visibility') return bookletVisibility(req, res, url);
 
