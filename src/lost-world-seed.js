@@ -17,6 +17,7 @@ const CHAPTERS = [
   { file: 'videos/lost-world-p3-c.mp4', ar: 'القصة — الجزء الثالث: القسم الثالث', en: 'The Lost World — Part 3, Section C', sec: 89, sort: 33, flag: 'lost_world_p3c_seeded' },
   { file: 'videos/lost-world-p4-a.mp4', ar: 'القصة — الجزء الرابع: القسم الأول', en: 'The Lost World — Part 4, Section A', sec: 99, sort: 41, flag: 'lost_world_p4a_seeded' },
   { file: 'videos/lost-world-p4-b.mp4', ar: 'القصة — الجزء الرابع: القسم الثاني', en: 'The Lost World — Part 4, Section B', sec: 108, sort: 42, flag: 'lost_world_p4b_seeded' },
+  { file: 'videos/lost-world-p4-c.mp4', ar: 'القصة — الجزء الرابع: القسم الثالث', en: 'The Lost World — Part 4, Section C', sec: 89, sort: 43, flag: 'lost_world_p4c_seeded' },
   { file: 'videos/lost-world-p5-a.mp4', ar: 'القصة — الجزء الخامس: القسم الأول', en: 'The Lost World — Part 5, Section A', sec: 97, sort: 51, flag: 'lost_world_p5a_seeded' },
   { file: 'videos/lost-world-p5-b.mp4', ar: 'القصة — الجزء الخامس: القسم الثاني', en: 'The Lost World — Part 5, Section B', sec: 100, sort: 52, flag: 'lost_world_p5b_seeded' },
   { file: 'videos/lost-world-p5-c.mp4', ar: 'القصة — الجزء الخامس: القسم الثالث', en: 'The Lost World — Part 5, Section C', sec: 89, sort: 53, flag: 'lost_world_p5c_seeded' },
