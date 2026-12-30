@@ -1836,14 +1836,16 @@ post('/api/inquiries/reply', (ctx) => {
   if (!id || !reply) return H.json(ctx.res, 400, { error: 'id and reply are required' });
   const row = db.prepare('SELECT * FROM inquiries WHERE id = ?').get(id);
   if (!row) return H.json(ctx.res, 404, { error: 'no such inquiry' });
-  db.prepare("UPDATE inquiries SET reply = ?, status = 'replied', replied_at = ? WHERE id = ?").run(reply, now(), id);
+  const closeAfter = String(ctx.body.close || '') === '1';
+  db.prepare('UPDATE inquiries SET reply = ?, status = ?, replied_at = ? WHERE id = ?')
+    .run(reply, closeAfter ? 'closed' : 'replied', now(), id);
   db.prepare('INSERT INTO notifications(user_id, title, body, href, created_at) VALUES(?,?,?,?,?)')
     .run(row.user_id, 'رد على استفسارك', reply.slice(0, 140), '/inquiries', now());
   try {
     const p = require('./src/push').send(row.user_id, { title: 'رد على استفسارك', body: reply.slice(0, 140), url: '/inquiries', tag: 'inquiry-reply-' + id });
     if (p && p.catch) p.catch(() => {});
   } catch (e) {}
-  H.json(ctx.res, 200, { ok: true, id, status: 'replied' });
+  H.json(ctx.res, 200, { ok: true, id, status: closeAfter ? 'closed' : 'replied' });
 });
 
 /* read-only feed for the assistant: newest inquiries, guarded by INQUIRY_FEED_TOKEN */
