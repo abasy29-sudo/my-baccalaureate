@@ -333,6 +333,8 @@ function layout(ctx, opts) {
 <script src="/static/js/countdown.js?v=${config.assetVersion}" defer></script>
 <script src="/static/js/notify.js?v=${config.assetVersion}" defer></script>
 <script src="/static/js/today.js?v=${config.assetVersion}" defer></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js" defer></script>
+<script src="/static/js/bp-player.js?v=${config.assetVersion}" defer></script>
 <script src="/static/js/fileoverlay.js?v=${config.assetVersion}" defer></script>
 ${opts.scripts || ''}
 </body></html>`;

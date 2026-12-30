@@ -1,8 +1,10 @@
 /* Opens a file inside the page the student is already on, with no navigation and no extra step.
-   On a computer the browser's own PDF viewer fills the overlay. On a phone that viewer is blank
-   (Chrome on Android) or shows a single page (Safari), so there the same file is shown as a
-   column of page pictures rendered by the server, which scrolls and zooms like a normal page. */
+   PDFs are drawn with PDF.js onto canvases (one page at a time, as the student scrolls): an
+   <iframe> with the browser's own viewer stays black inside the app's WebView and on Android
+   Chrome, so the pages are painted here instead. */
 (function () {
+  var PDFJS_LOCAL = '/static/vendor/pdfjs5/pdf.min.mjs';
+  var PDFJS_WORKER = '/static/vendor/pdfjs5/pdf.worker.min.mjs';
   var box = null;
   var frame = null;
   var pagesBox = null;
@@ -11,13 +13,9 @@
   var dlEl = null;
   var openLink = null;
   var lastFocus = null;
-  var currentId = null;
-  var pagesLoaded = 0;
-
-  function onPhone() {
-    if (/Android|iPhone|iPad|iPod|Mobile|Opera Mini/i.test(navigator.userAgent)) return true;
-    return navigator.maxTouchPoints > 1 && window.matchMedia('(max-width: 900px)').matches;
-  }
+  var doc = null;
+  var observer = null;
+  var renderQueue = [];
 
   function build() {
     if (box) return box;
@@ -32,6 +30,7 @@
       '    <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg>',
       '  </button>',
       '  <strong class="fov__title" data-fov-title></strong>',
+      '  <span class="fov__count" data-fov-count></span>',
       '  <span class="fov__spacer"></span>',
       '  <a class="btn btn--ghost btn--sm" data-fov-open target="_blank" rel="noopener">افتح في صفحة منفصلة</a>',
       '  <a class="btn btn--primary btn--sm" data-fov-download>تحميل</a>',
@@ -39,7 +38,7 @@
       '<div class="fov__stage">',
       '  <div class="fov__spin" data-fov-spin></div>',
       '  <div class="fov__note" data-fov-note hidden></div>',
-      '  <iframe class="fov__frame" data-fov-frame title="" loading="eager"></iframe>',
+      '  <iframe class="fov__frame" data-fov-frame title="" loading="eager" hidden></iframe>',
       '  <div class="fov__pages" data-fov-pages hidden></div>',
       '</div>'
     ].join('');
@@ -50,18 +49,8 @@
     titleEl = box.querySelector('[data-fov-title]');
     dlEl = box.querySelector('[data-fov-download]');
     openLink = box.querySelector('[data-fov-open]');
-    frame.addEventListener('load', function () {
-      if (frame.getAttribute('src') === 'about:blank') return;
-      var spin = box.querySelector('[data-fov-spin]');
-      if (spin) spin.hidden = true;
-    });
     box.addEventListener('click', function (e) {
       if (e.target === box || e.target.closest('[data-fov-close]')) close();
-      var shot = e.target.closest('[data-fov-shot]');
-      if (shot) {
-        var wrap = shot.parentNode;
-        if (wrap) wrap.classList.toggle('is-zoomed');
-      }
     });
     document.addEventListener('keydown', function (e) {
       if (e.key === 'Escape' && box && !box.hidden) close();
@@ -69,89 +58,175 @@
     return box;
   }
 
-  function reset() {
+  function spinner(on) {
     var spin = box.querySelector('[data-fov-spin]');
-    if (spin) spin.hidden = false;
-    if (noteEl) { noteEl.hidden = true; noteEl.textContent = ''; }
-    frame.style.display = 'none';
-    pagesBox.style.display = 'none';
-    pagesBox.innerHTML = '';
-    pagesLoaded = 0;
+    if (spin) spin.hidden = !on;
   }
 
-  function openFrame(id, title) {
-    reset();
-    frame.style.display = 'block';
+  function showNote(text) {
+    if (!noteEl) return;
+    noteEl.hidden = false;
+    noteEl.textContent = text;
+  }
+
+  function reset() {
+    spinner(true);
+    if (noteEl) { noteEl.hidden = true; noteEl.textContent = ''; }
+    if (observer) { observer.disconnect(); observer = null; }
+    frame.hidden = true;
+    frame.src = 'about:blank';
+    pagesBox.hidden = true;
+    pagesBox.innerHTML = '';
+    doc = null;
+    renderQueue = [];
+    var count = box.querySelector('[data-fov-count]');
+    if (count) count.textContent = '';
+  }
+
+  /* the browser's own viewer, only if PDF.js itself cannot be loaded */
+  function fallbackFrame(id, title) {
+    pagesBox.hidden = true;
+    frame.hidden = false;
     frame.title = title;
     frame.src = '/files/' + id + '/content#view=FitH&pagemode=none&navpanes=0';
   }
 
-  function openPages(id, title) {
-    reset();
-    pagesBox.style.display = 'flex';
-    var spin = box.querySelector('[data-fov-spin]');
-    fetch('/files/' + id + '/pages', { credentials: 'same-origin' })
-      .then(function (r) { return r.ok ? r.json() : null; })
-      .then(function (meta) {
-        if (spin) spin.hidden = true;
-        if (!meta || !meta.pages) return pagesUnavailable();
-        var frag = document.createDocumentFragment();
-        for (var i = 1; i <= meta.pages; i++) {
-          var wrap = document.createElement('div');
-          wrap.className = 'fov__pagewrap';
-          var img = document.createElement('img');
-          img.className = 'fov__page';
-          img.setAttribute('data-fov-shot', '1');
-          img.loading = i <= 3 ? 'eager' : 'lazy';
-          img.decoding = 'async';
-          img.alt = title + ' — صفحة ' + i;
-          img.src = '/files/' + id + '/pages/' + i + '?w=1400';
-          wrap.appendChild(img);
-          frag.appendChild(wrap);
-          pagesLoaded++;
-        }
-        pagesBox.appendChild(frag);
-      })
-      .catch(function () {
-        if (spin) spin.hidden = true;
-        pagesUnavailable();
-      });
+  function renderPage(num, canvas, page) {
+    var boxWidth = pagesBox.clientWidth || 360;
+    var dpr = Math.min(window.devicePixelRatio || 1, 2);
+    var base = page.getViewport({ scale: 1 });
+    var scale = (boxWidth / base.width) * dpr;
+    var viewport = page.getViewport({ scale: scale });
+    canvas.width = Math.floor(viewport.width);
+    canvas.height = Math.floor(viewport.height);
+    canvas.style.width = '100%';
+    canvas.style.height = 'auto';
+    var ctx = canvas.getContext('2d');
+    var task;
+    try {
+      task = page.render({ canvas: canvas, canvasContext: ctx, viewport: viewport });
+    } catch (e) {
+      task = page.render({ canvasContext: ctx, viewport: viewport });
+    }
+    return task.promise;
   }
 
-  function pagesUnavailable() {
-    if (!noteEl) return;
-    noteEl.hidden = false;
-    noteEl.textContent = 'الملف مش بيتعرض جوه الصفحة على الجهاز ده. استخدم «افتح في صفحة منفصلة» أو «تحميل».';
-    if (openLink) openLink.classList.add('btn--primary');
+  function mountPages() {
+    var total = doc.numPages;
+    var count = box.querySelector('[data-fov-count]');
+    if (count) count.textContent = total + ' صفحة';
+    pagesBox.hidden = false;
+    spinner(false);
+    for (var i = 1; i <= total; i++) {
+      var wrap = document.createElement('div');
+      wrap.className = 'fov__pagewrap';
+      wrap.setAttribute('data-page', String(i));
+      var canvas = document.createElement('canvas');
+      canvas.className = 'fov__page';
+      wrap.appendChild(canvas);
+      pagesBox.appendChild(wrap);
+    }
+    if (!('IntersectionObserver' in window)) {
+      renderQueue = Array.prototype.slice.call(pagesBox.children);
+      renderNext();
+      return;
+    }
+    observer = new IntersectionObserver(function (entries) {
+      entries.forEach(function (entry) {
+        if (!entry.isIntersecting) return;
+        var wrap = entry.target;
+        if (wrap.getAttribute('data-done') === '1') { observer.unobserve(wrap); return; }
+        renderQueue.push(wrap);
+        renderNext();
+      });
+    }, { root: pagesBox, rootMargin: '600px 0px' });
+    Array.prototype.forEach.call(pagesBox.children, function (wrap) { observer.observe(wrap); });
+  }
+
+  function renderNext() {
+    if (!doc || !renderQueue.length) return;
+    var wrap = renderQueue.shift();
+    if (!wrap || wrap.getAttribute('data-done') === '1' || wrap.getAttribute('data-busy') === '1') return renderNext();
+    wrap.setAttribute('data-busy', '1');
+    var num = Number(wrap.getAttribute('data-page'));
+    var canvas = wrap.querySelector('canvas');
+    doc.getPage(num).then(function (page) {
+      return renderPage(num, canvas, page);
+    }).then(function () {
+      wrap.setAttribute('data-done', '1');
+      wrap.removeAttribute('data-busy');
+      renderNext();
+    }).catch(function () {
+      wrap.removeAttribute('data-busy');
+      wrap.textContent = 'الصفحة ' + num + ' مش عايزة تتعرض.';
+      renderNext();
+    });
+  }
+
+  /* PDF.js is served from this site itself (public/vendor/pdfjs5), so it works even on a
+     network that blocks the CDNs */
+  function loadPdfJs() {
+    return new Promise(function (resolve) {
+      if (window.pdfjsLib) return resolve(true);
+      import(PDFJS_LOCAL).then(function (mod) {
+        window.pdfjsLib = mod.default || mod;
+        resolve(Boolean(window.pdfjsLib));
+      }).catch(function () { resolve(false); });
+    });
+  }
+
+  function openWithPdfJs(id, title) {
+    spinner(true);
+    return loadPdfJs().then(function (ok) {
+      if (!ok) {
+        spinner(false);
+        showNote('مكتبة عرض الملفات مش متاحة دلوقتي. استخدم «افتح في صفحة منفصلة» أو «تحميل».');
+        return fallbackFrame(id, title);
+      }
+      return startPdf(id, title);
+    });
+  }
+
+  function startPdf(id, title) {
+    window.pdfjsLib.GlobalWorkerOptions.workerSrc = PDFJS_WORKER;
+    window.pdfjsLib.getDocument({
+      url: '/files/' + id + '/content',
+      isEvalSupported: false,
+      withCredentials: true
+    }).promise.then(function (loaded) {
+      doc = loaded;
+      mountPages();
+    }).catch(function (err) {
+      spinner(false);
+      showNote('الملف مش عايز يتعرض جوه الصفحة (' + ((err && err.message) || 'خطأ') + '). استخدم «افتح في صفحة منفصلة» أو «تحميل».');
+    });
   }
 
   function open(id, title) {
     build();
-    currentId = id;
     lastFocus = document.activeElement;
+    reset();
     titleEl.textContent = title || 'الملف';
     dlEl.href = '/files/' + id + '/content?download=1';
     openLink.href = '/files/' + id + '/content';
-    if (onPhone()) openPages(id, title || 'الملف');
-    else openFrame(id, title || 'الملف');
     box.hidden = false;
     document.documentElement.classList.add('fov-open');
     var closeBtn = box.querySelector('[data-fov-close]');
     if (closeBtn) closeBtn.focus();
+    openWithPdfJs(id, title || 'الملف');
   }
 
   function close() {
     if (!box) return;
     box.hidden = true;
     document.documentElement.classList.remove('fov-open');
-    frame.src = 'about:blank';
-    pagesBox.innerHTML = '';
+    reset();
     if (lastFocus && lastFocus.focus) lastFocus.focus();
   }
 
   /* a direct link to one file: /files#fov=25 opens it straight away */
   function openFromHash() {
-    var m = /^#fov=(\d+)$/.exec(location.hash || '');
+    var m = /^#fov=(\d+)/.exec(location.hash || '');
     if (m) open(m[1], '');
   }
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', openFromHash);

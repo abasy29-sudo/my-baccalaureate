@@ -617,8 +617,12 @@ ensureColumn('lectures', 'sort', 'INTEGER NOT NULL DEFAULT 0');
 ensureColumn('lectures', 'external_url', 'TEXT');
 ensureColumn('ai_messages', 'image_path', "TEXT NOT NULL DEFAULT ''");
 ensureColumn('teachers', 'site_url', 'TEXT');
+/* 'top' = المدرس المميز (⭐ الأفضل) ويظهر أول القائمة */
+ensureColumn('teachers', 'tier', "TEXT NOT NULL DEFAULT ''");
 ensureColumn('lecture_progress', 'watched_sec', 'INTEGER NOT NULL DEFAULT 0');
 ensureColumn('files', 'term', "TEXT NOT NULL DEFAULT 'term1'");
+ensureColumn('questions', 'image', 'TEXT');
+ensureColumn('questions', 'bank_id', 'TEXT');
 ensureColumn('questions', 'term', "TEXT NOT NULL DEFAULT 'term1'");
 ensureColumn('anthems', 'image_url', 'TEXT');
 ensureColumn('users', 'notif_prayer', 'INTEGER NOT NULL DEFAULT 1');
@@ -678,12 +682,12 @@ function seedTeacherLectures(modulePath, flagKey) {
   TEACHERS.forEach((t) => {
     let teacher = db.prepare('SELECT * FROM teachers WHERE TRIM(name) = ? LIMIT 1').get(t.name);
     if (!teacher) {
-      const res = db.prepare('INSERT INTO teachers(name, subject_id, channel_url, site_url, grade, term, created_at) VALUES(?,?,?,?,?,?,?)')
-        .run(t.name, subject.id, t.channel_url || '', t.site_url || '', '2 Bac', 'term1', now());
+      const res = db.prepare('INSERT INTO teachers(name, subject_id, channel_url, site_url, grade, term, tier, created_at) VALUES(?,?,?,?,?,?,?,?)')
+        .run(t.name, subject.id, t.channel_url || '', t.site_url || '', '2 Bac', 'term1', t.tier || '', now());
       teacher = { id: Number(res.lastInsertRowid) };
     } else {
-      db.prepare("UPDATE teachers SET channel_url = COALESCE(NULLIF(channel_url, ''), ?), site_url = COALESCE(NULLIF(site_url, ''), ?) WHERE id = ?")
-        .run(t.channel_url || '', t.site_url || '', teacher.id);
+      db.prepare("UPDATE teachers SET channel_url = COALESCE(NULLIF(channel_url, ''), ?), site_url = COALESCE(NULLIF(site_url, ''), ?), tier = COALESCE(NULLIF(?, ''), tier) WHERE id = ?")
+        .run(t.channel_url || '', t.site_url || '', t.tier || '', teacher.id);
     }
     t.chapters.forEach((ch) => {
       const termKey = ch.term || 'term1';
@@ -1043,3 +1047,7 @@ function seedMotivations() {
   const ins = db.prepare('INSERT INTO motivations(image_path, caption_ar, caption_en, hidden, sort, placement, created_at) VALUES(?,?,?,0,?,?,?)');
   cards.forEach((c, i) => ins.run(c.img, c.ar, c.en, i, c.placement || 'home', new Date().toISOString()));
 }
+
+/* بنك الأسئلة: يُشغَّل مرة واحدة بعد بناء الجداول (٢١٠٠ سؤال) */
+require('./question-bank-seed').seedQuestionBank(db, config, now);
+require('./question-images-link').linkQuestionImages(db);

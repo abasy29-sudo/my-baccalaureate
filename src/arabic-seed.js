@@ -49,6 +49,34 @@ const TEACHERS = [
       ] },
     ],
   },
+  {
+    name: "محمد صلاح",
+    tier: 'top',
+    channel_url: 'https://www.youtube.com/@mohamedsalah.basthalk',
+    chapters: [
+      { name: 'الأدب والنصوص', term: 'term1', sort: 0, items: [
+        ["لما الحقيقة محدش يصدقها! — قصة زيد بن أرقم مع أ. محمد صلاح", '', 'ekKogeriUJg'],
+        ["قصة الأرض — من روائع الأدب — بكالوريا مع أ. محمد صلاح", '', 'gylGlHFadmo'],
+        ["قصة كفاح طيبة — من روائع الأدب — بكالوريا مع أ. محمد صلاح", '', 'k0hYZh2P_u4'],
+      ] },
+      { name: 'المراجعات', term: 'term1', sort: 1, items: [
+        ["مراجعة الشهر الثاني — بكالوريا ٢٠٢٧ مع أ. محمد صلاح", '', '_lxUvqHJvzU'],
+      ] },
+    ],
+  },
+  {
+    name: "رضا الفاروق",
+    channel_url: 'https://www.youtube.com/@redaelfaroukofficial',
+    chapters: [
+      { name: 'الخلاصات', term: 'term1', sort: 0, items: [
+        ["خلاصة المحاضرة الأولى — الأسماء الخمسة", '', 'iYQBUGIQU44'],
+        ["خلاصة المحاضرة الثانية — بلاغة الأساليب", '', 'tTf8dmT1Y8g'],
+        ["خلاصة المحاضرة الثالثة — كان وأخواتها والإحياء والبعث والاستعارة", '', '1PWojVwjges'],
+        ["إزاي تفهم النص المعلوماتي؟ — كورس تأسيسي", '', 'v5dQBccCw2s'],
+      ] },
+    ],
+  },
+
 ];
 
 module.exports = { SUBJECT_SLUG, TEACHERS, sec };

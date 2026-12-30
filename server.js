@@ -1900,7 +1900,7 @@ get('/lectures', (ctx) => {
   if (chapterId) { where += ' AND le.chapter_id = ?'; params.push(chapterId); }
   if (q) { where += ' AND (le.title LIKE ? OR t.name LIKE ? OR u.name_ar LIKE ?)'; params.push(`%${q}%`, `%${q}%`, `%${q}%`); }
   const rows = db.prepare(`
-    SELECT le.*, t.name AS teacher_name, t.image_path AS teacher_image, t.channel_url AS teacher_channel,
+    SELECT le.*, t.name AS teacher_name, t.image_path AS teacher_image, t.channel_url AS teacher_channel, t.tier AS teacher_tier,
            s.name_ar AS subject_ar, s.name_en AS subject_en,
            s.slug AS subject_slug, s.color AS subject_color,
            u.name_ar AS chapter_ar, u.name_en AS chapter_en, tm.sort AS term_sort,
@@ -1931,7 +1931,7 @@ get('/lectures', (ctx) => {
            (SELECT COUNT(*) FROM lectures le2 WHERE le2.teacher_id = t.id AND le2.published = 1) AS lecture_count
     FROM teachers t LEFT JOIN subjects s ON s.id = t.subject_id
     ${subject ? 'WHERE s.slug = ?' : ''}
-    ORDER BY s.sort, t.name`).all(...(subject ? [subject.slug] : []));
+    ORDER BY s.sort, CASE WHEN t.tier = 'top' THEN 0 ELSE 1 END, t.name`).all(...(subject ? [subject.slug] : []));
   const termCounts = { term1: 0, term2: 0 };
   db.prepare(`SELECT le.term, COUNT(*) AS c FROM lectures le LEFT JOIN subjects s ON s.id = le.subject_id
     WHERE le.published = 1 ${subject ? 'AND s.slug = ?' : ''} GROUP BY le.term`)

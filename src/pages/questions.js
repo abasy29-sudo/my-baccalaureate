@@ -33,6 +33,7 @@ function questionsPage(ctx, { questions, subjects, lessons, subjectId, lessonId,
         ${q.subject_name ? `<span class="tiny">${esc(q.subject_name)}</span>` : ''}${q.lesson_name ? `<span class="tiny">· ${esc(q.lesson_name)}</span>` : ''}
       </div>
       <p class="q-card__prompt">${esc(q.prompt)}</p>
+      ${q.image ? `<a class="q-img" href="/static/img/${esc(q.image)}" target="_blank" rel="noopener"><img src="/static/img/${esc(q.image)}" alt="${L(lang, 'صورة السؤال من الكتاب', 'Question picture from the book')}" loading="lazy"></a>` : ''}
       ${body}
       <div class="q-result" hidden></div>
       <div class="q-answer" hidden><strong>${L(lang, 'الإجابة', 'Answer')}:</strong> <span class="q-answer__text"></span><p class="q-expl"></p></div>

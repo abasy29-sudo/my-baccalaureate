@@ -45,9 +45,17 @@ config.uploadsDir = path.join(config.dataDir, 'uploads');
 /* Asset URLs carry this, so a deploy that changes the CSS or JS is fetched fresh instead of
    being served from a browser cache. It changes whenever app.css changes on disk. */
 config.assetVersion = (() => {
+  /* the newest change among the css and the browser scripts, so a changed script is
+     fetched fresh instead of coming from a browser cache */
   try {
-    const st = fs.statSync(path.join(config.publicDir, 'css/app.css'));
-    return `${config.siteVersion}.${Math.round(st.mtimeMs / 1000).toString(36)}`;
+    let newest = fs.statSync(path.join(config.publicDir, 'css/app.css')).mtimeMs;
+    const jsDir = path.join(config.publicDir, 'js');
+    for (const f of fs.readdirSync(jsDir)) {
+      if (!f.endsWith('.js')) continue;
+      const m = fs.statSync(path.join(jsDir, f)).mtimeMs;
+      if (m > newest) newest = m;
+    }
+    return `${config.siteVersion}.${Math.round(newest / 1000).toString(36)}`;
   } catch (err) {
     return config.siteVersion;
   }

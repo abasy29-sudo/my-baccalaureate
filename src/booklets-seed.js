@@ -75,6 +75,27 @@ const BOOKLETS = [
     title: 'مذكرة الوحدة الثانية: Leisure Time',
     file: '11-english-unit2-leisure-time.pdf',
   },
+  /* اللغة الإنجليزية — الوحدة الثالثة */
+  {
+    youtube_id: 'tJz95l1Z_og',
+    name: 'مذكرة الوحدة الثالثة — Echoes of the Past.pdf',
+    title: 'مذكرة الوحدة الثالثة: Echoes of the Past',
+    file: '12-english-unit3-echoes-of-the-past.pdf',
+  },
+  /* اللغة الإنجليزية — الوحدة الرابعة */
+  {
+    youtube_id: 'TR-yWnVbA-g',
+    name: 'مذكرة الوحدة الرابعة — The Power of Choice.pdf',
+    title: 'مذكرة الوحدة الرابعة: The Power of Choice',
+    file: '13-english-unit4-power-of-choice.pdf',
+  },
+  /* اللغة الإنجليزية — الوحدة الخامسة */
+  {
+    youtube_id: 'cSXvUclDLsA',
+    name: 'مذكرة الوحدة الخامسة — The Greenhouse Effect.pdf',
+    title: 'مذكرة الوحدة الخامسة: The Greenhouse Effect',
+    file: '14-english-unit5-greenhouse-effect.pdf',
+  },
 ];
 
 function seedLectureBooklets(db, config, now) {
