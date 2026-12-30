@@ -679,6 +679,33 @@ function seedLectures() {
   seedTeacherLectures('./history-seed', 'history_lectures_seeded_v1');
   seedTeacherLectures('./masdar-seed', 'masdar_lectures_seeded_v1');
   applyArabicReviews();
+  applyArabicTextsMerge();
+}
+
+/* One-off: النصوص informations, prose and بلاغة became one «النصوص» chapter. */
+function applyArabicTextsMerge() {
+  if (getSetting('arabic_texts_merged_v1') === '1') return;
+  const subject = db.prepare("SELECT id FROM subjects WHERE slug = 'arabic'").get();
+  if (!subject) return;
+  const term = db.prepare('SELECT id FROM terms WHERE subject_id = ? ORDER BY sort, id LIMIT 1').get(subject.id);
+  if (!term) return;
+  const chapterFor = (name, sort) => {
+    const found = db.prepare('SELECT id FROM units WHERE term_id = ? AND TRIM(name_ar) = ? LIMIT 1').get(term.id, name);
+    if (found) { db.prepare('UPDATE units SET sort = ? WHERE id = ?').run(sort, found.id); return Number(found.id); }
+    const res = db.prepare('INSERT INTO units(term_id, name_ar, name_en, sort) VALUES(?,?,?,?)').run(term.id, name, name === 'النصوص' ? 'Texts' : name, sort);
+    return Number(res.lastInsertRowid);
+  };
+  const nahw = chapterFor('النحو', 0);
+  const texts = chapterFor('النصوص', 1);
+  const reviews = chapterFor('المراجعات', 2);
+  db.prepare('UPDATE units SET sort = ? WHERE id = ?').run(2, reviews);
+  const textIds = ['XR6EtqJI_zg', 'QiHIkAjtJ58', '0s1i-Y84yiE', '1AUBTSYFgl8', '6sHZlbB4xSQ', 'mp6Weg-Ljr0',
+    'qXPLwtJmr74', 'MDdiD-YC2bY', 'Rj0yr9TOO-8', 'ozXE5UdUpuM'];
+  const move = db.prepare('UPDATE lectures SET chapter_id = ?, sort = ? WHERE youtube_id = ?');
+  textIds.forEach((yt, i) => move.run(texts, i + 1, yt));
+  db.prepare("DELETE FROM units WHERE term_id = ? AND TRIM(name_ar) IN ('نصوص معلوماتية', 'نصوص نثرية', 'بلاغة')").run(term.id);
+  console.log('[seed] Arabic texts merged into one chapter');
+  setSetting('arabic_texts_merged_v1', '1');
 }
 
 /* One-off: the Arabic reviews were collected into their own chapter. */
