@@ -1,0 +1,1074 @@
+{
+ "schema": "mybac-exam/v1",
+ "exam_id": "ph-x-vEg5OSCss",
+ "generated_at": "2026-12-30",
+ "subject": {
+  "slug": "physics",
+  "name_ar": "الفيزياء",
+  "name_en": "Physics"
+ },
+ "teacher": {
+  "name_ar": "مدرّسو الفيزياء على المنصة",
+  "name_en": "Physics teachers"
+ },
+ "lecture": {
+  "youtube_id": "x-vEg5OSCss",
+  "lecture_ids": [
+   "x-vEg5OSCss"
+  ],
+  "title_ar": "الدرس 2-8 — تأثير دوبلر",
+  "chapter_ar": "الفصل الثاني — الحركة الاهتزازية والموجات",
+  "unit_ar": "الفصل الثاني",
+  "lesson_ar": "تأثير دوبلر",
+  "url": "https://www.youtube.com/watch?v=x-vEg5OSCss"
+ },
+ "exam": {
+  "title_ar": "امتحان شامل على المحاضرة — تأثير دوبلر",
+  "difficulty": "medium_hard",
+  "duration_options_minutes": [
+   90,
+   120
+  ],
+  "total_questions": 40,
+  "total_marks": 80,
+  "mcq": {
+   "count": 33,
+   "marks": 40
+  },
+  "essay": {
+   "count": 7,
+   "marks": 40
+  },
+  "sources_ar": [
+   "كتاب الفيزياء — البكالوريا المصرية، الصف الثاني الثانوي، الجزء الأول، الفصل الثاني (2-8) ص ١٢٨–١٣٤",
+   "كتاب الأداءات والتقييمات في الفيزياء — الترم الأول"
+  ],
+  "instructions_ar": "الامتحان ٤٠ سؤالًا: ٣٣ اختياريًا و٧ مقالية، والدرجات موزعة ٤٠ للاختياري و٤٠ للمقالي. صفحات الدرس من كتاب الوزارة معروضة في صور أعلى الأسئلة، والأسئلة كلها من الدرس. راجع إجاباتك قبل التسليم، ولا يُفتح ملف الإجابات إلا بعد التسليم النهائي.",
+  "answer_key_locked": true,
+  "answer_key_note_ar": "الإجابات والتفسيرات موجودة في exam.json ولا تُعرض للطالب قبل التسليم. النسخة exam.public.json لا تحتوي أي إجابة.",
+  "scope": "lecture",
+  "scope_ref_ar": "محاضرة"
+ },
+ "passages": [
+  {
+   "id": "p1",
+   "order": 1,
+   "title_ar": "صفحة الدرس — سؤال الدرس وتأثير دوبلر",
+   "image": "passages/p1.png",
+   "source_ar": "كتاب الفيزياء ج١ — ص ١٢٨",
+   "text_ar": ""
+  },
+  {
+   "id": "p2",
+   "order": 2,
+   "title_ar": "صيغة دوبلر للصوت",
+   "image": "passages/p2.png",
+   "source_ar": "كتاب الفيزياء ج١ — ص ١٣٠",
+   "text_ar": ""
+  },
+  {
+   "id": "p3",
+   "order": 3,
+   "title_ar": "تطبيقات دوبلر في الضوء والسونار",
+   "image": "passages/p3.png",
+   "source_ar": "كتاب الفيزياء ج١ — ص ١٣٢",
+   "text_ar": ""
+  }
+ ],
+ "questions": [
+  {
+   "id": "q1",
+   "no": 1,
+   "type": "mcq",
+   "marks": 1,
+   "difficulty": "medium",
+   "skill_ar": "المفهوم",
+   "passage_id": "p1",
+   "stem_ar": "ظاهرة دوبلر هي:",
+   "options": [
+    {
+     "key": "أ",
+     "text_ar": "تغير التردد الظاهر للصوت أو الضوء بسبب حركة المصدر أو المستقبل"
+    },
+    {
+     "key": "ب",
+     "text_ar": "تغير سرعة الصوت في الهواء"
+    },
+    {
+     "key": "ج",
+     "text_ar": "انعكاس الصوت عن الحواجز"
+    },
+    {
+     "key": "د",
+     "text_ar": "تضاعف شدة الصوت"
+    }
+   ]
+  },
+  {
+   "id": "q2",
+   "no": 2,
+   "type": "mcq",
+   "marks": 1,
+   "difficulty": "medium",
+   "skill_ar": "الاقتراب",
+   "passage_id": "p2",
+   "stem_ar": "عندما يقترب مصدر صوتي من مستمع ساكن، فإن التردد الذي يسمعه:",
+   "options": [
+    {
+     "key": "أ",
+     "text_ar": "يزيد (صوت أحدّ)"
+    },
+    {
+     "key": "ب",
+     "text_ar": "يقل"
+    },
+    {
+     "key": "ج",
+     "text_ar": "لا يتغير"
+    },
+    {
+     "key": "د",
+     "text_ar": "يصبح صفرًا"
+    }
+   ]
+  },
+  {
+   "id": "q3",
+   "no": 3,
+   "type": "mcq",
+   "marks": 1,
+   "difficulty": "medium",
+   "skill_ar": "الابتعاد",
+   "passage_id": "p2",
+   "stem_ar": "عندما يبتعد مصدر صوتي عن مستمع ساكن:",
+   "options": [
+    {
+     "key": "أ",
+     "text_ar": "يقل التردد المسموع"
+    },
+    {
+     "key": "ب",
+     "text_ar": "يزيد التردد المسموع"
+    },
+    {
+     "key": "ج",
+     "text_ar": "لا يتغير"
+    },
+    {
+     "key": "د",
+     "text_ar": "يتضاعف"
+    }
+   ]
+  },
+  {
+   "id": "q4",
+   "no": 4,
+   "type": "mcq",
+   "marks": 1,
+   "difficulty": "medium",
+   "skill_ar": "الثبات",
+   "passage_id": "p2",
+   "stem_ar": "إذا كان المصدر والمستمع ساكنين، فالتردد المسموع:",
+   "options": [
+    {
+     "key": "أ",
+     "text_ar": "يساوي تردد المصدر"
+    },
+    {
+     "key": "ب",
+     "text_ar": "أكبر من تردد المصدر"
+    },
+    {
+     "key": "ج",
+     "text_ar": "أصغر من تردد المصدر"
+    },
+    {
+     "key": "د",
+     "text_ar": "صفر"
+    }
+   ]
+  },
+  {
+   "id": "q5",
+   "no": 5,
+   "type": "mcq",
+   "marks": 1,
+   "difficulty": "medium",
+   "skill_ar": "الصيغة",
+   "passage_id": "p2",
+   "stem_ar": "صيغة دوبلر للصوت عندما يتحرك المصدر والمستمع على الخط الواصل بينهما:",
+   "options": [
+    {
+     "key": "أ",
+     "text_ar": "f′ = f (v ± v_L) / (v ∓ v_S)"
+    },
+    {
+     "key": "ب",
+     "text_ar": "f′ = f (v ∓ v_S) / (v ± v_L)"
+    },
+    {
+     "key": "ج",
+     "text_ar": "f′ = f v / (v + v_S + v_L)"
+    },
+    {
+     "key": "د",
+     "text_ar": "f′ = f (v_L / v_S)"
+    }
+   ]
+  },
+  {
+   "id": "q6",
+   "no": 6,
+   "type": "mcq",
+   "marks": 1,
+   "difficulty": "medium",
+   "skill_ar": "الحساب",
+   "passage_id": "p2",
+   "stem_ar": "مصدر تردده 500 Hz يتحرك نحو مستمع ساكن بسرعة 34 m/s، وسرعة الصوت 340 m/s. التردد المسموع:",
+   "options": [
+    {
+     "key": "أ",
+     "text_ar": "555.6 Hz"
+    },
+    {
+     "key": "ب",
+     "text_ar": "450 Hz"
+    },
+    {
+     "key": "ج",
+     "text_ar": "500 Hz"
+    },
+    {
+     "key": "د",
+     "text_ar": "534 Hz"
+    }
+   ]
+  },
+  {
+   "id": "q7",
+   "no": 7,
+   "type": "mcq",
+   "marks": 1,
+   "difficulty": "medium",
+   "skill_ar": "الحساب",
+   "passage_id": "p2",
+   "stem_ar": "مصدر تردده 500 Hz يبتعد عن مستمع ساكن بسرعة 34 m/s (v = 340). التردد المسموع:",
+   "options": [
+    {
+     "key": "أ",
+     "text_ar": "454.5 Hz"
+    },
+    {
+     "key": "ب",
+     "text_ar": "555.6 Hz"
+    },
+    {
+     "key": "ج",
+     "text_ar": "500 Hz"
+    },
+    {
+     "key": "د",
+     "text_ar": "466 Hz"
+    }
+   ]
+  },
+  {
+   "id": "q8",
+   "no": 8,
+   "type": "mcq",
+   "marks": 1,
+   "difficulty": "medium",
+   "skill_ar": "الحساب",
+   "passage_id": "p2",
+   "stem_ar": "مستمع يتحرك نحو مصدر ساكن بسرعة 34 m/s، وتردد المصدر 500 Hz (v = 340):",
+   "options": [
+    {
+     "key": "أ",
+     "text_ar": "550 Hz"
+    },
+    {
+     "key": "ب",
+     "text_ar": "450 Hz"
+    },
+    {
+     "key": "ج",
+     "text_ar": "500 Hz"
+    },
+    {
+     "key": "د",
+     "text_ar": "534 Hz"
+    }
+   ]
+  },
+  {
+   "id": "q9",
+   "no": 9,
+   "type": "mcq",
+   "marks": 1,
+   "difficulty": "medium",
+   "skill_ar": "الحساب",
+   "passage_id": "p2",
+   "stem_ar": "مستمع يبتعد عن مصدر ساكن بسرعة 34 m/s وتردد المصدر 500 Hz (v = 340):",
+   "options": [
+    {
+     "key": "أ",
+     "text_ar": "450 Hz"
+    },
+    {
+     "key": "ب",
+     "text_ar": "550 Hz"
+    },
+    {
+     "key": "ج",
+     "text_ar": "500 Hz"
+    },
+    {
+     "key": "د",
+     "text_ar": "466 Hz"
+    }
+   ]
+  },
+  {
+   "id": "q10",
+   "no": 10,
+   "type": "mcq",
+   "marks": 1,
+   "difficulty": "medium",
+   "skill_ar": "التطبيق",
+   "passage_id": "p3",
+   "stem_ar": "سيارة إسعاف تقترب بسرعة ثم تمر وتبتعد، فما يسمعه المستمع:",
+   "options": [
+    {
+     "key": "أ",
+     "text_ar": "تردد أعلى عند الاقتراب ثم أقل عند الابتعاد"
+    },
+    {
+     "key": "ب",
+     "text_ar": "تردد ثابت"
+    },
+    {
+     "key": "ج",
+     "text_ar": "تردد أقل عند الاقتراب"
+    },
+    {
+     "key": "د",
+     "text_ar": "انعدام الصوت"
+    }
+   ]
+  },
+  {
+   "id": "q11",
+   "no": 11,
+   "type": "mcq",
+   "marks": 1,
+   "difficulty": "medium",
+   "skill_ar": "الضوء",
+   "passage_id": "p3",
+   "stem_ar": "في ضوء النجوم، انزياح الخطوط الطيفية نحو الأحمر يعني أن النجم:",
+   "options": [
+    {
+     "key": "أ",
+     "text_ar": "يبتعد عن الأرض"
+    },
+    {
+     "key": "ب",
+     "text_ar": "يقترب من الأرض"
+    },
+    {
+     "key": "ج",
+     "text_ar": "ساكن"
+    },
+    {
+     "key": "د",
+     "text_ar": "يدور حول نفسه فقط"
+    }
+   ]
+  },
+  {
+   "id": "q12",
+   "no": 12,
+   "type": "mcq",
+   "marks": 1,
+   "difficulty": "medium",
+   "skill_ar": "الضوء",
+   "passage_id": "p3",
+   "stem_ar": "الانزياح نحو الأزرق في طيف نجم يعني:",
+   "options": [
+    {
+     "key": "أ",
+     "text_ar": "اقترابه من الأرض"
+    },
+    {
+     "key": "ب",
+     "text_ar": "ابتعاده عن الأرض"
+    },
+    {
+     "key": "ج",
+     "text_ar": "سكونه"
+    },
+    {
+     "key": "د",
+     "text_ar": "انفجاره"
+    }
+   ]
+  },
+  {
+   "id": "q13",
+   "no": 13,
+   "type": "mcq",
+   "marks": 1,
+   "difficulty": "medium",
+   "skill_ar": "السونار",
+   "passage_id": "p3",
+   "stem_ar": "يستخدم أثر دوبلر في السونار الطبي لقياس:",
+   "options": [
+    {
+     "key": "أ",
+     "text_ar": "سرعة تدفق الدم"
+    },
+    {
+     "key": "ب",
+     "text_ar": "درجة حرارة الجسم"
+    },
+    {
+     "key": "ج",
+     "text_ar": "كثافة العظام"
+    },
+    {
+     "key": "د",
+     "text_ar": "نسبة الأكسجين"
+    }
+   ]
+  },
+  {
+   "id": "q14",
+   "no": 14,
+   "type": "mcq",
+   "marks": 1,
+   "difficulty": "medium",
+   "skill_ar": "الرادار",
+   "passage_id": "p3",
+   "stem_ar": "رادار الشرطة يقيس سرعة السيارة باستخدام:",
+   "options": [
+    {
+     "key": "أ",
+     "text_ar": "أثر دوبلر على موجات الراديو المنعكسة"
+    },
+    {
+     "key": "ب",
+     "text_ar": "انعكاس الضوء المرئي"
+    },
+    {
+     "key": "ج",
+     "text_ar": "مقاومة الهواء"
+    },
+    {
+     "key": "د",
+     "text_ar": "تغير درجة الحرارة"
+    }
+   ]
+  },
+  {
+   "id": "q15",
+   "no": 15,
+   "type": "mcq",
+   "marks": 1,
+   "difficulty": "medium",
+   "skill_ar": "الحساب",
+   "passage_id": "p2",
+   "stem_ar": "مصدر يقترب بسرعة تساوي عشر سرعة الصوت، وتردده 1000 Hz. التردد المسموع (v = 340، v_S = 34):",
+   "options": [
+    {
+     "key": "أ",
+     "text_ar": "1111 Hz"
+    },
+    {
+     "key": "ب",
+     "text_ar": "900 Hz"
+    },
+    {
+     "key": "ج",
+     "text_ar": "1000 Hz"
+    },
+    {
+     "key": "د",
+     "text_ar": "1100 Hz"
+    }
+   ]
+  },
+  {
+   "id": "q16",
+   "no": 16,
+   "type": "mcq",
+   "marks": 1,
+   "difficulty": "medium",
+   "skill_ar": "المفهوم",
+   "passage_id": "p2",
+   "stem_ar": "السبب الفيزيائي لتغير التردد في ظاهرة دوبلر هو:",
+   "options": [
+    {
+     "key": "أ",
+     "text_ar": "تغير الطول الموجي الظاهر بسبب حركة المصدر أو المستقبل"
+    },
+    {
+     "key": "ب",
+     "text_ar": "تغير سرعة الصوت في الهواء"
+    },
+    {
+     "key": "ج",
+     "text_ar": "امتصاص الهواء للصوت"
+    },
+    {
+     "key": "د",
+     "text_ar": "انعكاس الصوت"
+    }
+   ]
+  },
+  {
+   "id": "q17",
+   "no": 17,
+   "type": "mcq",
+   "marks": 1,
+   "difficulty": "medium",
+   "skill_ar": "الحساب",
+   "passage_id": "p2",
+   "stem_ar": "مصدر ساكن تردده 800 Hz ومستمع يبتعد بسرعة 20 m/s (v = 340):",
+   "options": [
+    {
+     "key": "أ",
+     "text_ar": "753 Hz"
+    },
+    {
+     "key": "ب",
+     "text_ar": "847 Hz"
+    },
+    {
+     "key": "ج",
+     "text_ar": "800 Hz"
+    },
+    {
+     "key": "د",
+     "text_ar": "820 Hz"
+    }
+   ]
+  },
+  {
+   "id": "q18",
+   "no": 18,
+   "type": "mcq",
+   "marks": 1,
+   "difficulty": "medium",
+   "skill_ar": "الحساب",
+   "passage_id": "p2",
+   "stem_ar": "مصدر ساكن 800 Hz ومستمع يقترب بـ20 m/s:",
+   "options": [
+    {
+     "key": "أ",
+     "text_ar": "847 Hz"
+    },
+    {
+     "key": "ب",
+     "text_ar": "753 Hz"
+    },
+    {
+     "key": "ج",
+     "text_ar": "800 Hz"
+    },
+    {
+     "key": "د",
+     "text_ar": "820 Hz"
+    }
+   ]
+  },
+  {
+   "id": "q19",
+   "no": 19,
+   "type": "mcq",
+   "marks": 1,
+   "difficulty": "medium",
+   "skill_ar": "المقارنة",
+   "passage_id": "p2",
+   "stem_ar": "أي الحالات يعطي أعلى تردد مسموع؟",
+   "options": [
+    {
+     "key": "أ",
+     "text_ar": "مصدر يقترب ومستمع يقترب في الوقت نفسه"
+    },
+    {
+     "key": "ب",
+     "text_ar": "مصدر يبتعد ومستمع يبتعد"
+    },
+    {
+     "key": "ج",
+     "text_ar": "مصدر ساكن ومستمع ساكن"
+    },
+    {
+     "key": "د",
+     "text_ar": "مصدر يقترب ومستمع يبتعد"
+    }
+   ]
+  },
+  {
+   "id": "q20",
+   "no": 20,
+   "type": "mcq",
+   "marks": 1,
+   "difficulty": "medium",
+   "skill_ar": "الطيف",
+   "passage_id": "p3",
+   "stem_ar": "الانزياح الأحمر في مجرات بعيدة يُعدّ دليلًا على:",
+   "options": [
+    {
+     "key": "أ",
+     "text_ar": "تمدّد الكون"
+    },
+    {
+     "key": "ب",
+     "text_ar": "سكون الكون"
+    },
+    {
+     "key": "ج",
+     "text_ar": "انكماش الكون"
+    },
+    {
+     "key": "د",
+     "text_ar": "دوران الأرض"
+    }
+   ]
+  },
+  {
+   "id": "q21",
+   "no": 21,
+   "type": "mcq",
+   "marks": 1,
+   "difficulty": "medium",
+   "skill_ar": "الحساب",
+   "passage_id": "p2",
+   "stem_ar": "مصدر تردده 600 Hz يتحرك نحو مستمع ساكن بسرعة 68 m/s (v = 340):",
+   "options": [
+    {
+     "key": "أ",
+     "text_ar": "750 Hz"
+    },
+    {
+     "key": "ب",
+     "text_ar": "500 Hz"
+    },
+    {
+     "key": "ج",
+     "text_ar": "600 Hz"
+    },
+    {
+     "key": "د",
+     "text_ar": "680 Hz"
+    }
+   ]
+  },
+  {
+   "id": "q22",
+   "no": 22,
+   "type": "mcq",
+   "marks": 1,
+   "difficulty": "medium",
+   "skill_ar": "الحساب",
+   "passage_id": "p2",
+   "stem_ar": "نفس المصدر يبتعد بـ68 m/s:",
+   "options": [
+    {
+     "key": "أ",
+     "text_ar": "500 Hz"
+    },
+    {
+     "key": "ب",
+     "text_ar": "750 Hz"
+    },
+    {
+     "key": "ج",
+     "text_ar": "600 Hz"
+    },
+    {
+     "key": "د",
+     "text_ar": "550 Hz"
+    }
+   ]
+  },
+  {
+   "id": "q23",
+   "no": 23,
+   "type": "mcq",
+   "marks": 1,
+   "difficulty": "medium",
+   "skill_ar": "الحد",
+   "passage_id": "p2",
+   "stem_ar": "ماذا يحدث للتردد المسموع إذا تحرك المصدر بسرعة تقترب من سرعة الصوت نحو المستمع؟",
+   "options": [
+    {
+     "key": "أ",
+     "text_ar": "يزيد بشدة ويقترب الطول الموجي الظاهر من الصفر"
+    },
+    {
+     "key": "ب",
+     "text_ar": "يقل بشدة"
+    },
+    {
+     "key": "ج",
+     "text_ar": "لا يتغير"
+    },
+    {
+     "key": "د",
+     "text_ar": "يصبح صفرًا"
+    }
+   ]
+  },
+  {
+   "id": "q24",
+   "no": 24,
+   "type": "mcq",
+   "marks": 1,
+   "difficulty": "medium",
+   "skill_ar": "التطبيق",
+   "passage_id": "p3",
+   "stem_ar": "في جهاز الموجات فوق الصوتية، انعكس تردد أعلى من المرسل على خلايا دم تقترب من المجس، وهذا يعني:",
+   "options": [
+    {
+     "key": "أ",
+     "text_ar": "اقتراب الدم من المجس"
+    },
+    {
+     "key": "ب",
+     "text_ar": "ابتعاد الدم عن المجس"
+    },
+    {
+     "key": "ج",
+     "text_ar": "سكون الدم"
+    },
+    {
+     "key": "د",
+     "text_ar": "توقف القلب"
+    }
+   ]
+  },
+  {
+   "id": "q25",
+   "no": 25,
+   "type": "mcq",
+   "marks": 1,
+   "difficulty": "medium",
+   "skill_ar": "الوحدات",
+   "passage_id": "p2",
+   "stem_ar": "وحدة التردد في صيغة دوبلر:",
+   "options": [
+    {
+     "key": "أ",
+     "text_ar": "الهرتز"
+    },
+    {
+     "key": "ب",
+     "text_ar": "متر/ثانية"
+    },
+    {
+     "key": "ج",
+     "text_ar": "متر"
+    },
+    {
+     "key": "د",
+     "text_ar": "ثانية"
+    }
+   ]
+  },
+  {
+   "id": "q26",
+   "no": 26,
+   "type": "mcq",
+   "marks": 1,
+   "difficulty": "medium",
+   "skill_ar": "المفهوم",
+   "passage_id": "p2",
+   "stem_ar": "في ظاهرة دوبلر، سرعة الصوت في الوسط:",
+   "options": [
+    {
+     "key": "أ",
+     "text_ar": "تبقى ثابتة وتعتمد على الوسط فقط"
+    },
+    {
+     "key": "ب",
+     "text_ar": "تتغير بحركة المصدر"
+    },
+    {
+     "key": "ج",
+     "text_ar": "تتغير بحركة المستمع"
+    },
+    {
+     "key": "د",
+     "text_ar": "تساوي سرعة الضوء"
+    }
+   ]
+  },
+  {
+   "id": "q27",
+   "no": 27,
+   "type": "mcq",
+   "marks": 2,
+   "difficulty": "hard",
+   "skill_ar": "حساب",
+   "passage_id": "p2",
+   "stem_ar": "مصدر تردده 1000 Hz يقترب من مستمع ساكن بسرعة 17 m/s (v = 340):",
+   "options": [
+    {
+     "key": "أ",
+     "text_ar": "1052.6 Hz"
+    },
+    {
+     "key": "ب",
+     "text_ar": "950 Hz"
+    },
+    {
+     "key": "ج",
+     "text_ar": "1000 Hz"
+    },
+    {
+     "key": "د",
+     "text_ar": "1017 Hz"
+    }
+   ]
+  },
+  {
+   "id": "q28",
+   "no": 28,
+   "type": "mcq",
+   "marks": 2,
+   "difficulty": "hard",
+   "skill_ar": "حساب",
+   "passage_id": "p2",
+   "stem_ar": "مصدر تردده 1000 Hz يبتعد بسرعة 17 m/s:",
+   "options": [
+    {
+     "key": "أ",
+     "text_ar": "950 Hz"
+    },
+    {
+     "key": "ب",
+     "text_ar": "1052.6 Hz"
+    },
+    {
+     "key": "ج",
+     "text_ar": "1000 Hz"
+    },
+    {
+     "key": "د",
+     "text_ar": "983 Hz"
+    }
+   ]
+  },
+  {
+   "id": "q29",
+   "no": 29,
+   "type": "mcq",
+   "marks": 2,
+   "difficulty": "hard",
+   "skill_ar": "تمييز الخطأ",
+   "passage_id": "p2",
+   "stem_ar": "أي العبارات خطأ عن ظاهرة دوبلر؟",
+   "options": [
+    {
+     "key": "أ",
+     "text_ar": "سرعة الصوت تزيد عندما يقترب المصدر"
+    },
+    {
+     "key": "ب",
+     "text_ar": "التردد يزيد عند الاقتراب"
+    },
+    {
+     "key": "ج",
+     "text_ar": "الطول الموجي الظاهر يقل عند الاقتراب"
+    },
+    {
+     "key": "د",
+     "text_ar": "تُستخدم في رادار السرعة"
+    }
+   ]
+  },
+  {
+   "id": "q30",
+   "no": 30,
+   "type": "mcq",
+   "marks": 2,
+   "difficulty": "hard",
+   "skill_ar": "حساب",
+   "passage_id": "p2",
+   "stem_ar": "مستمع يتحرك نحو مصدر ساكن بسرعة 34 m/s وتردد المصدر 1000 Hz (v = 340):",
+   "options": [
+    {
+     "key": "أ",
+     "text_ar": "1100 Hz"
+    },
+    {
+     "key": "ب",
+     "text_ar": "900 Hz"
+    },
+    {
+     "key": "ج",
+     "text_ar": "1000 Hz"
+    },
+    {
+     "key": "د",
+     "text_ar": "1034 Hz"
+    }
+   ]
+  },
+  {
+   "id": "q31",
+   "no": 31,
+   "type": "mcq",
+   "marks": 2,
+   "difficulty": "hard",
+   "skill_ar": "تطبيق",
+   "passage_id": "p3",
+   "stem_ar": "سيارة تتحرك بسرعة 20 m/s وتُصدر بوقًا تردده 400 Hz. مستمع ساكن أمامها (v = 340):",
+   "options": [
+    {
+     "key": "أ",
+     "text_ar": "425 Hz"
+    },
+    {
+     "key": "ب",
+     "text_ar": "378 Hz"
+    },
+    {
+     "key": "ج",
+     "text_ar": "400 Hz"
+    },
+    {
+     "key": "د",
+     "text_ar": "420 Hz"
+    }
+   ]
+  },
+  {
+   "id": "q32",
+   "no": 32,
+   "type": "mcq",
+   "marks": 2,
+   "difficulty": "hard",
+   "skill_ar": "تطبيق",
+   "passage_id": "p3",
+   "stem_ar": "بعد أن تمر السيارة وتصبح مبتعدة بنفس السرعة (20 m/s، f = 400 Hz):",
+   "options": [
+    {
+     "key": "أ",
+     "text_ar": "378 Hz"
+    },
+    {
+     "key": "ب",
+     "text_ar": "425 Hz"
+    },
+    {
+     "key": "ج",
+     "text_ar": "400 Hz"
+    },
+    {
+     "key": "د",
+     "text_ar": "380 Hz"
+    }
+   ]
+  },
+  {
+   "id": "q33",
+   "no": 33,
+   "type": "mcq",
+   "marks": 2,
+   "difficulty": "hard",
+   "skill_ar": "استنتاج",
+   "passage_id": "p2",
+   "stem_ar": "إذا كان التردد المسموع أكبر من تردد المصدر، فهذا يعني أن:",
+   "options": [
+    {
+     "key": "أ",
+     "text_ar": "المسافة بين المصدر والمستمع تقل"
+    },
+    {
+     "key": "ب",
+     "text_ar": "المسافة تزيد"
+    },
+    {
+     "key": "ج",
+     "text_ar": "كلاهما ساكن"
+    },
+    {
+     "key": "د",
+     "text_ar": "سرعة الصوت زادت"
+    }
+   ]
+  },
+  {
+   "id": "q34",
+   "no": 34,
+   "type": "essay",
+   "marks": 8,
+   "difficulty": "hard",
+   "skill_ar": "الشرح والاستنتاج",
+   "passage_id": null,
+   "stem_ar": "اشرح ظاهرة دوبلر للصوت، وفسّر لماذا يزيد التردد عند الاقتراب ويقل عند الابتعاد، واذكر تطبيقين عمليين."
+  },
+  {
+   "id": "q35",
+   "no": 35,
+   "type": "essay",
+   "marks": 6,
+   "difficulty": "hard",
+   "skill_ar": "مسألة محلولة",
+   "passage_id": null,
+   "stem_ar": "مصدر صوتي تردده 500 Hz يتحرك بسرعة 34 m/s. احسب التردد المسموع لمستمع ساكن عندما يقترب المصدر، وعندما يبتعد (v = 340)."
+  },
+  {
+   "id": "q36",
+   "no": 36,
+   "type": "essay",
+   "marks": 6,
+   "difficulty": "hard",
+   "skill_ar": "التطبيق",
+   "passage_id": null,
+   "stem_ar": "اشرح كيف يستخدم السونار الطبي ظاهرة دوبلر لقياس سرعة تدفق الدم، وما الذي يعنيه انعكاس تردد أعلى من المرسل."
+  },
+  {
+   "id": "q37",
+   "no": 37,
+   "type": "essay",
+   "marks": 5,
+   "difficulty": "hard",
+   "skill_ar": "التحليل",
+   "passage_id": null,
+   "stem_ar": "لماذا لا تتغير سرعة الصوت في الهواء بينما يتغير التردد والطول الموجي في ظاهرة دوبلر؟"
+  },
+  {
+   "id": "q38",
+   "no": 38,
+   "type": "essay",
+   "marks": 5,
+   "difficulty": "hard",
+   "skill_ar": "الحساب",
+   "passage_id": null,
+   "stem_ar": "سيارة تُصدر بوقًا تردده 400 Hz وتتحرك بسرعة 20 m/s. احسب التردد الذي يسمعه مستمع ساكن قبل مرور السيارة وبعده (v = 340)."
+  },
+  {
+   "id": "q39",
+   "no": 39,
+   "type": "essay",
+   "marks": 5,
+   "difficulty": "hard",
+   "skill_ar": "التحليل",
+   "passage_id": null,
+   "stem_ar": "اشرح كيف يُستخدم انزياح خطوط الطيف في تحديد حركة النجوم والمجرات، وماذا يعني الانزياح نحو الأحمر."
+  },
+  {
+   "id": "q40",
+   "no": 40,
+   "type": "essay",
+   "marks": 5,
+   "difficulty": "hard",
+   "skill_ar": "المقارنة",
+   "passage_id": null,
+   "stem_ar": "قارن بين أثر دوبلر في الصوت وأثره في الضوء من حيث: اعتماد التردد على الوسط، ومصادر الحركة، والتطبيقات."
+  }
+ ]
+}

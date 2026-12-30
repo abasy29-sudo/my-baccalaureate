@@ -1,0 +1,1074 @@
+{
+ "schema": "mybac-exam/v1",
+ "exam_id": "ph-gk19iyj7DYc",
+ "generated_at": "2026-12-30",
+ "subject": {
+  "slug": "physics",
+  "name_ar": "الفيزياء",
+  "name_en": "Physics"
+ },
+ "teacher": {
+  "name_ar": "مدرّسو الفيزياء على المنصة",
+  "name_en": "Physics teachers"
+ },
+ "lecture": {
+  "youtube_id": "gk19iyj7DYc",
+  "lecture_ids": [
+   "gk19iyj7DYc"
+  ],
+  "title_ar": "الدرس 2-10 — العدسات والصور",
+  "chapter_ar": "الفصل الثاني — الحركة الاهتزازية والموجات",
+  "unit_ar": "الفصل الثاني",
+  "lesson_ar": "العدسات والصور",
+  "url": "https://www.youtube.com/watch?v=gk19iyj7DYc"
+ },
+ "exam": {
+  "title_ar": "امتحان شامل على المحاضرة — العدسات والصور",
+  "difficulty": "medium_hard",
+  "duration_options_minutes": [
+   90,
+   120
+  ],
+  "total_questions": 40,
+  "total_marks": 80,
+  "mcq": {
+   "count": 33,
+   "marks": 40
+  },
+  "essay": {
+   "count": 7,
+   "marks": 40
+  },
+  "sources_ar": [
+   "كتاب الفيزياء — البكالوريا المصرية، الصف الثاني الثانوي، الجزء الأول، الفصل الثاني (2-10) ص ١٤٢–١٥٠",
+   "كتاب الأداءات والتقييمات في الفيزياء — الترم الأول"
+  ],
+  "instructions_ar": "الامتحان ٤٠ سؤالًا: ٣٣ اختياريًا و٧ مقالية، والدرجات موزعة ٤٠ للاختياري و٤٠ للمقالي. صفحات الدرس من كتاب الوزارة معروضة في صور أعلى الأسئلة، والأسئلة كلها من الدرس. راجع إجاباتك قبل التسليم، ولا يُفتح ملف الإجابات إلا بعد التسليم النهائي.",
+  "answer_key_locked": true,
+  "answer_key_note_ar": "الإجابات والتفسيرات موجودة في exam.json ولا تُعرض للطالب قبل التسليم. النسخة exam.public.json لا تحتوي أي إجابة.",
+  "scope": "lecture",
+  "scope_ref_ar": "محاضرة"
+ },
+ "passages": [
+  {
+   "id": "p1",
+   "order": 1,
+   "title_ar": "صفحة الدرس — سؤال الدرس والعدسات",
+   "image": "passages/p1.png",
+   "source_ar": "كتاب الفيزياء ج١ — ص ١٤٢",
+   "text_ar": ""
+  },
+  {
+   "id": "p2",
+   "order": 2,
+   "title_ar": "قانون العدسة والتكبير",
+   "image": "passages/p2.png",
+   "source_ar": "كتاب الفيزياء ج١ — ص ١٤٤",
+   "text_ar": ""
+  },
+  {
+   "id": "p3",
+   "order": 3,
+   "title_ar": "حالات تكوّن الصورة",
+   "image": "passages/p3.png",
+   "source_ar": "كتاب الفيزياء ج١ — ص ١٤٦",
+   "text_ar": ""
+  }
+ ],
+ "questions": [
+  {
+   "id": "q1",
+   "no": 1,
+   "type": "mcq",
+   "marks": 1,
+   "difficulty": "medium",
+   "skill_ar": "الأنواع",
+   "passage_id": "p1",
+   "stem_ar": "العدسة المحدبة (المجمّعة) تكون:",
+   "options": [
+    {
+     "key": "أ",
+     "text_ar": "أسمك في الوسط من الأطراف وتجمع الأشعة المتوازية في بؤرة"
+    },
+    {
+     "key": "ب",
+     "text_ar": "أرق في الوسط وتفرّق الأشعة"
+    },
+    {
+     "key": "ج",
+     "text_ar": "مسطحة الوجهين"
+    },
+    {
+     "key": "د",
+     "text_ar": "لا تؤثر في الضوء"
+    }
+   ]
+  },
+  {
+   "id": "q2",
+   "no": 2,
+   "type": "mcq",
+   "marks": 1,
+   "difficulty": "medium",
+   "skill_ar": "الأنواع",
+   "passage_id": "p1",
+   "stem_ar": "العدسة المقعرة (المفرّقة) تكون:",
+   "options": [
+    {
+     "key": "أ",
+     "text_ar": "أرق في الوسط من الأطراف وتفرّق الأشعة"
+    },
+    {
+     "key": "ب",
+     "text_ar": "أسمك في الوسط"
+    },
+    {
+     "key": "ج",
+     "text_ar": "تجمع الأشعة في بؤرة حقيقية"
+    },
+    {
+     "key": "د",
+     "text_ar": "تعكس الضوء"
+    }
+   ]
+  },
+  {
+   "id": "q3",
+   "no": 3,
+   "type": "mcq",
+   "marks": 1,
+   "difficulty": "medium",
+   "skill_ar": "البعد البؤري",
+   "passage_id": "p1",
+   "stem_ar": "البعد البؤري للعدسة هو:",
+   "options": [
+    {
+     "key": "أ",
+     "text_ar": "المسافة من مركز العدسة إلى البؤرة"
+    },
+    {
+     "key": "ب",
+     "text_ar": "قطر العدسة"
+    },
+    {
+     "key": "ج",
+     "text_ar": "المسافة بين الجسم والصورة"
+    },
+    {
+     "key": "د",
+     "text_ar": "سماكة العدسة"
+    }
+   ]
+  },
+  {
+   "id": "q4",
+   "no": 4,
+   "type": "mcq",
+   "marks": 1,
+   "difficulty": "medium",
+   "skill_ar": "قانون العدسة",
+   "passage_id": "p2",
+   "stem_ar": "قانون العدسة الرقيق هو:",
+   "options": [
+    {
+     "key": "أ",
+     "text_ar": "1/f = 1/u + 1/v"
+    },
+    {
+     "key": "ب",
+     "text_ar": "1/f = 1/u − 1/v"
+    },
+    {
+     "key": "ج",
+     "text_ar": "f = u + v"
+    },
+    {
+     "key": "د",
+     "text_ar": "1/f = u + v"
+    }
+   ]
+  },
+  {
+   "id": "q5",
+   "no": 5,
+   "type": "mcq",
+   "marks": 1,
+   "difficulty": "medium",
+   "skill_ar": "التكبير",
+   "passage_id": "p2",
+   "stem_ar": "تكبير العدسة يُعطى بـ:",
+   "options": [
+    {
+     "key": "أ",
+     "text_ar": "m = v/u"
+    },
+    {
+     "key": "ب",
+     "text_ar": "m = u/v"
+    },
+    {
+     "key": "ج",
+     "text_ar": "m = f/u"
+    },
+    {
+     "key": "د",
+     "text_ar": "m = uv"
+    }
+   ]
+  },
+  {
+   "id": "q6",
+   "no": 6,
+   "type": "mcq",
+   "marks": 1,
+   "difficulty": "medium",
+   "skill_ar": "قدرة العدسة",
+   "passage_id": "p2",
+   "stem_ar": "قدرة العدسة (بالديوبتر) تساوي:",
+   "options": [
+    {
+     "key": "أ",
+     "text_ar": "1/f بالمتر"
+    },
+    {
+     "key": "ب",
+     "text_ar": "f بالمتر"
+    },
+    {
+     "key": "ج",
+     "text_ar": "1/f بالسنتيمتر"
+    },
+    {
+     "key": "د",
+     "text_ar": "f²"
+    }
+   ]
+  },
+  {
+   "id": "q7",
+   "no": 7,
+   "type": "mcq",
+   "marks": 1,
+   "difficulty": "medium",
+   "skill_ar": "الحساب",
+   "passage_id": "p2",
+   "stem_ar": "عدسة بعدها البؤري 10 cm، قدرتها:",
+   "options": [
+    {
+     "key": "أ",
+     "text_ar": "10 ديوبتر"
+    },
+    {
+     "key": "ب",
+     "text_ar": "0.1 ديوبتر"
+    },
+    {
+     "key": "ج",
+     "text_ar": "1 ديوبتر"
+    },
+    {
+     "key": "د",
+     "text_ar": "100 ديوبتر"
+    }
+   ]
+  },
+  {
+   "id": "q8",
+   "no": 8,
+   "type": "mcq",
+   "marks": 1,
+   "difficulty": "medium",
+   "skill_ar": "الحساب",
+   "passage_id": "p2",
+   "stem_ar": "جسم على بُعد 30 cm من عدسة مجمعة بعدها البؤري 10 cm. بُعد الصورة:",
+   "options": [
+    {
+     "key": "أ",
+     "text_ar": "15 cm"
+    },
+    {
+     "key": "ب",
+     "text_ar": "30 cm"
+    },
+    {
+     "key": "ج",
+     "text_ar": "10 cm"
+    },
+    {
+     "key": "د",
+     "text_ar": "20 cm"
+    }
+   ]
+  },
+  {
+   "id": "q9",
+   "no": 9,
+   "type": "mcq",
+   "marks": 1,
+   "difficulty": "medium",
+   "skill_ar": "الحساب",
+   "passage_id": "p2",
+   "stem_ar": "في الحالة السابقة، التكبير:",
+   "options": [
+    {
+     "key": "أ",
+     "text_ar": "0.5"
+    },
+    {
+     "key": "ب",
+     "text_ar": "2.0"
+    },
+    {
+     "key": "ج",
+     "text_ar": "1.5"
+    },
+    {
+     "key": "د",
+     "text_ar": "3.0"
+    }
+   ]
+  },
+  {
+   "id": "q10",
+   "no": 10,
+   "type": "mcq",
+   "marks": 1,
+   "difficulty": "medium",
+   "skill_ar": "نوع الصورة",
+   "passage_id": "p3",
+   "stem_ar": "عندما يكون الجسم أبعد من ضعف البعد البؤري لعدسة مجمعة، تكون الصورة:",
+   "options": [
+    {
+     "key": "أ",
+     "text_ar": "حقيقية مقلوبة مصغّرة"
+    },
+    {
+     "key": "ب",
+     "text_ar": "حقيقية مقلوبة مكبّرة"
+    },
+    {
+     "key": "ج",
+     "text_ar": "تقديرية معتدلة مكبّرة"
+    },
+    {
+     "key": "د",
+     "text_ar": "تقديرية مقلوبة"
+    }
+   ]
+  },
+  {
+   "id": "q11",
+   "no": 11,
+   "type": "mcq",
+   "marks": 1,
+   "difficulty": "medium",
+   "skill_ar": "نوع الصورة",
+   "passage_id": "p3",
+   "stem_ar": "عندما يكون الجسم بين العدسة المجمعة والبؤرة، تكون الصورة:",
+   "options": [
+    {
+     "key": "أ",
+     "text_ar": "تقديرية معتدلة مكبّرة"
+    },
+    {
+     "key": "ب",
+     "text_ar": "حقيقية مقلوبة مصغّرة"
+    },
+    {
+     "key": "ج",
+     "text_ar": "حقيقية مقلوبة مكبّرة"
+    },
+    {
+     "key": "د",
+     "text_ar": "تقديرية مقلوبة"
+    }
+   ]
+  },
+  {
+   "id": "q12",
+   "no": 12,
+   "type": "mcq",
+   "marks": 1,
+   "difficulty": "medium",
+   "skill_ar": "نوع الصورة",
+   "passage_id": "p3",
+   "stem_ar": "عندما يكون الجسم على بُعد يساوي ضعف البعد البؤري:",
+   "options": [
+    {
+     "key": "أ",
+     "text_ar": "الصورة حقيقية مقلوبة بنفس الحجم"
+    },
+    {
+     "key": "ب",
+     "text_ar": "الصورة تقديرية"
+    },
+    {
+     "key": "ج",
+     "text_ar": "الصورة معدومة"
+    },
+    {
+     "key": "د",
+     "text_ar": "الصورة حقيقية مكبّرة"
+    }
+   ]
+  },
+  {
+   "id": "q13",
+   "no": 13,
+   "type": "mcq",
+   "marks": 1,
+   "difficulty": "medium",
+   "skill_ar": "الحساب",
+   "passage_id": "p2",
+   "stem_ar": "عدسة بعدها البؤري 20 cm وجسم على بُعد 60 cm. بُعد الصورة:",
+   "options": [
+    {
+     "key": "أ",
+     "text_ar": "30 cm"
+    },
+    {
+     "key": "ب",
+     "text_ar": "20 cm"
+    },
+    {
+     "key": "ج",
+     "text_ar": "60 cm"
+    },
+    {
+     "key": "د",
+     "text_ar": "15 cm"
+    }
+   ]
+  },
+  {
+   "id": "q14",
+   "no": 14,
+   "type": "mcq",
+   "marks": 1,
+   "difficulty": "medium",
+   "skill_ar": "التكبير",
+   "passage_id": "p2",
+   "stem_ar": "في الحالة السابقة (v = 30، u = 60)، التكبير:",
+   "options": [
+    {
+     "key": "أ",
+     "text_ar": "0.5"
+    },
+    {
+     "key": "ب",
+     "text_ar": "2"
+    },
+    {
+     "key": "ج",
+     "text_ar": "1"
+    },
+    {
+     "key": "د",
+     "text_ar": "1.5"
+    }
+   ]
+  },
+  {
+   "id": "q15",
+   "no": 15,
+   "type": "mcq",
+   "marks": 1,
+   "difficulty": "medium",
+   "skill_ar": "العدسة المقعرة",
+   "passage_id": "p3",
+   "stem_ar": "الصورة المتكونة من عدسة مقعرة لجسم حقيقي تكون دائمًا:",
+   "options": [
+    {
+     "key": "أ",
+     "text_ar": "تقديرية معتدلة مصغّرة"
+    },
+    {
+     "key": "ب",
+     "text_ar": "حقيقية مقلوبة"
+    },
+    {
+     "key": "ج",
+     "text_ar": "حقيقية مكبّرة"
+    },
+    {
+     "key": "د",
+     "text_ar": "مقلوبة مكبّرة"
+    }
+   ]
+  },
+  {
+   "id": "q16",
+   "no": 16,
+   "type": "mcq",
+   "marks": 1,
+   "difficulty": "medium",
+   "skill_ar": "الحساب",
+   "passage_id": "p2",
+   "stem_ar": "عدسة بعدها البؤري 5 cm، قدرتها:",
+   "options": [
+    {
+     "key": "أ",
+     "text_ar": "20 ديوبتر"
+    },
+    {
+     "key": "ب",
+     "text_ar": "5 ديوبتر"
+    },
+    {
+     "key": "ج",
+     "text_ar": "0.2 ديوبتر"
+    },
+    {
+     "key": "د",
+     "text_ar": "50 ديوبتر"
+    }
+   ]
+  },
+  {
+   "id": "q17",
+   "no": 17,
+   "type": "mcq",
+   "marks": 1,
+   "difficulty": "medium",
+   "skill_ar": "المصطلحات",
+   "passage_id": "p1",
+   "stem_ar": "المحور الرئيسي للعدسة هو:",
+   "options": [
+    {
+     "key": "أ",
+     "text_ar": "الخط المستقيم المار بمركز العدسة وعمودي على سطحيها"
+    },
+    {
+     "key": "ب",
+     "text_ar": "أي خط يمر بالبؤرة"
+    },
+    {
+     "key": "ج",
+     "text_ar": "حافة العدسة"
+    },
+    {
+     "key": "د",
+     "text_ar": "الخط الواصل بين الجسم والصورة"
+    }
+   ]
+  },
+  {
+   "id": "q18",
+   "no": 18,
+   "type": "mcq",
+   "marks": 1,
+   "difficulty": "medium",
+   "skill_ar": "الأشعة",
+   "passage_id": "p1",
+   "stem_ar": "الشعاع الساقط موازيًا للمحور الرئيسي على عدسة مجمعة:",
+   "options": [
+    {
+     "key": "أ",
+     "text_ar": "ينكسر مارًا بالبؤرة"
+    },
+    {
+     "key": "ب",
+     "text_ar": "ينكسر مارًا بالمركز"
+    },
+    {
+     "key": "ج",
+     "text_ar": "ينعكس"
+    },
+    {
+     "key": "د",
+     "text_ar": "يمر دون انحراف"
+    }
+   ]
+  },
+  {
+   "id": "q19",
+   "no": 19,
+   "type": "mcq",
+   "marks": 1,
+   "difficulty": "medium",
+   "skill_ar": "الأشعة",
+   "passage_id": "p1",
+   "stem_ar": "الشعاع المار بالمركز البصري للعدسة:",
+   "options": [
+    {
+     "key": "أ",
+     "text_ar": "يمر دون انحراف"
+    },
+    {
+     "key": "ب",
+     "text_ar": "ينكسر مارًا بالبؤرة"
+    },
+    {
+     "key": "ج",
+     "text_ar": "ينعكس"
+    },
+    {
+     "key": "د",
+     "text_ar": "يتفرّق"
+    }
+   ]
+  },
+  {
+   "id": "q20",
+   "no": 20,
+   "type": "mcq",
+   "marks": 1,
+   "difficulty": "medium",
+   "skill_ar": "الحساب",
+   "passage_id": "p2",
+   "stem_ar": "جسم على بُعد 15 cm من عدسة مجمعة بعدها البؤري 10 cm. بُعد الصورة:",
+   "options": [
+    {
+     "key": "أ",
+     "text_ar": "30 cm"
+    },
+    {
+     "key": "ب",
+     "text_ar": "15 cm"
+    },
+    {
+     "key": "ج",
+     "text_ar": "10 cm"
+    },
+    {
+     "key": "د",
+     "text_ar": "5 cm"
+    }
+   ]
+  },
+  {
+   "id": "q21",
+   "no": 21,
+   "type": "mcq",
+   "marks": 1,
+   "difficulty": "medium",
+   "skill_ar": "التكبير",
+   "passage_id": "p2",
+   "stem_ar": "في الحالة السابقة (v = 30، u = 15):",
+   "options": [
+    {
+     "key": "أ",
+     "text_ar": "m = 2 (مكبّرة)"
+    },
+    {
+     "key": "ب",
+     "text_ar": "m = 0.5"
+    },
+    {
+     "key": "ج",
+     "text_ar": "m = 1"
+    },
+    {
+     "key": "د",
+     "text_ar": "m = 3"
+    }
+   ]
+  },
+  {
+   "id": "q22",
+   "no": 22,
+   "type": "mcq",
+   "marks": 1,
+   "difficulty": "medium",
+   "skill_ar": "الإشارات",
+   "passage_id": "p2",
+   "stem_ar": "في قانون العدسة، البعد البؤري للعدسة المقعرة يُؤخذ:",
+   "options": [
+    {
+     "key": "أ",
+     "text_ar": "سالبًا"
+    },
+    {
+     "key": "ب",
+     "text_ar": "موجبًا"
+    },
+    {
+     "key": "ج",
+     "text_ar": "صفرًا"
+    },
+    {
+     "key": "د",
+     "text_ar": "لا نهائيًا"
+    }
+   ]
+  },
+  {
+   "id": "q23",
+   "no": 23,
+   "type": "mcq",
+   "marks": 1,
+   "difficulty": "medium",
+   "skill_ar": "التطبيق",
+   "passage_id": "p3",
+   "stem_ar": "النظارة الطبية لقصر النظر تستخدم عدسة:",
+   "options": [
+    {
+     "key": "أ",
+     "text_ar": "مقعرة (مفرّقة)"
+    },
+    {
+     "key": "ب",
+     "text_ar": "محدبة (مجمّعة)"
+    },
+    {
+     "key": "ج",
+     "text_ar": "مسطحة"
+    },
+    {
+     "key": "د",
+     "text_ar": "أسطوانية دائمًا"
+    }
+   ]
+  },
+  {
+   "id": "q24",
+   "no": 24,
+   "type": "mcq",
+   "marks": 1,
+   "difficulty": "medium",
+   "skill_ar": "التطبيق",
+   "passage_id": "p3",
+   "stem_ar": "النظارة الطبية لطول النظر تستخدم عدسة:",
+   "options": [
+    {
+     "key": "أ",
+     "text_ar": "محدبة (مجمّعة)"
+    },
+    {
+     "key": "ب",
+     "text_ar": "مقعرة"
+    },
+    {
+     "key": "ج",
+     "text_ar": "مسطحة"
+    },
+    {
+     "key": "د",
+     "text_ar": "منشورية"
+    }
+   ]
+  },
+  {
+   "id": "q25",
+   "no": 25,
+   "type": "mcq",
+   "marks": 1,
+   "difficulty": "medium",
+   "skill_ar": "الحساب",
+   "passage_id": "p2",
+   "stem_ar": "عدسة قدرتها 5 ديوبتر، بعدها البؤري:",
+   "options": [
+    {
+     "key": "أ",
+     "text_ar": "20 cm"
+    },
+    {
+     "key": "ب",
+     "text_ar": "5 cm"
+    },
+    {
+     "key": "ج",
+     "text_ar": "50 cm"
+    },
+    {
+     "key": "د",
+     "text_ar": "2 cm"
+    }
+   ]
+  },
+  {
+   "id": "q26",
+   "no": 26,
+   "type": "mcq",
+   "marks": 1,
+   "difficulty": "medium",
+   "skill_ar": "الخصائص",
+   "passage_id": "p3",
+   "stem_ar": "الصورة الحقيقية المتكونة بالعدسة:",
+   "options": [
+    {
+     "key": "أ",
+     "text_ar": "يمكن استقبالها على شاشة"
+    },
+    {
+     "key": "ب",
+     "text_ar": "لا يمكن استقبالها على شاشة"
+    },
+    {
+     "key": "ج",
+     "text_ar": "تكون دائمًا معتدلة"
+    },
+    {
+     "key": "د",
+     "text_ar": "تكون دائمًا مكبّرة"
+    }
+   ]
+  },
+  {
+   "id": "q27",
+   "no": 27,
+   "type": "mcq",
+   "marks": 2,
+   "difficulty": "hard",
+   "skill_ar": "حساب",
+   "passage_id": "p2",
+   "stem_ar": "جسم على بُعد 12 cm من عدسة مجمعة بعدها البؤري 8 cm. بُعد الصورة والتكبير:",
+   "options": [
+    {
+     "key": "أ",
+     "text_ar": "24 cm و m = 2"
+    },
+    {
+     "key": "ب",
+     "text_ar": "20 cm و m = 1.5"
+    },
+    {
+     "key": "ج",
+     "text_ar": "12 cm و m = 1"
+    },
+    {
+     "key": "د",
+     "text_ar": "8 cm و m = 0.5"
+    }
+   ]
+  },
+  {
+   "id": "q28",
+   "no": 28,
+   "type": "mcq",
+   "marks": 2,
+   "difficulty": "hard",
+   "skill_ar": "تحليل",
+   "passage_id": "p3",
+   "stem_ar": "إذا اقترب الجسم من عدسة مجمعة من مسافة كبيرة حتى وصل إلى 2f، فإن حجم الصورة:",
+   "options": [
+    {
+     "key": "أ",
+     "text_ar": "يزداد من صغير إلى مساوٍ لحجم الجسم"
+    },
+    {
+     "key": "ب",
+     "text_ar": "يقل باستمرار"
+    },
+    {
+     "key": "ج",
+     "text_ar": "يبقى ثابتًا"
+    },
+    {
+     "key": "د",
+     "text_ar": "يصبح صفرًا"
+    }
+   ]
+  },
+  {
+   "id": "q29",
+   "no": 29,
+   "type": "mcq",
+   "marks": 2,
+   "difficulty": "hard",
+   "skill_ar": "تمييز الخطأ",
+   "passage_id": "p3",
+   "stem_ar": "أي العبارات خطأ عن العدسة المقعرة؟",
+   "options": [
+    {
+     "key": "أ",
+     "text_ar": "تعطي صورة حقيقية مقلوبة لجسم حقيقي"
+    },
+    {
+     "key": "ب",
+     "text_ar": "بعدها البؤري سالب"
+    },
+    {
+     "key": "ج",
+     "text_ar": "تفرّق الأشعة المتوازية"
+    },
+    {
+     "key": "د",
+     "text_ar": "صورتها تقديرية معتدلة مصغّرة"
+    }
+   ]
+  },
+  {
+   "id": "q30",
+   "no": 30,
+   "type": "mcq",
+   "marks": 2,
+   "difficulty": "hard",
+   "skill_ar": "حساب",
+   "passage_id": "p2",
+   "stem_ar": "عدسة بعدها البؤري 25 cm وجسم على بُعد 100 cm. بُعد الصورة:",
+   "options": [
+    {
+     "key": "أ",
+     "text_ar": "33.3 cm"
+    },
+    {
+     "key": "ب",
+     "text_ar": "25 cm"
+    },
+    {
+     "key": "ج",
+     "text_ar": "50 cm"
+    },
+    {
+     "key": "د",
+     "text_ar": "75 cm"
+    }
+   ]
+  },
+  {
+   "id": "q31",
+   "no": 31,
+   "type": "mcq",
+   "marks": 2,
+   "difficulty": "hard",
+   "skill_ar": "تطبيق",
+   "passage_id": "p3",
+   "stem_ar": "في آلة تصوير، لجعل الصورة أكبر على الفيلم/المجس:",
+   "options": [
+    {
+     "key": "أ",
+     "text_ar": "نقلل بُعد الجسم (نقرّب العدسة من الجسم)"
+    },
+    {
+     "key": "ب",
+     "text_ar": "نزيد بُعد الجسم"
+    },
+    {
+     "key": "ج",
+     "text_ar": "نستخدم عدسة مقعرة"
+    },
+    {
+     "key": "د",
+     "text_ar": "نغلق العدسة"
+    }
+   ]
+  },
+  {
+   "id": "q32",
+   "no": 32,
+   "type": "mcq",
+   "marks": 2,
+   "difficulty": "hard",
+   "skill_ar": "حساب",
+   "passage_id": "p2",
+   "stem_ar": "عدستان بعداهما البؤريان 10 cm و 20 cm. أي منهما أقوى؟",
+   "options": [
+    {
+     "key": "أ",
+     "text_ar": "الأولى لأن قدرتها 10 ديوبتر مقابل 5"
+    },
+    {
+     "key": "ب",
+     "text_ar": "الثانية لأن بعدها أكبر"
+    },
+    {
+     "key": "ج",
+     "text_ar": "متساويتان"
+    },
+    {
+     "key": "د",
+     "text_ar": "لا يمكن المقارنة"
+    }
+   ]
+  },
+  {
+   "id": "q33",
+   "no": 33,
+   "type": "mcq",
+   "marks": 2,
+   "difficulty": "hard",
+   "skill_ar": "استنتاج",
+   "passage_id": "p3",
+   "stem_ar": "إذا كانت الصورة المتكونة مساوية في الحجم للجسم ومقلوبة، فإن بُعد الجسم:",
+   "options": [
+    {
+     "key": "أ",
+     "text_ar": "يساوي 2f"
+    },
+    {
+     "key": "ب",
+     "text_ar": "يساوي f"
+    },
+    {
+     "key": "ج",
+     "text_ar": "أقل من f"
+    },
+    {
+     "key": "د",
+     "text_ar": "لا نهائي"
+    }
+   ]
+  },
+  {
+   "id": "q34",
+   "no": 34,
+   "type": "essay",
+   "marks": 8,
+   "difficulty": "hard",
+   "skill_ar": "الشرح والاستنتاج",
+   "passage_id": null,
+   "stem_ar": "اشرح كيف تتكون الصورة بالعدسة المجمعة، واذكر حالات الجسم الثلاث (أبعد من 2f، بين f و2f، أقل من f) وخصائص الصورة في كل حالة."
+  },
+  {
+   "id": "q35",
+   "no": 35,
+   "type": "essay",
+   "marks": 6,
+   "difficulty": "hard",
+   "skill_ar": "مسألة محلولة",
+   "passage_id": null,
+   "stem_ar": "جسم على بُعد 30 cm من عدسة مجمعة بعدها البؤري 10 cm. احسب بُعد الصورة والتكبير، واذكر نوع الصورة."
+  },
+  {
+   "id": "q36",
+   "no": 36,
+   "type": "essay",
+   "marks": 6,
+   "difficulty": "hard",
+   "skill_ar": "التطبيق",
+   "passage_id": null,
+   "stem_ar": "اشرح عمل العدسة المكبرة، ولماذا تظهر الصورة معتدلة ومكبّرة، وماذا يحدث إذا أبعدنا العدسة عن الجسم."
+  },
+  {
+   "id": "q37",
+   "no": 37,
+   "type": "essay",
+   "marks": 5,
+   "difficulty": "hard",
+   "skill_ar": "التحليل",
+   "passage_id": null,
+   "stem_ar": "لماذا تعطي العدسة المقعرة دائمًا صورة تقديرية معتدلة مصغّرة لجسم حقيقي؟"
+  },
+  {
+   "id": "q38",
+   "no": 38,
+   "type": "essay",
+   "marks": 5,
+   "difficulty": "hard",
+   "skill_ar": "الحساب",
+   "passage_id": null,
+   "stem_ar": "عدسة مجمعة بعدها البؤري 20 cm. ضع جدولًا لبُعد الصورة والتكبير عند u = 60 cm و u = 40 cm و u = 30 cm، واذكر نوع الصورة في كل حالة."
+  },
+  {
+   "id": "q39",
+   "no": 39,
+   "type": "essay",
+   "marks": 5,
+   "difficulty": "hard",
+   "skill_ar": "التطبيق",
+   "passage_id": null,
+   "stem_ar": "اشرح كيف تُستخدم العدسات في تصحيح قصر النظر وطول النظر."
+  },
+  {
+   "id": "q40",
+   "no": 40,
+   "type": "essay",
+   "marks": 5,
+   "difficulty": "hard",
+   "skill_ar": "المقارنة",
+   "passage_id": null,
+   "stem_ar": "قارن بين العدسة المجمعة والمفرّقة من حيث: تأثيرها في الأشعة المتوازية، إشارة البعد البؤري، ونوع الصورة لجسم حقيقي."
+  }
+ ]
+}

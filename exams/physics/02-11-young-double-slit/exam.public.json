@@ -1,0 +1,1074 @@
+{
+ "schema": "mybac-exam/v1",
+ "exam_id": "ph--qLDilGmkXo",
+ "generated_at": "2026-12-30",
+ "subject": {
+  "slug": "physics",
+  "name_ar": "الفيزياء",
+  "name_en": "Physics"
+ },
+ "teacher": {
+  "name_ar": "مدرّسو الفيزياء على المنصة",
+  "name_en": "Physics teachers"
+ },
+ "lecture": {
+  "youtube_id": "-qLDilGmkXo",
+  "lecture_ids": [
+   "-qLDilGmkXo"
+  ],
+  "title_ar": "الدرس 2-11 — تجربة الشق المزدوج ليونج",
+  "chapter_ar": "الفصل الثاني — الحركة الاهتزازية والموجات",
+  "unit_ar": "الفصل الثاني",
+  "lesson_ar": "تجربة الشق المزدوج ليونج",
+  "url": "https://www.youtube.com/watch?v=-qLDilGmkXo"
+ },
+ "exam": {
+  "title_ar": "امتحان شامل على المحاضرة — تجربة الشق المزدوج ليونج",
+  "difficulty": "medium_hard",
+  "duration_options_minutes": [
+   90,
+   120
+  ],
+  "total_questions": 40,
+  "total_marks": 80,
+  "mcq": {
+   "count": 33,
+   "marks": 40
+  },
+  "essay": {
+   "count": 7,
+   "marks": 40
+  },
+  "sources_ar": [
+   "كتاب الفيزياء — البكالوريا المصرية، الصف الثاني الثانوي، الجزء الأول، الفصل الثاني (2-11) ص ١٥١–١٦٤",
+   "كتاب الأداءات والتقييمات في الفيزياء — الترم الأول"
+  ],
+  "instructions_ar": "الامتحان ٤٠ سؤالًا: ٣٣ اختياريًا و٧ مقالية، والدرجات موزعة ٤٠ للاختياري و٤٠ للمقالي. صفحات الدرس من كتاب الوزارة معروضة في صور أعلى الأسئلة، والأسئلة كلها من الدرس. راجع إجاباتك قبل التسليم، ولا يُفتح ملف الإجابات إلا بعد التسليم النهائي.",
+  "answer_key_locked": true,
+  "answer_key_note_ar": "الإجابات والتفسيرات موجودة في exam.json ولا تُعرض للطالب قبل التسليم. النسخة exam.public.json لا تحتوي أي إجابة.",
+  "scope": "lecture",
+  "scope_ref_ar": "محاضرة"
+ },
+ "passages": [
+  {
+   "id": "p1",
+   "order": 1,
+   "title_ar": "صفحة الدرس — سؤال الدرس وتجربة يونج",
+   "image": "passages/p1.png",
+   "source_ar": "كتاب الفيزياء ج١ — ص ١٥١",
+   "text_ar": ""
+  },
+  {
+   "id": "p2",
+   "order": 2,
+   "title_ar": "العلاقة Δy = λL/d",
+   "image": "passages/p2.png",
+   "source_ar": "كتاب الفيزياء ج١ — ص ١٥٣",
+   "text_ar": ""
+  },
+  {
+   "id": "p3",
+   "order": 3,
+   "title_ar": "تحليل النمط وقياس الطول الموجي",
+   "image": "passages/p3.png",
+   "source_ar": "كتاب الفيزياء ج١ — ص ١٥٥",
+   "text_ar": ""
+  }
+ ],
+ "questions": [
+  {
+   "id": "q1",
+   "no": 1,
+   "type": "mcq",
+   "marks": 1,
+   "difficulty": "medium",
+   "skill_ar": "الفكرة",
+   "passage_id": "p1",
+   "stem_ar": "تجربة يونج للشق المزدوج توضح:",
+   "options": [
+    {
+     "key": "أ",
+     "text_ar": "الطبيعة الموجية للضوء من خلال نمط تداخل من أهداب مضيئة ومظلمة"
+    },
+    {
+     "key": "ب",
+     "text_ar": "أن الضوء جسيمات فقط"
+    },
+    {
+     "key": "ج",
+     "text_ar": "انكسار الضوء"
+    },
+    {
+     "key": "د",
+     "text_ar": "انعكاس الضوء"
+    }
+   ]
+  },
+  {
+   "id": "q2",
+   "no": 2,
+   "type": "mcq",
+   "marks": 1,
+   "difficulty": "medium",
+   "skill_ar": "الشرط",
+   "passage_id": "p1",
+   "stem_ar": "شرط الحصول على نمط تداخل مستقر في تجربة يونج:",
+   "options": [
+    {
+     "key": "أ",
+     "text_ar": "أن يكون الضوء أحادي اللون ومترابطًا"
+    },
+    {
+     "key": "ب",
+     "text_ar": "أن يكون أبيض"
+    },
+    {
+     "key": "ج",
+     "text_ar": "أن يكون شديد الشدة"
+    },
+    {
+     "key": "د",
+     "text_ar": "أن يكون الشقان واسعين جدًا"
+    }
+   ]
+  },
+  {
+   "id": "q3",
+   "no": 3,
+   "type": "mcq",
+   "marks": 1,
+   "difficulty": "medium",
+   "skill_ar": "الأهداب",
+   "passage_id": "p2",
+   "stem_ar": "الأهداب المضيئة تنتج من:",
+   "options": [
+    {
+     "key": "أ",
+     "text_ar": "التداخل البناء عند فرق مسار = nλ"
+    },
+    {
+     "key": "ب",
+     "text_ar": "التداخل الهدام"
+    },
+    {
+     "key": "ج",
+     "text_ar": "انكسار الضوء"
+    },
+    {
+     "key": "د",
+     "text_ar": "انعكاس الضوء"
+    }
+   ]
+  },
+  {
+   "id": "q4",
+   "no": 4,
+   "type": "mcq",
+   "marks": 1,
+   "difficulty": "medium",
+   "skill_ar": "الأهداب",
+   "passage_id": "p2",
+   "stem_ar": "الأهداب المظلمة تنتج من:",
+   "options": [
+    {
+     "key": "أ",
+     "text_ar": "التداخل الهدام عند فرق مسار = (n+½)λ"
+    },
+    {
+     "key": "ب",
+     "text_ar": "التداخل البناء"
+    },
+    {
+     "key": "ج",
+     "text_ar": "انعكاس الضوء"
+    },
+    {
+     "key": "د",
+     "text_ar": "تشتت الضوء"
+    }
+   ]
+  },
+  {
+   "id": "q5",
+   "no": 5,
+   "type": "mcq",
+   "marks": 1,
+   "difficulty": "medium",
+   "skill_ar": "المسافة بين الأهداب",
+   "passage_id": "p2",
+   "stem_ar": "المسافة بين هدبين مضيئين متتاليين تُعطى بـ:",
+   "options": [
+    {
+     "key": "أ",
+     "text_ar": "Δy = λL/d"
+    },
+    {
+     "key": "ب",
+     "text_ar": "Δy = λd/L"
+    },
+    {
+     "key": "ج",
+     "text_ar": "Δy = dL/λ"
+    },
+    {
+     "key": "د",
+     "text_ar": "Δy = λ/(Ld)"
+    }
+   ]
+  },
+  {
+   "id": "q6",
+   "no": 6,
+   "type": "mcq",
+   "marks": 1,
+   "difficulty": "medium",
+   "skill_ar": "الحساب",
+   "passage_id": "p2",
+   "stem_ar": "λ = 600 nm، L = 2.0 m، d = 0.2 mm. المسافة بين الأهداب:",
+   "options": [
+    {
+     "key": "أ",
+     "text_ar": "6.0 mm"
+    },
+    {
+     "key": "ب",
+     "text_ar": "0.6 mm"
+    },
+    {
+     "key": "ج",
+     "text_ar": "60 mm"
+    },
+    {
+     "key": "د",
+     "text_ar": "1.2 mm"
+    }
+   ]
+  },
+  {
+   "id": "q7",
+   "no": 7,
+   "type": "mcq",
+   "marks": 1,
+   "difficulty": "medium",
+   "skill_ar": "الحساب",
+   "passage_id": "p2",
+   "stem_ar": "إذا تضاعفت المسافة بين الشقين d مع ثبات باقي العوامل، فإن المسافة بين الأهداب:",
+   "options": [
+    {
+     "key": "أ",
+     "text_ar": "تقل إلى النصف"
+    },
+    {
+     "key": "ب",
+     "text_ar": "تتضاعف"
+    },
+    {
+     "key": "ج",
+     "text_ar": "لا تتغير"
+    },
+    {
+     "key": "د",
+     "text_ar": "تزيد أربع مرات"
+    }
+   ]
+  },
+  {
+   "id": "q8",
+   "no": 8,
+   "type": "mcq",
+   "marks": 1,
+   "difficulty": "medium",
+   "skill_ar": "الحساب",
+   "passage_id": "p2",
+   "stem_ar": "إذا تضاعفت المسافة إلى الشاشة L، فإن المسافة بين الأهداب:",
+   "options": [
+    {
+     "key": "أ",
+     "text_ar": "تتضاعف"
+    },
+    {
+     "key": "ب",
+     "text_ar": "تقل للنصف"
+    },
+    {
+     "key": "ج",
+     "text_ar": "لا تتغير"
+    },
+    {
+     "key": "د",
+     "text_ar": "تقل للربع"
+    }
+   ]
+  },
+  {
+   "id": "q9",
+   "no": 9,
+   "type": "mcq",
+   "marks": 1,
+   "difficulty": "medium",
+   "skill_ar": "الحساب",
+   "passage_id": "p2",
+   "stem_ar": "في تجربة يونج كانت Δy = 3 mm، L = 1.5 m، d = 0.3 mm. الطول الموجي:",
+   "options": [
+    {
+     "key": "أ",
+     "text_ar": "600 nm"
+    },
+    {
+     "key": "ب",
+     "text_ar": "400 nm"
+    },
+    {
+     "key": "ج",
+     "text_ar": "800 nm"
+    },
+    {
+     "key": "د",
+     "text_ar": "300 nm"
+    }
+   ]
+  },
+  {
+   "id": "q10",
+   "no": 10,
+   "type": "mcq",
+   "marks": 1,
+   "difficulty": "medium",
+   "skill_ar": "الضوء الأبيض",
+   "passage_id": "p3",
+   "stem_ar": "عند استخدام ضوء أبيض في تجربة يونج، فإن الهدب المركزي:",
+   "options": [
+    {
+     "key": "أ",
+     "text_ar": "أبيض، والأهداب الجانبية ملونة"
+    },
+    {
+     "key": "ب",
+     "text_ar": "ملون، والمركزي مظلم"
+    },
+    {
+     "key": "ج",
+     "text_ar": "مظلم تمامًا"
+    },
+    {
+     "key": "د",
+     "text_ar": "لا يظهر نمط"
+    }
+   ]
+  },
+  {
+   "id": "q11",
+   "no": 11,
+   "type": "mcq",
+   "marks": 1,
+   "difficulty": "medium",
+   "skill_ar": "الشقان",
+   "passage_id": "p1",
+   "stem_ar": "الغرض من الشق الواحد قبل الشقين في تجربة يونج:",
+   "options": [
+    {
+     "key": "أ",
+     "text_ar": "الحصول على ضوء مترابط من مصدر واحد"
+    },
+    {
+     "key": "ب",
+     "text_ar": "زيادة شدة الضوء"
+    },
+    {
+     "key": "ج",
+     "text_ar": "تلوين الضوء"
+    },
+    {
+     "key": "د",
+     "text_ar": "تحليل الضوء"
+    }
+   ]
+  },
+  {
+   "id": "q12",
+   "no": 12,
+   "type": "mcq",
+   "marks": 1,
+   "difficulty": "medium",
+   "skill_ar": "الأهداب",
+   "passage_id": "p2",
+   "stem_ar": "عدد الأهداب المضيئة في نمط التداخل:",
+   "options": [
+    {
+     "key": "أ",
+     "text_ar": "كبير ومتساوٍ في التباعد تقريبًا"
+    },
+    {
+     "key": "ب",
+     "text_ar": "هدب واحد فقط"
+    },
+    {
+     "key": "ج",
+     "text_ar": "اثنان"
+    },
+    {
+     "key": "د",
+     "text_ar": "غير محدد"
+    }
+   ]
+  },
+  {
+   "id": "q13",
+   "no": 13,
+   "type": "mcq",
+   "marks": 1,
+   "difficulty": "medium",
+   "skill_ar": "الحساب",
+   "passage_id": "p2",
+   "stem_ar": "λ = 500 nm، d = 0.5 mm، L = 1.0 m. Δy:",
+   "options": [
+    {
+     "key": "أ",
+     "text_ar": "1.0 mm"
+    },
+    {
+     "key": "ب",
+     "text_ar": "0.5 mm"
+    },
+    {
+     "key": "ج",
+     "text_ar": "2.0 mm"
+    },
+    {
+     "key": "د",
+     "text_ar": "0.1 mm"
+    }
+   ]
+  },
+  {
+   "id": "q14",
+   "no": 14,
+   "type": "mcq",
+   "marks": 1,
+   "difficulty": "medium",
+   "skill_ar": "المفهوم",
+   "passage_id": "p1",
+   "stem_ar": "نمط التداخل يثبت أن الضوء:",
+   "options": [
+    {
+     "key": "أ",
+     "text_ar": "موجة"
+    },
+    {
+     "key": "ب",
+     "text_ar": "جسيم"
+    },
+    {
+     "key": "ج",
+     "text_ar": "موصل"
+    },
+    {
+     "key": "د",
+     "text_ar": "مادة"
+    }
+   ]
+  },
+  {
+   "id": "q15",
+   "no": 15,
+   "type": "mcq",
+   "marks": 1,
+   "difficulty": "medium",
+   "skill_ar": "الحساب",
+   "passage_id": "p2",
+   "stem_ar": "λ = 700 nm، L = 3.0 m، d = 0.35 mm. Δy:",
+   "options": [
+    {
+     "key": "أ",
+     "text_ar": "6 mm"
+    },
+    {
+     "key": "ب",
+     "text_ar": "3 mm"
+    },
+    {
+     "key": "ج",
+     "text_ar": "12 mm"
+    },
+    {
+     "key": "د",
+     "text_ar": "0.6 mm"
+    }
+   ]
+  },
+  {
+   "id": "q16",
+   "no": 16,
+   "type": "mcq",
+   "marks": 1,
+   "difficulty": "medium",
+   "skill_ar": "الحساب",
+   "passage_id": "p2",
+   "stem_ar": "λ = 400 nm، d = 0.4 mm، L = 2.0 m. Δy:",
+   "options": [
+    {
+     "key": "أ",
+     "text_ar": "2 mm"
+    },
+    {
+     "key": "ب",
+     "text_ar": "1 mm"
+    },
+    {
+     "key": "ج",
+     "text_ar": "4 mm"
+    },
+    {
+     "key": "د",
+     "text_ar": "0.5 mm"
+    }
+   ]
+  },
+  {
+   "id": "q17",
+   "no": 17,
+   "type": "mcq",
+   "marks": 1,
+   "difficulty": "medium",
+   "skill_ar": "الشروط",
+   "passage_id": "p2",
+   "stem_ar": "لماذا يجب أن تكون المسافة بين الشقين صغيرة جدًا؟",
+   "options": [
+    {
+     "key": "أ",
+     "text_ar": "لكي تكون المسافة بين الأهداب كبيرة بما يكفي للرؤية"
+    },
+    {
+     "key": "ب",
+     "text_ar": "لزيادة شدة الضوء"
+    },
+    {
+     "key": "ج",
+     "text_ar": "لمنع الانكسار"
+    },
+    {
+     "key": "د",
+     "text_ar": "لتقصير الطول الموجي"
+    }
+   ]
+  },
+  {
+   "id": "q18",
+   "no": 18,
+   "type": "mcq",
+   "marks": 1,
+   "difficulty": "medium",
+   "skill_ar": "المصطلح",
+   "passage_id": "p1",
+   "stem_ar": "الترابط (coherence) في تجربة يونج يعني:",
+   "options": [
+    {
+     "key": "أ",
+     "text_ar": "فرق طور ثابت بين الموجتين الواصلتين من الشقين"
+    },
+    {
+     "key": "ب",
+     "text_ar": "تساوي شدة الضوء"
+    },
+    {
+     "key": "ج",
+     "text_ar": "تساوي الأطوال الموجية فقط"
+    },
+    {
+     "key": "د",
+     "text_ar": "تقارب الشقين"
+    }
+   ]
+  },
+  {
+   "id": "q19",
+   "no": 19,
+   "type": "mcq",
+   "marks": 1,
+   "difficulty": "medium",
+   "skill_ar": "الحساب",
+   "passage_id": "p2",
+   "stem_ar": "إذا كانت Δy = 4 mm و L = 2 m و λ = 500 nm، فالمسافة بين الشقين:",
+   "options": [
+    {
+     "key": "أ",
+     "text_ar": "0.25 mm"
+    },
+    {
+     "key": "ب",
+     "text_ar": "0.5 mm"
+    },
+    {
+     "key": "ج",
+     "text_ar": "1.0 mm"
+    },
+    {
+     "key": "د",
+     "text_ar": "0.1 mm"
+    }
+   ]
+  },
+  {
+   "id": "q20",
+   "no": 20,
+   "type": "mcq",
+   "marks": 1,
+   "difficulty": "medium",
+   "skill_ar": "الطبيعة",
+   "passage_id": "p1",
+   "stem_ar": "تجربة يونج تُعدّ دليلًا حاسمًا على:",
+   "options": [
+    {
+     "key": "أ",
+     "text_ar": "الطبيعة الموجية للضوء"
+    },
+    {
+     "key": "ب",
+     "text_ar": "الطبيعة الجسيمية فقط"
+    },
+    {
+     "key": "ج",
+     "text_ar": "وجود الأثير"
+    },
+    {
+     "key": "د",
+     "text_ar": "سرعة الضوء"
+    }
+   ]
+  },
+  {
+   "id": "q21",
+   "no": 21,
+   "type": "mcq",
+   "marks": 1,
+   "difficulty": "medium",
+   "skill_ar": "الحساب",
+   "passage_id": "p2",
+   "stem_ar": "λ = 550 nm، d = 0.55 mm، L = 1.5 m. Δy:",
+   "options": [
+    {
+     "key": "أ",
+     "text_ar": "1.5 mm"
+    },
+    {
+     "key": "ب",
+     "text_ar": "3.0 mm"
+    },
+    {
+     "key": "ج",
+     "text_ar": "0.75 mm"
+    },
+    {
+     "key": "د",
+     "text_ar": "1.0 mm"
+    }
+   ]
+  },
+  {
+   "id": "q22",
+   "no": 22,
+   "type": "mcq",
+   "marks": 1,
+   "difficulty": "medium",
+   "skill_ar": "المركزي",
+   "passage_id": "p2",
+   "stem_ar": "عند مركز النمط يكون فرق المسار:",
+   "options": [
+    {
+     "key": "أ",
+     "text_ar": "صفرًا"
+    },
+    {
+     "key": "ب",
+     "text_ar": "λ/2"
+    },
+    {
+     "key": "ج",
+     "text_ar": "λ"
+    },
+    {
+     "key": "د",
+     "text_ar": "2λ"
+    }
+   ]
+  },
+  {
+   "id": "q23",
+   "no": 23,
+   "type": "mcq",
+   "marks": 1,
+   "difficulty": "medium",
+   "skill_ar": "التجربة",
+   "passage_id": "p2",
+   "stem_ar": "لقياس الطول الموجي للضوء بتجربة يونج نحتاج قياس:",
+   "options": [
+    {
+     "key": "أ",
+     "text_ar": "d و L و Δy"
+    },
+    {
+     "key": "ب",
+     "text_ar": "الشدة فقط"
+    },
+    {
+     "key": "ج",
+     "text_ar": "زاوية الانعكاس"
+    },
+    {
+     "key": "د",
+     "text_ar": "معامل الانكسار"
+    }
+   ]
+  },
+  {
+   "id": "q24",
+   "no": 24,
+   "type": "mcq",
+   "marks": 1,
+   "difficulty": "medium",
+   "skill_ar": "الحساب",
+   "passage_id": "p2",
+   "stem_ar": "إذا كانت المسافة بين 5 أهداب مضيئة متتالية 12 mm، فإن Δy:",
+   "options": [
+    {
+     "key": "أ",
+     "text_ar": "3 mm"
+    },
+    {
+     "key": "ب",
+     "text_ar": "2.4 mm"
+    },
+    {
+     "key": "ج",
+     "text_ar": "12 mm"
+    },
+    {
+     "key": "د",
+     "text_ar": "6 mm"
+    }
+   ]
+  },
+  {
+   "id": "q25",
+   "no": 25,
+   "type": "mcq",
+   "marks": 1,
+   "difficulty": "medium",
+   "skill_ar": "الحساب",
+   "passage_id": "p2",
+   "stem_ar": "λ = 450 nm، d = 0.9 mm، L = 2.0 m. Δy:",
+   "options": [
+    {
+     "key": "أ",
+     "text_ar": "1.0 mm"
+    },
+    {
+     "key": "ب",
+     "text_ar": "2.0 mm"
+    },
+    {
+     "key": "ج",
+     "text_ar": "0.5 mm"
+    },
+    {
+     "key": "د",
+     "text_ar": "4.5 mm"
+    }
+   ]
+  },
+  {
+   "id": "q26",
+   "no": 26,
+   "type": "mcq",
+   "marks": 1,
+   "difficulty": "medium",
+   "skill_ar": "الملاحظة",
+   "passage_id": "p2",
+   "stem_ar": "إذا غُطّي أحد الشقين في تجربة يونج، فإن:",
+   "options": [
+    {
+     "key": "أ",
+     "text_ar": "يختفي نمط التداخل ويظهر سطوع منتظم تقريبًا"
+    },
+    {
+     "key": "ب",
+     "text_ar": "يزداد وضوح النمط"
+    },
+    {
+     "key": "ج",
+     "text_ar": "تتضاعف المسافة بين الأهداب"
+    },
+    {
+     "key": "د",
+     "text_ar": "ينعدم الضوء"
+    }
+   ]
+  },
+  {
+   "id": "q27",
+   "no": 27,
+   "type": "mcq",
+   "marks": 2,
+   "difficulty": "hard",
+   "skill_ar": "حساب",
+   "passage_id": "p2",
+   "stem_ar": "λ = 600 nm و L = 2.5 m. إذا أردنا مسافة بين الأهداب 3 mm، فما المسافة بين الشقين؟",
+   "options": [
+    {
+     "key": "أ",
+     "text_ar": "0.5 mm"
+    },
+    {
+     "key": "ب",
+     "text_ar": "0.3 mm"
+    },
+    {
+     "key": "ج",
+     "text_ar": "1.0 mm"
+    },
+    {
+     "key": "د",
+     "text_ar": "0.25 mm"
+    }
+   ]
+  },
+  {
+   "id": "q28",
+   "no": 28,
+   "type": "mcq",
+   "marks": 2,
+   "difficulty": "hard",
+   "skill_ar": "تحليل",
+   "passage_id": "p3",
+   "stem_ar": "إذا استُخدم ضوء أحمر بدل الأخضر في تجربة يونج، فإن المسافة بين الأهداب:",
+   "options": [
+    {
+     "key": "أ",
+     "text_ar": "تزيد لأن الطول الموجي أكبر"
+    },
+    {
+     "key": "ب",
+     "text_ar": "تقل"
+    },
+    {
+     "key": "ج",
+     "text_ar": "لا تتغير"
+    },
+    {
+     "key": "د",
+     "text_ar": "تصبح صفرًا"
+    }
+   ]
+  },
+  {
+   "id": "q29",
+   "no": 29,
+   "type": "mcq",
+   "marks": 2,
+   "difficulty": "hard",
+   "skill_ar": "تمييز الخطأ",
+   "passage_id": "p2",
+   "stem_ar": "أي العبارات خطأ؟",
+   "options": [
+    {
+     "key": "أ",
+     "text_ar": "زيادة المسافة بين الشقين تزيد المسافة بين الأهداب"
+    },
+    {
+     "key": "ب",
+     "text_ar": "زيادة L تزيد المسافة بين الأهداب"
+    },
+    {
+     "key": "ج",
+     "text_ar": "زيادة λ تزيد المسافة بين الأهداب"
+    },
+    {
+     "key": "د",
+     "text_ar": "الأهداب المظلمة تنتج من التداخل الهدام"
+    }
+   ]
+  },
+  {
+   "id": "q30",
+   "no": 30,
+   "type": "mcq",
+   "marks": 2,
+   "difficulty": "hard",
+   "skill_ar": "حساب",
+   "passage_id": "p2",
+   "stem_ar": "في تجربة يونج Δy = 2 mm، d = 0.5 mm، L = 1.5 m. الطول الموجي:",
+   "options": [
+    {
+     "key": "أ",
+     "text_ar": "667 nm"
+    },
+    {
+     "key": "ب",
+     "text_ar": "500 nm"
+    },
+    {
+     "key": "ج",
+     "text_ar": "400 nm"
+    },
+    {
+     "key": "د",
+     "text_ar": "800 nm"
+    }
+   ]
+  },
+  {
+   "id": "q31",
+   "no": 31,
+   "type": "mcq",
+   "marks": 2,
+   "difficulty": "hard",
+   "skill_ar": "تطبيق",
+   "passage_id": "p3",
+   "stem_ar": "إذا غُمرت تجربة يونج في الماء (معامل انكساره 1.33) مع ثبات باقي العوامل، فإن المسافة بين الأهداب:",
+   "options": [
+    {
+     "key": "أ",
+     "text_ar": "تقل بنسبة 1/1.33"
+    },
+    {
+     "key": "ب",
+     "text_ar": "تزيد بنسبة 1.33"
+    },
+    {
+     "key": "ج",
+     "text_ar": "لا تتغير"
+    },
+    {
+     "key": "د",
+     "text_ar": "تصبح صفرًا"
+    }
+   ]
+  },
+  {
+   "id": "q32",
+   "no": 32,
+   "type": "mcq",
+   "marks": 2,
+   "difficulty": "hard",
+   "skill_ar": "استنتاج",
+   "passage_id": "p2",
+   "stem_ar": "في نمط يونج، الهدب المضيء الثالث يقع عند فرق مسار:",
+   "options": [
+    {
+     "key": "أ",
+     "text_ar": "3λ"
+    },
+    {
+     "key": "ب",
+     "text_ar": "1.5λ"
+    },
+    {
+     "key": "ج",
+     "text_ar": "2.5λ"
+    },
+    {
+     "key": "د",
+     "text_ar": "λ/2"
+    }
+   ]
+  },
+  {
+   "id": "q33",
+   "no": 33,
+   "type": "mcq",
+   "marks": 2,
+   "difficulty": "hard",
+   "skill_ar": "الرسم",
+   "passage_id": "p2",
+   "stem_ar": "في رسم شدة الضوء مقابل الموضع على الشاشة، تمثل القمم:",
+   "options": [
+    {
+     "key": "أ",
+     "text_ar": "الأهداب المضيئة"
+    },
+    {
+     "key": "ب",
+     "text_ar": "الأهداب المظلمة"
+    },
+    {
+     "key": "ج",
+     "text_ar": "الشقين"
+    },
+    {
+     "key": "د",
+     "text_ar": "المصدر"
+    }
+   ]
+  },
+  {
+   "id": "q34",
+   "no": 34,
+   "type": "essay",
+   "marks": 8,
+   "difficulty": "hard",
+   "skill_ar": "الشرح والاستنتاج",
+   "passage_id": null,
+   "stem_ar": "اشرح تجربة يونج للشق المزدوج، وكيف تثبت الطبيعة الموجية للضوء، واستنتج العلاقة Δy = λL/d."
+  },
+  {
+   "id": "q35",
+   "no": 35,
+   "type": "essay",
+   "marks": 6,
+   "difficulty": "hard",
+   "skill_ar": "مسألة محلولة",
+   "passage_id": null,
+   "stem_ar": "في تجربة يونج: λ = 600 nm، المسافة بين الشقين 0.2 mm، والمسافة إلى الشاشة 2.0 m. احسب المسافة بين أهداب مضيئة متتالية، ثم احسب بُعد الهدب المضيء الثالث عن المركز."
+  },
+  {
+   "id": "q36",
+   "no": 36,
+   "type": "essay",
+   "marks": 6,
+   "difficulty": "hard",
+   "skill_ar": "التجربة",
+   "passage_id": null,
+   "stem_ar": "صِف كيف تقيس الطول الموجي لضوء أحادي اللون باستخدام تجربة يونج، وما القياسات اللازمة وكيف تقلل الخطأ."
+  },
+  {
+   "id": "q37",
+   "no": 37,
+   "type": "essay",
+   "marks": 5,
+   "difficulty": "hard",
+   "skill_ar": "التحليل",
+   "passage_id": null,
+   "stem_ar": "لماذا يظهر الهدب المركزي أبيض عند استخدام ضوء أبيض، بينما تظهر الأهداب الجانبية ملونة؟"
+  },
+  {
+   "id": "q38",
+   "no": 38,
+   "type": "essay",
+   "marks": 5,
+   "difficulty": "hard",
+   "skill_ar": "الحساب",
+   "passage_id": null,
+   "stem_ar": "في تجربة يونج المسافة بين الشقين 0.5 mm والمسافة إلى الشاشة 1.5 m، وكانت المسافة بين 5 أهداب مضيئة متتالية 12 mm. احسب الطول الموجي للضوء."
+  },
+  {
+   "id": "q39",
+   "no": 39,
+   "type": "essay",
+   "marks": 5,
+   "difficulty": "hard",
+   "skill_ar": "التطبيق",
+   "passage_id": null,
+   "stem_ar": "اذكر تطبيقات تعتمد على ظاهرة التداخل الضوئي، واشرح فكرة أحدها."
+  },
+  {
+   "id": "q40",
+   "no": 40,
+   "type": "essay",
+   "marks": 5,
+   "difficulty": "hard",
+   "skill_ar": "المقارنة",
+   "passage_id": null,
+   "stem_ar": "قارن بين نمط تداخل الضوء ونمط تداخل الصوت من حيث: شرط الحصول على النمط، والمسافة بين الحدود المتتالية، وكيفية الملاحظة."
+  }
+ ]
+}

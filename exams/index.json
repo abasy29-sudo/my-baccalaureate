@@ -1,6 +1,6 @@
 {
  "schema": "mybac-exam-index/v1",
- "updated_at": "2026-12-30T14:15:14+02:00",
+ "updated_at": "2026-12-30T14:20:48+02:00",
  "notes_ar": "خانة مستقلة للنماذج الاسترشادية (models_ar) تُضاف مادة مادة أول ما ينزل نموذج، وكل نموذج يخرج ملزمة بخط اليد. كل سؤال في أي امتحان يحمل source_ar: «كتاب الوزارة» أو «على نمط الكتب الخارجية»، والامتحان يخلط بين المصدرين.",
  "exams": [
   {
@@ -1561,6 +1561,216 @@
     "exam": "physics/02-4-sinusoidal-waves/exam.json",
     "public": "physics/02-4-sinusoidal-waves/exam.public.json",
     "answer_pdf": "physics/02-4-sinusoidal-waves/answer-key.pdf"
+   }
+  },
+  {
+   "exam_id": "ph-vcPFlWWsYA0",
+   "scope": "lecture",
+   "subject": "physics",
+   "youtube_id": "vcPFlWWsYA0",
+   "lecture_ids": [
+    "vcPFlWWsYA0",
+    "JN9Kig-pRz4",
+    "D_ar_QGOIlY"
+   ],
+   "title_ar": "امتحان شامل على المحاضرة — تداخل الموجات والموجات الموقوفة",
+   "chapter_ar": "الفصل الثاني — الحركة الاهتزازية والموجات",
+   "teacher_ar": "مدرّسو الفيزياء على المنصة",
+   "questions": 40,
+   "marks": 80,
+   "passages": 3,
+   "dir": "physics/02-5-interference-standing",
+   "files": {
+    "exam": "physics/02-5-interference-standing/exam.json",
+    "public": "physics/02-5-interference-standing/exam.public.json",
+    "answer_pdf": "physics/02-5-interference-standing/answer-key.pdf"
+   }
+  },
+  {
+   "exam_id": "ph-iYQhvO6Gyh4",
+   "scope": "lecture",
+   "subject": "physics",
+   "youtube_id": "iYQhvO6Gyh4",
+   "lecture_ids": [
+    "iYQhvO6Gyh4",
+    "F0oj6z5OTJ0",
+    "k2X4516mm2o",
+    "N-EIaVIu-64"
+   ],
+   "title_ar": "امتحان شامل على المحاضرة — انكسار الموجات",
+   "chapter_ar": "الفصل الثاني — الحركة الاهتزازية والموجات",
+   "teacher_ar": "مدرّسو الفيزياء على المنصة",
+   "questions": 40,
+   "marks": 80,
+   "passages": 4,
+   "dir": "physics/02-6-wave-refraction",
+   "files": {
+    "exam": "physics/02-6-wave-refraction/exam.json",
+    "public": "physics/02-6-wave-refraction/exam.public.json",
+    "answer_pdf": "physics/02-6-wave-refraction/answer-key.pdf"
+   }
+  },
+  {
+   "exam_id": "ph-NzZE2IySAO8",
+   "scope": "lecture",
+   "subject": "physics",
+   "youtube_id": "NzZE2IySAO8",
+   "lecture_ids": [
+    "NzZE2IySAO8",
+    "6cb1JYkkWW0"
+   ],
+   "title_ar": "امتحان شامل على المحاضرة — تداخل موجات الصوت",
+   "chapter_ar": "الفصل الثاني — الحركة الاهتزازية والموجات",
+   "teacher_ar": "مدرّسو الفيزياء على المنصة",
+   "questions": 40,
+   "marks": 80,
+   "passages": 4,
+   "dir": "physics/02-7-sound-interference",
+   "files": {
+    "exam": "physics/02-7-sound-interference/exam.json",
+    "public": "physics/02-7-sound-interference/exam.public.json",
+    "answer_pdf": "physics/02-7-sound-interference/answer-key.pdf"
+   }
+  },
+  {
+   "exam_id": "ph-x-vEg5OSCss",
+   "scope": "lecture",
+   "subject": "physics",
+   "youtube_id": "x-vEg5OSCss",
+   "lecture_ids": [
+    "x-vEg5OSCss"
+   ],
+   "title_ar": "امتحان شامل على المحاضرة — تأثير دوبلر",
+   "chapter_ar": "الفصل الثاني — الحركة الاهتزازية والموجات",
+   "teacher_ar": "مدرّسو الفيزياء على المنصة",
+   "questions": 40,
+   "marks": 80,
+   "passages": 3,
+   "dir": "physics/02-8-doppler",
+   "files": {
+    "exam": "physics/02-8-doppler/exam.json",
+    "public": "physics/02-8-doppler/exam.public.json",
+    "answer_pdf": "physics/02-8-doppler/answer-key.pdf"
+   }
+  },
+  {
+   "exam_id": "ph-HZNjnqZkf-A",
+   "scope": "lecture",
+   "subject": "physics",
+   "youtube_id": "HZNjnqZkf-A",
+   "lecture_ids": [
+    "HZNjnqZkf-A"
+   ],
+   "title_ar": "امتحان شامل على المحاضرة — انكسار الضوء والانعكاس الكلي الداخلي",
+   "chapter_ar": "الفصل الثاني — الحركة الاهتزازية والموجات",
+   "teacher_ar": "مدرّسو الفيزياء على المنصة",
+   "questions": 40,
+   "marks": 80,
+   "passages": 3,
+   "dir": "physics/02-9-total-internal-reflection",
+   "files": {
+    "exam": "physics/02-9-total-internal-reflection/exam.json",
+    "public": "physics/02-9-total-internal-reflection/exam.public.json",
+    "answer_pdf": "physics/02-9-total-internal-reflection/answer-key.pdf"
+   }
+  },
+  {
+   "exam_id": "ph-gk19iyj7DYc",
+   "scope": "lecture",
+   "subject": "physics",
+   "youtube_id": "gk19iyj7DYc",
+   "lecture_ids": [
+    "gk19iyj7DYc"
+   ],
+   "title_ar": "امتحان شامل على المحاضرة — العدسات والصور",
+   "chapter_ar": "الفصل الثاني — الحركة الاهتزازية والموجات",
+   "teacher_ar": "مدرّسو الفيزياء على المنصة",
+   "questions": 40,
+   "marks": 80,
+   "passages": 3,
+   "dir": "physics/02-10-lenses",
+   "files": {
+    "exam": "physics/02-10-lenses/exam.json",
+    "public": "physics/02-10-lenses/exam.public.json",
+    "answer_pdf": "physics/02-10-lenses/answer-key.pdf"
+   }
+  },
+  {
+   "exam_id": "ph--qLDilGmkXo",
+   "scope": "lecture",
+   "subject": "physics",
+   "youtube_id": "-qLDilGmkXo",
+   "lecture_ids": [
+    "-qLDilGmkXo"
+   ],
+   "title_ar": "امتحان شامل على المحاضرة — تجربة الشق المزدوج ليونج",
+   "chapter_ar": "الفصل الثاني — الحركة الاهتزازية والموجات",
+   "teacher_ar": "مدرّسو الفيزياء على المنصة",
+   "questions": 40,
+   "marks": 80,
+   "passages": 3,
+   "dir": "physics/02-11-young-double-slit",
+   "files": {
+    "exam": "physics/02-11-young-double-slit/exam.json",
+    "public": "physics/02-11-young-double-slit/exam.public.json",
+    "answer_pdf": "physics/02-11-young-double-slit/answer-key.pdf"
+   }
+  },
+  {
+   "exam_id": "hist-u1-u2-quiz",
+   "scope": "custom",
+   "subject": "history",
+   "youtube_id": null,
+   "lecture_ids": [],
+   "title_ar": "اختبار تاريخ — أول وحدتين (٣٠ سؤالًا)",
+   "chapter_ar": "الوحدة الأولى والثانية",
+   "teacher_ar": "",
+   "questions": 30,
+   "marks": 30,
+   "passages": 0,
+   "dir": "history/quiz-u1-u2",
+   "files": {
+    "exam": "history/quiz-u1-u2/exam.json",
+    "public": "history/quiz-u1-u2/exam.public.json",
+    "answer_pdf": "history/quiz-u1-u2/answer-key.pdf"
+   }
+  },
+  {
+   "exam_id": "ph-quiz-horizontal-projectiles",
+   "scope": "custom",
+   "subject": "physics",
+   "youtube_id": null,
+   "lecture_ids": [],
+   "title_ar": "كويز المقذوفات الأفقية",
+   "chapter_ar": "الفصل الأول — الميكانيكا",
+   "teacher_ar": "",
+   "questions": 20,
+   "marks": 20,
+   "passages": 0,
+   "dir": "physics/quiz-horizontal-projectiles",
+   "files": {
+    "exam": "physics/quiz-horizontal-projectiles/exam.json",
+    "public": "physics/quiz-horizontal-projectiles/exam.public.json",
+    "answer_pdf": "physics/quiz-horizontal-projectiles/answer-key.pdf"
+   }
+  },
+  {
+   "exam_id": "ph-quiz-torque",
+   "scope": "custom",
+   "subject": "physics",
+   "youtube_id": null,
+   "lecture_ids": [],
+   "title_ar": "كويز عزم القوة (Torque)",
+   "chapter_ar": "الفصل الأول — الميكانيكا",
+   "teacher_ar": "",
+   "questions": 15,
+   "marks": 15,
+   "passages": 15,
+   "dir": "physics/quiz-torque",
+   "files": {
+    "exam": "physics/quiz-torque/exam.json",
+    "public": "physics/quiz-torque/exam.public.json",
+    "answer_pdf": "physics/quiz-torque/answer-key.pdf"
    }
   }
  ],
