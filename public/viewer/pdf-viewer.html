@@ -98,9 +98,10 @@ dialog button{margin:4px 0 4px 6px}
 
 <dialog id="dlg"><div id="body"></div><button id="close" title="اقفل" aria-label="اقفل">✖️</button></dialog>
 
-<script type="module">
+<script src="/static/vendor/pdfjs3/pdf.min.js"></script>
+<script>
 const $ = id => document.getElementById(id);
-const CDN = "/static/vendor/pdfjs/";
+const CDN = "/static/vendor/pdfjs3/";
 const NS = "http://www.w3.org/2000/svg";
 const main = document.querySelector("main");
 let lib, doc = null, zoom = 1, observer = null, width = 0, timer;
@@ -519,28 +520,61 @@ $("stats").onclick = () => show("ذاكرت قد إيه", ...Object.entries(read
 $("night").onclick = () => $("night").setAttribute("aria-pressed", main.classList.toggle("night"));
 
 status();
-try{
-  lib = await import(CDN + "pdf.min.mjs");
-  lib.GlobalWorkerOptions.workerSrc = CDN + "pdf.worker.min.mjs";
 
-  document.querySelectorAll("[data-tool]").forEach(b => b.onclick = () => setTool(b.dataset.tool));
-  document.querySelectorAll("[data-color]").forEach(b => b.onclick = () => { color = b.dataset.color; press("[data-color]", b); if(tool !== "mark") setTool("pen"); });
-  $("in").onclick = () => relayout(Math.min(15, zoom * 1.5));
-  $("out").onclick = () => relayout(Math.max(.5, zoom / 1.5));
-  $("pick").onchange = async e => { const f = e.target.files[0]; if(f) open({data: await f.arrayBuffer()}, f.name + f.size); };
-  main.addEventListener("scroll", () => { status(); moveThumb(); later(); if(doc) write("page:" + key, current()); }, {passive:true});
-  addEventListener("resize", () => { if(doc && main.clientWidth !== width) relayout(zoom); });
-
-  if(window.__MB__ && window.__MB__.title) document.title = window.__MB__.title;
-  const file = (window.__MB__ && window.__MB__.file) || new URLSearchParams(location.search).get("file");
-  if(file){
-    const url = new URL(file, location.href);
-    if(url.origin === location.origin) open({url: url.href, withCredentials:true}, url.pathname);
-    else $("msg").textContent = "العارض بيفتح ملفات من نفس الموقع بس.";
-  }
-}catch(e){
-  $("msg").textContent = "مكتبة العرض محملتش. اتأكد من النت.";
+/* لو حاجة كسرت (مكتبة مش محمّلة، ملف مش راضي يفتح، أو الرسم فشل) مانسيبش شاشة سوداء:
+   رسالة عربي واضحة + روابط بديلة تشتغل على أي متصفح. */
+function fileId(){
+  const m = String((window.__MB__ && window.__MB__.file) || "").match(/\/files\/(\d+)\//);
+  return m ? m[1] : "";
 }
+function showFallback(reason){
+  const id = fileId();
+  const raw = (window.__MB__ && window.__MB__.file) || "";
+  const box = document.createElement("div");
+  box.dir = "rtl";
+  box.style.cssText = "margin:16px auto;max-width:520px;background:#fff;color:#2a2150;border:1px solid #d9d0fa;border-radius:12px;padding:16px;text-align:center;font-family:system-ui,Tahoma,sans-serif;line-height:1.9";
+  box.innerHTML = '<p style="margin:0 0 6px;font-weight:700">الملف مش ظاهر هنا على المتصفح ده.</p>'
+    + '<p style="margin:0 0 14px;font-size:14px;color:#5b5480">' + (reason || "جرّب تفتحه بطريقة تانية من اللي تحت.") + '</p>'
+    + (id ? '<p style="margin:0 0 10px"><a style="display:inline-block;padding:10px 14px;background:#6c4cf1;color:#fff;border-radius:8px;text-decoration:none" href="/files/' + id + '/pages/1">اقرأه صفحة صفحة (قارئ الصور)</a></p>' : '')
+    + (raw ? '<p style="margin:0"><a style="display:inline-block;margin:4px;padding:10px 14px;border:1px solid #6c4cf1;color:#6c4cf1;border-radius:8px;text-decoration:none" href="' + raw + '" target="_blank" rel="noopener">افتح في صفحة منفصلة</a>'
+      + '<a style="display:inline-block;margin:4px;padding:10px 14px;border:1px solid #6c4cf1;color:#6c4cf1;border-radius:8px;text-decoration:none" href="' + raw + '?download=1">تحميل الملف</a></p>' : '');
+  const main = document.querySelector("main");
+  main.replaceChildren(box);
+}
+
+/* لو أول صفحة مظهرتش في ٨ ثواني، بنحوّل تلقائي على قارئ الصور القديم */
+function watchdog(){
+  setTimeout(() => {
+    const c = document.querySelector(".page canvas");
+    if(!doc || !c || !c.width) showFallback("الملف بياخد وقت طويل في العرض على الجهاز ده.");
+  }, 8000);
+}
+
+(async () => {
+  try{
+    lib = window.pdfjsLib;
+    if(!lib) throw new Error("no-lib");
+    lib.GlobalWorkerOptions.workerSrc = CDN + "pdf.worker.min.js";
+
+    document.querySelectorAll("[data-tool]").forEach(b => b.onclick = () => setTool(b.dataset.tool));
+    document.querySelectorAll("[data-color]").forEach(b => b.onclick = () => { color = b.dataset.color; press("[data-color]", b); if(tool !== "mark") setTool("pen"); });
+    $("in").onclick = () => relayout(Math.min(15, zoom * 1.5));
+    $("out").onclick = () => relayout(Math.max(.5, zoom / 1.5));
+    $("pick").onchange = async e => { const f = e.target.files[0]; if(f) open({data: await f.arrayBuffer()}, f.name + f.size); };
+    main.addEventListener("scroll", () => { status(); moveThumb(); later(); if(doc) write("page:" + key, current()); }, {passive:true});
+    addEventListener("resize", () => { if(doc && main.clientWidth !== width) relayout(zoom); });
+
+    if(window.__MB__ && window.__MB__.title) document.title = window.__MB__.title;
+    const file = (window.__MB__ && window.__MB__.file) || new URLSearchParams(location.search).get("file");
+    if(file){
+      const url = new URL(file, location.href);
+      if(url.origin === location.origin){ open({url: url.href, withCredentials:true}, url.pathname); watchdog(); }
+      else showFallback("العارض بيفتح ملفات من نفس الموقع بس.");
+    }
+  }catch(e){
+    showFallback("مكتبة العرض مش اتحمّلت على المتصفح ده.");
+  }
+})();
 </script>
 </body>
 </html>
