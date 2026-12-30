@@ -62,7 +62,7 @@ const TEACHERS = [
   {
     name: "محمد صلاح",
     tier: 'top',
-    channel_url: 'https://www.youtube.com/@mohamedsalah.basthalk',
+    channel_url: 'https://www.youtube.com/@mohamedsalah.bassthalk',
     chapters: [
       { name: 'روائع الأدب', term: 'term1', sort: 0, items: [
         ["قصة الأرض", '', 'gylGlHFadmo'],
@@ -76,6 +76,9 @@ const TEACHERS = [
       ] },
       { name: 'تأسيس النحو', term: 'term1', sort: 2, items: [
         ["المحاضرة التأسيسية في النحو", '', '1l6-MzGJ5DA'],
+      ] },
+      { name: 'تأسيس البلاغة', term: 'term1', sort: 3, items: [
+        ["المحاضرة التأسيسية في البلاغة 2027", '2:49:32', 'xpndcdEmJVs'],
       ] },
     ],
   },
