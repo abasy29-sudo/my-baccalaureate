@@ -17,6 +17,11 @@ const BOOKLETS = [
     file: '02-maqzoofat-ofoqiya.pdf',
   },
   {
+    youtube_id: 'yfPGNv8JQRM',
+    title: 'مذكرة المحاضرة — المقذوفات بزاوية',
+    file: '06-maqzoofat-bzawya-fares.pdf',
+  },
+  {
     youtube_id: 'zonBe4sdlhE',
     title: 'مذكرة المحاضرة — المقذوفات بزاوية',
     file: '05-maqzoofat-bzawya.pdf',
@@ -46,9 +51,7 @@ function seedLectureBooklets(db, config, now) {
     try {
       if (!fs.existsSync(src)) return;
       fs.mkdirSync(destDir, { recursive: true });
-      if (!fs.existsSync(abs) || fs.statSync(abs).size !== fs.statSync(src).size) {
-        fs.copyFileSync(src, abs);
-      }
+      fs.copyFileSync(src, abs);
     } catch (e) { return; }
     let file = db.prepare('SELECT id FROM files WHERE original_name = ? LIMIT 1').get(b.file);
     if (!file) {
