@@ -1,6 +1,6 @@
 {
  "schema": "mybac-exam-index/v1",
- "updated_at": "2026-12-30T14:20:48+02:00",
+ "updated_at": "2026-12-30T14:23:33+02:00",
  "notes_ar": "خانة مستقلة للنماذج الاسترشادية (models_ar) تُضاف مادة مادة أول ما ينزل نموذج، وكل نموذج يخرج ملزمة بخط اليد. كل سؤال في أي امتحان يحمل source_ar: «كتاب الوزارة» أو «على نمط الكتب الخارجية»، والامتحان يخلط بين المصدرين.",
  "exams": [
   {
@@ -1771,6 +1771,25 @@
     "exam": "physics/quiz-torque/exam.json",
     "public": "physics/quiz-torque/exam.public.json",
     "answer_pdf": "physics/quiz-torque/answer-key.pdf"
+   }
+  },
+  {
+   "exam_id": "ar-term1-model3-aloostaz",
+   "scope": "custom",
+   "subject": "arabic",
+   "youtube_id": null,
+   "lecture_ids": [],
+   "title_ar": "امتحان عربي شامل الترم الأول — النموذج الثالث (ألو أستاذ)",
+   "chapter_ar": "الترم الأول",
+   "teacher_ar": "ألو أستاذ",
+   "questions": 32,
+   "marks": 80,
+   "passages": 5,
+   "dir": "arabic/term1-model3",
+   "files": {
+    "exam": "arabic/term1-model3/exam.json",
+    "public": "arabic/term1-model3/exam.public.json",
+    "answer_pdf": "arabic/term1-model3/answer-key.pdf"
    }
   }
  ],
