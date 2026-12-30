@@ -1886,6 +1886,66 @@
     "public": "english/story-lost-world-quiz-1/exam.public.json",
     "answer_pdf": "english/story-lost-world-quiz-1/answer-key.pdf"
    }
+  },
+  {
+   "exam_id": "en-u2-unit",
+   "scope": "unit",
+   "subject": "english",
+   "youtube_id": null,
+   "lecture_ids": [
+    "fCiTasfIwDs",
+    "Cl7l1HvQq6s",
+    "YQzhmfMrO4k",
+    "3KwpsaeKB7U",
+    "ez2KeO9RBRM",
+    "H0rzDxseFWI",
+    "bGcjrBOAJs8",
+    "xrFTCIBHXRU",
+    "UEoCQrMMv9I",
+    "aJSg07bYbi0"
+   ],
+   "title_ar": "امتحان الوحدة الثانية — Leisure Time (Unit 2)",
+   "chapter_ar": "Unit 2 — Leisure Time",
+   "teacher_ar": "مستر انجلش / دكتور انجلش / عمرو رجب",
+   "questions": 50,
+   "marks": 100,
+   "passages": 0,
+   "dir": "english/03-u2-unit",
+   "files": {
+    "exam": "english/03-u2-unit/exam.json",
+    "public": "english/03-u2-unit/exam.public.json",
+    "answer_pdf": "english/03-u2-unit/answer-key.pdf"
+   }
+  },
+  {
+   "exam_id": "en-u3-unit",
+   "scope": "unit",
+   "subject": "english",
+   "youtube_id": null,
+   "lecture_ids": [
+    "dQ0orF86r3c",
+    "qY_mjyNqQv4",
+    "Z6Uo9On-I5o",
+    "16ed7K-NImQ",
+    "bMsVitYOB5o",
+    "wVG9azs4fiA",
+    "hkKxLVWjeDU",
+    "la1Iug2fL8U",
+    "tJz95l1Z_og",
+    "5nIHzcKU59E"
+   ],
+   "title_ar": "امتحان الوحدة الثالثة — Echoes of the Past (Unit 3)",
+   "chapter_ar": "Unit 3 — Echoes of the Past",
+   "teacher_ar": "مستر انجلش / دكتور انجلش / عمرو رجب",
+   "questions": 50,
+   "marks": 100,
+   "passages": 0,
+   "dir": "english/04-u3-unit",
+   "files": {
+    "exam": "english/04-u3-unit/exam.json",
+    "public": "english/04-u3-unit/exam.public.json",
+    "answer_pdf": "english/04-u3-unit/answer-key.pdf"
+   }
   }
  ],
  "queue_ar": [

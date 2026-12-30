@@ -1,0 +1,1475 @@
+{
+ "schema": "mybac-exam/v1",
+ "exam_id": "en-u2-unit",
+ "generated_at": "2026-12-30",
+ "subject": {
+  "slug": "english",
+  "name_ar": "اللغة الإنجليزية",
+  "name_en": "English"
+ },
+ "teacher": {
+  "name_ar": "مستر انجلش / دكتور انجلش / عمرو رجب",
+  "name_en": "English teachers"
+ },
+ "lecture": {
+  "youtube_id": null,
+  "lecture_ids": [
+   "fCiTasfIwDs",
+   "Cl7l1HvQq6s",
+   "YQzhmfMrO4k",
+   "3KwpsaeKB7U",
+   "ez2KeO9RBRM",
+   "H0rzDxseFWI",
+   "bGcjrBOAJs8",
+   "xrFTCIBHXRU",
+   "UEoCQrMMv9I",
+   "aJSg07bYbi0"
+  ],
+  "title_ar": "امتحان الوحدة الثانية — Leisure Time",
+  "chapter_ar": "Unit 2 — Leisure Time",
+  "unit_ar": "Unit 2 — Leisure Time",
+  "lesson_ar": "امتحان شامل على الوحدة الثانية",
+  "url": ""
+ },
+ "exam": {
+  "title_ar": "امتحان الوحدة الثانية — Leisure Time (Unit 2)",
+  "difficulty": "medium_hard",
+  "duration_options_minutes": [
+   120,
+   180
+  ],
+  "total_questions": 50,
+  "total_marks": 100,
+  "mcq": {
+   "count": 40,
+   "marks": 50
+  },
+  "essay": {
+   "count": 10,
+   "marks": 50
+  },
+  "sources_ar": [
+   "مذكرة المحاضرة — إنجليزي، الوحدة الثانية (Leisure Time)، ٢٤ صفحة: مفردات الفنون الإبداعية، قراءة «What it means to grow through the arts»، قواعد Gerunds & Infinitives، القسم B الرياضة، النص السردي 2.4، والكتابة",
+   "تمارين المذكرة ١–١٤ + أشكال الكلمات + إكمال النص مضمّنة كما هي"
+  ],
+  "instructions_ar": "الامتحان ٥٠ سؤالًا: ٤٠ اختياريًا و١٠ مقالية، والدرجة الكلية ١٠٠. المفردات والقواعد من الوحدة الثانية زي ما هي في المذكرة، والتصحيح تلقائي للاختياري. راجع إجاباتك قبل التسليم.",
+  "answer_key_locked": true,
+  "answer_key_note_ar": "الإجابات والتفسيرات في exam.json فقط، ولا تُعرض قبل التسليم النهائي.",
+  "scope": "unit",
+  "scope_ref_ar": "Unit 2 — Leisure Time",
+  "kind_label_ar": "امتحان وحدة"
+ },
+ "passages": [],
+ "questions": [
+  {
+   "id": "q1",
+   "no": 1,
+   "type": "mcq",
+   "marks": 1,
+   "difficulty": "medium",
+   "skill_ar": "المفردات — Creative Arts",
+   "passage_id": null,
+   "stem_ar": "The state of complete absorption in a meaningful task is called ……… .",
+   "options": [
+    {
+     "key": "أ",
+     "text_ar": "flow"
+    },
+    {
+     "key": "ب",
+     "text_ar": "rehearsal"
+    },
+    {
+     "key": "ج",
+     "text_ar": "arena"
+    },
+    {
+     "key": "د",
+     "text_ar": "access"
+    }
+   ],
+   "answer": "أ",
+   "explanation_ar": "flow = حالة الانغماس الكامل في مهمة ليها معنى، وده التعريف الحرفي اللي في المذكرة."
+  },
+  {
+   "id": "q2",
+   "no": 2,
+   "type": "mcq",
+   "marks": 1,
+   "difficulty": "medium",
+   "skill_ar": "المفردات — Creative Arts",
+   "passage_id": null,
+   "stem_ar": "Making art activates many brain regions and improves ……… .",
+   "options": [
+    {
+     "key": "أ",
+     "text_ar": "cognitive flexibility"
+    },
+    {
+     "key": "ب",
+     "text_ar": "screen time"
+    },
+    {
+     "key": "ج",
+     "text_ar": "movement crisis"
+    },
+    {
+     "key": "د",
+     "text_ar": "academic pressure"
+    }
+   ],
+   "answer": "أ",
+   "explanation_ar": "cognitive flexibility = المرونة الذهنية؛ الفن بيقوّي الروابط العصبية ويحسّنها، وعكسها rigidity."
+  },
+  {
+   "id": "q3",
+   "no": 3,
+   "type": "mcq",
+   "marks": 1,
+   "difficulty": "medium",
+   "skill_ar": "المفردات — Creative Arts",
+   "passage_id": null,
+   "stem_ar": "A space where a particular activity happens is an ……… .",
+   "options": [
+    {
+     "key": "أ",
+     "text_ar": "arena"
+    },
+    {
+     "key": "ب",
+     "text_ar": "engagement"
+    },
+    {
+     "key": "ج",
+     "text_ar": "cortisol"
+    },
+    {
+     "key": "د",
+     "text_ar": "resilience"
+    }
+   ],
+   "answer": "أ",
+   "explanation_ar": "arena = ساحة أو مجال بيحصل فيه النشاط، زي «a safe arena for exploration»."
+  },
+  {
+   "id": "q4",
+   "no": 4,
+   "type": "mcq",
+   "marks": 1,
+   "difficulty": "medium",
+   "skill_ar": "المفردات — Narrative",
+   "passage_id": null,
+   "stem_ar": "The narrator ……… that they should leave at dawn, and nobody could change his mind.",
+   "options": [
+    {
+     "key": "أ",
+     "text_ar": "insisted"
+    },
+    {
+     "key": "ب",
+     "text_ar": "shimmered"
+    },
+    {
+     "key": "ج",
+     "text_ar": "wore on"
+    },
+    {
+     "key": "د",
+     "text_ar": "kept going"
+    }
+   ],
+   "answer": "أ",
+   "explanation_ar": "insisted = أصّر وطالب بإصرار، وده اللي يفسّر إن محدش قدر يغيّر رأيه."
+  },
+  {
+   "id": "q5",
+   "no": 5,
+   "type": "mcq",
+   "marks": 1,
+   "difficulty": "medium",
+   "skill_ar": "المفردات — Narrative",
+   "passage_id": null,
+   "stem_ar": "As the afternoon ………, the heat became harder to bear.",
+   "options": [
+    {
+     "key": "أ",
+     "text_ar": "wore on"
+    },
+    {
+     "key": "ب",
+     "text_ar": "insisted"
+    },
+    {
+     "key": "ج",
+     "text_ar": "engaged"
+    },
+    {
+     "key": "د",
+     "text_ar": "achieved"
+    }
+   ],
+   "answer": "أ",
+   "explanation_ar": "wore on = الوقت عدّى ببطء والتعب زاد، وهو المعنى المطلوب في سياق الحر."
+  },
+  {
+   "id": "q6",
+   "no": 6,
+   "type": "mcq",
+   "marks": 1,
+   "difficulty": "medium",
+   "skill_ar": "المفردات — Sports",
+   "passage_id": null,
+   "stem_ar": "According to the reading, the strongest predictor of long-term participation in sport is ……… .",
+   "options": [
+    {
+     "key": "أ",
+     "text_ar": "enjoyment"
+    },
+    {
+     "key": "ب",
+     "text_ar": "expensive equipment"
+    },
+    {
+     "key": "ج",
+     "text_ar": "a personal trainer"
+    },
+    {
+     "key": "د",
+     "text_ar": "competition"
+    }
+   ],
+   "answer": "أ",
+   "explanation_ar": "المذكرة صريحة: المتعة الشخصية (enjoyment) هي أقوى مؤشر على الاستمرار في النشاط."
+  },
+  {
+   "id": "q7",
+   "no": 7,
+   "type": "mcq",
+   "marks": 1,
+   "difficulty": "medium",
+   "skill_ar": "الفهم — Engagement vs Enjoyment",
+   "passage_id": null,
+   "stem_ar": "What is the difference the unit makes between “engagement” and “enjoyment”?",
+   "options": [
+    {
+     "key": "أ",
+     "text_ar": "Engagement is participation even in demanding work, while enjoyment is pleasure in the moment"
+    },
+    {
+     "key": "ب",
+     "text_ar": "They mean exactly the same thing"
+    },
+    {
+     "key": "ج",
+     "text_ar": "Engagement means being paid, and enjoyment means being a volunteer"
+    },
+    {
+     "key": "د",
+     "text_ar": "Enjoyment comes first and engagement comes later"
+    }
+   ],
+   "answer": "أ",
+   "explanation_ar": "engagement = مشاركة وانشغال (وممكن تكون في شغل مجهد)، وenjoyment = متعة. والنص بيقول إن الانشغال الإبداعي بيقلل التوتر حتى لو مش مستمتع في اللحظة."
+  },
+  {
+   "id": "q8",
+   "no": 8,
+   "type": "mcq",
+   "marks": 1,
+   "difficulty": "medium",
+   "skill_ar": "المفردات — Creative Arts",
+   "passage_id": null,
+   "stem_ar": "Which word in the unit names the stress hormone that creative engagement lowers?",
+   "options": [
+    {
+     "key": "أ",
+     "text_ar": "cortisol"
+    },
+    {
+     "key": "ب",
+     "text_ar": "resilience"
+    },
+    {
+     "key": "ج",
+     "text_ar": "rehearsal"
+    },
+    {
+     "key": "د",
+     "text_ar": "absorption"
+    }
+   ],
+   "answer": "أ",
+   "explanation_ar": "cortisol = هرمون التوتر، والمذكرة بتقول إنه بيقل بعد ٣٠ دقيقة إبداع يوميًا."
+  },
+  {
+   "id": "q9",
+   "no": 9,
+   "type": "mcq",
+   "marks": 1,
+   "difficulty": "medium",
+   "skill_ar": "المفردات — Creative Arts",
+   "passage_id": null,
+   "stem_ar": "Something that is real and genuine, not false or copied, is described as ……… .",
+   "options": [
+    {
+     "key": "أ",
+     "text_ar": "authentic"
+    },
+    {
+     "key": "ب",
+     "text_ar": "cognitive"
+    },
+    {
+     "key": "ج",
+     "text_ar": "competitive"
+    },
+    {
+     "key": "د",
+     "text_ar": "inactive"
+    }
+   ],
+   "answer": "أ",
+   "explanation_ar": "authentic = حقيقي وأصلي مش مقلّد، زي «authentic self-expression»."
+  },
+  {
+   "id": "q10",
+   "no": 10,
+   "type": "mcq",
+   "marks": 2,
+   "difficulty": "hard",
+   "skill_ar": "القراءة — مطابقة العناوين",
+   "passage_id": null,
+   "stem_ar": "Which paragraph title best fits a paragraph whose evidence is “calligraphy, arabesque design, storytelling”?",
+   "options": [
+    {
+     "key": "أ",
+     "text_ar": "Self-Expression and Cultural Identity"
+    },
+    {
+     "key": "ب",
+     "text_ar": "The Psychological Benefits of “Flow”"
+    },
+    {
+     "key": "ج",
+     "text_ar": "Creative Hobbies and Cognitive Growth"
+    },
+    {
+     "key": "د",
+     "text_ar": "Developing Collaborative Skills"
+    }
+   ],
+   "answer": "أ",
+   "explanation_ar": "الخط العربي والأرابيسك والحكايات = تعبير عن الذات والهوية الثقافية، وده العنوان المرتبط بالدليل في المذكرة."
+  },
+  {
+   "id": "q11",
+   "no": 11,
+   "type": "mcq",
+   "marks": 2,
+   "difficulty": "hard",
+   "skill_ar": "القراءة — مطابقة العناوين",
+   "passage_id": null,
+   "stem_ar": "Which paragraph title best fits a paragraph whose evidence is “a painting that does not turn out … is a lesson”?",
+   "options": [
+    {
+     "key": "أ",
+     "text_ar": "Building Resilience Through Failure"
+    },
+    {
+     "key": "ب",
+     "text_ar": "The Psychological Benefits of “Flow”"
+    },
+    {
+     "key": "ج",
+     "text_ar": "Creative Hobbies and Cognitive Growth"
+    },
+    {
+     "key": "د",
+     "text_ar": "Self-Expression and Cultural Identity"
+    }
+   ],
+   "answer": "أ",
+   "explanation_ar": "اللوحة اللي ما طلعتش زي المتوقع = درس مش فشل، وده عنوان «بناء المرونة من خلال الفشل»."
+  },
+  {
+   "id": "q12",
+   "no": 12,
+   "type": "mcq",
+   "marks": 1,
+   "difficulty": "medium",
+   "skill_ar": "مصطلحات النص العلمية",
+   "passage_id": null,
+   "stem_ar": "“Neural connections” in the reading refers to ……… .",
+   "options": [
+    {
+     "key": "أ",
+     "text_ar": "links between brain cells that are strengthened by creative activity"
+    },
+    {
+     "key": "ب",
+     "text_ar": "connections between schools and arts centres"
+    },
+    {
+     "key": "ج",
+     "text_ar": "the links a teenager makes with new friends online"
+    },
+    {
+     "key": "د",
+     "text_ar": "the wires used in a recording studio"
+    }
+   ],
+   "answer": "أ",
+   "explanation_ar": "neural connections = الروابط العصبية بين خلايا المخ، والمذكرة بتقول إن الفن بيقوّيها."
+  },
+  {
+   "id": "q13",
+   "no": 13,
+   "type": "mcq",
+   "marks": 2,
+   "difficulty": "hard",
+   "skill_ar": "القراءة الناقدة",
+   "passage_id": null,
+   "stem_ar": "What does the reading mean by “produce rather than merely consume”?",
+   "options": [
+    {
+     "key": "أ",
+     "text_ar": "Creative activity makes the brain produce something of its own instead of only taking in content, as with screens"
+    },
+    {
+     "key": "ب",
+     "text_ar": "Students should produce goods rather than buy them"
+    },
+    {
+     "key": "ج",
+     "text_ar": "Artists must sell their work instead of keeping it"
+    },
+    {
+     "key": "د",
+     "text_ar": "Readers should consume more articles about art"
+    }
+   ],
+   "answer": "أ",
+   "explanation_ar": "المعنى إن الفن بيخلّي الدماغ ينتج مش بس يستهلك، وده اللي بيقابله وقت الشاشات في النص."
+  },
+  {
+   "id": "q14",
+   "no": 14,
+   "type": "mcq",
+   "marks": 1,
+   "difficulty": "medium",
+   "skill_ar": "المفردات — Sports",
+   "passage_id": null,
+   "stem_ar": "The “movement crisis” discussed in Section B means ……… .",
+   "options": [
+    {
+     "key": "أ",
+     "text_ar": "a widespread lack of physical activity among young people"
+    },
+    {
+     "key": "ب",
+     "text_ar": "a new sport that is played indoors"
+    },
+    {
+     "key": "ج",
+     "text_ar": "an injury that stops athletes from training"
+    },
+    {
+     "key": "د",
+     "text_ar": "a shortage of sports teachers in schools"
+    }
+   ],
+   "answer": "أ",
+   "explanation_ar": "movement crisis = أزمة قلة الحركة عند الشباب، والمذكرة بتذكر إن أغلب طلاب الثانوي ما وصلوش لمعدل النشاط المطلوب."
+  },
+  {
+   "id": "q15",
+   "no": 15,
+   "type": "mcq",
+   "marks": 1,
+   "difficulty": "medium",
+   "skill_ar": "المفردات — Sports",
+   "passage_id": null,
+   "stem_ar": "According to the lesson, the main causes of the movement crisis are ……… .",
+   "options": [
+    {
+     "key": "أ",
+     "text_ar": "screen time and academic pressure"
+    },
+    {
+     "key": "ب",
+     "text_ar": "expensive sports equipment only"
+    },
+    {
+     "key": "ج",
+     "text_ar": "the weather and long holidays"
+    },
+    {
+     "key": "د",
+     "text_ar": "a lack of interest in competition"
+    }
+   ],
+   "answer": "أ",
+   "explanation_ar": "المذكرة تنص على إن سبب المشكلة هو الشاشات والضغط الدراسي."
+  },
+  {
+   "id": "q16",
+   "no": 16,
+   "type": "mcq",
+   "marks": 1,
+   "difficulty": "medium",
+   "skill_ar": "المفردات — Sports",
+   "passage_id": null,
+   "stem_ar": "“Access” to sports facilities in the lesson refers to ……… .",
+   "options": [
+    {
+     "key": "أ",
+     "text_ar": "whether people can reach and use the facilities, given cost, place and resources"
+    },
+    {
+     "key": "ب",
+     "text_ar": "the right to watch matches on television"
+    },
+    {
+     "key": "ج",
+     "text_ar": "the number of medals a school has won"
+    },
+    {
+     "key": "د",
+     "text_ar": "the speed at which a player runs"
+    }
+   ],
+   "answer": "أ",
+   "explanation_ar": "access = إمكانية الوصول للمرافق، وبيتحدد بالتكلفة والمكان والموارد، وده اللي يخلي الجملة «كل الشباب عندهم وصول متساوي» غلط."
+  },
+  {
+   "id": "q17",
+   "no": 17,
+   "type": "mcq",
+   "marks": 1,
+   "difficulty": "medium",
+   "skill_ar": "المفردات — Sports",
+   "passage_id": null,
+   "stem_ar": "A person who takes very little physical activity is described as ……… .",
+   "options": [
+    {
+     "key": "أ",
+     "text_ar": "inactive"
+    },
+    {
+     "key": "ب",
+     "text_ar": "competitive"
+    },
+    {
+     "key": "ج",
+     "text_ar": "significant"
+    },
+    {
+     "key": "د",
+     "text_ar": "authentic"
+    }
+   ],
+   "answer": "أ",
+   "explanation_ar": "inactive = قليل الحركة، وعكسها active."
+  },
+  {
+   "id": "q18",
+   "no": 18,
+   "type": "mcq",
+   "marks": 1,
+   "difficulty": "medium",
+   "skill_ar": "المفردات — Sports",
+   "passage_id": null,
+   "stem_ar": "Which of the following is given in the lesson as a “life skill” learned through sport?",
+   "options": [
+    {
+     "key": "أ",
+     "text_ar": "Learning how to deal with losing and to support your teammates"
+    },
+    {
+     "key": "ب",
+     "text_ar": "Memorising the rules of every game"
+    },
+    {
+     "key": "ج",
+     "text_ar": "Buying the right equipment cheaply"
+    },
+    {
+     "key": "د",
+     "text_ar": "Watching professional matches regularly"
+    }
+   ],
+   "answer": "أ",
+   "explanation_ar": "life skills = مهارات حياتية زي التعامل مع الخسارة ودعم الزمايل والاستمرار."
+  },
+  {
+   "id": "q19",
+   "no": 19,
+   "type": "mcq",
+   "marks": 1,
+   "difficulty": "medium",
+   "skill_ar": "المفردات — Sports",
+   "passage_id": null,
+   "stem_ar": "“Persevere” means ……… .",
+   "options": [
+    {
+     "key": "أ",
+     "text_ar": "to keep going despite difficulty"
+    },
+    {
+     "key": "ب",
+     "text_ar": "to give up when it gets hard"
+    },
+    {
+     "key": "ج",
+     "text_ar": "to compete only when you are winning"
+    },
+    {
+     "key": "د",
+     "text_ar": "to train for a short time"
+    }
+   ],
+   "answer": "أ",
+   "explanation_ar": "persevere = يثابر ويكمّل رغم الصعوبة، وده من مفردات القسم B."
+  },
+  {
+   "id": "q20",
+   "no": 20,
+   "type": "mcq",
+   "marks": 1,
+   "difficulty": "medium",
+   "skill_ar": "المفردات — Sports",
+   "passage_id": null,
+   "stem_ar": "In the pyramid of sport benefits, the top layer is ……… .",
+   "options": [
+    {
+     "key": "أ",
+     "text_ar": "character"
+    },
+    {
+     "key": "ب",
+     "text_ar": "physical foundation"
+    },
+    {
+     "key": "ج",
+     "text_ar": "psychological benefits"
+    },
+    {
+     "key": "د",
+     "text_ar": "social benefits"
+    }
+   ],
+   "answer": "أ",
+   "explanation_ar": "الهرم من القاعدة للقمة: physical foundation ← psychological benefits ← social benefits ← character (الانضباط والمثابرة والروح الرياضية)."
+  },
+  {
+   "id": "q21",
+   "no": 21,
+   "type": "mcq",
+   "marks": 2,
+   "difficulty": "hard",
+   "skill_ar": "القراءة الناقدة",
+   "passage_id": null,
+   "stem_ar": "The statement “All young people have equal access to sports facilities” is best judged as ……… .",
+   "options": [
+    {
+     "key": "أ",
+     "text_ar": "False, because the lesson states that access is unequal and depends on cost, place and resources"
+    },
+    {
+     "key": "ب",
+     "text_ar": "True, because the lesson says every school has a gym"
+    },
+    {
+     "key": "ج",
+     "text_ar": "True, because enjoyment is the strongest predictor"
+    },
+    {
+     "key": "د",
+     "text_ar": "False, because young people do not like sport"
+    }
+   ],
+   "answer": "أ",
+   "explanation_ar": "المذكرة بتقول إن الوصول للمرافق مش متساوي، فالجملة المطلقة دي False — وده تطبيق على تقييم الادعاءات."
+  },
+  {
+   "id": "q22",
+   "no": 22,
+   "type": "mcq",
+   "marks": 1,
+   "difficulty": "medium",
+   "skill_ar": "أشكال الكلمات",
+   "passage_id": null,
+   "stem_ar": "Sport has a ……… (significance) impact on teenagers’ mental health.",
+   "options": [
+    {
+     "key": "أ",
+     "text_ar": "significant"
+    },
+    {
+     "key": "ب",
+     "text_ar": "significantly"
+    },
+    {
+     "key": "ج",
+     "text_ar": "significance"
+    },
+    {
+     "key": "د",
+     "text_ar": "signify"
+    }
+   ],
+   "answer": "أ",
+   "explanation_ar": "قبل الاسم impact لازم صفة: significant."
+  },
+  {
+   "id": "q23",
+   "no": 23,
+   "type": "mcq",
+   "marks": 1,
+   "difficulty": "medium",
+   "skill_ar": "أشكال الكلمات",
+   "passage_id": null,
+   "stem_ar": "Many students do not ……… (participation) in any physical activity.",
+   "options": [
+    {
+     "key": "أ",
+     "text_ar": "participate"
+    },
+    {
+     "key": "ب",
+     "text_ar": "participant"
+    },
+    {
+     "key": "ج",
+     "text_ar": "participation"
+    },
+    {
+     "key": "د",
+     "text_ar": "participating"
+    }
+   ],
+   "answer": "أ",
+   "explanation_ar": "بعد do not لازم فعل في المصدر: participate."
+  },
+  {
+   "id": "q24",
+   "no": 24,
+   "type": "mcq",
+   "marks": 1,
+   "difficulty": "medium",
+   "skill_ar": "أشكال الكلمات",
+   "passage_id": null,
+   "stem_ar": "The game was played ……… (competition), with both teams trying their best.",
+   "options": [
+    {
+     "key": "أ",
+     "text_ar": "competitively"
+    },
+    {
+     "key": "ب",
+     "text_ar": "competitive"
+    },
+    {
+     "key": "ج",
+     "text_ar": "competition"
+    },
+    {
+     "key": "د",
+     "text_ar": "compete"
+    }
+   ],
+   "answer": "أ",
+   "explanation_ar": "الكلمة بتوصف طريقة اللعب، فالمطلوب حال: competitively."
+  },
+  {
+   "id": "q25",
+   "no": 25,
+   "type": "mcq",
+   "marks": 1,
+   "difficulty": "medium",
+   "skill_ar": "أشكال الكلمات",
+   "passage_id": null,
+   "stem_ar": "Young people find sport more ……… (enjoyment) when they choose it freely.",
+   "options": [
+    {
+     "key": "أ",
+     "text_ar": "enjoyable"
+    },
+    {
+     "key": "ب",
+     "text_ar": "enjoyment"
+    },
+    {
+     "key": "ج",
+     "text_ar": "enjoyably"
+    },
+    {
+     "key": "د",
+     "text_ar": "enjoy"
+    }
+   ],
+   "answer": "أ",
+   "explanation_ar": "بعد more وقبل إنها خبر للفاعل لازم صفة: enjoyable."
+  },
+  {
+   "id": "q26",
+   "no": 26,
+   "type": "mcq",
+   "marks": 1,
+   "difficulty": "medium",
+   "skill_ar": "النص السردي — تحوّل المزاج",
+   "passage_id": null,
+   "stem_ar": "At the beginning of “Not Exactly a Relaxing Day”, the narrator’s mood is best described as ……… .",
+   "options": [
+    {
+     "key": "أ",
+     "text_ar": "expectant"
+    },
+    {
+     "key": "ب",
+     "text_ar": "exhausted"
+    },
+    {
+     "key": "ج",
+     "text_ar": "angry"
+    },
+    {
+     "key": "د",
+     "text_ar": "indifferent"
+    }
+   ],
+   "answer": "أ",
+   "explanation_ar": "البداية كانت توقّع رحلة مريحة، فالمزاج expectant (متوقِّع ومتحمّس)."
+  },
+  {
+   "id": "q27",
+   "no": 27,
+   "type": "mcq",
+   "marks": 2,
+   "difficulty": "hard",
+   "skill_ar": "النص السردي — تحوّل المزاج",
+   "passage_id": null,
+   "stem_ar": "Which sequence correctly shows how the narrator’s mood shifts in the narrative?",
+   "options": [
+    {
+     "key": "أ",
+     "text_ar": "expectant → calm and hopeful → doubt → tempted to quit → determined → exhausted but fulfilled"
+    },
+    {
+     "key": "ب",
+     "text_ar": "calm → bored → angry → relaxed → satisfied"
+    },
+    {
+     "key": "ج",
+     "text_ar": "exhausted → doubtful → calm → fulfilled"
+    },
+    {
+     "key": "د",
+     "text_ar": "determined → tempted to quit → expectant → calm"
+    }
+   ],
+   "answer": "أ",
+   "explanation_ar": "ده ترتيب المراحل الست في المذكرة: توقّع، هدوء وأمل، شك، رغبة في الانسحاب، تصميم، تعب مع رضا."
+  },
+  {
+   "id": "q28",
+   "no": 28,
+   "type": "mcq",
+   "marks": 1,
+   "difficulty": "medium",
+   "skill_ar": "النص السردي",
+   "passage_id": null,
+   "stem_ar": "In the narrative, the narrator was “tempted to quit” when ……… .",
+   "options": [
+    {
+     "key": "أ",
+     "text_ar": "extreme tiredness made him think of taking a taxi and going back"
+    },
+    {
+     "key": "ب",
+     "text_ar": "the bicycle broke down in the first hour"
+    },
+    {
+     "key": "ج",
+     "text_ar": "his friends refused to wait for him"
+    },
+    {
+     "key": "د",
+     "text_ar": "the sun set before they reached the river"
+    }
+   ],
+   "answer": "أ",
+   "explanation_ar": "مرحلة «tempted to quit» سببها التعب الشديد وفكرة إنه ياخد تاكسي ويرجع، وبعدها الكبرياء والفضول خلّاه يكمّل."
+  },
+  {
+   "id": "q29",
+   "no": 29,
+   "type": "mcq",
+   "marks": 1,
+   "difficulty": "medium",
+   "skill_ar": "النص السردي",
+   "passage_id": null,
+   "stem_ar": "By the end of the trip, the narrator feels ……… .",
+   "options": [
+    {
+     "key": "أ",
+     "text_ar": "exhausted but fulfilled"
+    },
+    {
+     "key": "ب",
+     "text_ar": "relaxed and refreshed"
+    },
+    {
+     "key": "ج",
+     "text_ar": "disappointed and regretful"
+    },
+    {
+     "key": "د",
+     "text_ar": "bored and indifferent"
+    }
+   ],
+   "answer": "أ",
+   "explanation_ar": "النهاية: تعبان بس مبسوط وحاسس بإحساس إنجاز، أي exhausted but fulfilled."
+  },
+  {
+   "id": "q30",
+   "no": 30,
+   "type": "mcq",
+   "marks": 1,
+   "difficulty": "medium",
+   "skill_ar": "القواعد — Gerund بعد حرف الجر",
+   "passage_id": null,
+   "stem_ar": "She is skilled at ……… her emotions through poetry.",
+   "options": [
+    {
+     "key": "أ",
+     "text_ar": "expressing"
+    },
+    {
+     "key": "ب",
+     "text_ar": "express"
+    },
+    {
+     "key": "ج",
+     "text_ar": "to express"
+    },
+    {
+     "key": "د",
+     "text_ar": "expressed"
+    }
+   ],
+   "answer": "أ",
+   "explanation_ar": "بعد حرف الجر at الفعل لازم gerund: expressing."
+  },
+  {
+   "id": "q31",
+   "no": 31,
+   "type": "mcq",
+   "marks": 1,
+   "difficulty": "medium",
+   "skill_ar": "القواعد — Infinitive",
+   "passage_id": null,
+   "stem_ar": "He decided ……… the school orchestra despite being nervous.",
+   "options": [
+    {
+     "key": "أ",
+     "text_ar": "to join"
+    },
+    {
+     "key": "ب",
+     "text_ar": "joining"
+    },
+    {
+     "key": "ج",
+     "text_ar": "join"
+    },
+    {
+     "key": "د",
+     "text_ar": "joined"
+    }
+   ],
+   "answer": "أ",
+   "explanation_ar": "decide + to + مصدر: to join."
+  },
+  {
+   "id": "q32",
+   "no": 32,
+   "type": "mcq",
+   "marks": 1,
+   "difficulty": "medium",
+   "skill_ar": "القواعد — stop + to",
+   "passage_id": null,
+   "stem_ar": "On his way home, Omar stopped ……… his mother a magazine.",
+   "options": [
+    {
+     "key": "أ",
+     "text_ar": "to buy"
+    },
+    {
+     "key": "ب",
+     "text_ar": "buying"
+    },
+    {
+     "key": "ج",
+     "text_ar": "buy"
+    },
+    {
+     "key": "د",
+     "text_ar": "bought"
+    }
+   ],
+   "answer": "أ",
+   "explanation_ar": "وقف في الطريق عشان يشتري، فالغرض بيتعبّر عنه بالـ infinitive: to buy."
+  },
+  {
+   "id": "q33",
+   "no": 33,
+   "type": "mcq",
+   "marks": 1,
+   "difficulty": "medium",
+   "skill_ar": "القواعد — stop + -ing",
+   "passage_id": null,
+   "stem_ar": "Stop ……… yourself to others on social media.",
+   "options": [
+    {
+     "key": "أ",
+     "text_ar": "comparing"
+    },
+    {
+     "key": "ب",
+     "text_ar": "to compare"
+    },
+    {
+     "key": "ج",
+     "text_ar": "compare"
+    },
+    {
+     "key": "د",
+     "text_ar": "compared"
+    }
+   ],
+   "answer": "أ",
+   "explanation_ar": "stop + -ing = بطّل الفعل نفسه؛ فالمعنى: بطّل المقارنة."
+  },
+  {
+   "id": "q34",
+   "no": 34,
+   "type": "mcq",
+   "marks": 1,
+   "difficulty": "medium",
+   "skill_ar": "القواعد — remember + -ing",
+   "passage_id": null,
+   "stem_ar": "I clearly remember ……… that documentary about Egyptian street art.",
+   "options": [
+    {
+     "key": "أ",
+     "text_ar": "seeing"
+    },
+    {
+     "key": "ب",
+     "text_ar": "to see"
+    },
+    {
+     "key": "ج",
+     "text_ar": "see"
+    },
+    {
+     "key": "د",
+     "text_ar": "saw"
+    }
+   ],
+   "answer": "أ",
+   "explanation_ar": "فاكر إنه شاف الفيلم، فالمطلوب remember + -ing: seeing."
+  },
+  {
+   "id": "q35",
+   "no": 35,
+   "type": "mcq",
+   "marks": 1,
+   "difficulty": "medium",
+   "skill_ar": "القواعد — encourage + to",
+   "passage_id": null,
+   "stem_ar": "Schools should encourage students ……… part in physical activity.",
+   "options": [
+    {
+     "key": "أ",
+     "text_ar": "to take"
+    },
+    {
+     "key": "ب",
+     "text_ar": "taking"
+    },
+    {
+     "key": "ج",
+     "text_ar": "take"
+    },
+    {
+     "key": "د",
+     "text_ar": "took"
+    }
+   ],
+   "answer": "أ",
+   "explanation_ar": "encourage + somebody + to + مصدر: to take."
+  },
+  {
+   "id": "q36",
+   "no": 36,
+   "type": "mcq",
+   "marks": 2,
+   "difficulty": "hard",
+   "skill_ar": "القواعد التطبيقية",
+   "passage_id": null,
+   "stem_ar": "Choose the grammatically correct sentence.",
+   "options": [
+    {
+     "key": "أ",
+     "text_ar": "Teenagers enjoy making music and decide to learn an instrument."
+    },
+    {
+     "key": "ب",
+     "text_ar": "Teenagers enjoy to make music and decide learning an instrument."
+    },
+    {
+     "key": "ج",
+     "text_ar": "Teenagers enjoy make music and decide to learning an instrument."
+    },
+    {
+     "key": "د",
+     "text_ar": "Teenagers enjoying music and deciding to learn an instrument."
+    }
+   ],
+   "answer": "أ",
+   "explanation_ar": "enjoy + -ing (making) و decide + to (to learn) في نفس الجملة، والباقي بيكسر القاعدتين."
+  },
+  {
+   "id": "q37",
+   "no": 37,
+   "type": "mcq",
+   "marks": 2,
+   "difficulty": "hard",
+   "skill_ar": "القواعد التطبيقية",
+   "passage_id": null,
+   "stem_ar": "Choose the grammatically correct sentence.",
+   "options": [
+    {
+     "key": "أ",
+     "text_ar": "He kept going although he wanted to stop."
+    },
+    {
+     "key": "ب",
+     "text_ar": "He kept to go although he wanted stopping."
+    },
+    {
+     "key": "ج",
+     "text_ar": "He kept going although he wanted stop."
+    },
+    {
+     "key": "د",
+     "text_ar": "He kept go although he wanted to stop."
+    }
+   ],
+   "answer": "أ",
+   "explanation_ar": "keep + -ing (kept going) و want + to (to stop)."
+  },
+  {
+   "id": "q38",
+   "no": 38,
+   "type": "mcq",
+   "marks": 2,
+   "difficulty": "hard",
+   "skill_ar": "القواعد — إكمال النص",
+   "passage_id": null,
+   "stem_ar": "Many teenagers have stopped ……… (play) sport because of screen time and academic pressure.",
+   "options": [
+    {
+     "key": "أ",
+     "text_ar": "playing"
+    },
+    {
+     "key": "ب",
+     "text_ar": "to play"
+    },
+    {
+     "key": "ج",
+     "text_ar": "play"
+    },
+    {
+     "key": "د",
+     "text_ar": "played"
+    }
+   ],
+   "answer": "أ",
+   "explanation_ar": "stop + -ing = بطّلوا اللعب نفسه، فالمطلوب playing."
+  },
+  {
+   "id": "q39",
+   "no": 39,
+   "type": "mcq",
+   "marks": 2,
+   "difficulty": "hard",
+   "skill_ar": "القواعد — إكمال النص",
+   "passage_id": null,
+   "stem_ar": "Instead of ……… (compete), they prefer to stay indoors.",
+   "options": [
+    {
+     "key": "أ",
+     "text_ar": "competing"
+    },
+    {
+     "key": "ب",
+     "text_ar": "to compete"
+    },
+    {
+     "key": "ج",
+     "text_ar": "compete"
+    },
+    {
+     "key": "د",
+     "text_ar": "competition"
+    }
+   ],
+   "answer": "أ",
+   "explanation_ar": "instead of حرف جر، وبعده الفعل لازم -ing: competing."
+  },
+  {
+   "id": "q40",
+   "no": 40,
+   "type": "mcq",
+   "marks": 2,
+   "difficulty": "hard",
+   "skill_ar": "القواعد — إكمال النص",
+   "passage_id": null,
+   "stem_ar": "Experts suggest ……… (find) an activity you enjoy.",
+   "options": [
+    {
+     "key": "أ",
+     "text_ar": "finding"
+    },
+    {
+     "key": "ب",
+     "text_ar": "to find"
+    },
+    {
+     "key": "ج",
+     "text_ar": "find"
+    },
+    {
+     "key": "د",
+     "text_ar": "found"
+    }
+   ],
+   "answer": "أ",
+   "explanation_ar": "suggest + -ing: finding. ولو جاء بعدها that يكون الفعل في المصدر، لكن هنا المطلوب gerund."
+  },
+  {
+   "id": "q41",
+   "no": 41,
+   "type": "essay",
+   "marks": 5,
+   "difficulty": "medium",
+   "skill_ar": "الفهم — Flow و Engagement",
+   "passage_id": null,
+   "stem_ar": "Define “flow” and explain why creative engagement can benefit a teenager even when it is not enjoyable at the moment.",
+   "model_answer_ar": "flow = حالة انغماس كامل في مهمة ليها معنى (a condition of complete absorption in a meaningful task). والانشغال الإبداعي مفيد حتى لو مش ممتع في اللحظة، لأن النص بيقول إنه بيقلل هرمون التوتر cortisol بعد حوالي ٣٠ دقيقة إبداع يوميًا، وبيبني مرونة ذهنية (cognitive flexibility) وروابط عصبية جديدة. يعني الفرق بين engagement وenjoyment هو إن المشاركة في شغل مجهد لسه بتحقّق فايدة.",
+   "marking_points": [
+    {
+     "point_ar": "تعريف flow بدقة",
+     "marks": 3
+    },
+    {
+     "point_ar": "التمييز بين engagement وenjoyment مع فايدة صحية/ذهنية من النص",
+     "marks": 2
+    }
+   ]
+  },
+  {
+   "id": "q42",
+   "no": 42,
+   "type": "essay",
+   "marks": 5,
+   "difficulty": "medium",
+   "skill_ar": "القراءة الناقدة — Justify, Reason, Evidence",
+   "passage_id": null,
+   "stem_ar": "To what extent do you think failure is important for learning? Answer in the JRE form (opinion + reason + evidence from the reading).",
+   "model_answer_ar": "بدرجة كبيرة. السبب: في الفن مفيش إجابة واحدة صح، فالمحاولة الغلط بتبقى معلومات عن الطريق الصح. الدليل من النص: «لوحة ما طلعتش زي المتوقع مش فشل لكن درس»، وإن الموسيقي اللي بيعزف نوتة غلط في حفلة بيتعلّم منها أكتر من بروفة كاملة. ولازم في كل إجابة: رأي + سبب + دليل من النص.",
+   "marking_points": [
+    {
+     "point_ar": "رأي واضح بصيغة Justify",
+     "marks": 3
+    },
+    {
+     "point_ar": "سبب منطقي + دليل من النص",
+     "marks": 2
+    }
+   ]
+  },
+  {
+   "id": "q43",
+   "no": 43,
+   "type": "essay",
+   "marks": 5,
+   "difficulty": "medium",
+   "skill_ar": "القراءة — Cognitive Growth",
+   "passage_id": null,
+   "stem_ar": "Explain how the arts support teenagers’ cognitive growth, and use one piece of evidence from the reading.",
+   "model_answer_ar": "الفن نشاط بيثير مناطق كتير في المخ، وبيقوّي الروابط العصبية (neural connections)، وبيحسّن المرونة الذهنية (cognitive flexibility) اللي بتساعد الطالب يتكيّف مع المشكلات بطرق جديدة. والدليل من النص: الفن بيخلّي الدماغ «ينتج مش بس يستهلك» (produce rather than merely consume)، وده يختلف عن وقت الشاشات اللي استهلاك بس. كمان الانغماس في مهمة ليها معنى (flow) بيرفع التركيز.",
+   "marking_points": [
+    {
+     "point_ar": "شرح علاقة الفن بالنمو المعرفي (روابط عصبية/مرونة ذهنية)",
+     "marks": 3
+    },
+    {
+     "point_ar": "دليل حرفي من النص",
+     "marks": 2
+    }
+   ]
+  },
+  {
+   "id": "q44",
+   "no": 44,
+   "type": "essay",
+   "marks": 5,
+   "difficulty": "medium",
+   "skill_ar": "القواعد — stop",
+   "passage_id": null,
+   "stem_ar": "Explain the difference between “stop + -ing” and “stop + to + infinitive”, and give one example of each.",
+   "model_answer_ar": "stop + -ing = بطّل الفعل نفسه: He stopped smoking (بطّل التدخين). stop + to + مصدر = وقف عشان يعمل حاجة تانية: On his way home, Omar stopped to buy a magazine (وقف عشان يشتري مجلة). المعنى بيتغيّر تمامًا حسب الشكل، والجملة هي اللي بتحدد.",
+   "marking_points": [
+    {
+     "point_ar": "شرح الفرق بدقة",
+     "marks": 3
+    },
+    {
+     "point_ar": "مثال صحيح لكل شكل",
+     "marks": 2
+    }
+   ]
+  },
+  {
+   "id": "q45",
+   "no": 45,
+   "type": "essay",
+   "marks": 5,
+   "difficulty": "medium",
+   "skill_ar": "القواعد — remember / try",
+   "passage_id": null,
+   "stem_ar": "Explain the difference between “remember + -ing” and “remember + to + infinitive”, and between “try + -ing” and “try + to + infinitive”. Give an example of each.",
+   "model_answer_ar": "remember + -ing = فاكر حاجة حصلت: I remember seeing that documentary. remember + to = يفتكر يعملها: Remember to practise daily. try + -ing = يجرّب حاجة كتجربة: Try painting to relax. try + to = يحاول (وممكن يفشل): He tried to lift the box. الأفعال دي معناها بيتغيّر حسب الشكل، وده سؤال متكرر في الامتحان.",
+   "marking_points": [
+    {
+     "point_ar": "الفرق في remember + مثال",
+     "marks": 3
+    },
+    {
+     "point_ar": "الفرق في try + مثال",
+     "marks": 2
+    }
+   ]
+  },
+  {
+   "id": "q46",
+   "no": 46,
+   "type": "essay",
+   "marks": 5,
+   "difficulty": "medium",
+   "skill_ar": "القواعد — حرف الجر",
+   "passage_id": null,
+   "stem_ar": "Why must the verb after a preposition be a gerund? Support your answer with two examples from the unit.",
+   "model_answer_ar": "لأن حرف الجر لازم بعده اسم، والـ gerund (فعل + ing) هو الصيغة اللي بتعمل شغل الاسم في الجملة؛ فمينفعش بعده مصدر بـ to. أمثلة من الوحدة: She is skilled at expressing her emotions (بعد at)، وHe is interested in learning music (بعد in)، وI am tired of repeating myself (بعد of). وده من أشهر الأخطاء: نسيان حرف الجر أو وضع to بعده.",
+   "marking_points": [
+    {
+     "point_ar": "تعليل أن حرف الجر يحتاج اسمًا والـ gerund يقوم مقام الاسم",
+     "marks": 3
+    },
+    {
+     "point_ar": "مثالان صحيحان من الوحدة",
+     "marks": 2
+    }
+   ]
+  },
+  {
+   "id": "q47",
+   "no": 47,
+   "type": "essay",
+   "marks": 5,
+   "difficulty": "medium",
+   "skill_ar": "النص السردي — تحوّل المزاج",
+   "passage_id": null,
+   "stem_ar": "Describe the narrator’s mood shift in “Not Exactly a Relaxing Day” and explain what caused each change.",
+   "model_answer_ar": "المراحل: (١) توقّع رحلة مريحة (expectant). (٢) الساعة الأولى هادية والنيل قدامهم ← هدوء وأمل (calm & hopeful). (٣) الشمس بقت قوية والطريق أطول ← دخل الشك (doubt creeps in). (٤) تعب شديد وفكّر ياخد تاكسي ويرجع ← رغبة في الانسحاب (tempted to quit). (٥) الكبرياء والفضول خلّاه يكمّل ← تصميم (determined). (٦) وصلوا ← تعبان بس مبسوط (exhausted but fulfilled). السبب العام: زيادة المجهود الحراري والمسافة، وبعدها تحوّل التعب نفسه لإحساس إنجاز.",
+   "marking_points": [
+    {
+     "point_ar": "ذكر المراحل بالترتيب الصحيح",
+     "marks": 3
+    },
+    {
+     "point_ar": "ربط كل تحوّل بسببه",
+     "marks": 2
+    }
+   ]
+  },
+  {
+   "id": "q48",
+   "no": 48,
+   "type": "essay",
+   "marks": 5,
+   "difficulty": "medium",
+   "skill_ar": "الفهم — Genuine Leisure",
+   "passage_id": null,
+   "stem_ar": "What does genuine leisure require: comfort, challenge, or something else? Support your answer from the narrative.",
+   "model_answer_ar": "مش الراحة بس. النص بيقول إن أحسن اللحظات بتيجي من المجهود، ومن إنك تعدّي النقطة اللي كنت عايز توقف عندها، وتكتشف إنك أقدر مما كنت فاكر. والدليل إحساس الإنجاز في نهاية الرحلة (sense of achievement) اللي مكنش هيجي بنفس الإحساس لو كان قعد عصرية هادية في البيت. فالتحدي جزء من المتعة الحقيقية، بشرط ما يبقاش فوق القدرة.",
+   "marking_points": [
+    {
+     "point_ar": "موقف واضح (تحدٍّ وليس راحة فقط)",
+     "marks": 3
+    },
+    {
+     "point_ar": "دليل من النص (إحساس الإنجاز)",
+     "marks": 2
+    }
+   ]
+  },
+  {
+   "id": "q49",
+   "no": 49,
+   "type": "essay",
+   "marks": 5,
+   "difficulty": "medium",
+   "skill_ar": "المفردات — هرم فوائد الرياضة",
+   "passage_id": null,
+   "stem_ar": "Explain the four layers of the sport benefits pyramid, giving one example for each layer.",
+   "model_answer_ar": "الهرم من القاعدة للقمة: (١) physical foundation = اللياقة والصحة البدنية. (٢) psychological benefits = تقليل القلق وتحسين المزاج وتقدير الذات وتنظيم الانفعالات. (٣) social benefits = عمل جماعي وقيادة وانتماء وتواصل. (٤) character = الانضباط والمثابرة والروح الرياضية. والفكرة إن كل طبقة بتضيف حاجة فوق اللي تحتها، فالرياضة مش عضلات بس.",
+   "marking_points": [
+    {
+     "point_ar": "ذكر الطبقات الأربع بالترتيب",
+     "marks": 3
+    },
+    {
+     "point_ar": "مثال مناسب لكل طبقة",
+     "marks": 2
+    }
+   ]
+  },
+  {
+   "id": "q50",
+   "no": 50,
+   "type": "essay",
+   "marks": 5,
+   "difficulty": "medium",
+   "skill_ar": "الكتابة — Opinion Paragraph / Diary Entry",
+   "passage_id": null,
+   "stem_ar": "State the required structure of the unit’s two writing tasks (opinion paragraph, diary entry), then write two model sentences that use a gerund and an infinitive correctly.",
+   "model_answer_ar": "الـ opinion paragraph (١٥٠–١٨٠ كلمة): Claim (I believe that… / In my opinion…) ← Reason (This is because…) ← Example (For example…) ← Conclusion (In conclusion…). والـ diary entry: التاريخ والتحية (Friday, 12 May — Dear Diary) ← Opening يحدد المكان والزمان ← الأحداث بالترتيب (بداية حلوة، نقطة تحوّل، قرار الكمال) ← المشاعر بتشبيه وتضاد (simile / contrast) ← Reflection في الآخر بالحاضر (I realise now that… / I have learnt that…). جملتان نموذج: «Teenagers enjoy making music, and schools should encourage them to try new hobbies.» و«I have learnt that the best moments often hide behind the hardest ones.»",
+   "marking_points": [
+    {
+     "point_ar": "هيكل الكتابتين كما في المذكرة",
+     "marks": 3
+    },
+    {
+     "point_ar": "جملتان صحيحتان فيهما gerund و infinitive",
+     "marks": 2
+    }
+   ]
+  }
+ ]
+}

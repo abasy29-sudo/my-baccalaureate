@@ -1,0 +1,1285 @@
+{
+ "schema": "mybac-exam/v1",
+ "exam_id": "en-u3-unit",
+ "generated_at": "2026-12-30",
+ "subject": {
+  "slug": "english",
+  "name_ar": "اللغة الإنجليزية",
+  "name_en": "English"
+ },
+ "teacher": {
+  "name_ar": "مستر انجلش / دكتور انجلش / عمرو رجب",
+  "name_en": "English teachers"
+ },
+ "lecture": {
+  "youtube_id": null,
+  "lecture_ids": [
+   "dQ0orF86r3c",
+   "qY_mjyNqQv4",
+   "Z6Uo9On-I5o",
+   "16ed7K-NImQ",
+   "bMsVitYOB5o",
+   "wVG9azs4fiA",
+   "hkKxLVWjeDU",
+   "la1Iug2fL8U",
+   "tJz95l1Z_og",
+   "5nIHzcKU59E"
+  ],
+  "title_ar": "امتحان الوحدة الثالثة — Echoes of the Past",
+  "chapter_ar": "Unit 3 — Echoes of the Past",
+  "unit_ar": "Unit 3 — Echoes of the Past",
+  "lesson_ar": "امتحان شامل على الوحدة الثالثة",
+  "url": ""
+ },
+ "exam": {
+  "title_ar": "امتحان الوحدة الثالثة — Echoes of the Past (Unit 3)",
+  "difficulty": "medium_hard",
+  "duration_options_minutes": [
+   120,
+   180
+  ],
+  "total_questions": 50,
+  "total_marks": 100,
+  "mcq": {
+   "count": 40,
+   "marks": 50
+  },
+  "essay": {
+   "count": 10,
+   "marks": 50
+  },
+  "sources_ar": [
+   "مذكرة المحاضرة — إنجليزي، الوحدة الثالثة (Echoes of the Past)، ٢٥ صفحة: خط الزمن المصري، مفردات أماكن الذاكرة والكرنك، مهارة True/False/Not Given، المتحف كـ«حكّاء» (GEM)، حروف الجر للمكان والزمان، جمل التنازل، القسم B، والكتابة",
+   "تمارين المذكرة ١–١٥ + إكمال النص مضمّنة كما هي"
+  ],
+  "instructions_ar": "الامتحان ٥٠ سؤالًا: ٤٠ اختياريًا و١٠ مقالية، والدرجة الكلية ١٠٠. المفردات والقواعد من الوحدة الثالثة زي ما هي في المذكرة، والتصحيح تلقائي للاختياري. راجع إجاباتك قبل التسليم.",
+  "answer_key_locked": true,
+  "answer_key_note_ar": "الإجابات والتفسيرات في exam.json فقط، ولا تُعرض قبل التسليم النهائي.",
+  "scope": "unit",
+  "scope_ref_ar": "Unit 3 — Echoes of the Past",
+  "kind_label_ar": "امتحان وحدة"
+ },
+ "passages": [],
+ "questions": [
+  {
+   "id": "q1",
+   "no": 1,
+   "type": "mcq",
+   "marks": 1,
+   "difficulty": "medium",
+   "skill_ar": "المفردات — Sites of Memory",
+   "passage_id": null,
+   "stem_ar": "The Hypostyle Hall at Karnak contains 134 ……… columns.",
+   "options": [
+    {
+     "key": "أ",
+     "text_ar": "massive"
+    },
+    {
+     "key": "ب",
+     "text_ar": "accurate"
+    },
+    {
+     "key": "ج",
+     "text_ar": "viral"
+    },
+    {
+     "key": "د",
+     "text_ar": "primary"
+    }
+   ]
+  },
+  {
+   "id": "q2",
+   "no": 2,
+   "type": "mcq",
+   "marks": 1,
+   "difficulty": "medium",
+   "skill_ar": "المفردات — Sites of Memory",
+   "passage_id": null,
+   "stem_ar": "The walls are covered with hieroglyphs ……… into the stone.",
+   "options": [
+    {
+     "key": "أ",
+     "text_ar": "inscribed"
+    },
+    {
+     "key": "ب",
+     "text_ar": "accumulated"
+    },
+    {
+     "key": "ج",
+     "text_ar": "verified"
+    },
+    {
+     "key": "د",
+     "text_ar": "curated"
+    }
+   ]
+  },
+  {
+   "id": "q3",
+   "no": 3,
+   "type": "mcq",
+   "marks": 1,
+   "difficulty": "medium",
+   "skill_ar": "المفردات — Sites of Memory",
+   "passage_id": null,
+   "stem_ar": "The pharaoh was seen as the gods’ ……… on earth.",
+   "options": [
+    {
+     "key": "أ",
+     "text_ar": "representative"
+    },
+    {
+     "key": "ب",
+     "text_ar": "curator"
+    },
+    {
+     "key": "ج",
+     "text_ar": "gatekeeper"
+    },
+    {
+     "key": "د",
+     "text_ar": "artifact"
+    }
+   ]
+  },
+  {
+   "id": "q4",
+   "no": 4,
+   "type": "mcq",
+   "marks": 1,
+   "difficulty": "medium",
+   "skill_ar": "المفردات — Sites of Memory",
+   "passage_id": null,
+   "stem_ar": "“Heritage” in the unit refers to ……… .",
+   "options": [
+    {
+     "key": "أ",
+     "text_ar": "the traditions and monuments inherited from earlier generations"
+    },
+    {
+     "key": "ب",
+     "text_ar": "a single object kept inside a museum case"
+    },
+    {
+     "key": "ج",
+     "text_ar": "a modern building designed for tourists"
+    },
+    {
+     "key": "د",
+     "text_ar": "a digital platform that stores photographs"
+    }
+   ]
+  },
+  {
+   "id": "q5",
+   "no": 5,
+   "type": "mcq",
+   "marks": 1,
+   "difficulty": "medium",
+   "skill_ar": "المفردات — Sites of Memory",
+   "passage_id": null,
+   "stem_ar": "The idea of “collective identity” is best explained as ……… .",
+   "options": [
+    {
+     "key": "أ",
+     "text_ar": "the shared sense of who we are that a place or practice helps to preserve"
+    },
+    {
+     "key": "ب",
+     "text_ar": "the official list of names kept in a museum register"
+    },
+    {
+     "key": "ج",
+     "text_ar": "the private memories of one individual person"
+    },
+    {
+     "key": "د",
+     "text_ar": "the number of visitors a site receives each year"
+    }
+   ]
+  },
+  {
+   "id": "q6",
+   "no": 6,
+   "type": "mcq",
+   "marks": 1,
+   "difficulty": "medium",
+   "skill_ar": "المفردات — Sites of Memory",
+   "passage_id": null,
+   "stem_ar": "According to the lesson, the Hypostyle Hall at Karnak has ……… columns.",
+   "options": [
+    {
+     "key": "أ",
+     "text_ar": "134"
+    },
+    {
+     "key": "ب",
+     "text_ar": "87"
+    },
+    {
+     "key": "ج",
+     "text_ar": "45000"
+    },
+    {
+     "key": "د",
+     "text_ar": "1000"
+    }
+   ]
+  },
+  {
+   "id": "q7",
+   "no": 7,
+   "type": "mcq",
+   "marks": 1,
+   "difficulty": "medium",
+   "skill_ar": "المفردات — Sites of Memory",
+   "passage_id": null,
+   "stem_ar": "“Accumulated” memory on the temple walls means memory that has ……… .",
+   "options": [
+    {
+     "key": "أ",
+     "text_ar": "built up over time and layers of history"
+    },
+    {
+     "key": "ب",
+     "text_ar": "been erased and rewritten once"
+    },
+    {
+     "key": "ج",
+     "text_ar": "been photographed and stored digitally"
+    },
+    {
+     "key": "د",
+     "text_ar": "been translated into a single language"
+    }
+   ]
+  },
+  {
+   "id": "q8",
+   "no": 8,
+   "type": "mcq",
+   "marks": 2,
+   "difficulty": "hard",
+   "skill_ar": "الفهم — Site of Memory",
+   "passage_id": null,
+   "stem_ar": "What is the difference the unit draws between an “ordinary historical building” and a “site of memory”?",
+   "options": [
+    {
+     "key": "أ",
+     "text_ar": "A site of memory carries a shared meaning for a particular group and keeps reproducing their identity, while an ordinary historical building is simply old and historically valuable"
+    },
+    {
+     "key": "ب",
+     "text_ar": "A site of memory is always older than an ordinary historical building"
+    },
+    {
+     "key": "ج",
+     "text_ar": "A site of memory must be a museum, while an ordinary historical building must be a temple"
+    },
+    {
+     "key": "د",
+     "text_ar": "There is no difference; the two expressions are synonyms in the unit"
+    }
+   ]
+  },
+  {
+   "id": "q9",
+   "no": 9,
+   "type": "mcq",
+   "marks": 1,
+   "difficulty": "medium",
+   "skill_ar": "المفردات — Museum",
+   "passage_id": null,
+   "stem_ar": "“Curation” means ……… .",
+   "options": [
+    {
+     "key": "أ",
+     "text_ar": "the selecting and arranging of objects in a museum display"
+    },
+    {
+     "key": "ب",
+     "text_ar": "the repairing of broken objects before display"
+    },
+    {
+     "key": "ج",
+     "text_ar": "the selling of ancient objects to collectors"
+    },
+    {
+     "key": "د",
+     "text_ar": "the counting of visitors in a gallery"
+    }
+   ]
+  },
+  {
+   "id": "q10",
+   "no": 10,
+   "type": "mcq",
+   "marks": 1,
+   "difficulty": "medium",
+   "skill_ar": "المفردات — Museum",
+   "passage_id": null,
+   "stem_ar": "The person responsible for choosing and arranging what a museum displays is the ……… .",
+   "options": [
+    {
+     "key": "أ",
+     "text_ar": "curator"
+    },
+    {
+     "key": "ب",
+     "text_ar": "gatekeeper"
+    },
+    {
+     "key": "ج",
+     "text_ar": "representative"
+    },
+    {
+     "key": "د",
+     "text_ar": "curator’s visitor"
+    }
+   ]
+  },
+  {
+   "id": "q11",
+   "no": 11,
+   "type": "mcq",
+   "marks": 1,
+   "difficulty": "medium",
+   "skill_ar": "المفردات — Museum",
+   "passage_id": null,
+   "stem_ar": "An object made by human beings and of historical interest is called an ……… .",
+   "options": [
+    {
+     "key": "أ",
+     "text_ar": "artifact"
+    },
+    {
+     "key": "ب",
+     "text_ar": "arena"
+    },
+    {
+     "key": "ج",
+     "text_ar": "avenue"
+    },
+    {
+     "key": "د",
+     "text_ar": "inscription"
+    }
+   ]
+  },
+  {
+   "id": "q12",
+   "no": 12,
+   "type": "mcq",
+   "marks": 1,
+   "difficulty": "medium",
+   "skill_ar": "المفردات — Museum",
+   "passage_id": null,
+   "stem_ar": "Displaying objects “in chronological order” means arranging them ……… .",
+   "options": [
+    {
+     "key": "أ",
+     "text_ar": "from the oldest to the most recent"
+    },
+    {
+     "key": "ب",
+     "text_ar": "by size from largest to smallest"
+    },
+    {
+     "key": "ج",
+     "text_ar": "by how beautiful they are"
+    },
+    {
+     "key": "د",
+     "text_ar": "by the country they came from"
+    }
+   ]
+  },
+  {
+   "id": "q13",
+   "no": 13,
+   "type": "mcq",
+   "marks": 1,
+   "difficulty": "medium",
+   "skill_ar": "حقائق — GEM",
+   "passage_id": null,
+   "stem_ar": "The Grand Egyptian Museum opened to the public on ……… .",
+   "options": [
+    {
+     "key": "أ",
+     "text_ar": "4 November 2025"
+    },
+    {
+     "key": "ب",
+     "text_ar": "4 November 1902"
+    },
+    {
+     "key": "ج",
+     "text_ar": "14 October 1858"
+    },
+    {
+     "key": "د",
+     "text_ar": "4 November 1822"
+    }
+   ]
+  },
+  {
+   "id": "q14",
+   "no": 14,
+   "type": "mcq",
+   "marks": 1,
+   "difficulty": "medium",
+   "skill_ar": "حقائق — GEM",
+   "passage_id": null,
+   "stem_ar": "The area of the Grand Egyptian Museum is about ……… .",
+   "options": [
+    {
+     "key": "أ",
+     "text_ar": "45,000 m²"
+    },
+    {
+     "key": "ب",
+     "text_ar": "134 m²"
+    },
+    {
+     "key": "ج",
+     "text_ar": "87 m²"
+    },
+    {
+     "key": "د",
+     "text_ar": "4,500 m²"
+    }
+   ]
+  },
+  {
+   "id": "q15",
+   "no": 15,
+   "type": "mcq",
+   "marks": 1,
+   "difficulty": "medium",
+   "skill_ar": "حقائق — GEM",
+   "passage_id": null,
+   "stem_ar": "The Great Staircase in the GEM contains ……… colossal royal statues.",
+   "options": [
+    {
+     "key": "أ",
+     "text_ar": "87"
+    },
+    {
+     "key": "ب",
+     "text_ar": "134"
+    },
+    {
+     "key": "ج",
+     "text_ar": "45"
+    },
+    {
+     "key": "د",
+     "text_ar": "1000"
+    }
+   ]
+  },
+  {
+   "id": "q16",
+   "no": 16,
+   "type": "mcq",
+   "marks": 1,
+   "difficulty": "medium",
+   "skill_ar": "حقائق — GEM",
+   "passage_id": null,
+   "stem_ar": "What is shown in the GEM for the first time in history?",
+   "options": [
+    {
+     "key": "أ",
+     "text_ar": "The complete Tutankhamun collection"
+    },
+    {
+     "key": "ب",
+     "text_ar": "The Rosetta Stone"
+    },
+    {
+     "key": "ج",
+     "text_ar": "The avenue of ram-headed sphinxes"
+    },
+    {
+     "key": "د",
+     "text_ar": "The Narmer Palette in a digital copy"
+    }
+   ]
+  },
+  {
+   "id": "q17",
+   "no": 17,
+   "type": "mcq",
+   "marks": 1,
+   "difficulty": "medium",
+   "skill_ar": "المفردات — Digital History",
+   "passage_id": null,
+   "stem_ar": "A historical post that spreads very fast online has ……… .",
+   "options": [
+    {
+     "key": "أ",
+     "text_ar": "gone viral"
+    },
+    {
+     "key": "ب",
+     "text_ar": "gone accurate"
+    },
+    {
+     "key": "ج",
+     "text_ar": "been curated"
+    },
+    {
+     "key": "د",
+     "text_ar": "been inscribed"
+    }
+   ]
+  },
+  {
+   "id": "q18",
+   "no": 18,
+   "type": "mcq",
+   "marks": 1,
+   "difficulty": "medium",
+   "skill_ar": "المفردات — Digital History",
+   "passage_id": null,
+   "stem_ar": "The ability to read and judge media content critically is called ……… .",
+   "options": [
+    {
+     "key": "أ",
+     "text_ar": "media literacy"
+    },
+    {
+     "key": "ب",
+     "text_ar": "citizen journalism"
+    },
+    {
+     "key": "ج",
+     "text_ar": "curation"
+    },
+    {
+     "key": "د",
+     "text_ar": "devotion"
+    }
+   ]
+  },
+  {
+   "id": "q19",
+   "no": 19,
+   "type": "mcq",
+   "marks": 1,
+   "difficulty": "medium",
+   "skill_ar": "المفردات — Digital History",
+   "passage_id": null,
+   "stem_ar": "Before sharing a historical claim, you should ……… it.",
+   "options": [
+    {
+     "key": "أ",
+     "text_ar": "verify"
+    },
+    {
+     "key": "ب",
+     "text_ar": "accumulate"
+    },
+    {
+     "key": "ج",
+     "text_ar": "inscribe"
+    },
+    {
+     "key": "د",
+     "text_ar": "represent"
+    }
+   ]
+  },
+  {
+   "id": "q20",
+   "no": 20,
+   "type": "mcq",
+   "marks": 1,
+   "difficulty": "medium",
+   "skill_ar": "المفردات — Digital History",
+   "passage_id": null,
+   "stem_ar": "“Gatekeepers” in the unit are ……… .",
+   "options": [
+    {
+     "key": "أ",
+     "text_ar": "official bodies such as ministries, academics and the press that approve news"
+    },
+    {
+     "key": "ب",
+     "text_ar": "the people who lock museum doors at night"
+    },
+    {
+     "key": "ج",
+     "text_ar": "the visitors who enter a site through its main gate"
+    },
+    {
+     "key": "د",
+     "text_ar": "the software that blocks comments online"
+    }
+   ]
+  },
+  {
+   "id": "q21",
+   "no": 21,
+   "type": "mcq",
+   "marks": 1,
+   "difficulty": "medium",
+   "skill_ar": "المفردات — Digital History",
+   "passage_id": null,
+   "stem_ar": "“Citizen journalism” is described in the unit as ……… .",
+   "options": [
+    {
+     "key": "أ",
+     "text_ar": "recording events by ordinary people with phones: faster but less verified"
+    },
+    {
+     "key": "ب",
+     "text_ar": "news written only by professional editors"
+    },
+    {
+     "key": "ج",
+     "text_ar": "the official reports published by ministries"
+    },
+    {
+     "key": "د",
+     "text_ar": "a museum’s own social media account"
+    }
+   ]
+  },
+  {
+   "id": "q22",
+   "no": 22,
+   "type": "mcq",
+   "marks": 2,
+   "difficulty": "hard",
+   "skill_ar": "القراءة الناقدة — Social Media",
+   "passage_id": null,
+   "stem_ar": "The claim “social media has made historical knowledge more accurate” is, according to the unit, ……… .",
+   "options": [
+    {
+     "key": "أ",
+     "text_ar": "False, because access became easier while accuracy became lower"
+    },
+    {
+     "key": "ب",
+     "text_ar": "True, because everyone can now check sources online"
+    },
+    {
+     "key": "ج",
+     "text_ar": "Not Given, because the text does not discuss accuracy"
+    },
+    {
+     "key": "د",
+     "text_ar": "True, because gatekeepers now use social media"
+    }
+   ]
+  },
+  {
+   "id": "q23",
+   "no": 23,
+   "type": "mcq",
+   "marks": 2,
+   "difficulty": "hard",
+   "skill_ar": "التحليل — المسؤولية",
+   "passage_id": null,
+   "stem_ar": "Which answer best matches the balanced view of responsibility given in the unit?",
+   "options": [
+    {
+     "key": "أ",
+     "text_ar": "The reader must verify, the platform is responsible for context, and the official source is responsible for speed"
+    },
+    {
+     "key": "ب",
+     "text_ar": "Only the person who made the video is responsible"
+    },
+    {
+     "key": "ج",
+     "text_ar": "Only the platform is responsible, and readers can share freely"
+    },
+    {
+     "key": "د",
+     "text_ar": "Nobody is responsible because history is a matter of opinion"
+    }
+   ]
+  },
+  {
+   "id": "q24",
+   "no": 24,
+   "type": "mcq",
+   "marks": 1,
+   "difficulty": "medium",
+   "skill_ar": "خط الزمن",
+   "passage_id": null,
+   "stem_ar": "In the unit’s timeline, King Narmer united Upper and Lower Egypt in about ……… .",
+   "options": [
+    {
+     "key": "أ",
+     "text_ar": "3100 BC"
+    },
+    {
+     "key": "ب",
+     "text_ar": "332 BC"
+    },
+    {
+     "key": "ج",
+     "text_ar": "1822 AD"
+    },
+    {
+     "key": "د",
+     "text_ar": "1858 AD"
+    }
+   ]
+  },
+  {
+   "id": "q25",
+   "no": 25,
+   "type": "mcq",
+   "marks": 1,
+   "difficulty": "medium",
+   "skill_ar": "خط الزمن",
+   "passage_id": null,
+   "stem_ar": "Champollion deciphered the Rosetta Stone in ……… .",
+   "options": [
+    {
+     "key": "أ",
+     "text_ar": "1822 AD"
+    },
+    {
+     "key": "ب",
+     "text_ar": "1858 AD"
+    },
+    {
+     "key": "ج",
+     "text_ar": "1902 AD"
+    },
+    {
+     "key": "د",
+     "text_ar": "2025 AD"
+    }
+   ]
+  },
+  {
+   "id": "q26",
+   "no": 26,
+   "type": "mcq",
+   "marks": 1,
+   "difficulty": "medium",
+   "skill_ar": "خط الزمن",
+   "passage_id": null,
+   "stem_ar": "Alexander the Great founded Alexandria in ……… .",
+   "options": [
+    {
+     "key": "أ",
+     "text_ar": "332 BC"
+    },
+    {
+     "key": "ب",
+     "text_ar": "3100 BC"
+    },
+    {
+     "key": "ج",
+     "text_ar": "1822 AD"
+    },
+    {
+     "key": "د",
+     "text_ar": "1858 AD"
+    }
+   ]
+  },
+  {
+   "id": "q27",
+   "no": 27,
+   "type": "mcq",
+   "marks": 1,
+   "difficulty": "medium",
+   "skill_ar": "القواعد — حروف الجر",
+   "passage_id": null,
+   "stem_ar": "Visitors wait ……… the entrance of the museum.",
+   "options": [
+    {
+     "key": "أ",
+     "text_ar": "at"
+    },
+    {
+     "key": "ب",
+     "text_ar": "on"
+    },
+    {
+     "key": "ج",
+     "text_ar": "during"
+    },
+    {
+     "key": "د",
+     "text_ar": "for"
+    }
+   ]
+  },
+  {
+   "id": "q28",
+   "no": 28,
+   "type": "mcq",
+   "marks": 1,
+   "difficulty": "medium",
+   "skill_ar": "القواعد — حروف الجر",
+   "passage_id": null,
+   "stem_ar": "The temple was built ……… the reign of Ramesses III.",
+   "options": [
+    {
+     "key": "أ",
+     "text_ar": "during"
+    },
+    {
+     "key": "ب",
+     "text_ar": "at"
+    },
+    {
+     "key": "ج",
+     "text_ar": "on"
+    },
+    {
+     "key": "د",
+     "text_ar": "across"
+    }
+   ]
+  },
+  {
+   "id": "q29",
+   "no": 29,
+   "type": "mcq",
+   "marks": 1,
+   "difficulty": "medium",
+   "skill_ar": "القواعد — حروف الجر",
+   "passage_id": null,
+   "stem_ar": "Karnak has preserved Egypt’s memory ……… more than two thousand years.",
+   "options": [
+    {
+     "key": "أ",
+     "text_ar": "for"
+    },
+    {
+     "key": "ب",
+     "text_ar": "during"
+    },
+    {
+     "key": "ج",
+     "text_ar": "at"
+    },
+    {
+     "key": "د",
+     "text_ar": "in"
+    }
+   ]
+  },
+  {
+   "id": "q30",
+   "no": 30,
+   "type": "mcq",
+   "marks": 1,
+   "difficulty": "medium",
+   "skill_ar": "القواعد — حروف الجر",
+   "passage_id": null,
+   "stem_ar": "Tourists walked ……… the avenue of sphinxes.",
+   "options": [
+    {
+     "key": "أ",
+     "text_ar": "along"
+    },
+    {
+     "key": "ب",
+     "text_ar": "at"
+    },
+    {
+     "key": "ج",
+     "text_ar": "on"
+    },
+    {
+     "key": "د",
+     "text_ar": "during"
+    }
+   ]
+  },
+  {
+   "id": "q31",
+   "no": 31,
+   "type": "mcq",
+   "marks": 2,
+   "difficulty": "hard",
+   "skill_ar": "القواعد — حروف الجر",
+   "passage_id": null,
+   "stem_ar": "Complete: “The Grand Egyptian Museum, located ……… the Pyramids of Giza, opened to the public ……… 4 November 2025.”",
+   "options": [
+    {
+     "key": "أ",
+     "text_ar": "near — on"
+    },
+    {
+     "key": "ب",
+     "text_ar": "at — in"
+    },
+    {
+     "key": "ج",
+     "text_ar": "on — at"
+    },
+    {
+     "key": "د",
+     "text_ar": "during — for"
+    }
+   ]
+  },
+  {
+   "id": "q32",
+   "no": 32,
+   "type": "mcq",
+   "marks": 1,
+   "difficulty": "medium",
+   "skill_ar": "القواعد — التنازل",
+   "passage_id": null,
+   "stem_ar": "……… its modern design, the GEM places ancient history at its heart.",
+   "options": [
+    {
+     "key": "أ",
+     "text_ar": "Despite"
+    },
+    {
+     "key": "ب",
+     "text_ar": "Although"
+    },
+    {
+     "key": "ج",
+     "text_ar": "Even though"
+    },
+    {
+     "key": "د",
+     "text_ar": "However"
+    }
+   ]
+  },
+  {
+   "id": "q33",
+   "no": 33,
+   "type": "mcq",
+   "marks": 1,
+   "difficulty": "medium",
+   "skill_ar": "القواعد — التنازل",
+   "passage_id": null,
+   "stem_ar": "……… the museum is very large, visitors can find their way easily.",
+   "options": [
+    {
+     "key": "أ",
+     "text_ar": "Although"
+    },
+    {
+     "key": "ب",
+     "text_ar": "Despite"
+    },
+    {
+     "key": "ج",
+     "text_ar": "In spite of"
+    },
+    {
+     "key": "د",
+     "text_ar": "Because of"
+    }
+   ]
+  },
+  {
+   "id": "q34",
+   "no": 34,
+   "type": "mcq",
+   "marks": 2,
+   "difficulty": "hard",
+   "skill_ar": "القواعد — التنازل",
+   "passage_id": null,
+   "stem_ar": "Which sentence is grammatically correct?",
+   "options": [
+    {
+     "key": "أ",
+     "text_ar": "Although the museum is large, it is easy to explore."
+    },
+    {
+     "key": "ب",
+     "text_ar": "Despite the museum is large, it is easy to explore."
+    },
+    {
+     "key": "ج",
+     "text_ar": "Although the museum’s size, it is easy to explore."
+    },
+    {
+     "key": "د",
+     "text_ar": "Despite of the museum is large, it is easy to explore."
+    }
+   ]
+  },
+  {
+   "id": "q35",
+   "no": 35,
+   "type": "mcq",
+   "marks": 2,
+   "difficulty": "hard",
+   "skill_ar": "القواعد — التنازل",
+   "passage_id": null,
+   "stem_ar": "Which sentence best uses a concession structure correctly and academically?",
+   "options": [
+    {
+     "key": "أ",
+     "text_ar": "While it is true that the museum cannot display every artifact, it offers a remarkable selection."
+    },
+    {
+     "key": "ب",
+     "text_ar": "Despite it is true that the museum cannot display every artifact, it offers a remarkable selection."
+    },
+    {
+     "key": "ج",
+     "text_ar": "Although the museum’s inability to display every artifact, it offers a remarkable selection."
+    },
+    {
+     "key": "د",
+     "text_ar": "However the museum cannot display every artifact, it offers a remarkable selection."
+    }
+   ]
+  },
+  {
+   "id": "q36",
+   "no": 36,
+   "type": "mcq",
+   "marks": 2,
+   "difficulty": "hard",
+   "skill_ar": "مهارة القراءة — Not Given",
+   "passage_id": null,
+   "stem_ar": "The statement is: “The speaker visited Karnak early to avoid the crowds.” The text says: “I visited in the early morning, before the tour groups arrive.” The correct judgment is ……… .",
+   "options": [
+    {
+     "key": "أ",
+     "text_ar": "Not Given, because the text gives the time but never the reason"
+    },
+    {
+     "key": "ب",
+     "text_ar": "True, because the text mentions tour groups"
+    },
+    {
+     "key": "ج",
+     "text_ar": "False, because the text contradicts the statement"
+    },
+    {
+     "key": "د",
+     "text_ar": "True, because visiting early and avoiding crowds are the same idea"
+    }
+   ]
+  },
+  {
+   "id": "q37",
+   "no": 37,
+   "type": "mcq",
+   "marks": 2,
+   "difficulty": "hard",
+   "skill_ar": "مهارة القراءة — False vs Not Given",
+   "passage_id": null,
+   "stem_ar": "What is the essential difference between “False” and “Not Given”?",
+   "options": [
+    {
+     "key": "أ",
+     "text_ar": "False needs a sentence in the text that contradicts the statement, while Not Given means the text is silent about it"
+    },
+    {
+     "key": "ب",
+     "text_ar": "False means the statement is unlikely, and Not Given means it is unknown to the reader"
+    },
+    {
+     "key": "ج",
+     "text_ar": "Not Given means the statement is wrong, and False means it is unmentioned"
+    },
+    {
+     "key": "د",
+     "text_ar": "They are the same judgment with two different names"
+    }
+   ]
+  },
+  {
+   "id": "q38",
+   "no": 38,
+   "type": "mcq",
+   "marks": 1,
+   "difficulty": "medium",
+   "skill_ar": "القواعد — التنازل",
+   "passage_id": null,
+   "stem_ar": "It may be argued that digital tours are convenient; ………, visiting in person is unique.",
+   "options": [
+    {
+     "key": "أ",
+     "text_ar": "nevertheless"
+    },
+    {
+     "key": "ب",
+     "text_ar": "although"
+    },
+    {
+     "key": "ج",
+     "text_ar": "despite"
+    },
+    {
+     "key": "د",
+     "text_ar": "whereas of"
+    }
+   ]
+  },
+  {
+   "id": "q39",
+   "no": 39,
+   "type": "mcq",
+   "marks": 2,
+   "difficulty": "hard",
+   "skill_ar": "القواعد — التنازل",
+   "passage_id": null,
+   "stem_ar": "Which of these sentences contains the error the unit warns about most often?",
+   "options": [
+    {
+     "key": "أ",
+     "text_ar": "Despite the museum is large, it is easy to explore."
+    },
+    {
+     "key": "ب",
+     "text_ar": "Despite its size, the museum is easy to explore."
+    },
+    {
+     "key": "ج",
+     "text_ar": "Although the museum is large, it is easy to explore."
+    },
+    {
+     "key": "د",
+     "text_ar": "In spite of its size, the museum is easy to explore."
+    }
+   ]
+  },
+  {
+   "id": "q40",
+   "no": 40,
+   "type": "mcq",
+   "marks": 2,
+   "difficulty": "hard",
+   "skill_ar": "القواعد — تصحيح الأخطاء",
+   "passage_id": null,
+   "stem_ar": "Which sentence uses prepositions correctly?",
+   "options": [
+    {
+     "key": "أ",
+     "text_ar": "The visitors waited at the entrance and walked along the avenue of sphinxes."
+    },
+    {
+     "key": "ب",
+     "text_ar": "The visitors waited on the entrance and walked along the avenue of sphinxes."
+    },
+    {
+     "key": "ج",
+     "text_ar": "The visitors waited at the entrance and walked across the avenue of sphinxes."
+    },
+    {
+     "key": "د",
+     "text_ar": "The visitors waited during the entrance and walked on the avenue of sphinxes."
+    }
+   ]
+  },
+  {
+   "id": "q41",
+   "no": 41,
+   "type": "essay",
+   "marks": 5,
+   "difficulty": "medium",
+   "skill_ar": "الفهم — Sites of Memory",
+   "passage_id": null,
+   "stem_ar": "Define a “site of memory” and explain how it differs from an ordinary historical building, using Karnak as your example."
+  },
+  {
+   "id": "q42",
+   "no": 42,
+   "type": "essay",
+   "marks": 5,
+   "difficulty": "medium",
+   "skill_ar": "التحليل — الذاكرة الجماعية",
+   "passage_id": null,
+   "stem_ar": "Why are some historical events remembered more than others? Support your answer with an example from the unit."
+  },
+  {
+   "id": "q43",
+   "no": 43,
+   "type": "essay",
+   "marks": 5,
+   "difficulty": "medium",
+   "skill_ar": "التحليل — المتحف كحكّاء",
+   "passage_id": null,
+   "stem_ar": "How can a museum be “a storyteller” rather than “a collection of old objects”? Give the balanced argument for and against."
+  },
+  {
+   "id": "q44",
+   "no": 44,
+   "type": "essay",
+   "marks": 5,
+   "difficulty": "medium",
+   "skill_ar": "الكتابة — Discursive Paragraph",
+   "passage_id": null,
+   "stem_ar": "State the five parts of the unit’s discursive paragraph, then write three concession sentences about museums and digital platforms."
+  },
+  {
+   "id": "q45",
+   "no": 45,
+   "type": "essay",
+   "marks": 5,
+   "difficulty": "medium",
+   "skill_ar": "مهارة القراءة — True / False / Not Given",
+   "passage_id": null,
+   "stem_ar": "Explain the three judgments True, False and Not Given, and show with the Karnak early-morning example why the answer is Not Given rather than True."
+  },
+  {
+   "id": "q46",
+   "no": 46,
+   "type": "essay",
+   "marks": 5,
+   "difficulty": "medium",
+   "skill_ar": "القواعد — حروف الجر",
+   "passage_id": null,
+   "stem_ar": "Explain the use of at, in, on, during, for, along and across with place and time, and give one example of each from the unit."
+  },
+  {
+   "id": "q47",
+   "no": 47,
+   "type": "essay",
+   "marks": 5,
+   "difficulty": "medium",
+   "skill_ar": "القواعد — جمل التنازل",
+   "passage_id": null,
+   "stem_ar": "Explain concession clauses: the difference between Although and Despite, the most common error, and two ready-made concession sentences."
+  },
+  {
+   "id": "q48",
+   "no": 48,
+   "type": "essay",
+   "marks": 5,
+   "difficulty": "medium",
+   "skill_ar": "التحليل — الفايرال والدقة",
+   "passage_id": null,
+   "stem_ar": "Is virality compatible with accuracy? Answer with evidence from Section B."
+  },
+  {
+   "id": "q49",
+   "no": 49,
+   "type": "essay",
+   "marks": 5,
+   "difficulty": "medium",
+   "skill_ar": "التحليل — المسؤولية",
+   "passage_id": null,
+   "stem_ar": "Who is responsible for keeping online history accurate: the person who posts, the platform, or the reader? Give a balanced answer."
+  },
+  {
+   "id": "q50",
+   "no": 50,
+   "type": "essay",
+   "marks": 5,
+   "difficulty": "medium",
+   "skill_ar": "الكتابة — News Report",
+   "passage_id": null,
+   "stem_ar": "State the five parts of the unit’s news report, then write a headline and a lead for the opening of the Grand Egyptian Museum."
+  }
+ ]
+}
