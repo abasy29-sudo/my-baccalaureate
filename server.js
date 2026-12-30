@@ -769,6 +769,14 @@ get('/mindmaps', (ctx) => {
   H.html(ctx.res, 200, mmPages.mindmapsPage(ctx, { maps, subjects: subjectList(), subjectId, term, counts, total }));
 });
 
+/* ── خريطة ذهنية تفاعلية لمادة: كل درس في قسم لوحده (بيانات data/mindmaps/<key>.json) ── */
+get('/mindmaps/:key', (ctx) => {
+  if (!needUser(ctx)) return;
+  const map = mmPages.loadMap(ctx.params.key);
+  if (!map) return H.html(ctx.res, 404, authPages.errorPage(ctx, 404, ctx.lang === 'en' ? 'No mind map for this subject yet.' : 'مفيش خرائط ذهنية للمادة دي لسه.'));
+  H.html(ctx.res, 200, mmPages.mindmapTreePage(ctx, map));
+});
+
 /* ── community ────────────────────────────────────────────────────── */
 function postList(ctx, { subjectId, savedOnly, mineOnly }) {
   let sql = `SELECT p.*, u.name AS author_name, u.avatar_color, u.avatar_path
