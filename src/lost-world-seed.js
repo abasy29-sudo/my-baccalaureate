@@ -6,6 +6,9 @@ const CHAPTERS = [
   { file: 'videos/lost-world-ch1.mp4', ar: 'القصة — الفصل الأول (كامل)', en: 'The Lost World — Chapter 1 (full)', sec: 299, sort: 1, flag: 'lost_world_ch1_seeded' },
   { file: 'videos/lost-world-ch2.mp4', ar: 'القصة — الفصل التاني (كامل)', en: 'The Lost World — Chapter 2 (full)', sec: 301, sort: 2, flag: 'lost_world_ch2_seeded' },
   { file: 'videos/lost-world-ch3.mp4', ar: 'القصة — الفصل التالت (كامل)', en: 'The Lost World — Chapter 3 (full)', sec: 296, sort: 3, flag: 'lost_world_ch3_seeded' },
+  { file: 'videos/lost-world-p1-a.mp4', ar: 'القصة — الجزء الأول: القسم الأول', en: 'The Lost World — Part 1, Section A', sec: 109, sort: 11, flag: 'lost_world_p1a_seeded', replaces: 'videos/lost-world-ch1.mp4' },
+  { file: 'videos/lost-world-p1-b.mp4', ar: 'القصة — الجزء الأول: القسم الثاني', en: 'The Lost World — Part 1, Section B', sec: 98, sort: 12, flag: 'lost_world_p1b_seeded' },
+  { file: 'videos/lost-world-p1-c.mp4', ar: 'القصة — الجزء الأول: القسم الثالث', en: 'The Lost World — Part 1, Section C', sec: 92, sort: 13, flag: 'lost_world_p1c_seeded' },
   { file: 'videos/lost-world-p5-a.mp4', ar: 'القصة — الجزء الخامس: القسم الأول', en: 'The Lost World — Part 5, Section A', sec: 97, sort: 51, flag: 'lost_world_p5a_seeded' },
   { file: 'videos/lost-world-p5-b.mp4', ar: 'القصة — الجزء الخامس: القسم الثاني', en: 'The Lost World — Part 5, Section B', sec: 100, sort: 52, flag: 'lost_world_p5b_seeded' },
   { file: 'videos/lost-world-p5-c.mp4', ar: 'القصة — الجزء الخامس: القسم الثالث', en: 'The Lost World — Part 5, Section C', sec: 89, sort: 53, flag: 'lost_world_p5c_seeded' },
@@ -20,12 +23,29 @@ function seedLostWorld(db, getSetting, setSetting, now) {
   const term = db.prepare('SELECT id FROM terms WHERE subject_id = ? ORDER BY sort, id LIMIT 1').get(subject.id);
   if (!term) return 0;
   let added = 0;
+  /* ترتيب السلسلة: الأجزاء الجديدة (11–13، 21–23 …) قبل الفصول القديمة اللي لسه بالشكل القديم */
+  try {
+    db.prepare("UPDATE lectures SET sort = 21 WHERE video_path = 'videos/lost-world-ch2.mp4' AND sort <> 21").run();
+    db.prepare("UPDATE lectures SET sort = 31 WHERE video_path = 'videos/lost-world-ch3.mp4' AND sort <> 31").run();
+  } catch (e) {}
   CHAPTERS.forEach((ch) => {
     if (getSetting(ch.flag) === '1') return;
     /* المحاضرة ما تظهرش غير لما الفيديو يكون مرفوع فعلاً على الفوليوم */
     try {
       if (!fs.existsSync(path.join(config.dataDir, ch.file))) return;
     } catch (e) { return; }
+    /* جزء اتعاد رندره: نفس سجل المحاضرة بيتبدّل مكانه بدل ما يبقى نسخة مكررة */
+    if (ch.replaces) {
+      const old = db.prepare('SELECT id FROM lectures WHERE video_path = ?').get(ch.replaces);
+      if (old) {
+        db.prepare('UPDATE lectures SET title = ?, description = ?, video_path = ?, duration_sec = ?, sort = ? WHERE id = ?')
+          .run(ch.ar, ch.en, ch.file, ch.sec, ch.sort, old.id);
+        try { db.prepare("UPDATE favorites SET title = ? WHERE kind = 'lecture' AND item_id = ?").run(ch.ar, old.id); } catch (e) {}
+        setSetting(ch.flag, '1');
+        added += 1;
+        return;
+      }
+    }
     let unit = db.prepare('SELECT id FROM units WHERE term_id = ? AND TRIM(name_ar) LIKE ? LIMIT 1').get(term.id, '%Lost World%');
     if (!unit) {
       const sortRow = db.prepare('SELECT COALESCE(MAX(sort), -1) + 1 AS n FROM units WHERE term_id = ?').get(term.id);

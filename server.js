@@ -2766,6 +2766,19 @@ function uploadLectureVideo(req, res, url) {
   out.on('error', (e) => { console.error('[upload] write', e && e.message); try { H.send(res, 500, 'write failed'); } catch (err) {} });
 }
 
+/* حذف فيديو من الفوليوم بعد ما يبقى مش مستخدم في أي محاضرة (تنضيف مساحة). */
+function deleteLectureVideo(req, res, url) {
+  const token = String(process.env.INQUIRY_FEED_TOKEN || '');
+  if (!token || String(url.searchParams.get('token') || '') !== token) return H.send(res, 404, 'not found');
+  if (req.method !== 'POST') return H.send(res, 405, 'method not allowed');
+  const name = String(url.searchParams.get('name') || '').replace(/[^\w.\-]/g, '').slice(0, 80);
+  if (!/\.(mp4|m4v|webm)$/i.test(name)) return H.send(res, 400, 'bad name');
+  if (db.prepare('SELECT 1 FROM lectures WHERE video_path = ?').get('videos/' + name)) return H.send(res, 409, 'still in use');
+  try { fs.unlinkSync(path.join(config.dataDir, 'videos', name)); } catch (e) { return H.send(res, 404, 'not on disk'); }
+  console.log('[upload] video deleted', name);
+  H.json(res, 200, { deleted: true, name: name });
+}
+
 /* رفع ملزمة PDF على الفوليوم (مش في الريبو) وتسجيلها في المكتبة، محمي بـINQUIRY_FEED_TOKEN.
    بيتسجل تحت المادة والوحدة اللي في الـquery، وبيرجع id الملف ولينكه. */
 function uploadBooklet(req, res, url) {
@@ -2886,6 +2899,7 @@ const server = http.createServer(async (req, res) => {
   try {
     if (pathname.startsWith('/static/')) return H.serveStatic(req, res, pathname);
     if (pathname === '/api/assistant/upload-video') return uploadLectureVideo(req, res, url);
+    if (pathname === '/api/assistant/delete-video') return deleteLectureVideo(req, res, url);
     if (pathname === '/api/assistant/upload-booklet') return uploadBooklet(req, res, url);
     if (pathname === '/api/assistant/booklet-visibility') return bookletVisibility(req, res, url);
 
