@@ -834,6 +834,23 @@ function seedAudio() {
 }
 seedAudio();
 
+/* One-off: the nasheed «يا نفس توبي» (عبدالله سعيد وعلي قدورة) — plays from the artists'
+   own YouTube upload, nothing stored here. */
+function addNasheedNafsTubi() {
+  if (getSetting('nasheed_nafs_tubi_v1') === '1') return;
+  const yt = '1L52_YUXAjs';
+  const exists = db.prepare('SELECT id FROM anthems WHERE youtube_id = ?').get(yt);
+  if (!exists) {
+    const sort = (db.prepare('SELECT COALESCE(MAX(sort), 0) AS s FROM anthems').get().s || 0) + 1;
+    db.prepare(`INSERT INTO anthems(title_ar, title_en, artist_ar, artist_en, youtube_id, sort, created_at)
+      VALUES(?,?,?,?,?,?,?)`)
+      .run('يا نفس توبي', 'Ya Nafs Tubi', 'عبدالله سعيد وعلي قدورة', 'Abdullah Saed & Ali Qaddoura', yt, sort, now());
+    console.log('[seed] added the nasheed «يا نفس توبي»');
+  }
+  setSetting('nasheed_nafs_tubi_v1', '1');
+}
+addNasheedNafsTubi();
+
 seed();
 /* the booklets are back (new style) — the seed runs again from here on */
 if (getSetting('booklets_revived_v1') !== '1') {
