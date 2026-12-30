@@ -159,15 +159,9 @@ function filePage(ctx, data) {
   const isImage = file.mime.startsWith('image/');
   const title = lang === 'en' ? (file.title_en || file.title_ar) : file.title_ar;
   const viewer = isPdf
-    ? `<div class="pdfview" data-src="/files/${file.id}/content">
-        <div class="pdfview__bar">
-          <button type="button" class="btn btn--ghost" data-act="out" title="${L(lang, 'تصغير', 'Zoom out')}">−</button>
-          <span class="pdfview__zoom">100%</span>
-          <button type="button" class="btn btn--ghost" data-act="in" title="${L(lang, 'تكبير', 'Zoom in')}">+</button>
-          <button type="button" class="btn btn--ghost" data-act="fit">${L(lang, 'ملء العرض', 'Fit width')}</button>
-          <span class="pdfview__count"></span>
-        </div>
-        <div class="pdfview__pages"></div>
+    ? `<div class="pdfview pdfview--native">
+        <iframe class="pdfview__frame" src="/files/${file.id}/content#view=FitH" title="${esc(title)}" loading="lazy"></iframe>
+        <p class="pdfview__hint">${L(lang, 'لو الملف مش ظاهر جوه الصفحة، افتحه في صفحة منفصلة أو حمّله من فوق.', 'If the file does not show inside the page, open it in a separate page or download it above.')}</p>
       </div>`
     : isImage
       ? `<img class="viewer__img" src="/files/${file.id}/content" alt="${esc(title)}">`
@@ -188,8 +182,7 @@ function filePage(ctx, data) {
     </div>
   </div>
   <section class="viewer">${viewer}</section>`;
-  const scripts = isPdf ? `<script type="module" src="/static/js/pdfview.js?v=${Date.now().toString(36)}"></script>` : '';
-  return layout(ctx, { title, active: 'files', body, bodyClass: 'page-body--wide', scripts });
+  return layout(ctx, { title, active: 'files', body, bodyClass: 'page-body--wide' });
 }
 
 /* ── the files section: every published file, grouped under its subject ── */
@@ -240,12 +233,9 @@ function filesIndex(ctx, data) {
   }).join('')}
   <style>
     .pdfview{border:1px solid var(--line,#243049);border-radius:16px;overflow:hidden;background:#0b1220}
-    .pdfview__bar{display:flex;align-items:center;gap:8px;padding:10px 12px;border-bottom:1px solid var(--line,#243049);flex-wrap:wrap}
-    .pdfview__zoom{min-width:52px;text-align:center;font-variant-numeric:tabular-nums}
-    .pdfview__count{opacity:.7;font-size:13px;margin-inline-start:auto}
-    .pdfview__pages{max-height:78vh;overflow:auto;padding:12px;display:flex;flex-direction:column;align-items:center;gap:12px;background:#111a2b}
-    .pdfview__page{box-shadow:0 6px 24px rgba(0,0,0,.35);background:#fff;line-height:0}
-    .pdfview__page canvas{max-width:100%;height:auto}
+    .pdfview__frame{display:block;width:100%;height:78vh;min-height:520px;border:0;background:#fff}
+    .pdfview__hint{margin:0;padding:8px 12px;font-size:12px;color:#8b98a9;background:#0b1220}
+    @media (max-width:720px){.pdfview__frame{height:70vh;min-height:420px}}
     .files-block{margin:14px 0 4px}
     .files-block__head{display:flex;align-items:center;gap:8px;margin:0 4px 8px;font-size:15px}
   </style>`;

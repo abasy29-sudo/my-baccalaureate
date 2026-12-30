@@ -148,7 +148,11 @@ function serveFile(req, res, filePath, opts = {}) {
       'Content-Type': mime,
       'Accept-Ranges': 'bytes',
       'Cache-Control': 'private, max-age=60',
-      'Content-Security-Policy': "default-src 'none'; frame-ancestors 'self'",
+      // PDFs are shown with the browser's own viewer inside an iframe; a `default-src 'none'`
+      // CSP blocks that viewer, so PDF responses get a CSP that still keeps them same-origin.
+      'Content-Security-Policy': /^application\/pdf\b/.test(mime)
+        ? "default-src 'self'; frame-ancestors 'self'"
+        : "default-src 'none'; frame-ancestors 'self'",
     };
     if (opts.download || opts.inlineName) {
       const safe = String(opts.name || path.basename(filePath)).replace(/["\\\r\n]/g, '_');
