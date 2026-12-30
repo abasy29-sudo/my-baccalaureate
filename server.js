@@ -2839,6 +2839,32 @@ function uploadBooklet(req, res, url) {
   out.on('error', (e) => { console.error('[upload] write', e && e.message); try { H.send(res, 500, 'write failed'); } catch (err) {} });
 }
 
+/* إظهار/إخفاء/حذف ملف من المكتبة، محمي بـINQUIRY_FEED_TOKEN */
+async function bookletVisibility(req, res, url) {
+  const token = String(process.env.INQUIRY_FEED_TOKEN || '');
+  const body = await H.readBody(req).catch(() => '{}');
+  let data = {};
+  try { data = JSON.parse(body || '{}'); } catch (e) { data = {}; }
+  const given = String(url.searchParams.get('token') || data.token || '');
+  if (!token || given !== token) return H.send(res, 404, 'not found');
+  if (req.method !== 'POST') return H.send(res, 405, 'method not allowed');
+  const id = Number(url.searchParams.get('file_id') || data.file_id || 0);
+  const action = String(url.searchParams.get('action') || data.action || 'unpublish');
+  const file = db.prepare('SELECT * FROM files WHERE id = ?').get(id);
+  if (!file) return H.json(res, 404, { error: 'no such file' });
+  if (action === 'delete') {
+    try { db.prepare('DELETE FROM lecture_files WHERE file_id = ?').run(id); } catch (e) {}
+    db.prepare('DELETE FROM files WHERE id = ?').run(id);
+    try { fs.unlinkSync(path.join(config.dataDir, file.stored_path)); } catch (e) {}
+    try { fs.rmSync(path.join(config.dataDir, 'pdfpages', String(id)), { recursive: true, force: true }); } catch (e) {}
+    console.log('[booklet] deleted file', id, file.original_name);
+    return H.json(res, 200, { deleted: true, file_id: id });
+  }
+  const published = action === 'publish' ? 1 : 0;
+  db.prepare('UPDATE files SET published = ? WHERE id = ?').run(published, id);
+  return H.json(res, 200, { file_id: id, published: !!published });
+}
+
 const server = http.createServer(async (req, res) => {
   const url = new URL(req.url, `http://${req.headers.host || 'localhost'}`);
   const pathname = decodeURIComponent(url.pathname);
@@ -2847,6 +2873,7 @@ const server = http.createServer(async (req, res) => {
     if (pathname.startsWith('/static/')) return H.serveStatic(req, res, pathname);
     if (pathname === '/api/assistant/upload-video') return uploadLectureVideo(req, res, url);
     if (pathname === '/api/assistant/upload-booklet') return uploadBooklet(req, res, url);
+    if (pathname === '/api/assistant/booklet-visibility') return bookletVisibility(req, res, url);
 
     /* باني الامتحانات القديم (/exams) بيقرا من جدول questions، والجدول ده فاضي —
        فزرار «ابدأ الامتحان» كان بيرجّع لنفس الصفحة من غير أي رسالة.
