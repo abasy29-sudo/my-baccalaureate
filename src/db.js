@@ -690,6 +690,8 @@ function seedLectures() {
   applyArabicReviews();
   applyArabicTextsMerge();
   applyTeacherContentChapters();
+  /* booklets written from each lecture's own explanation (src/booklets) */
+  require('./booklets-seed').seedLectureBooklets(db, config, now);
 }
 
 /* One-off: every teacher's recurring extra content gets its own خانة inside his
