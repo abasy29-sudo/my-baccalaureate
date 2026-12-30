@@ -14,6 +14,34 @@
           "title_en": "Unit 1 — Interactive Review",
           "desc_ar": "كلمات وتعريفات، أسئلة وحلول، ونسخة PDF — وحدة ١ إنجليزي.",
           "file": "english-unit-1.html"
+        },
+        {
+          "slug": "english-unit-2",
+          "title_ar": "إنجليزي — الوحدة الثانية (Leisure Time)",
+          "title_en": "Unit 2 — Leisure Time",
+          "desc_ar": "مراجعة تفاعلية لوحدة 2 إنجليزي: كلمات وأسئلة وحلول ونسخة PDF.",
+          "file": "english-unit-2.html"
+        },
+        {
+          "slug": "english-unit-3",
+          "title_ar": "إنجليزي — الوحدة الثالثة",
+          "title_en": "Unit 3",
+          "desc_ar": "مراجعة تفاعلية لوحدة 3 إنجليزي: كلمات وأسئلة وحلول ونسخة PDF.",
+          "file": "english-unit-3.html"
+        },
+        {
+          "slug": "english-unit-4",
+          "title_ar": "إنجليزي — الوحدة الرابعة",
+          "title_en": "Unit 4",
+          "desc_ar": "مراجعة تفاعلية لوحدة 4 إنجليزي: كلمات وأسئلة وحلول ونسخة PDF.",
+          "file": "english-unit-4.html"
+        },
+        {
+          "slug": "english-unit-5",
+          "title_ar": "إنجليزي — الوحدة الخامسة",
+          "title_en": "Unit 5",
+          "desc_ar": "مراجعة تفاعلية لوحدة 5 إنجليزي: كلمات وأسئلة وحلول ونسخة PDF.",
+          "file": "english-unit-5.html"
         }
       ]
     },
@@ -25,9 +53,16 @@
         {
           "slug": "history-unit-2",
           "title_ar": "تاريخ — الوحدة الثانية — مراجعة تفاعلية",
-          "title_en": "History — Unit 2 — Interactive review",
+          "title_en": "History — Unit 2",
           "desc_ar": "مراجعة تفاعلية للوحدة الثانية في التاريخ: ملخصات وأسئلة ونسخة PDF.",
           "file": "history-unit-2.html"
+        },
+        {
+          "slug": "history-unit-3",
+          "title_ar": "تاريخ — الوحدة الثالثة — مراجعة تفاعلية",
+          "title_en": "History — Unit 3",
+          "desc_ar": "مراجعة تفاعلية للوحدة الثالثة في التاريخ: ملخصات وأسئلة ونسخة PDF.",
+          "file": "history-unit-3.html"
         }
       ]
     },
