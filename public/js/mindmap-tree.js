@@ -13,7 +13,7 @@
 
   var NS = 'http://www.w3.org/2000/svg';
   var FONT = 13, LH = 18, PAD = 9, MAXW = 230, COL_GAP = 52, ROW_GAP = 12;
-  var state = { lesson: null, tree: null, collapsed: {}, vertical: false, scale: 1, tx: 0, ty: 0 };
+  var state = { tree: null, collapsed: {}, vertical: false, focus: null, byId: {} };
 
   var mctx = document.createElement('canvas').getContext('2d');
   function wrap(text, max) {
@@ -42,10 +42,11 @@
     var h = lines.length * LH + noteLines.length * (LH - 4) + PAD * 2;
     var kids = (node.children || []).filter(Boolean);
     var isCollapsed = !!state.collapsed[path];
-    var item = { id: path, depth: depth, title: lines, note: noteLines, w: w, h: h, kids: [], collapsed: isCollapsed, raw: node };
+    var item = { id: path, depth: depth, title: lines, note: noteLines, w: w, h: h, kids: [], collapsed: isCollapsed, raw: node, dataId: node.id || null, parent: null };
+    if (node.id) state.byId[String(node.id)] = item;
     out.push(item);
     if (!isCollapsed) {
-      for (var k = 0; k < kids.length; k++) item.kids.push(build(kids[k], depth + 1, path + '.' + k, out));
+      for (var k = 0; k < kids.length; k++) { var kid = build(kids[k], depth + 1, path + '.' + k, out); kid.parent = item; item.kids.push(kid); }
     }
     return item;
   }
@@ -83,6 +84,7 @@
   }
 
   function draw() {
+    state.byId = {};
     var root = state.tree;
     while (svg.firstChild) svg.removeChild(svg.firstChild);
     if (!root) { svg.setAttribute('hidden', ''); emptyEl.hidden = false; return; }
@@ -208,6 +210,7 @@
   }
 
   function setAll(v) {
+    state.byId = {};
     var root = state.tree; if (!root) return;
     state.collapsed = {};
     if (v) {
@@ -264,45 +267,66 @@
     else if (a === 'png') downloadPng();
   });
 
-  function select(lessonId, push) {
-    var found = null;
-    (data.terms || []).forEach(function (t) {
-      (t.units || []).forEach(function (u) {
-        (u.lessons || []).forEach(function (l) { if (l.id === lessonId) found = l; });
-      });
-    });
-    state.lesson = lessonId;
-    state.collapsed = {};
-    state.tree = found && found.tree ? found.tree : null;
-    titleEl.textContent = found ? found.title : 'اختار درس';
-    var pk = document.getElementById('mmPick');
-    if (pk && lessonId) pk.value = lessonId;
-    Array.prototype.forEach.call(document.querySelectorAll('.mm-lesson'), function (b) {
-      b.classList.toggle('is-active', b.getAttribute('data-lesson') === lessonId);
-    });
-    if (!state.tree) {
-      emptyEl.hidden = false;
-      emptyEl.textContent = found ? 'الخريطة لسه متضافتش للدرس ده.' : 'اختار درس من القايمة على الجنب.';
-      svg.setAttribute('hidden', '');
-      while (svg.firstChild) svg.removeChild(svg.firstChild);
+  /* زوّم على عقدة معينة (درس/وحدة) مع فتح كل اللي فوقها */
+  function focus(id, push) {
+    if (!id) { draw(); return; }
+    /* افتح كل الأجداد */
+    var target = null;
+    for (var attempt = 0; attempt < 12; attempt++) {
+      target = state.byId[String(id)];
+      if (target) break;
+      var opened = false;
+      (function walk(n) {
+        if (!n.raw || !n.raw.children) return;
+        if (state.collapsed[n.id]) {
+          var hasIt = (function has(node) {
+            if (!node || !node.children) return false;
+            return node.children.some(function (c) { return String(c.id) === String(id) || has(c); });
+          })(n.raw);
+          if (hasIt) { delete state.collapsed[n.id]; opened = true; }
+        }
+        (n.kids || []).forEach(walk);
+      })(state.tree ? build(state.tree, 0, '0', []) : null);
+      draw();
+      if (!opened) break;
     }
-    draw();
+    target = state.byId[String(id)];
+    if (!target) return;
+    /* مقاس الإطار: حوالي ٣ أضعاف عرض العقدة */
+    var pad = Math.max(260, target.w * 3.2);
+    var cx = target.x + target.w / 2, cy = target.y + target.h / 2;
+    var w = pad, h = pad * 0.72;
+    svg.setAttribute('viewBox', (cx - w / 2) + ' ' + (cy - h / 2) + ' ' + w + ' ' + h);
+    Array.prototype.forEach.call(document.querySelectorAll('.mm-lesson'), function (b) {
+      b.classList.toggle('is-active', b.getAttribute('data-lesson') === String(id));
+    });
+    var pk = document.getElementById('mmPick');
+    if (pk) pk.value = String(id);
     if (push && history.replaceState) {
       var url = new URL(location.href);
-      url.searchParams.set('lesson', lessonId);
+      url.searchParams.set('lesson', id);
       history.replaceState(null, '', url.toString());
     }
   }
 
   Array.prototype.forEach.call(document.querySelectorAll('.mm-lesson'), function (b) {
-    b.addEventListener('click', function () { select(b.getAttribute('data-lesson'), true); });
+    b.addEventListener('click', function () { focus(b.getAttribute('data-lesson'), true); });
   });
 
   var pick = document.getElementById('mmPick');
-  if (pick) pick.addEventListener('change', function () { select(pick.value, true); });
+  if (pick) pick.addEventListener('change', function () { focus(pick.value, true); });
 
+  /* الخريطة واحدة: نرسمها كلها مرة واحدة، والقايمة بتزوّم على الجزء المطلوب */
+  state.tree = (data && data.tree) || null;
+  if (titleEl) titleEl.textContent = (data && data.title) || '';
   var want = new URL(location.href).searchParams.get('lesson');
-  var firstWithTree = null;
-  (data.terms || []).forEach(function (t) { (t.units || []).forEach(function (u) { (u.lessons || []).forEach(function (l) { if (!firstWithTree && l.tree) firstWithTree = l.id; }); }); });
-  select(want || firstWithTree || null, false);
+  /* نظرة عامة: نطوي فروع الدروس عشان الخريطة كلها تبان مرة واحدة */
+  if (!want && state.tree) {
+    (function walk(n, path, depth) {
+      if (depth >= 2 && n.children && n.children.length) state.collapsed[path] = 1;
+      (n.children || []).forEach(function (c, i) { walk(c, path + '.' + i, depth + 1); });
+    })(state.tree, '0', 0);
+  }
+  draw();
+  if (want) setTimeout(function () { focus(want, false); }, 60);
 })();

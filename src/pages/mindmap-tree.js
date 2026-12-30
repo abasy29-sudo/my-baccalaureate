@@ -21,6 +21,28 @@ function loadMap(key) {
   }
 }
 
+/* شجرة واحدة متصلة لكل مادة: المادة → الوحدات → الدروس → الفروع */
+function combinedTree(data) {
+  const strip = (t) => String(t || '').replace(/^الدرس\s+[^:]{1,20}:\s*/, '').trim();
+  const rootTitle = String(data.title || '').replace(/^خرائط ذهنية\s*—\s*/, '').trim() || data.subject || '';
+  const children = (data.terms || []).map((term) => ({
+    id: 'term-' + (term.id || term.title),
+    title: term.title,
+    children: (term.units || []).map((unit) => ({
+      id: 'unit-' + (unit.id || unit.title),
+      title: unit.title,
+      children: (unit.lessons || []).map((lesson) => ({
+        id: String(lesson.id),
+        title: strip(lesson.title),
+        children: (lesson.tree && lesson.tree.children) || [],
+      })),
+    })),
+  }));
+  /* لو الترم واحد بس، منعرضوش كعقدة زيادة — الوحدات تبقى تحت جذر المادة على طول */
+  const top = children.length === 1 ? children[0].children : children;
+  return { id: 'root', title: rootTitle, children: top };
+}
+
 function lessonCount(data) {
   return (data.terms || []).reduce((n, t) => n + (t.units || []).reduce((m, u) => m + (u.lessons || []).length, 0), 0);
 }
@@ -49,12 +71,12 @@ function mindmapTreePage(ctx, data) {
     : '';
 
   const body = `
-${pageHead(ctx, title, L(lang, `كل درس في قسم لوحده — ${lessonCount(data)} درس. اختار الدرس من القايمة، وحرّك الخريطة بالسحب، وقرّب بالعجلة.`, `One section per lesson — ${lessonCount(data)} lessons.`), ref)}
+${pageHead(ctx, title, L(lang, `خريطة واحدة للمادة — ${lessonCount(data)} درس في شجرة واحدة. دوس على أي درس في القايمة يزوّم عليه، أو اسحب وقرّب في الخريطة.`, `One map for the whole subject — ${lessonCount(data)} lessons in a single tree.`), ref)}
 <div class="mm-wrap">
   <aside class="mm-side">${groups}</aside>
   <section class="mm-main">
     <div class="mm-bar">
-      <h2 class="mm-title" id="mmTitle">${L(lang, 'اختار درس', 'Pick a lesson')}</h2>
+      <h2 class="mm-title" id="mmTitle">${esc(data.title || '')}</h2>
       <select class="mm-pick" id="mmPick" aria-label="${L(lang, 'اختار درس', 'Pick a lesson')}">
         ${(data.terms || []).map((term) => `<optgroup label="${esc(term.title)}">${(term.units || []).map((unit) => (unit.lessons || []).map((l) => `<option value="${esc(l.id)}">${esc(unit.title + ' · ' + l.title)}</option>`).join('')).join('')}</optgroup>`).join('')}
       </select>
@@ -69,7 +91,7 @@ ${pageHead(ctx, title, L(lang, `كل درس في قسم لوحده — ${lessonC
       </div>
     </div>
     <div class="mm-stage" id="mmStage">
-      <div class="mm-empty" id="mmEmpty">${L(lang, 'اختار درس من القايمة على الجنب.', 'Pick a lesson from the list.')}</div>
+      <div class="mm-empty" id="mmEmpty">${L(lang, 'مفيش بيانات خريطة للمادة دي لسه.', 'No map data for this subject yet.')}</div>
       <svg class="mm-svg" id="mmSvg" xmlns="http://www.w3.org/2000/svg" hidden></svg>
     </div>
   </section>
@@ -110,7 +132,7 @@ ${pageHead(ctx, title, L(lang, `كل درس في قسم لوحده — ${lessonC
   return layout(ctx, {
     title,
     body,
-    scripts: `<script id="mmData" type="application/json">${JSON.stringify(data).replace(/</g, '\\u003c')}</script>
+    scripts: `<script id="mmData" type="application/json">${JSON.stringify({ title: title, reference: data.reference || null, tree: combinedTree(data) }).replace(/</g, '\\u003c')}</script>
 <script src="/static/js/mindmap-tree.js?v=${require('../config').config.assetVersion}" defer></script>`,
   });
 }
@@ -145,4 +167,4 @@ function findLesson(subjectSlug, lectureTitle) {
   return best;
 }
 
-module.exports = { loadMap, mindmapTreePage, lessonCount, findLesson };
+module.exports = { loadMap, mindmapTreePage, lessonCount, findLesson, combinedTree };
