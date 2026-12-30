@@ -1,6 +1,6 @@
 {
  "schema": "mybac-exam-index/v1",
- "updated_at": "2026-12-30T14:54:41+02:00",
+ "updated_at": "2026-12-30T14:59:10+02:00",
  "notes_ar": "خانة مستقلة للنماذج الاسترشادية (models_ar) تُضاف مادة مادة أول ما ينزل نموذج، وكل نموذج يخرج ملزمة بخط اليد. كل سؤال في أي امتحان يحمل source_ar: «كتاب الوزارة» أو «على نمط الكتب الخارجية»، والامتحان يخلط بين المصدرين.",
  "exams": [
   {
@@ -561,19 +561,23 @@
    "scope": "lecture",
    "subject": "physics",
    "youtube_id": "IArMTy4fuAE",
-   "teacher_ar": "",
-   "title_ar": "القدرة والكفاءة — الدرس 1-6",
+   "lecture_ids": [
+    "IArMTy4fuAE",
+    "1LrIJDMy6As",
+    "T7AijAm8bLk"
+   ],
+   "title_ar": "امتحان شامل على المحاضرة — القدرة والكفاءة (الدرس 1-6)",
    "chapter_ar": "الفصل الأول — الميكانيكا",
+   "teacher_ar": "مدرّسو الفيزياء على المنصة",
    "questions": 40,
    "marks": 80,
-   "passages": 3,
-   "dir": "physics/06-power-efficiency",
+   "passages": 5,
+   "dir": "physics/01-6-power-efficiency",
    "files": {
-    "exam": "physics/06-power-efficiency/exam.IArMTy4fuAE.json",
-    "public": "physics/06-power-efficiency/exam.public.IArMTy4fuAE.json",
-    "answer_pdf": "physics/06-power-efficiency/answer-key.pdf"
-   },
-   "note_ar": "نفس أسئلة الدرس، معرّف المحاضرة لمدرس مختلف؛ الإجابات مشتركة في exam.json الأصلي."
+    "exam": "physics/01-6-power-efficiency/exam.json",
+    "public": "physics/01-6-power-efficiency/exam.public.json",
+    "answer_pdf": "physics/01-6-power-efficiency/answer-key.pdf"
+   }
   },
   {
    "exam_id": "ph-1LrIJDMy6As",

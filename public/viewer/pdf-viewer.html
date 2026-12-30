@@ -325,7 +325,7 @@ async function layout(){
     return b;
   }));
   observer = new IntersectionObserver(list => list.forEach(x => x.isIntersecting ? draw(x.target) : clear(x.target)),
-    {root: main, rootMargin: "300px 0px"});
+    {root: main, rootMargin: "1200px 0px"});
   [...$("pages").children].forEach(b => observer.observe(b));
   status(); moveThumb();
 }
