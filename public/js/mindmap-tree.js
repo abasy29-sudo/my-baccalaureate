@@ -71,6 +71,8 @@
     nodes.push(top);
     var totalW = acc - COL_GAP;
     var totalH = Math.max(cursor - ROW_GAP, top.h);
+    /* عربي: الجذر على اليمين والفروع تمتد لليسار */
+    if (!state.vertical) { nodes.forEach(function (n) { n.x = totalW - n.x - n.w; }); }
     return { nodes: nodes, root: top, w: totalW, h: totalH };
   }
 
