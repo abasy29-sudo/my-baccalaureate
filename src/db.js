@@ -918,6 +918,54 @@ function seedLectures() {
   /* اسم «النصوص» الصح «روائع الأدب» — بعد كل خطوات الدمج عشان مايرجعش تاني */
   db.prepare("UPDATE units SET name_ar = 'روائع الأدب', name_en = 'Literary classics' WHERE TRIM(name_ar) IN ('النصوص', 'الأدب والنصوص')").run();
   ensureTerm2BookletUnit();
+  spaceCleanup();
+}
+
+/* تنضيف مساحة آمن: كاش صور صفحات الـPDF (بيتعاد توليده) وفيديوهات مش مربوطة بمحاضرة. */
+function spaceCleanup() {
+  if (getSetting('space_cleanup_v1') === '1') return;
+  const dirSize = (dir) => {
+    let total = 0;
+    const walk = (d) => {
+      let ents = [];
+      try { ents = fs.readdirSync(d, { withFileTypes: true }); } catch (e) { return; }
+      ents.forEach((e) => {
+        const full = path.join(d, e.name);
+        if (e.isDirectory()) walk(full);
+        else { try { total += fs.statSync(full).size; } catch (err) {} }
+      });
+    };
+    walk(dir);
+    return total;
+  };
+  const mb = (n) => Math.round(n / 1048576);
+  const report = { before: {}, after: {}, deleted: [] };
+  const pdfPages = path.join(config.dataDir, 'pdfpages');
+  const videosDir = path.join(config.dataDir, 'videos');
+  report.before.data = mb(dirSize(config.dataDir));
+  report.before.pdfpages = mb(dirSize(pdfPages));
+  report.before.videos = mb(dirSize(videosDir));
+  try { fs.rmSync(pdfPages, { recursive: true, force: true }); fs.mkdirSync(pdfPages, { recursive: true }); report.deleted.push('pdfpages'); } catch (e) { report.pdfErr = String(e).slice(0, 80); }
+  let kept = 0, removed = 0;
+  try {
+    const used = new Set(db.prepare("SELECT video_path FROM lectures WHERE video_path IS NOT NULL AND video_path <> ''").all()
+      .map((r) => path.basename(String(r.video_path))));
+    fs.readdirSync(videosDir).forEach((name) => {
+      const full = path.join(videosDir, name);
+      let st; try { st = fs.statSync(full); } catch (e) { return; }
+      if (!st.isFile()) return;
+      if (used.has(name)) { kept += 1; return; }
+      try { fs.unlinkSync(full); removed += 1; } catch (e) {}
+    });
+    report.deleted.push('videos_unlinked:' + removed);
+    report.videos_kept = kept;
+  } catch (e) { report.videoErr = String(e).slice(0, 80); }
+  report.after.data = mb(dirSize(config.dataDir));
+  report.after.pdfpages = mb(dirSize(pdfPages));
+  report.after.videos = mb(dirSize(videosDir));
+  setSetting('space_cleanup_report', JSON.stringify(report));
+  setSetting('space_cleanup_v1', '1');
+  console.log('[cleanup] ' + JSON.stringify(report));
 }
 
 /* وحدة ملازم الفيزياء للترم الثاني: مكان فاضي بتستقبل ملازم الفصل الثاني.
