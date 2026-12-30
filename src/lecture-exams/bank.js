@@ -20,7 +20,7 @@
 const fs = require('fs');
 const path = require('path');
 
-const KIND_DURATIONS = { lecture: [90, 120], unit: [120, 180], term: [180, 240] };
+const KIND_DURATIONS = { lecture: [90, 120], unit: [120, 180], term: [180, 240], custom: [90, 120] };
 const SECRET_KEYS = ['answer', 'explanation_ar', 'model_answer_ar', 'marking_points', 'marking_notes_ar'];
 
 function readJson(file) {
@@ -34,7 +34,7 @@ function readJson(file) {
  */
 function detectKind(meta, questions) {
   const raw = String(meta.scope || meta.kind || meta.type || meta.exam_type || '').toLowerCase();
-  if (['lecture', 'lesson', 'unit', 'term'].includes(raw)) return raw === 'lesson' ? 'lecture' : raw;
+  if (['lecture', 'lesson', 'unit', 'term', 'custom'].includes(raw)) return raw === 'lesson' ? 'lecture' : raw;
   const n = questions.length;
   if (n >= 90) return 'term';
   if (n > 45) return 'unit';

@@ -1,0 +1,1256 @@
+{
+ "schema": "mybac-exam/v1",
+ "exam_id": "en-u1-l1",
+ "generated_at": "2026-12-30",
+ "subject": {
+  "slug": "english",
+  "name_ar": "اللغة الإنجليزية",
+  "name_en": "English"
+ },
+ "teacher": {
+  "name_ar": "مستر انجلش / دكتور انجلش / عمرو رجب",
+  "name_en": "English team"
+ },
+ "lecture": {
+  "youtube_id": "UdqZzGugjvA",
+  "lecture_ids": [
+   "UdqZzGugjvA",
+   "EWeD5Es0AQc",
+   "u0OqTgxSLoU",
+   "adKC0g82JUA"
+  ],
+  "title_ar": "Unit 1 Lesson 1 — Social Media and Self-Image + Relative Clauses",
+  "chapter_ar": "Unit 1 — Living Well in a Complex World",
+  "unit_ar": "Unit 1",
+  "lesson_ar": "Lesson 1 — Social Media and Self-Image + قواعد ١ (Relative Clauses & Participial Phrases)",
+  "url": "https://www.youtube.com/watch?v=UdqZzGugjvA"
+ },
+ "exam": {
+  "title_ar": "امتحان Unit 1 Lesson 1 — السوشيال ميديا والصورة الذاتية + الجملة الوصلية",
+  "difficulty": "medium_hard",
+  "duration_options_minutes": [
+   90,
+   120
+  ],
+  "total_questions": 40,
+  "total_marks": 80,
+  "mcq": {
+   "count": 33,
+   "marks": 40
+  },
+  "essay": {
+   "count": 7,
+   "marks": 40
+  },
+  "sources_ar": [
+   "مذكرة المحاضرة — إنجليزي، Unit 1 — Living Well in a Complex World (ص ٥، ١٠–١١)",
+   "تدريبات بنمط الامتحان داخل المذكرة (مفردات + قواعد + إكمال نص)"
+  ],
+  "instructions_ar": "الامتحان ٤٠ سؤالًا: ٣٣ اختياريًا و٧ مقالية، والدرجات موزعة ٤٠ للاختياري و٤٠ للمقالي. صور الدرس والقواعد معروضة أعلى الأسئلة، والأسئلة كلها من مادة المحاضرة. راجع إجاباتك قبل التسليم، ولا يُفتح ملف الإجابات إلا بعد التسليم النهائي.",
+  "answer_key_locked": true,
+  "answer_key_note_ar": "الإجابات والتفسيرات موجودة في exam.json ولا تُعرض للطالب قبل التسليم. النسخة exam.public.json لا تحتوي أي إجابة.",
+  "scope": "lecture",
+  "scope_ref_ar": "محاضرة"
+ },
+ "passages": [
+  {
+   "id": "p1",
+   "order": 1,
+   "title_ar": "مفردات الدرس — Social Media and Self-Image",
+   "image": "passages/p1.png",
+   "source_ar": "مذكرة إنجليزي — Unit 1، ص ٥",
+   "text_ar": ""
+  },
+  {
+   "id": "p2",
+   "order": 2,
+   "title_ar": "قواعد ١ — Relative Clauses & Participial Phrases",
+   "image": "passages/p2.png",
+   "source_ar": "مذكرة إنجليزي — Unit 1، ص ١٠",
+   "text_ar": ""
+  },
+  {
+   "id": "p3",
+   "order": 3,
+   "title_ar": "قواعد ١ — القاعدة في سطرين والأخطاء الشائعة",
+   "image": "passages/p3.png",
+   "source_ar": "مذكرة إنجليزي — Unit 1، ص ١١",
+   "text_ar": ""
+  }
+ ],
+ "questions": [
+  {
+   "id": "q1",
+   "no": 1,
+   "type": "mcq",
+   "marks": 1,
+   "difficulty": "medium",
+   "skill_ar": "معنى الكلمة",
+   "passage_id": "p1",
+   "stem_ar": "كلمة bias في نص الدرس تعني:",
+   "options": [
+    {
+     "key": "أ",
+     "text_ar": "تحيّز وميل لصالح طرف واحد"
+    },
+    {
+     "key": "ب",
+     "text_ar": "حياد كامل بين الرأيين"
+    },
+    {
+     "key": "ج",
+     "text_ar": "دقة في توثيق المصادر"
+    },
+    {
+     "key": "د",
+     "text_ar": "تكرار ممل للفكرة"
+    }
+   ],
+   "answer": "أ",
+   "explanation_ar": "bias هي التحيّز: النص يعرض رأيًا واحدًا ويهمل الرأي المقابل، وهذا هو التعريف الوارد في جدول مفردات الدرس."
+  },
+  {
+   "id": "q2",
+   "no": 2,
+   "type": "mcq",
+   "marks": 1,
+   "difficulty": "medium",
+   "skill_ar": "معنى الكلمة",
+   "passage_id": "p1",
+   "stem_ar": "كلمة curated في وصف حساب على السوشيال ميديا تعني:",
+   "options": [
+    {
+     "key": "أ",
+     "text_ar": "منتقى ومُجمَّع بعناية"
+    },
+    {
+     "key": "ب",
+     "text_ar": "عشوائي وغير مرتّب"
+    },
+    {
+     "key": "ج",
+     "text_ar": "محذوف أو مخفي"
+    },
+    {
+     "key": "د",
+     "text_ar": "مدفوع لإعلان"
+    }
+   ],
+   "answer": "أ",
+   "explanation_ar": "curated = منتقى ومُجمَّع بعناية؛ الحساب المنسّق يعرض أحلى اللحظات فقط، لا الحياة كاملة."
+  },
+  {
+   "id": "q3",
+   "no": 3,
+   "type": "mcq",
+   "marks": 1,
+   "difficulty": "medium",
+   "skill_ar": "معنى المصطلح",
+   "passage_id": "p1",
+   "stem_ar": "the highlight-reel effect تعني:",
+   "options": [
+    {
+     "key": "أ",
+     "text_ar": "مقارنة حياتك العادية بأفضل لحظات غيرك"
+    },
+    {
+     "key": "ب",
+     "text_ar": "تأثير الإضاءة على جودة الصورة"
+    },
+    {
+     "key": "ج",
+     "text_ar": "سرعة نشر الفيديو على المنصّة"
+    },
+    {
+     "key": "د",
+     "text_ar": "ارتفاع عدد المشاهدات"
+    }
+   ],
+   "answer": "أ",
+   "explanation_ar": "المصطلح يصف مقارنة المستخدم حياته اليومية العادية بأفضل لحظات الآخرين المختارة، فيشعر أن حياته أقل."
+  },
+  {
+   "id": "q4",
+   "no": 4,
+   "type": "mcq",
+   "marks": 1,
+   "difficulty": "medium",
+   "skill_ar": "معنى المصطلح",
+   "passage_id": "p1",
+   "stem_ar": "social comparison تعني:",
+   "options": [
+    {
+     "key": "أ",
+     "text_ar": "المقارنة الاجتماعية بين حياتك وحياة الآخرين"
+    },
+    {
+     "key": "ب",
+     "text_ar": "المنافسة بين الشركات"
+    },
+    {
+     "key": "ج",
+     "text_ar": "مقارنة الأسعار قبل الشراء"
+    },
+    {
+     "key": "د",
+     "text_ar": "تحليل إحصائيات الموقع"
+    }
+   ],
+   "answer": "أ",
+   "explanation_ar": "social comparison = المقارنة الاجتماعية، وهي مقارنة الإنسان نفسه بالآخرين وخصوصًا بالإنفلونسرز."
+  },
+  {
+   "id": "q5",
+   "no": 5,
+   "type": "mcq",
+   "marks": 1,
+   "difficulty": "medium",
+   "skill_ar": "معنى الكلمة",
+   "passage_id": "p1",
+   "stem_ar": "وظيفة intensifier مثل very و extremely في النص:",
+   "options": [
+    {
+     "key": "أ",
+     "text_ar": "تضخيم المعنى وزيادة الانفعال"
+    },
+    {
+     "key": "ب",
+     "text_ar": "تلطيف المعنى وتخفيفه"
+    },
+    {
+     "key": "ج",
+     "text_ar": "نفي المعنى"
+    },
+    {
+     "key": "د",
+     "text_ar": "ربط الجمل ببعضها"
+    }
+   ],
+   "answer": "أ",
+   "explanation_ar": "intensifier أداة توكيد تضخّم المعنى وتزيد الانفعال، ولذلك تُعدّ من علامات التحيّز في النص."
+  },
+  {
+   "id": "q6",
+   "no": 6,
+   "type": "mcq",
+   "marks": 1,
+   "difficulty": "medium",
+   "skill_ar": "معنى المصطلح",
+   "passage_id": "p1",
+   "stem_ar": "rhetorical question في النص هي:",
+   "options": [
+    {
+     "key": "أ",
+     "text_ar": "سؤال بلاغي لا ينتظر إجابة ويوجّه القارئ"
+    },
+    {
+     "key": "ب",
+     "text_ar": "سؤال امتحان يحتاج حسابًا"
+    },
+    {
+     "key": "ج",
+     "text_ar": "سؤال يحتاج بحثًا ميدانيًا"
+    },
+    {
+     "key": "د",
+     "text_ar": "سؤال شخصي عن رأي الكاتب"
+    }
+   ],
+   "answer": "أ",
+   "explanation_ar": "السؤال البلاغي يُطرح للتأثير لا للحصول على إجابة، وغالبًا يوجّه القارئ نحو الاستنتاج المطلوب."
+  },
+  {
+   "id": "q7",
+   "no": 7,
+   "type": "mcq",
+   "marks": 1,
+   "difficulty": "medium",
+   "skill_ar": "استخدام المفردات",
+   "passage_id": "p1",
+   "stem_ar": "A post that shows only the best moments of someone’s life is ……… .",
+   "options": [
+    {
+     "key": "أ",
+     "text_ar": "curated"
+    },
+    {
+     "key": "ب",
+     "text_ar": "sedentary"
+    },
+    {
+     "key": "ج",
+     "text_ar": "structural"
+    },
+    {
+     "key": "د",
+     "text_ar": "measurable"
+    }
+   ],
+   "answer": "أ",
+   "explanation_ar": "البوست الذي يعرض لحظات مختارة فقط هو curated، أي منتقى ومُجمَّع بعناية."
+  },
+  {
+   "id": "q8",
+   "no": 8,
+   "type": "mcq",
+   "marks": 1,
+   "difficulty": "medium",
+   "skill_ar": "استخدام المفردات",
+   "passage_id": "p1",
+   "stem_ar": "Comparing your ordinary life with influencers’ best moments is ……… .",
+   "options": [
+    {
+     "key": "أ",
+     "text_ar": "social comparison"
+    },
+    {
+     "key": "ب",
+     "text_ar": "mindfulness"
+    },
+    {
+     "key": "ج",
+     "text_ar": "agency"
+    },
+    {
+     "key": "د",
+     "text_ar": "nutrition"
+    }
+   ],
+   "answer": "أ",
+   "explanation_ar": "المقارنة بين حياتك العادية وأفضل لحظات المؤثّرين هي social comparison."
+  },
+  {
+   "id": "q9",
+   "no": 9,
+   "type": "mcq",
+   "marks": 1,
+   "difficulty": "medium",
+   "skill_ar": "استخدام المفردات",
+   "passage_id": "p1",
+   "stem_ar": "A word such as “extremely” that strengthens the meaning of an adjective is an ……… .",
+   "options": [
+    {
+     "key": "أ",
+     "text_ar": "intensifier"
+    },
+    {
+     "key": "ب",
+     "text_ar": "antonym"
+    },
+    {
+     "key": "ج",
+     "text_ar": "idiom"
+    },
+    {
+     "key": "د",
+     "text_ar": "prefix"
+    }
+   ],
+   "answer": "أ",
+   "explanation_ar": "extremely من أدوات التوكيد intensifier لأنها تضخّم المعنى."
+  },
+  {
+   "id": "q10",
+   "no": 10,
+   "type": "mcq",
+   "marks": 1,
+   "difficulty": "medium",
+   "skill_ar": "استخدام المفردات",
+   "passage_id": "p1",
+   "stem_ar": "A text that presents only one side of an argument, with no opposite view, shows ……… .",
+   "options": [
+    {
+     "key": "أ",
+     "text_ar": "bias"
+    },
+    {
+     "key": "ب",
+     "text_ar": "balance"
+    },
+    {
+     "key": "ج",
+     "text_ar": "evidence"
+    },
+    {
+     "key": "د",
+     "text_ar": "structure"
+    }
+   ],
+   "answer": "أ",
+   "explanation_ar": "عرض رأي واحد دون الرأي المقابل هو أوضح علامات bias."
+  },
+  {
+   "id": "q11",
+   "no": 11,
+   "type": "mcq",
+   "marks": 1,
+   "difficulty": "medium",
+   "skill_ar": "استخدام المفردات",
+   "passage_id": "p1",
+   "stem_ar": "“Is it fair to judge your whole life by other people’s best moments?” This sentence is an example of ……… .",
+   "options": [
+    {
+     "key": "أ",
+     "text_ar": "a rhetorical question"
+    },
+    {
+     "key": "ب",
+     "text_ar": "a definition"
+    },
+    {
+     "key": "ج",
+     "text_ar": "a statistic"
+    },
+    {
+     "key": "د",
+     "text_ar": "a quotation"
+    }
+   ],
+   "answer": "أ",
+   "explanation_ar": "السؤال لا يطلب إجابة فعلية بل يدفع القارئ للتفكير، فهو rhetorical question."
+  },
+  {
+   "id": "q12",
+   "no": 12,
+   "type": "mcq",
+   "marks": 1,
+   "difficulty": "medium",
+   "skill_ar": "استخدام المفردات",
+   "passage_id": "p1",
+   "stem_ar": "Feeling worse about your own life after seeing only perfect posts is known as ……… .",
+   "options": [
+    {
+     "key": "أ",
+     "text_ar": "the highlight-reel effect"
+    },
+    {
+     "key": "ب",
+     "text_ar": "the greenhouse effect"
+    },
+    {
+     "key": "ج",
+     "text_ar": "the placebo effect"
+    },
+    {
+     "key": "د",
+     "text_ar": "the butterfly effect"
+    }
+   ],
+   "answer": "أ",
+   "explanation_ar": "الأثر الناتج عن مقارنة الحياة العادية بأفضل اللحظات المختارة هو the highlight-reel effect."
+  },
+  {
+   "id": "q13",
+   "no": 13,
+   "type": "mcq",
+   "marks": 1,
+   "difficulty": "medium",
+   "skill_ar": "مرادفات",
+   "passage_id": "p1",
+   "stem_ar": "أقرب معنى لكلمة curated:",
+   "options": [
+    {
+     "key": "أ",
+     "text_ar": "carefully selected"
+    },
+    {
+     "key": "ب",
+     "text_ar": "randomly collected"
+    },
+    {
+     "key": "ج",
+     "text_ar": "quickly deleted"
+    },
+    {
+     "key": "د",
+     "text_ar": "widely shared"
+    }
+   ],
+   "answer": "أ",
+   "explanation_ar": "curated = مختار بعناية، وهو ما يطابق carefully selected."
+  },
+  {
+   "id": "q14",
+   "no": 14,
+   "type": "mcq",
+   "marks": 1,
+   "difficulty": "medium",
+   "skill_ar": "مضادات",
+   "passage_id": "p1",
+   "stem_ar": "عكس bias في النص:",
+   "options": [
+    {
+     "key": "أ",
+     "text_ar": "fairness and balance"
+    },
+    {
+     "key": "ب",
+     "text_ar": "prejudice"
+    },
+    {
+     "key": "ج",
+     "text_ar": "emotion"
+    },
+    {
+     "key": "د",
+     "text_ar": "repetition"
+    }
+   ],
+   "answer": "أ",
+   "explanation_ar": "التحيّز عكسه الإنصاف والتوازن بين الآراء (fairness and balance)."
+  },
+  {
+   "id": "q15",
+   "no": 15,
+   "type": "mcq",
+   "marks": 1,
+   "difficulty": "medium",
+   "skill_ar": "اشتقاق",
+   "passage_id": "p1",
+   "stem_ar": "الاسم المشتق من الفعل compare هو:",
+   "options": [
+    {
+     "key": "أ",
+     "text_ar": "comparison"
+    },
+    {
+     "key": "ب",
+     "text_ar": "comparative"
+    },
+    {
+     "key": "ج",
+     "text_ar": "comparably"
+    },
+    {
+     "key": "د",
+     "text_ar": "compared"
+    }
+   ],
+   "answer": "أ",
+   "explanation_ar": "الاسم comparison، أما comparative فصفة، و comparably ظرف، و compared فعل في صيغة الماضي."
+  },
+  {
+   "id": "q16",
+   "no": 16,
+   "type": "mcq",
+   "marks": 1,
+   "difficulty": "medium",
+   "skill_ar": "تمييز الأسلوب",
+   "passage_id": "p1",
+   "stem_ar": "أي جملة تحتوي على intensifier؟",
+   "options": [
+    {
+     "key": "أ",
+     "text_ar": "She is extremely careful about what she posts."
+    },
+    {
+     "key": "ب",
+     "text_ar": "She posts photos every day."
+    },
+    {
+     "key": "ج",
+     "text_ar": "Does she post photos?"
+    },
+    {
+     "key": "د",
+     "text_ar": "She posts and comments."
+    }
+   ],
+   "answer": "أ",
+   "explanation_ar": "extremely تضخّم معنى careful، فهي intensifier، وباقي الجمل عادية بلا توكيد."
+  },
+  {
+   "id": "q17",
+   "no": 17,
+   "type": "mcq",
+   "marks": 1,
+   "difficulty": "medium",
+   "skill_ar": "الجملة الوصلية",
+   "passage_id": "p2",
+   "stem_ar": "People ……… eat healthy food stay fit.",
+   "options": [
+    {
+     "key": "أ",
+     "text_ar": "who"
+    },
+    {
+     "key": "ب",
+     "text_ar": "which"
+    },
+    {
+     "key": "ج",
+     "text_ar": "whose"
+    },
+    {
+     "key": "د",
+     "text_ar": "whom"
+    }
+   ],
+   "answer": "أ",
+   "explanation_ar": "الفاعل عاقل (People) فنستخدم who، و which لغير العاقل، و whose للملكية، و whom للمفعول."
+  },
+  {
+   "id": "q18",
+   "no": 18,
+   "type": "mcq",
+   "marks": 1,
+   "difficulty": "medium",
+   "skill_ar": "الجملة الوصلية",
+   "passage_id": "p2",
+   "stem_ar": "The habits ……… reduce stress help students.",
+   "options": [
+    {
+     "key": "أ",
+     "text_ar": "which"
+    },
+    {
+     "key": "ب",
+     "text_ar": "who"
+    },
+    {
+     "key": "ج",
+     "text_ar": "whom"
+    },
+    {
+     "key": "د",
+     "text_ar": "whose"
+    }
+   ],
+   "answer": "أ",
+   "explanation_ar": "habits غير عاقل، فنستخدم which، والفعل بعدها reduce لأنها فاعل الجملة الوصلية."
+  },
+  {
+   "id": "q19",
+   "no": 19,
+   "type": "mcq",
+   "marks": 1,
+   "difficulty": "medium",
+   "skill_ar": "الجملة الوصلية",
+   "passage_id": "p2",
+   "stem_ar": "Students ……… by their families do better.",
+   "options": [
+    {
+     "key": "أ",
+     "text_ar": "who are encouraged"
+    },
+    {
+     "key": "ب",
+     "text_ar": "which encourage"
+    },
+    {
+     "key": "ج",
+     "text_ar": "encouraging"
+    },
+    {
+     "key": "د",
+     "text_ar": "encouraged they"
+    }
+   ],
+   "answer": "أ",
+   "explanation_ar": "المعنى مبني للمجهول: الطلاب الذين يُدعمون من أسرهم، فنحتاج who are encouraged."
+  },
+  {
+   "id": "q20",
+   "no": 20,
+   "type": "mcq",
+   "marks": 1,
+   "difficulty": "medium",
+   "skill_ar": "الجملة الوصلية",
+   "passage_id": "p2",
+   "stem_ar": "The report, ……… last week, warns us.",
+   "options": [
+    {
+     "key": "أ",
+     "text_ar": "which was published"
+    },
+    {
+     "key": "ب",
+     "text_ar": "which published"
+    },
+    {
+     "key": "ج",
+     "text_ar": "publishing"
+    },
+    {
+     "key": "د",
+     "text_ar": "who published"
+    }
+   ],
+   "answer": "أ",
+   "explanation_ar": "التقرير غير عاقل ومبني للمجهول، فنستخدم which was published، والجملة غير المحدِّدة تُفصل بفاصلتين."
+  },
+  {
+   "id": "q21",
+   "no": 21,
+   "type": "mcq",
+   "marks": 1,
+   "difficulty": "medium",
+   "skill_ar": "اختيار الجملة الصحيحة",
+   "passage_id": "p2",
+   "stem_ar": "اختر الجملة الصحيحة نحويًا:",
+   "options": [
+    {
+     "key": "أ",
+     "text_ar": "The apps that track your time can affect your mood."
+    },
+    {
+     "key": "ب",
+     "text_ar": "The apps who track your time can affect your mood."
+    },
+    {
+     "key": "ج",
+     "text_ar": "The apps, that track your time, can affect your mood."
+    },
+    {
+     "key": "د",
+     "text_ar": "The apps tracking your time they can affect your mood."
+    }
+   ],
+   "answer": "أ",
+   "explanation_ar": "apps غير عاقل فنستخدم that بلا فاصلة، و who خطأ، و that بعد فاصلة ممنوعة، والتكرار بالضمير they خطأ."
+  },
+  {
+   "id": "q22",
+   "no": 22,
+   "type": "mcq",
+   "marks": 1,
+   "difficulty": "medium",
+   "skill_ar": "اختيار الجملة الصحيحة",
+   "passage_id": "p2",
+   "stem_ar": "اختر الجملة الصحيحة نحويًا:",
+   "options": [
+    {
+     "key": "أ",
+     "text_ar": "A girl whose photos are always perfect may feel anxious."
+    },
+    {
+     "key": "ب",
+     "text_ar": "A girl who’s photos are always perfect may feel anxious."
+    },
+    {
+     "key": "ج",
+     "text_ar": "A girl which photos are always perfect may feel anxious."
+    },
+    {
+     "key": "د",
+     "text_ar": "A girl whom photos are always perfect may feel anxious."
+    }
+   ],
+   "answer": "أ",
+   "explanation_ar": "الملكية تُعبَّر عنها بـ whose، و who’s ليست أداة وصل للملكية، و which و whom لا تُستخدمان للملكية."
+  },
+  {
+   "id": "q23",
+   "no": 23,
+   "type": "mcq",
+   "marks": 1,
+   "difficulty": "medium",
+   "skill_ar": "العبارة الوصفية",
+   "passage_id": "p2",
+   "stem_ar": "The habits ……… stress help students.",
+   "options": [
+    {
+     "key": "أ",
+     "text_ar": "reducing"
+    },
+    {
+     "key": "ب",
+     "text_ar": "reduced"
+    },
+    {
+     "key": "ج",
+     "text_ar": "reduce"
+    },
+    {
+     "key": "د",
+     "text_ar": "to reduce"
+    }
+   ],
+   "answer": "أ",
+   "explanation_ar": "الروتين هو الذي يقلّل التوتر، أي فاعل، فنستخدم الفعل + ing: reducing."
+  },
+  {
+   "id": "q24",
+   "no": 24,
+   "type": "mcq",
+   "marks": 1,
+   "difficulty": "medium",
+   "skill_ar": "العبارة الوصفية",
+   "passage_id": "p2",
+   "stem_ar": "Students ……… by families do better.",
+   "options": [
+    {
+     "key": "أ",
+     "text_ar": "encouraged"
+    },
+    {
+     "key": "ب",
+     "text_ar": "encouraging"
+    },
+    {
+     "key": "ج",
+     "text_ar": "encourage"
+    },
+    {
+     "key": "د",
+     "text_ar": "encouragement"
+    }
+   ],
+   "answer": "أ",
+   "explanation_ar": "الطلاب هم من يُدعمون، أي مبني للمجهول، فنستخدم -ed: encouraged."
+  },
+  {
+   "id": "q25",
+   "no": 25,
+   "type": "mcq",
+   "marks": 1,
+   "difficulty": "medium",
+   "skill_ar": "العبارة الوصفية",
+   "passage_id": "p2",
+   "stem_ar": "……… balanced meals, teenagers support steady energy.",
+   "options": [
+    {
+     "key": "أ",
+     "text_ar": "Choosing"
+    },
+    {
+     "key": "ب",
+     "text_ar": "Chosen"
+    },
+    {
+     "key": "ج",
+     "text_ar": "Choose"
+    },
+    {
+     "key": "د",
+     "text_ar": "To choosing"
+    }
+   ],
+   "answer": "أ",
+   "explanation_ar": "الفاعل في العبارة الوصفية هو نفسه فاعل الجملة (teenagers)، فيكون -ing: Choosing."
+  },
+  {
+   "id": "q26",
+   "no": 26,
+   "type": "mcq",
+   "marks": 1,
+   "difficulty": "medium",
+   "skill_ar": "العبارة الوصفية",
+   "passage_id": "p2",
+   "stem_ar": "……… by their families, many teenagers keep healthier routines.",
+   "options": [
+    {
+     "key": "أ",
+     "text_ar": "Supported"
+    },
+    {
+     "key": "ب",
+     "text_ar": "Supporting"
+    },
+    {
+     "key": "ج",
+     "text_ar": "Support"
+    },
+    {
+     "key": "د",
+     "text_ar": "Supports"
+    }
+   ],
+   "answer": "أ",
+   "explanation_ar": "المراهقون يُدعمون من أسرهم، أي مبني للمجهول، فنستخدم -ed: Supported."
+  },
+  {
+   "id": "q27",
+   "no": 27,
+   "type": "mcq",
+   "marks": 2,
+   "difficulty": "hard",
+   "skill_ar": "العبارة الوصفية",
+   "passage_id": "p3",
+   "stem_ar": "أي جملة فيها خطأ في العبارة الوصفية (participial phrase)؟",
+   "options": [
+    {
+     "key": "أ",
+     "text_ar": "Walking to school, the rain started."
+    },
+    {
+     "key": "ب",
+     "text_ar": "Walking to school, she listened to music."
+    },
+    {
+     "key": "ج",
+     "text_ar": "Supported by her family, she kept her routine."
+    },
+    {
+     "key": "د",
+     "text_ar": "The habits reducing stress help students."
+    }
+   ],
+   "answer": "أ",
+   "explanation_ar": "في الجملة الأولى العبارة الوصفية تصف «المطر» وهو لا يمشي؛ العبارة الوصفية يجب أن تصف فاعل الجملة الأساسية."
+  },
+  {
+   "id": "q28",
+   "no": 28,
+   "type": "mcq",
+   "marks": 2,
+   "difficulty": "hard",
+   "skill_ar": "اختزال الجملة الوصلية",
+   "passage_id": "p3",
+   "stem_ar": "حوّل: “Teenagers who follow healthy habits improve their well-being.” إلى عبارة وصفية:",
+   "options": [
+    {
+     "key": "أ",
+     "text_ar": "Following healthy habits, teenagers improve their well-being."
+    },
+    {
+     "key": "ب",
+     "text_ar": "Followed healthy habits, teenagers improve their well-being."
+    },
+    {
+     "key": "ج",
+     "text_ar": "Teenagers following healthy habits they improve their well-being."
+    },
+    {
+     "key": "د",
+     "text_ar": "Healthy habits following teenagers improve their well-being."
+    }
+   ],
+   "answer": "أ",
+   "explanation_ar": "نحذف who ونحوّل الفعل إلى -ing لأن الفاعل واحد (teenagers): Following healthy habits, teenagers improve their well-being."
+  },
+  {
+   "id": "q29",
+   "no": 29,
+   "type": "mcq",
+   "marks": 2,
+   "difficulty": "hard",
+   "skill_ar": "اختزال الجملة الوصلية",
+   "passage_id": "p3",
+   "stem_ar": "حوّل: “The report which was published last week warns us.” إلى عبارة وصفية:",
+   "options": [
+    {
+     "key": "أ",
+     "text_ar": "The report published last week warns us."
+    },
+    {
+     "key": "ب",
+     "text_ar": "The report publishing last week warns us."
+    },
+    {
+     "key": "ج",
+     "text_ar": "The report which publishing last week warns us."
+    },
+    {
+     "key": "د",
+     "text_ar": "The report, published last week, it warns us."
+    }
+   ],
+   "answer": "أ",
+   "explanation_ar": "الفعل مبني للمجهول، فنحذف which was ونترك التصريف الثالث: The report published last week warns us."
+  },
+  {
+   "id": "q30",
+   "no": 30,
+   "type": "mcq",
+   "marks": 2,
+   "difficulty": "hard",
+   "skill_ar": "تصحيح الخطأ",
+   "passage_id": "p3",
+   "stem_ar": "الخطأ في “The habits which reducing stress help students” هو:",
+   "options": [
+    {
+     "key": "أ",
+     "text_ar": "استخدام which مع فعل منقوص (reducing) بدل which reduce أو حذف which مع reducing"
+    },
+    {
+     "key": "ب",
+     "text_ar": "استخدام which مع جمع"
+    },
+    {
+     "key": "ج",
+     "text_ar": "وضع الفعل help بعد الفاعل"
+    },
+    {
+     "key": "د",
+     "text_ar": "استخدام the قبل habits"
+    }
+   ],
+   "answer": "أ",
+   "explanation_ar": "لا نجمع بين أداة الوصل which والفعل -ing؛ الصواب: which reduce stress أو reducing stress بلا which."
+  },
+  {
+   "id": "q31",
+   "no": 31,
+   "type": "mcq",
+   "marks": 2,
+   "difficulty": "hard",
+   "skill_ar": "تصحيح الخطأ",
+   "passage_id": "p3",
+   "stem_ar": "الخطأ في “Students slept regularly often concentrate better” هو:",
+   "options": [
+    {
+     "key": "أ",
+     "text_ar": "الجملة الوصلية ناقصة أداة وصل أو صيغة وصفية: who sleep / sleeping"
+    },
+    {
+     "key": "ب",
+     "text_ar": "الفعل concentrate في المكان الخطأ"
+    },
+    {
+     "key": "ج",
+     "text_ar": "استخدام better بدل best"
+    },
+    {
+     "key": "د",
+     "text_ar": "وجود الظرف regularly"
+    }
+   ],
+   "answer": "أ",
+   "explanation_ar": "الصواب: Students who sleep regularly often concentrate better، أو Students sleeping regularly… ، وبدون ذلك تصبح جملتين غير مرتبطتين."
+  },
+  {
+   "id": "q32",
+   "no": 32,
+   "type": "mcq",
+   "marks": 2,
+   "difficulty": "hard",
+   "skill_ar": "القراءة الناقدة",
+   "passage_id": "p1",
+   "stem_ar": "أي مما يلي يُعدّ علامة على وجود bias في نص؟",
+   "options": [
+    {
+     "key": "أ",
+     "text_ar": "عرض رأي واحد دون الرأي المقابل"
+    },
+    {
+     "key": "ب",
+     "text_ar": "ذكر أكثر من مصدر"
+    },
+    {
+     "key": "ج",
+     "text_ar": "عرض رأيين متعارضين"
+    },
+    {
+     "key": "د",
+     "text_ar": "استخدام أرقام موثّقة"
+    }
+   ],
+   "answer": "أ",
+   "explanation_ar": "عرض رأي واحد وإهمال المقابل من أوضح علامات التحيّز، أما تعدد المصادر وعرض الرأيين فعلامات حياد."
+  },
+  {
+   "id": "q33",
+   "no": 33,
+   "type": "mcq",
+   "marks": 2,
+   "difficulty": "hard",
+   "skill_ar": "القراءة الناقدة",
+   "passage_id": "p1",
+   "stem_ar": "السؤال البلاغي في نص عن السوشيال ميديا وظيفته:",
+   "options": [
+    {
+     "key": "أ",
+     "text_ar": "يوجّه إجابة القارئ ويشده للفكرة"
+    },
+    {
+     "key": "ب",
+     "text_ar": "يطلب معلومة جديدة من القارئ"
+    },
+    {
+     "key": "ج",
+     "text_ar": "يلخّص الفكرة في سطر"
+    },
+    {
+     "key": "د",
+     "text_ar": "يعرض إحصائية دقيقة"
+    }
+   ],
+   "answer": "أ",
+   "explanation_ar": "السؤال البلاغي أداة توجيه وتأثير: يشد القارئ ويدفعه لتبنّي الاستنتاج المطلوب."
+  },
+  {
+   "id": "q34",
+   "no": 34,
+   "type": "essay",
+   "marks": 8,
+   "difficulty": "hard",
+   "skill_ar": "الكتابة التحليلية",
+   "passage_id": "p1",
+   "stem_ar": "اكتب فقرة (١٥٠ كلمة تقريبًا) بعنوان “How curated posts affect self-image”، مراعيًا: تمهيد، شرح أثر highlight-reel، مثال من حياتك أو من النص، حل عملي، وجملة ختامية.",
+   "model_answer_ar": "يُتوقّع من الطالب فقرة مترابطة تبدأ بتمهيد يوضح أن السوشيال ميديا لم تبقَ مكانًا للصور بل تشكّل نظرة الإنسان لنفسه. ثم يشرح أن الحسابات curated تعرض لحظات مختارة، فيقارن المستخدم حياته اليومية العادية بأفضل لحظات الآخرين، وهذا هو highlight-reel effect. يأتي بمثال: متابعة حساب يعرض سفرًا ومطاعم باستمرار قد تجعل الطالب يشعر أن حياته مملة رغم أنها طبيعية. ثم يقدّم حلًا: تذكّر أن المحتوى منتقى، وتقليل وقت المقارنة، ومتابعة حسابات مفيدة. ويختم بأن الوعي بهذه الآلية يحمي تقدير الذات.",
+   "marking_points": [
+    {
+     "point_ar": "تمهيد واضح يربط السوشيال ميديا بتشكيل نظرة الإنسان لنفسه",
+     "marks": 2
+    },
+    {
+     "point_ar": "شرح highlight-reel effect وربطه بـ curated",
+     "marks": 2
+    },
+    {
+     "point_ar": "مثال محدّد وواقعي",
+     "marks": 1
+    },
+    {
+     "point_ar": "حل عملي واحد على الأقل",
+     "marks": 2
+    },
+    {
+     "point_ar": "جملة ختامية + سلامة اللغة والترابط",
+     "marks": 1
+    }
+   ]
+  },
+  {
+   "id": "q35",
+   "no": 35,
+   "type": "essay",
+   "marks": 6,
+   "difficulty": "hard",
+   "skill_ar": "شرح القواعد",
+   "passage_id": null,
+   "stem_ar": "اشرح الفرق بين relative clause و participial phrase، مع مثالين من الدرس لكل نوع، وبيّن متى نستخدم -ing ومتى نستخدم -ed.",
+   "model_answer_ar": "الجملة الوصلية تبدأ بأداة وصل (who/which/that) ثم فعل عادي، والعبارة الوصفية تحمل المعنى نفسه لكن بلا أداة وصل: الفعل يبقى -ing أو -ed. مثال من الدرس: People who eat healthy food stay fit ← People eating healthy food stay fit. ومثال ثانٍ: Students who are encouraged by families do better ← Students encouraged by families do better. نستخدم -ing عندما يكون الموصوف هو فاعل الفعل (هو الذي يفعل)، و -ed عندما يكون الموصوف مفعولًا (يقع عليه الفعل، أي مبني للمجهول).",
+   "marking_points": [
+    {
+     "point_ar": "تعريف صحيح للنوعين",
+     "marks": 2
+    },
+    {
+     "point_ar": "مثالان صحيحان من الدرس",
+     "marks": 2
+    },
+    {
+     "point_ar": "شرح قاعدة -ing للفاعل و -ed للمجهول",
+     "marks": 2
+    }
+   ]
+  },
+  {
+   "id": "q36",
+   "no": 36,
+   "type": "essay",
+   "marks": 6,
+   "difficulty": "hard",
+   "skill_ar": "تطبيق القواعد",
+   "passage_id": null,
+   "stem_ar": "حوّل الجمل التالية إلى عبارات وصفية (participial phrases): (١) The students who study daily get better marks. (٢) The advice which was given by the teacher helped us. (٣) She read the post which was shared by her friend.",
+   "model_answer_ar": "(١) The students studying daily get better marks. — الفاعل هو الذي يدرس، فنستخدم -ing. (٢) The advice given by the teacher helped us. — النصيحة وقع عليها الفعل (مبني للمجهول)، فنستخدم -ed ونحذف which was. (٣) She read the post shared by her friend. — البوست مشارَك من صديقتها، أي مبني للمجهول، فنستخدم -ed.",
+   "marking_points": [
+    {
+     "point_ar": "الجملة الأولى صحيحة بـ -ing",
+     "marks": 2
+    },
+    {
+     "point_ar": "الجملة الثانية صحيحة بـ -ed وحذف which was",
+     "marks": 2
+    },
+    {
+     "point_ar": "الجملة الثالثة صحيحة بـ -ed",
+     "marks": 2
+    }
+   ]
+  },
+  {
+   "id": "q37",
+   "no": 37,
+   "type": "essay",
+   "marks": 5,
+   "difficulty": "hard",
+   "skill_ar": "تصحيح الأخطاء",
+   "passage_id": null,
+   "stem_ar": "صحّح الخطأ في الجملتين واذكر القاعدة: (١) The habits which reducing stress help students. (٢) Walking to school, the rain started.",
+   "model_answer_ar": "(١) الصواب: The habits which reduce stress help students. أو The habits reducing stress help students. القاعدة: لا نجمع بين أداة الوصل والفعل -ing؛ إما أداة وصل + فعل عادي، أو الفعل -ing وحده. (٢) الصواب: Walking to school, I saw the rain start. (أو While I was walking to school, the rain started.) القاعدة: العبارة الوصفية يجب أن تصف فاعل الجملة الأساسية، والمطر لا يمشي.",
+   "marking_points": [
+    {
+     "point_ar": "تصحيح الجملة الأولى صحيح",
+     "marks": 2
+    },
+    {
+     "point_ar": "تصحيح الجملة الثانية صحيح",
+     "marks": 2
+    },
+    {
+     "point_ar": "ذكر القاعدة المناسبة لكل تصحيح",
+     "marks": 1
+    }
+   ]
+  },
+  {
+   "id": "q38",
+   "no": 38,
+   "type": "essay",
+   "marks": 5,
+   "difficulty": "medium",
+   "skill_ar": "التحليل",
+   "passage_id": null,
+   "stem_ar": "لماذا تُعدّ social comparison خطرًا على تقدير الذات؟ اذكر سببين وحلّين عمليين.",
+   "model_answer_ar": "السبب الأول: المقارنة تكون غير عادلة لأن الطرف الآخر يعرض لحظاته المختارة فقط (curated)، فيبدو أن حياته أفضل دائمًا. السبب الثاني: التكرار اليومي لهذه المقارنة يحوّلها إلى عادة تقلّل الرضا عن الذات وتزيد القلق. الحل الأول: تذكّر أن المحتوى منتقى، وتقييد وقت التمرير. الحل الثاني: متابعة حسابات تعليمية أو واقعية، والتركيز على أهداف شخصية قابلة للقياس بدل مقارنة النفس بالآخرين.",
+   "marking_points": [
+    {
+     "point_ar": "سببان واضحان مرتبطان بفكرة curated",
+     "marks": 2
+    },
+    {
+     "point_ar": "حلّان عمليان",
+     "marks": 2
+    },
+    {
+     "point_ar": "لغة سليمة وترابط",
+     "marks": 1
+    }
+   ]
+  },
+  {
+   "id": "q39",
+   "no": 39,
+   "type": "essay",
+   "marks": 5,
+   "difficulty": "medium",
+   "skill_ar": "استخدام المفردات",
+   "passage_id": null,
+   "stem_ar": "اكتب فقرة قصيرة عن “bias in social media texts” مستخدمًا ثلاث كلمات من الدرس على الأقل (bias / intensifier / rhetorical question).",
+   "model_answer_ar": "يُتوقّع فقرة توضح أن كثيرًا من نصوص السوشيال ميديا فيها bias لأنها تعرض رأيًا واحدًا بلا الرأي المقابل. الكاتب يستخدم intensifier مثل extremely و always ليضخّم المعنى ويزيد الانفعال، ويسأل rhetorical question مثل «هل يعقل أن نحكم على حياتنا من صور؟» ليدفع القارئ لتبنّي رأيه. القارئ الواعي يبحث عن الرأي الآخر والمصدر قبل أن يقتنع.",
+   "marking_points": [
+    {
+     "point_ar": "استخدام bias استخدامًا صحيحًا",
+     "marks": 1
+    },
+    {
+     "point_ar": "استخدام intensifier استخدامًا صحيحًا",
+     "marks": 1
+    },
+    {
+     "point_ar": "استخدام rhetorical question استخدامًا صحيحًا",
+     "marks": 1
+    },
+    {
+     "point_ar": "ترابط الفقرة وسلامة اللغة",
+     "marks": 2
+    }
+   ]
+  },
+  {
+   "id": "q40",
+   "no": 40,
+   "type": "essay",
+   "marks": 5,
+   "difficulty": "medium",
+   "skill_ar": "التلخيص",
+   "passage_id": null,
+   "stem_ar": "لخّص في أربع نقاط كيف تكتشف أن نصًا فيه bias، مع مثال لكل نقطة أو مثال عام في النهاية.",
+   "model_answer_ar": "(١) رأي واحد فقط بلا الرأي المقابل. (٢) ألفاظ مطلقة وتوكيد كثير مثل always و never و everyone. (٣) إحصائيات بلا مصدر. (٤) سؤال بلاغي يوجّه الإجابة. مثال عام: نص يقول «الكل يعرف أن السوشيال ميديا دمّرت حياتنا» — فيه تعميم مطلق بلا دليل ورأي واحد، فهذا bias.",
+   "marking_points": [
+    {
+     "point_ar": "أربع نقاط صحيحة من مهارة الدرس",
+     "marks": 4
+    },
+    {
+     "point_ar": "مثال مناسب",
+     "marks": 1
+    }
+   ]
+  }
+ ]
+}

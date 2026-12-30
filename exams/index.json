@@ -1,6 +1,6 @@
 {
  "schema": "mybac-exam-index/v1",
- "updated_at": "2026-12-30T04:12:05+02:00",
+ "updated_at": "2026-12-30T14:15:14+02:00",
  "notes_ar": "خانة مستقلة للنماذج الاسترشادية (models_ar) تُضاف مادة مادة أول ما ينزل نموذج، وكل نموذج يخرج ملزمة بخط اليد. كل سؤال في أي امتحان يحمل source_ar: «كتاب الوزارة» أو «على نمط الكتب الخارجية»، والامتحان يخلط بين المصدرين.",
  "exams": [
   {
@@ -1430,6 +1430,138 @@
     "answer_pdf": "history/unit-02-power-and-consciousness/answer-key.pdf"
    },
    "note_ar": "محاضرة مراجعة/حل تقييمات مرتبطة بامتحان الوحدة نفسها."
+  },
+  {
+   "exam_id": "en-u1-l1",
+   "scope": "lecture",
+   "subject": "english",
+   "youtube_id": "UdqZzGugjvA",
+   "lecture_ids": [
+    "UdqZzGugjvA",
+    "EWeD5Es0AQc",
+    "u0OqTgxSLoU",
+    "adKC0g82JUA"
+   ],
+   "title_ar": "امتحان Unit 1 Lesson 1 — السوشيال ميديا والصورة الذاتية + الجملة الوصلية",
+   "chapter_ar": "Unit 1 — Living Well in a Complex World",
+   "teacher_ar": "مستر انجلش / دكتور انجلش / عمرو رجب",
+   "questions": 40,
+   "marks": 80,
+   "passages": 3,
+   "dir": "english/01-u1-l1-social-media",
+   "files": {
+    "exam": "english/01-u1-l1-social-media/exam.json",
+    "public": "english/01-u1-l1-social-media/exam.public.json",
+    "answer_pdf": "english/01-u1-l1-social-media/answer-key.pdf"
+   }
+  },
+  {
+   "exam_id": "ph-FBNcoqMDK_A",
+   "scope": "lecture",
+   "subject": "physics",
+   "youtube_id": "FBNcoqMDK_A",
+   "lecture_ids": [
+    "FBNcoqMDK_A",
+    "C2rWreCN1Kg",
+    "YcPzHJb81bY"
+   ],
+   "title_ar": "امتحان شامل على المحاضرة — الحركة التوافقية البسيطة",
+   "chapter_ar": "الفصل الثاني — الحركة الاهتزازية والموجات",
+   "teacher_ar": "مدرّسو الفيزياء على المنصة",
+   "questions": 40,
+   "marks": 80,
+   "passages": 3,
+   "dir": "physics/02-1-shm",
+   "files": {
+    "exam": "physics/02-1-shm/exam.json",
+    "public": "physics/02-1-shm/exam.public.json",
+    "answer_pdf": "physics/02-1-shm/answer-key.pdf"
+   }
+  },
+  {
+   "exam_id": "ph-tWTcsgZ18T4",
+   "scope": "lecture",
+   "subject": "physics",
+   "youtube_id": "tWTcsgZ18T4",
+   "lecture_ids": [
+    "tWTcsgZ18T4",
+    "qcdtu0lpDw8"
+   ],
+   "title_ar": "امتحان شامل على المحاضرة — البندول الزنبركي",
+   "chapter_ar": "الفصل الثاني — الحركة الاهتزازية والموجات",
+   "teacher_ar": "مدرّسو الفيزياء على المنصة",
+   "questions": 40,
+   "marks": 80,
+   "passages": 3,
+   "dir": "physics/02-2-spring-pendulum",
+   "files": {
+    "exam": "physics/02-2-spring-pendulum/exam.json",
+    "public": "physics/02-2-spring-pendulum/exam.public.json",
+    "answer_pdf": "physics/02-2-spring-pendulum/answer-key.pdf"
+   }
+  },
+  {
+   "exam_id": "ph-ch1-simulation-shaeer",
+   "scope": "custom",
+   "subject": "physics",
+   "youtube_id": null,
+   "lecture_ids": [],
+   "title_ar": "امتحان محاكاة — الفصل الأول فيزياء (مستر محمد شعير)",
+   "chapter_ar": "الفصل الأول — الميكانيكا (القوى والحركة)",
+   "teacher_ar": "مستر محمد شعير",
+   "questions": 30,
+   "marks": 40,
+   "passages": 6,
+   "dir": "physics/ch1-simulation-shaeer",
+   "files": {
+    "exam": "physics/ch1-simulation-shaeer/exam.json",
+    "public": "physics/ch1-simulation-shaeer/exam.public.json",
+    "answer_pdf": "physics/ch1-simulation-shaeer/answer-key.pdf"
+   }
+  },
+  {
+   "exam_id": "ph-3qINdWOLE_Q",
+   "scope": "lecture",
+   "subject": "physics",
+   "youtube_id": "3qINdWOLE_Q",
+   "lecture_ids": [
+    "3qINdWOLE_Q",
+    "zGP9z_Q8zN8"
+   ],
+   "title_ar": "امتحان شامل على المحاضرة — البندول البسيط",
+   "chapter_ar": "الفصل الثاني — الحركة الاهتزازية والموجات",
+   "teacher_ar": "مدرّسو الفيزياء على المنصة",
+   "questions": 40,
+   "marks": 80,
+   "passages": 3,
+   "dir": "physics/02-3-simple-pendulum",
+   "files": {
+    "exam": "physics/02-3-simple-pendulum/exam.json",
+    "public": "physics/02-3-simple-pendulum/exam.public.json",
+    "answer_pdf": "physics/02-3-simple-pendulum/answer-key.pdf"
+   }
+  },
+  {
+   "exam_id": "ph-6Rm0BTS61Xg",
+   "scope": "lecture",
+   "subject": "physics",
+   "youtube_id": "6Rm0BTS61Xg",
+   "lecture_ids": [
+    "6Rm0BTS61Xg",
+    "-oSMcJWGlSc"
+   ],
+   "title_ar": "امتحان شامل على المحاضرة — الموجات الجيبية",
+   "chapter_ar": "الفصل الثاني — الحركة الاهتزازية والموجات",
+   "teacher_ar": "مدرّسو الفيزياء على المنصة",
+   "questions": 40,
+   "marks": 80,
+   "passages": 4,
+   "dir": "physics/02-4-sinusoidal-waves",
+   "files": {
+    "exam": "physics/02-4-sinusoidal-waves/exam.json",
+    "public": "physics/02-4-sinusoidal-waves/exam.public.json",
+    "answer_pdf": "physics/02-4-sinusoidal-waves/answer-key.pdf"
+   }
   }
  ],
  "queue_ar": [

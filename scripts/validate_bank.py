@@ -18,6 +18,8 @@ EXPECTED = {
     "lecture": {"questions": 40, "mcq": 33, "essay": 7, "mcq_marks": 40, "essay_marks": 40, "total": 80},
     "unit": {"questions": 50, "mcq": 40, "essay": 10, "mcq_marks": 50, "essay_marks": 50, "total": 100},
     "term": {"questions": 100, "mcq": 80, "essay": 20, "mcq_marks": 100, "essay_marks": 100, "total": 200},
+    # امتحان جاهز من المدرس: العدد والدرجات من الملف نفسه، مش من جدول ثابت
+    "custom": None,
 }
 SECRET_KEYS = ("answer", "explanation_ar", "model_answer_ar", "marking_points", "marking_notes_ar")
 
@@ -55,22 +57,28 @@ def check_file(path):
     exp = EXPECTED[scope]
     mcq = [q for q in qs if q.get("type") == "mcq"]
     essay = [q for q in qs if q.get("type") == "essay"]
-
-    if len(qs) != exp["questions"]:
-        problems.append(f"{scope}: {len(qs)} questions, expected {exp['questions']}")
-    if len(mcq) != exp["mcq"]:
-        problems.append(f"{scope}: {len(mcq)} mcq, expected {exp['mcq']}")
-    if len(essay) != exp["essay"]:
-        problems.append(f"{scope}: {len(essay)} essay, expected {exp['essay']}")
-
     mcq_marks = sum(q.get("marks", 0) for q in mcq)
     essay_marks = sum(q.get("marks", 0) for q in essay)
-    if mcq_marks != exp["mcq_marks"]:
-        problems.append(f"mcq marks {mcq_marks}, expected {exp['mcq_marks']}")
-    if essay_marks != exp["essay_marks"]:
-        problems.append(f"essay marks {essay_marks}, expected {exp['essay_marks']}")
-    if meta.get("total_marks") not in (None, mcq_marks + essay_marks):
-        problems.append(f"exam.total_marks {meta.get('total_marks')} != {mcq_marks + essay_marks}")
+
+    if exp is None:
+        # custom: نتأكد بس إن الدرجات متطابقة والامتحان مش فاضي
+        if not mcq and not essay:
+            problems.append("custom: no questions")
+        if meta.get("total_marks") not in (None, mcq_marks + essay_marks):
+            problems.append(f"exam.total_marks {meta.get('total_marks')} != {mcq_marks + essay_marks}")
+    else:
+        if len(qs) != exp["questions"]:
+            problems.append(f"{scope}: {len(qs)} questions, expected {exp['questions']}")
+        if len(mcq) != exp["mcq"]:
+            problems.append(f"{scope}: {len(mcq)} mcq, expected {exp['mcq']}")
+        if len(essay) != exp["essay"]:
+            problems.append(f"{scope}: {len(essay)} essay, expected {exp['essay']}")
+        if mcq_marks != exp["mcq_marks"]:
+            problems.append(f"mcq marks {mcq_marks}, expected {exp['mcq_marks']}")
+        if essay_marks != exp["essay_marks"]:
+            problems.append(f"essay marks {essay_marks}, expected {exp['essay_marks']}")
+        if meta.get("total_marks") not in (None, mcq_marks + essay_marks):
+            problems.append(f"exam.total_marks {meta.get('total_marks')} != {mcq_marks + essay_marks}")
 
     lecture = d.get("lecture") or {}
     ids = [lecture.get("youtube_id")] + list(meta.get("lecture_ids") or [])

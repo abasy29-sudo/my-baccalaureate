@@ -1,0 +1,1075 @@
+{
+ "schema": "mybac-exam/v1",
+ "exam_id": "ph-tWTcsgZ18T4",
+ "generated_at": "2026-12-30",
+ "subject": {
+  "slug": "physics",
+  "name_ar": "الفيزياء",
+  "name_en": "Physics"
+ },
+ "teacher": {
+  "name_ar": "مدرّسو الفيزياء على المنصة",
+  "name_en": "Physics teachers"
+ },
+ "lecture": {
+  "youtube_id": "tWTcsgZ18T4",
+  "lecture_ids": [
+   "tWTcsgZ18T4",
+   "qcdtu0lpDw8"
+  ],
+  "title_ar": "الدرس 2-2 — البندول الزنبركي",
+  "chapter_ar": "الفصل الثاني — الحركة الاهتزازية والموجات",
+  "unit_ar": "الفصل الثاني",
+  "lesson_ar": "البندول الزنبركي",
+  "url": "https://www.youtube.com/watch?v=tWTcsgZ18T4"
+ },
+ "exam": {
+  "title_ar": "امتحان شامل على المحاضرة — البندول الزنبركي",
+  "difficulty": "medium_hard",
+  "duration_options_minutes": [
+   90,
+   120
+  ],
+  "total_questions": 40,
+  "total_marks": 80,
+  "mcq": {
+   "count": 33,
+   "marks": 40
+  },
+  "essay": {
+   "count": 7,
+   "marks": 40
+  },
+  "sources_ar": [
+   "كتاب الفيزياء — البكالوريا المصرية، الصف الثاني الثانوي، الجزء الأول، الفصل الثاني (2-2) ص ٨٦–٩٢",
+   "كتاب الأداءات والتقييمات في الفيزياء — الترم الأول"
+  ],
+  "instructions_ar": "الامتحان ٤٠ سؤالًا: ٣٣ اختياريًا و٧ مقالية، والدرجات موزعة ٤٠ للاختياري و٤٠ للمقالي. صفحات الدرس من كتاب الوزارة معروضة في صور أعلى الأسئلة، والأسئلة كلها من الدرس. راجع إجاباتك قبل التسليم، ولا يُفتح ملف الإجابات إلا بعد التسليم النهائي.",
+  "answer_key_locked": true,
+  "answer_key_note_ar": "الإجابات والتفسيرات موجودة في exam.json ولا تُعرض للطالب قبل التسليم. النسخة exam.public.json لا تحتوي أي إجابة.",
+  "scope": "lecture",
+  "scope_ref_ar": "محاضرة"
+ },
+ "passages": [
+  {
+   "id": "p1",
+   "order": 1,
+   "title_ar": "صفحة الدرس — سؤال الدرس والبندول الزنبركي",
+   "image": "passages/p1.png",
+   "source_ar": "كتاب الفيزياء ج١ — ص ٨٦",
+   "text_ar": ""
+  },
+  {
+   "id": "p2",
+   "order": 2,
+   "title_ar": "الحل الموضّح — مثال k=50 N/m و m=2.0 kg",
+   "image": "passages/p2.png",
+   "source_ar": "كتاب الفيزياء ج١ — ص ٩٠",
+   "text_ar": ""
+  },
+  {
+   "id": "p3",
+   "order": 3,
+   "title_ar": "تمرين بنمط الامتحان — k=25 N/m و k=9.8 N/m",
+   "image": "passages/p3.png",
+   "source_ar": "كتاب الفيزياء ج١ — ص ٩٢",
+   "text_ar": ""
+  }
+ ],
+ "questions": [
+  {
+   "id": "q1",
+   "no": 1,
+   "type": "mcq",
+   "marks": 1,
+   "difficulty": "medium",
+   "skill_ar": "الفكرة الأساسية",
+   "passage_id": "p2",
+   "stem_ar": "عند تعليق نفس الكتلة بنابض رأسي بدل نابض أفقي، فإن الزمن الدوري:",
+   "options": [
+    {
+     "key": "أ",
+     "text_ar": "لا يتغير لأن الجاذبية تغيّر موضع الاتزان فقط ولا تغيّر ثابت النابض أو الكتلة"
+    },
+    {
+     "key": "ب",
+     "text_ar": "يزيد لأن الجاذبية تضيف قوة إضافية"
+    },
+    {
+     "key": "ج",
+     "text_ar": "يقل لأن الوزن يساعد الحركة"
+    },
+    {
+     "key": "د",
+     "text_ar": "يتضاعف"
+    }
+   ]
+  },
+  {
+   "id": "q2",
+   "no": 2,
+   "type": "mcq",
+   "marks": 1,
+   "difficulty": "medium",
+   "skill_ar": "موضع الاتزان",
+   "passage_id": "p2",
+   "stem_ar": "في البندول الزنبركي الرأسي، موضع الاتزان الجديد يبعد عن الطول الطبيعي للنابض بمقدار:",
+   "options": [
+    {
+     "key": "أ",
+     "text_ar": "x₀ = mg/k"
+    },
+    {
+     "key": "ب",
+     "text_ar": "x₀ = k/mg"
+    },
+    {
+     "key": "ج",
+     "text_ar": "x₀ = mgk"
+    },
+    {
+     "key": "د",
+     "text_ar": "x₀ = A"
+    }
+   ]
+  },
+  {
+   "id": "q3",
+   "no": 3,
+   "type": "mcq",
+   "marks": 1,
+   "difficulty": "medium",
+   "skill_ar": "القوة الاستعادة",
+   "passage_id": "p2",
+   "stem_ar": "في البندول الزنبركي الرأسي، القوة الاستعادة المؤثرة على الكتلة تُكتب حول موضع الاتزان الجديد بالصورة:",
+   "options": [
+    {
+     "key": "أ",
+     "text_ar": "F = –kx"
+    },
+    {
+     "key": "ب",
+     "text_ar": "F = mg + kx"
+    },
+    {
+     "key": "ج",
+     "text_ar": "F = –mg"
+    },
+    {
+     "key": "د",
+     "text_ar": "F = kx²"
+    }
+   ]
+  },
+  {
+   "id": "q4",
+   "no": 4,
+   "type": "mcq",
+   "marks": 1,
+   "difficulty": "medium",
+   "skill_ar": "التردد الزاوي",
+   "passage_id": "p2",
+   "stem_ar": "جسم كتلته 2.0 kg معلق بنابض ثابته 50 N/m، تردده الزاوي:",
+   "options": [
+    {
+     "key": "أ",
+     "text_ar": "5.0 rad/s"
+    },
+    {
+     "key": "ب",
+     "text_ar": "25 rad/s"
+    },
+    {
+     "key": "ج",
+     "text_ar": "2.0 rad/s"
+    },
+    {
+     "key": "د",
+     "text_ar": "0.2 rad/s"
+    }
+   ]
+  },
+  {
+   "id": "q5",
+   "no": 5,
+   "type": "mcq",
+   "marks": 1,
+   "difficulty": "medium",
+   "skill_ar": "الزمن الدوري",
+   "passage_id": "p2",
+   "stem_ar": "لنفس المثال (m = 2.0 kg، k = 50 N/m)، الزمن الدوري (π = 3.14):",
+   "options": [
+    {
+     "key": "أ",
+     "text_ar": "1.26 s"
+    },
+    {
+     "key": "ب",
+     "text_ar": "0.4 s"
+    },
+    {
+     "key": "ج",
+     "text_ar": "3.14 s"
+    },
+    {
+     "key": "د",
+     "text_ar": "5.0 s"
+    }
+   ]
+  },
+  {
+   "id": "q6",
+   "no": 6,
+   "type": "mcq",
+   "marks": 1,
+   "difficulty": "medium",
+   "skill_ar": "السرعة العظمى",
+   "passage_id": "p2",
+   "stem_ar": "جسم سعته 0.80 m وتردده الزاوي 5.0 rad/s، سرعته العظمى:",
+   "options": [
+    {
+     "key": "أ",
+     "text_ar": "4.0 m/s"
+    },
+    {
+     "key": "ب",
+     "text_ar": "0.8 m/s"
+    },
+    {
+     "key": "ج",
+     "text_ar": "5.0 m/s"
+    },
+    {
+     "key": "د",
+     "text_ar": "20 m/s"
+    }
+   ]
+  },
+  {
+   "id": "q7",
+   "no": 7,
+   "type": "mcq",
+   "marks": 1,
+   "difficulty": "medium",
+   "skill_ar": "العجلة العظمى",
+   "passage_id": "p2",
+   "stem_ar": "جسم سعته 0.80 m وتردده الزاوي 5.0 rad/s، عجلته العظمى:",
+   "options": [
+    {
+     "key": "أ",
+     "text_ar": "20 m/s²"
+    },
+    {
+     "key": "ب",
+     "text_ar": "4 m/s²"
+    },
+    {
+     "key": "ج",
+     "text_ar": "0.8 m/s²"
+    },
+    {
+     "key": "د",
+     "text_ar": "25 m/s²"
+    }
+   ]
+  },
+  {
+   "id": "q8",
+   "no": 8,
+   "type": "mcq",
+   "marks": 1,
+   "difficulty": "medium",
+   "skill_ar": "حساب الاستطالة",
+   "passage_id": "p2",
+   "stem_ar": "كتلة 2.0 kg معلقة بنابض ثابته 50 N/m، استطالة الاتزان (g = 9.8 m/s²):",
+   "options": [
+    {
+     "key": "أ",
+     "text_ar": "0.39 m"
+    },
+    {
+     "key": "ب",
+     "text_ar": "0.20 m"
+    },
+    {
+     "key": "ج",
+     "text_ar": "0.80 m"
+    },
+    {
+     "key": "د",
+     "text_ar": "2.0 m"
+    }
+   ]
+  },
+  {
+   "id": "q9",
+   "no": 9,
+   "type": "mcq",
+   "marks": 1,
+   "difficulty": "medium",
+   "skill_ar": "الزمن للوصول للاتزان",
+   "passage_id": "p2",
+   "stem_ar": "جسم يهتز زمنه الدوري 1.26 s ويبدأ من أقصى إزاحة، الزمن اللازم ليصل موضع الاتزان أول مرة:",
+   "options": [
+    {
+     "key": "أ",
+     "text_ar": "0.314 s"
+    },
+    {
+     "key": "ب",
+     "text_ar": "1.26 s"
+    },
+    {
+     "key": "ج",
+     "text_ar": "0.63 s"
+    },
+    {
+     "key": "د",
+     "text_ar": "0.157 s"
+    }
+   ]
+  },
+  {
+   "id": "q10",
+   "no": 10,
+   "type": "mcq",
+   "marks": 1,
+   "difficulty": "medium",
+   "skill_ar": "تأثير الجاذبية",
+   "passage_id": "p2",
+   "stem_ar": "أي العبارات صحيحة عن البندول الزنبركي الرأسي؟",
+   "options": [
+    {
+     "key": "أ",
+     "text_ar": "الزمن الدوري لا يعتمد على قيمة g"
+    },
+    {
+     "key": "ب",
+     "text_ar": "الزمن الدوري يتناسب مع g"
+    },
+    {
+     "key": "ج",
+     "text_ar": "الجاذبية تلغي الحركة التوافقية"
+    },
+    {
+     "key": "د",
+     "text_ar": "السعة تتغير مع g حتمًا"
+    }
+   ]
+  },
+  {
+   "id": "q11",
+   "no": 11,
+   "type": "mcq",
+   "marks": 1,
+   "difficulty": "medium",
+   "skill_ar": "حساب",
+   "passage_id": "p3",
+   "stem_ar": "كتلة 2.4 kg معلقة بنابض k = 15 N/m، التردد الزاوي:",
+   "options": [
+    {
+     "key": "أ",
+     "text_ar": "2.5 rad/s"
+    },
+    {
+     "key": "ب",
+     "text_ar": "6.25 rad/s"
+    },
+    {
+     "key": "ج",
+     "text_ar": "15 rad/s"
+    },
+    {
+     "key": "د",
+     "text_ar": "0.4 rad/s"
+    }
+   ]
+  },
+  {
+   "id": "q12",
+   "no": 12,
+   "type": "mcq",
+   "marks": 1,
+   "difficulty": "medium",
+   "skill_ar": "حساب",
+   "passage_id": "p3",
+   "stem_ar": "لنفس الحالة (k = 15 N/m، m = 2.4 kg) الزمن الدوري:",
+   "options": [
+    {
+     "key": "أ",
+     "text_ar": "2.5 s"
+    },
+    {
+     "key": "ب",
+     "text_ar": "0.4 s"
+    },
+    {
+     "key": "ج",
+     "text_ar": "6.25 s"
+    },
+    {
+     "key": "د",
+     "text_ar": "1.0 s"
+    }
+   ]
+  },
+  {
+   "id": "q13",
+   "no": 13,
+   "type": "mcq",
+   "marks": 1,
+   "difficulty": "medium",
+   "skill_ar": "حساب",
+   "passage_id": "p3",
+   "stem_ar": "كتلة 1.0 kg معلقة بنابض k = 25 N/m، الزمن الدوري (π = 3.14):",
+   "options": [
+    {
+     "key": "أ",
+     "text_ar": "1.26 s"
+    },
+    {
+     "key": "ب",
+     "text_ar": "0.2 s"
+    },
+    {
+     "key": "ج",
+     "text_ar": "5.0 s"
+    },
+    {
+     "key": "د",
+     "text_ar": "2.5 s"
+    }
+   ]
+  },
+  {
+   "id": "q14",
+   "no": 14,
+   "type": "mcq",
+   "marks": 1,
+   "difficulty": "medium",
+   "skill_ar": "حساب السرعة",
+   "passage_id": "p3",
+   "stem_ar": "كتلة 1.0 kg على نابض k = 25 N/m تهتز بسعة 0.20 m، سرعتها العظمى:",
+   "options": [
+    {
+     "key": "أ",
+     "text_ar": "1.0 m/s"
+    },
+    {
+     "key": "ب",
+     "text_ar": "0.2 m/s"
+    },
+    {
+     "key": "ج",
+     "text_ar": "5.0 m/s"
+    },
+    {
+     "key": "د",
+     "text_ar": "25 m/s"
+    }
+   ]
+  },
+  {
+   "id": "q15",
+   "no": 15,
+   "type": "mcq",
+   "marks": 1,
+   "difficulty": "medium",
+   "skill_ar": "حساب العجلة",
+   "passage_id": "p3",
+   "stem_ar": "لنفس الحالة السابقة (A = 0.20 m، ω = 5.0 rad/s) العجلة العظمى:",
+   "options": [
+    {
+     "key": "أ",
+     "text_ar": "5.0 m/s²"
+    },
+    {
+     "key": "ب",
+     "text_ar": "1.0 m/s²"
+    },
+    {
+     "key": "ج",
+     "text_ar": "0.2 m/s²"
+    },
+    {
+     "key": "د",
+     "text_ar": "25 m/s²"
+    }
+   ]
+  },
+  {
+   "id": "q16",
+   "no": 16,
+   "type": "mcq",
+   "marks": 1,
+   "difficulty": "medium",
+   "skill_ar": "حساب",
+   "passage_id": "p3",
+   "stem_ar": "كتلة 2.0×10⁻² kg معلقة بنابض k = 9.8 N/m، التردد الزاوي:",
+   "options": [
+    {
+     "key": "أ",
+     "text_ar": "22.1 rad/s"
+    },
+    {
+     "key": "ب",
+     "text_ar": "9.8 rad/s"
+    },
+    {
+     "key": "ج",
+     "text_ar": "0.44 rad/s"
+    },
+    {
+     "key": "د",
+     "text_ar": "490 rad/s"
+    }
+   ]
+  },
+  {
+   "id": "q17",
+   "no": 17,
+   "type": "mcq",
+   "marks": 1,
+   "difficulty": "medium",
+   "skill_ar": "حساب",
+   "passage_id": "p3",
+   "stem_ar": "لنفس الحالة (ω ≈ 22.1 rad/s) الزمن الدوري:",
+   "options": [
+    {
+     "key": "أ",
+     "text_ar": "0.284 s"
+    },
+    {
+     "key": "ب",
+     "text_ar": "22.1 s"
+    },
+    {
+     "key": "ج",
+     "text_ar": "0.44 s"
+    },
+    {
+     "key": "د",
+     "text_ar": "2.0 s"
+    }
+   ]
+  },
+  {
+   "id": "q18",
+   "no": 18,
+   "type": "mcq",
+   "marks": 1,
+   "difficulty": "medium",
+   "skill_ar": "الطريقة الساكنة",
+   "passage_id": "p2",
+   "stem_ar": "لقياس ثابت نابض بطريقة ساكنة، نستخدم العلاقة:",
+   "options": [
+    {
+     "key": "أ",
+     "text_ar": "k = mg/x₀ من استطالة الاتزان"
+    },
+    {
+     "key": "ب",
+     "text_ar": "k = 2πm/T"
+    },
+    {
+     "key": "ج",
+     "text_ar": "k = T/2πm"
+    },
+    {
+     "key": "د",
+     "text_ar": "k = Aω"
+    }
+   ]
+  },
+  {
+   "id": "q19",
+   "no": 19,
+   "type": "mcq",
+   "marks": 1,
+   "difficulty": "medium",
+   "skill_ar": "الشريط المطاطي",
+   "passage_id": "p1",
+   "stem_ar": "لماذا لا يُعدّ الشريط المطاطي نابضًا مثاليًا في هذه التجربة؟",
+   "options": [
+    {
+     "key": "أ",
+     "text_ar": "لأن علاقة القوة بالإزاحة فيه غير خطية فيمدّ ويتغير ثابته"
+    },
+    {
+     "key": "ب",
+     "text_ar": "لأنه لا يستطيع حمل كتل"
+    },
+    {
+     "key": "ج",
+     "text_ar": "لأنه يهتز بسرعة كبيرة"
+    },
+    {
+     "key": "د",
+     "text_ar": "لأنه لا يخضع للجاذبية"
+    }
+   ]
+  },
+  {
+   "id": "q20",
+   "no": 20,
+   "type": "mcq",
+   "marks": 1,
+   "difficulty": "medium",
+   "skill_ar": "الطاقة",
+   "passage_id": "p2",
+   "stem_ar": "في البندول الزنبركي الرأسي، أقصى سرعة تكون عند:",
+   "options": [
+    {
+     "key": "أ",
+     "text_ar": "موضع الاتزان الجديد (وليس الطول الطبيعي)"
+    },
+    {
+     "key": "ب",
+     "text_ar": "الطول الطبيعي للنابض"
+    },
+    {
+     "key": "ج",
+     "text_ar": "أقصى إزاحة عليا"
+    },
+    {
+     "key": "د",
+     "text_ar": "أقصى إزاحة سفلى"
+    }
+   ]
+  },
+  {
+   "id": "q21",
+   "no": 21,
+   "type": "mcq",
+   "marks": 1,
+   "difficulty": "medium",
+   "skill_ar": "تأثير الكتلة",
+   "passage_id": "p2",
+   "stem_ar": "عند مضاعفة الكتلة المعلقة مع ثبات النابض، الزمن الدوري:",
+   "options": [
+    {
+     "key": "أ",
+     "text_ar": "يزيد بمقدار √2"
+    },
+    {
+     "key": "ب",
+     "text_ar": "يتضاعف"
+    },
+    {
+     "key": "ج",
+     "text_ar": "يقل للنصف"
+    },
+    {
+     "key": "د",
+     "text_ar": "لا يتغير"
+    }
+   ]
+  },
+  {
+   "id": "q22",
+   "no": 22,
+   "type": "mcq",
+   "marks": 1,
+   "difficulty": "medium",
+   "skill_ar": "الوحدات",
+   "passage_id": "p2",
+   "stem_ar": "وحدة التردد الزاوي ω:",
+   "options": [
+    {
+     "key": "أ",
+     "text_ar": "rad/s"
+    },
+    {
+     "key": "ب",
+     "text_ar": "Hz"
+    },
+    {
+     "key": "ج",
+     "text_ar": "m/s"
+    },
+    {
+     "key": "د",
+     "text_ar": "N/m"
+    }
+   ]
+  },
+  {
+   "id": "q23",
+   "no": 23,
+   "type": "mcq",
+   "marks": 1,
+   "difficulty": "medium",
+   "skill_ar": "قراءة الرسم",
+   "passage_id": "p2",
+   "stem_ar": "في رسم الإزاحة–الزمن لبندول زنبركي رأسي، تُقاس الإزاحة من:",
+   "options": [
+    {
+     "key": "أ",
+     "text_ar": "موضع الاتزان الجديد"
+    },
+    {
+     "key": "ب",
+     "text_ar": "الطول الطبيعي للنابض"
+    },
+    {
+     "key": "ج",
+     "text_ar": "سطح الأرض"
+    },
+    {
+     "key": "د",
+     "text_ar": "نقطة التعليق"
+    }
+   ]
+  },
+  {
+   "id": "q24",
+   "no": 24,
+   "type": "mcq",
+   "marks": 1,
+   "difficulty": "medium",
+   "skill_ar": "تحليل",
+   "passage_id": "p2",
+   "stem_ar": "عند أقصى إزاحة سفلية للبندول الزنبركي الرأسي، تكون:",
+   "options": [
+    {
+     "key": "أ",
+     "text_ar": "السرعة صفرًا والعجلة أقصى لأعلى"
+    },
+    {
+     "key": "ب",
+     "text_ar": "السرعة أقصى والعجلة صفرًا"
+    },
+    {
+     "key": "ج",
+     "text_ar": "السرعة والعجلة صفرًا"
+    },
+    {
+     "key": "د",
+     "text_ar": "العجلة أقصى لأسفل"
+    }
+   ]
+  },
+  {
+   "id": "q25",
+   "no": 25,
+   "type": "mcq",
+   "marks": 1,
+   "difficulty": "medium",
+   "skill_ar": "تطبيق",
+   "passage_id": "p2",
+   "stem_ar": "إذا كان ثابت نابض 50 N/m وكتلة 2.0 kg، فماذا يحدث للزمن الدوري لو استبدلنا النابض بآخر ثابته 200 N/m؟",
+   "options": [
+    {
+     "key": "أ",
+     "text_ar": "يقل إلى النصف"
+    },
+    {
+     "key": "ب",
+     "text_ar": "يتضاعف"
+    },
+    {
+     "key": "ج",
+     "text_ar": "لا يتغير"
+    },
+    {
+     "key": "د",
+     "text_ar": "يقل إلى الربع"
+    }
+   ]
+  },
+  {
+   "id": "q26",
+   "no": 26,
+   "type": "mcq",
+   "marks": 1,
+   "difficulty": "medium",
+   "skill_ar": "الاستطالة",
+   "passage_id": "p2",
+   "stem_ar": "كتلة 0.20 kg معلقة بنابض ثابته 49 N/m، استطالة الاتزان (g = 9.8):",
+   "options": [
+    {
+     "key": "أ",
+     "text_ar": "0.04 m"
+    },
+    {
+     "key": "ب",
+     "text_ar": "0.20 m"
+    },
+    {
+     "key": "ج",
+     "text_ar": "0.49 m"
+    },
+    {
+     "key": "د",
+     "text_ar": "4.0 m"
+    }
+   ]
+  },
+  {
+   "id": "q27",
+   "no": 27,
+   "type": "mcq",
+   "marks": 2,
+   "difficulty": "hard",
+   "skill_ar": "تحليل عميق",
+   "passage_id": "p2",
+   "stem_ar": "لماذا لا تتغير السرعة العظمى والعجلة العظمى عند تعليق النابض رأسيًا بدل أفقي (بنفس الكتلة والنابض والسعة)؟",
+   "options": [
+    {
+     "key": "أ",
+     "text_ar": "لأن الجاذبية تغيّر موضع الاتزان فقط، وتبقى k و m و A كما هي فيبقى ω وv_max وa_max"
+    },
+    {
+     "key": "ب",
+     "text_ar": "لأن الجاذبية تُلغى تمامًا ولا تؤثر"
+    },
+    {
+     "key": "ج",
+     "text_ar": "لأن السعة تزيد بنفس مقدار x₀"
+    },
+    {
+     "key": "د",
+     "text_ar": "لأن الكتلة تقل في الوضع الرأسي"
+    }
+   ]
+  },
+  {
+   "id": "q28",
+   "no": 28,
+   "type": "mcq",
+   "marks": 2,
+   "difficulty": "hard",
+   "skill_ar": "حساب مركب",
+   "passage_id": "p2",
+   "stem_ar": "كتلة 0.50 kg معلقة بنابض k = 20 N/m، سعتها 0.10 m. سرعتها العظمى وعجلتها العظمى:",
+   "options": [
+    {
+     "key": "أ",
+     "text_ar": "0.63 m/s و 4.0 m/s²"
+    },
+    {
+     "key": "ب",
+     "text_ar": "0.10 m/s و 2.0 m/s²"
+    },
+    {
+     "key": "ج",
+     "text_ar": "2.0 m/s و 8.0 m/s²"
+    },
+    {
+     "key": "د",
+     "text_ar": "0.63 m/s و 2.0 m/s²"
+    }
+   ]
+  },
+  {
+   "id": "q29",
+   "no": 29,
+   "type": "mcq",
+   "marks": 2,
+   "difficulty": "hard",
+   "skill_ar": "زمن",
+   "passage_id": "p2",
+   "stem_ar": "جسم يهتز بزمن دوري 2.0 s بدءًا من أقصى إزاحة. كم يستغرق ليصل الطرف المقابل أول مرة؟",
+   "options": [
+    {
+     "key": "أ",
+     "text_ar": "1.0 s"
+    },
+    {
+     "key": "ب",
+     "text_ar": "0.5 s"
+    },
+    {
+     "key": "ج",
+     "text_ar": "2.0 s"
+    },
+    {
+     "key": "د",
+     "text_ar": "0.25 s"
+    }
+   ]
+  },
+  {
+   "id": "q30",
+   "no": 30,
+   "type": "mcq",
+   "marks": 2,
+   "difficulty": "hard",
+   "skill_ar": "تمييز الخطأ",
+   "passage_id": "p2",
+   "stem_ar": "أي العبارات التالية خطأ عن البندول الزنبركي الرأسي؟",
+   "options": [
+    {
+     "key": "أ",
+     "text_ar": "زيادة g تزيد الزمن الدوري"
+    },
+    {
+     "key": "ب",
+     "text_ar": "الجاذبية تزيد استطالة الاتزان"
+    },
+    {
+     "key": "ج",
+     "text_ar": "الزمن الدوري يعتمد على الكتلة"
+    },
+    {
+     "key": "د",
+     "text_ar": "الزمن الدوري يعتمد على ثابت النابض"
+    }
+   ]
+  },
+  {
+   "id": "q31",
+   "no": 31,
+   "type": "mcq",
+   "marks": 2,
+   "difficulty": "hard",
+   "skill_ar": "تجربة",
+   "passage_id": "p2",
+   "stem_ar": "في تجربة تعليق كتل متزايدة على نابض ورسم العلاقة بين الوزن والاستطالة، الميل يمثل:",
+   "options": [
+    {
+     "key": "أ",
+     "text_ar": "ثابت النابض k"
+    },
+    {
+     "key": "ب",
+     "text_ar": "الزمن الدوري"
+    },
+    {
+     "key": "ج",
+     "text_ar": "الكتلة"
+    },
+    {
+     "key": "د",
+     "text_ar": "التسارع"
+    }
+   ]
+  },
+  {
+   "id": "q32",
+   "no": 32,
+   "type": "mcq",
+   "marks": 2,
+   "difficulty": "hard",
+   "skill_ar": "حساب",
+   "passage_id": "p2",
+   "stem_ar": "نابض ثابته 100 N/m وكتلة 0.25 kg، الزمن الدوري (π = 3.14):",
+   "options": [
+    {
+     "key": "أ",
+     "text_ar": "0.314 s"
+    },
+    {
+     "key": "ب",
+     "text_ar": "0.63 s"
+    },
+    {
+     "key": "ج",
+     "text_ar": "1.26 s"
+    },
+    {
+     "key": "د",
+     "text_ar": "3.14 s"
+    }
+   ]
+  },
+  {
+   "id": "q33",
+   "no": 33,
+   "type": "mcq",
+   "marks": 2,
+   "difficulty": "hard",
+   "skill_ar": "استنتاج",
+   "passage_id": "p2",
+   "stem_ar": "إذا علمت أن الزمن الدوري لبندول زنبركي 0.628 s وكتلته 0.40 kg، فثابت النابض:",
+   "options": [
+    {
+     "key": "أ",
+     "text_ar": "40 N/m"
+    },
+    {
+     "key": "ب",
+     "text_ar": "4 N/m"
+    },
+    {
+     "key": "ج",
+     "text_ar": "0.4 N/m"
+    },
+    {
+     "key": "د",
+     "text_ar": "400 N/m"
+    }
+   ]
+  },
+  {
+   "id": "q34",
+   "no": 34,
+   "type": "essay",
+   "marks": 8,
+   "difficulty": "hard",
+   "skill_ar": "الاستنتاج",
+   "passage_id": null,
+   "stem_ar": "اشرح لماذا يبقى الزمن الدوري للبندول الزنبركي الرأسي مساويًا للزمن الدوري للنابض الأفقي، مع كتابة معادلة القوة حول موضع الاتزان الجديد."
+  },
+  {
+   "id": "q35",
+   "no": 35,
+   "type": "essay",
+   "marks": 6,
+   "difficulty": "hard",
+   "skill_ar": "مسألة محلولة",
+   "passage_id": null,
+   "stem_ar": "جسم كتلته 2.0 kg معلق بنابض ثابته 50 N/m ويهتز بسعة 0.80 m. احسب: التردد الزاوي، الزمن الدوري، السرعة العظمى، العجلة العظمى، واستطالة الاتزان (g = 9.8، π = 3.14)."
+  },
+  {
+   "id": "q36",
+   "no": 36,
+   "type": "essay",
+   "marks": 6,
+   "difficulty": "hard",
+   "skill_ar": "حل تمرين",
+   "passage_id": null,
+   "stem_ar": "كتلة 1.0 kg معلقة بنابض k = 25 N/m وتهتز بسعة 0.20 m. احسب الزمن الدوري والسرعة العظمى والعجلة العظمى، ثم اذكر الزمن اللازم للوصول من أقصى إزاحة إلى الاتزان."
+  },
+  {
+   "id": "q37",
+   "no": 37,
+   "type": "essay",
+   "marks": 5,
+   "difficulty": "hard",
+   "skill_ar": "التجربة",
+   "passage_id": null,
+   "stem_ar": "صِف كيف تقيس ثابت نابض بطريقة ساكنة، وكيف تتحقق من أن الزمن الدوري لا يعتمد على السعة."
+  },
+  {
+   "id": "q38",
+   "no": 38,
+   "type": "essay",
+   "marks": 5,
+   "difficulty": "hard",
+   "skill_ar": "التحليل",
+   "passage_id": null,
+   "stem_ar": "فسّر: لماذا يغيّر تعليق النابض رأسيًا موضع سكون الكتلة بمقدار x₀، لكنه يترك الزمن الدوري والسرعة العظمى والعجلة العظمى دون تغيير؟"
+  },
+  {
+   "id": "q39",
+   "no": 39,
+   "type": "essay",
+   "marks": 5,
+   "difficulty": "hard",
+   "skill_ar": "المقارنة",
+   "passage_id": null,
+   "stem_ar": "قارن بين النابض المثالي والشريط المطاطي من حيث تحقق قانون هوك وإمكانية استخدام كل منهما في تجربة الزمن الدوري."
+  },
+  {
+   "id": "q40",
+   "no": 40,
+   "type": "essay",
+   "marks": 5,
+   "difficulty": "hard",
+   "skill_ar": "مسألة عكسية",
+   "passage_id": null,
+   "stem_ar": "بندول زنبركي زمنه الدوري 0.628 s وكتلته 0.40 kg. احسب ثابت النابض، ثم احسب الزمن الدوري لو تضاعفت الكتلة إلى 0.80 kg."
+  }
+ ]
+}
