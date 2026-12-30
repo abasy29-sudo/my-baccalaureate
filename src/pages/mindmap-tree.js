@@ -103,4 +103,34 @@ ${pageHead(ctx, title, L(lang, `كل درس في قسم لوحده — ${lessonC
   });
 }
 
-module.exports = { loadMap, mindmapTreePage, lessonCount };
+/* تطبيع عربي بسيط للمقارنة بين عنوان المحاضرة وعنوان الدرس في الخريطة */
+function normAr(t) {
+  return String(t || '')
+    .replace(/[\u064B-\u0652\u0670\u0640]/g, '')
+    .replace(/[أإآٱ]/g, 'ا')
+    .replace(/ى/g, 'ي')
+    .replace(/ة/g, 'ه')
+    .replace(/[٠-٩]/g, (d) => String('٠١٢٣٤٥٦٧٨٩'.indexOf(d)))
+    .replace(/\s+/g, ' ')
+    .trim();
+}
+
+/* هل للمحاضرة دي خريطة؟ بيرجع {key, lessonId, lessonTitle} أو null */
+function findLesson(subjectSlug, lectureTitle) {
+  const slug = String(subjectSlug || '').trim();
+  if (!slug) return null;
+  const map = loadMap(slug);
+  if (!map) return null;
+  const title = normAr(lectureTitle);
+  if (!title) return null;
+  let best = null;
+  (map.terms || []).forEach((t) => (t.units || []).forEach((u) => (u.lessons || []).forEach((l) => {
+    if (!l.tree) return;
+    const keys = (l.match && l.match.length ? l.match : [l.title]).map(normAr).filter(Boolean);
+    const hit = keys.some((k) => k.length >= 4 && title.indexOf(k) >= 0);
+    if (hit && !best) best = { key: slug, lessonId: l.id, lessonTitle: l.title };
+  })));
+  return best;
+}
+
+module.exports = { loadMap, mindmapTreePage, lessonCount, findLesson };

@@ -1,4 +1,5 @@
 'use strict';
+const mmTree = require('./mindmap-tree');
 const { esc, L, icon, layout, pageHead, progressBar, subjectName, kindLabel, kindIcon, fmtDuration, fmtDate, fmtRelative } = require('../views');
 const { lectureCard } = require('./library');
 
@@ -277,8 +278,10 @@ function lecturePage(ctx, data) {
       <button class="iconbtn iconbtn--sm" data-note-delete="${n.id}" title="${L(lang, 'حذف', 'Delete')}">${icon('trash')}</button>
     </div>`).join('') : `<p class="empty-inline">${L(lang, 'مفيش ملاحظات لسه. اكتب ملاحظة وهيتربط وقتها بالفيديو.', 'No notes yet. A note you write is pinned to the video time.')}</p>`;
 
+  const mm = subject ? mmTree.findLesson(subject.slug, lecture.title) : null;
   const body = `
   <nav class="crumbs"><a href="/lectures">${L(lang, 'المحاضرات', 'Lectures')}</a>${icon('arrow')}${subject ? `<a href="/library/s/${esc(subject.slug)}">${esc(subjectName(subject, lang))}</a>${icon('arrow')}` : ''}<span>${esc(lecture.title)}</span></nav>
+  ${mm ? `<div class="mm-lecture-link"><a class="btn btn--sm" href="/mindmaps/${esc(mm.key)}?lesson=${esc(mm.lessonId)}">${L(lang, 'خريطة الدرس', 'Lesson mind map')}</a></div>` : ''}
 
   <div class="watch">
     <section class="watch__main">
