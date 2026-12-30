@@ -2029,6 +2029,24 @@ post('/api/inquiries/reply', (ctx) => {
   H.json(ctx.res, 200, { ok: true, id, status: closeAfter ? 'closed' : 'replied' });
 });
 
+/* delete a throwaway test account, guarded by INQUIRY_FEED_TOKEN.
+   It only ever deletes an account whose email starts with test-viewer- and is not an admin,
+   so it cannot touch a real student's account. */
+post('/api/assistant/delete-test-user', (ctx) => {
+  const token = String(process.env.INQUIRY_FEED_TOKEN || '');
+  if (!token || String((ctx.body && ctx.body.token) || '') !== token) return H.send(ctx.res, 404, 'not found');
+  const email = String((ctx.body && ctx.body.email) || '').trim().toLowerCase();
+  if (!/^test-viewer-[a-z0-9-]+@/.test(email)) return H.json(ctx.res, 400, { error: 'not a test account' });
+  const user = db.prepare('SELECT id, email, role FROM users WHERE lower(email) = ?').get(email);
+  if (!user) return H.json(ctx.res, 404, { error: 'no such user' });
+  if (user.role === 'admin') return H.json(ctx.res, 400, { error: 'refusing to delete an admin' });
+  const tables = db.prepare("SELECT name FROM sqlite_master WHERE type='table'").all().map((t) => t.name);
+  db.pragma('foreign_keys = ON');
+  db.prepare('DELETE FROM users WHERE id = ?').run(user.id);
+  console.log('[assistant] deleted test account', email, 'id', user.id);
+  H.json(ctx.res, 200, { deleted: true, id: user.id, email: email, tables: tables.length });
+});
+
 /* read-only feed for the assistant: newest inquiries, guarded by INQUIRY_FEED_TOKEN */
 get('/api/inquiries/feed', (ctx) => {
   const token = String(process.env.INQUIRY_FEED_TOKEN || '');
@@ -2740,7 +2758,7 @@ server.listen(config.port, () => {
     const teachersWatch = require('./src/teachers-watch');
     const runWatch = () => teachersWatch.run().catch((e) => console.error('[teachers-watch]', e && e.message));
     setTimeout(runWatch, 90 * 1000);
-    setInterval(runWatch, 12 * 60 * 60 * 1000);
+    setInterval(runWatch, 24 * 60 * 60 * 1000);
   } catch (e) { console.error('[teachers-watch] off:', e && e.message); }
   console.log(`My Bac 2027 running on http://localhost:${config.port}`);
   console.log(`Admin email: ${config.adminEmail || '(not set)'} · Google: ${config.googleEnabled ? 'on' : 'off'} · AI: ${config.aiEnabled ? 'on' : 'off'}`);
