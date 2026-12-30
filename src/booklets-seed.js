@@ -68,6 +68,13 @@ const BOOKLETS = [
     title: 'مذكرة المحاضرة — الوحدة الأولى: Living Well',
     file: '10-english-unit1-living-well.pdf',
   },
+  /* اللغة الإنجليزية — الوحدة الثانية */
+  {
+    youtube_id: 'ez2KeO9RBRM',
+    name: 'مذكرة الوحدة الثانية — Leisure Time.pdf',
+    title: 'مذكرة الوحدة الثانية: Leisure Time',
+    file: '11-english-unit2-leisure-time.pdf',
+  },
 ];
 
 function seedLectureBooklets(db, config, now) {
