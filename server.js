@@ -2048,11 +2048,23 @@ post('/api/assistant/delete-test-user', (ctx) => {
   }
   if (!user) return H.json(ctx.res, 404, { error: 'no such user' });
   if (user.role === 'admin') return H.json(ctx.res, 400, { error: 'refusing to delete an admin' });
-  const tables = db.prepare("SELECT name FROM sqlite_master WHERE type='table'").all().map((t) => t.name);
-  db.pragma('foreign_keys = ON');
+  /* نشيل أي سجل مرتبط الأول (بعض الجداول مفيهاش ON DELETE CASCADE) وبعدها الحساب */
+  let cleaned = 0;
+  try {
+    const tables = db.prepare("SELECT name FROM sqlite_master WHERE type='table' AND name NOT LIKE 'sqlite_%'").all().map((t) => t.name);
+    for (const t of tables) {
+      if (t === 'users') continue;
+      const cols = db.prepare('PRAGMA table_info(' + t + ')').all().map((c) => c.name);
+      if (cols.indexOf('user_id') === -1) continue;
+      const res = db.prepare('DELETE FROM ' + t + ' WHERE user_id = ?').run(user.id);
+      cleaned += Number(res.changes || 0);
+    }
+  } catch (e) { console.error('[assistant] cleanup', e && e.message); }
   db.prepare('DELETE FROM users WHERE id = ?').run(user.id);
+  const left = db.prepare('SELECT COUNT(*) AS n FROM users WHERE id = ?').get(user.id).n;
+  if (left) return H.json(ctx.res, 500, { error: 'user still present' });
   console.log('[assistant] deleted test account', email, 'id', user.id);
-  H.json(ctx.res, 200, { deleted: true, id: user.id, email: email, tables: tables.length });
+  H.json(ctx.res, 200, { deleted: true, id: user.id, email: user.email, name: name || '', rows_cleaned: cleaned });
 });
 
 /* read-only feed for the assistant: newest inquiries, guarded by INQUIRY_FEED_TOKEN */

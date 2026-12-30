@@ -238,6 +238,78 @@
     return bar;
   };
 
+
+  /* window.bpAttachVideo(video, mount) — نفس الشريط لكن على ملف فيديو مرفوع (مش يوتيوب) */
+  window.bpAttachVideo = function (video, mount) {
+    if (!video || !mount || mount.querySelector('.bp-bar')) return;
+    var bar = document.createElement('div');
+    bar.className = 'bp bp--attach bp--file';
+    bar.innerHTML = BAR_TEMPLATE;
+    mount.appendChild(bar);
+    try { video.controls = false; } catch (e) {}
+    var msg = bar.querySelector('.bp-msg');
+    var seek = bar.querySelector('.bp-seek');
+    var playBtn = bar.querySelector('.bp-play');
+    var dragging = false;
+    function paint() {
+      var playing = !video.paused && !video.ended;
+      playBtn.innerHTML = playing
+        ? '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 5h4v14H6zM14 5h4v14h-4z"/></svg>'
+        : '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5v14l11-7z"/></svg>';
+      playBtn.setAttribute('aria-label', playing ? 'إيقاف مؤقت' : 'تشغيل');
+    }
+    playBtn.addEventListener('click', function () {
+      if (video.paused) video.play().catch(function () {}); else video.pause();
+    });
+    bar.querySelector('.bp-back').addEventListener('click', function () {
+      video.currentTime = Math.max(0, video.currentTime - 10);
+    });
+    bar.querySelector('.bp-fwd').addEventListener('click', function () {
+      video.currentTime = Math.min(video.duration || 0, video.currentTime + 10);
+    });
+    bar.querySelector('.bp-speed').addEventListener('change', function (e) {
+      video.playbackRate = Number(e.target.value);
+    });
+    bar.querySelector('.bp-vol').addEventListener('input', function (e) {
+      video.muted = false;
+      video.volume = Number(e.target.value) / 100;
+      bar.querySelector('.bp-mute').textContent = '🔊';
+    });
+    bar.querySelector('.bp-mute').addEventListener('click', function () {
+      video.muted = !video.muted;
+      bar.querySelector('.bp-mute').textContent = video.muted ? '🔇' : '🔊';
+    });
+    seek.addEventListener('input', function () {
+      dragging = true;
+      seek.style.setProperty('--p', (seek.value / 10) + '%');
+    });
+    seek.addEventListener('change', function () {
+      if (video.duration) video.currentTime = (seek.value / 1000) * video.duration;
+      dragging = false;
+    });
+    bar.querySelector('.bp-fs').addEventListener('click', function () {
+      var target = mount.closest('.player') || mount;
+      if (document.fullscreenElement) document.exitFullscreen();
+      else if (target.requestFullscreen) target.requestFullscreen().catch(function () { target.classList.toggle('bp-full'); });
+      else target.classList.toggle('bp-full');
+    });
+    video.addEventListener('play', paint);
+    video.addEventListener('pause', paint);
+    video.addEventListener('ended', paint);
+    video.addEventListener('error', function () {
+      msg.textContent = 'مش قادرين نشغّل الملف ده دلوقتي. جرّب تحديث الصفحة.';
+    });
+    setInterval(function () {
+      var d = video.duration || 0;
+      if (!d) return;
+      if (!dragging) seek.value = (video.currentTime / d) * 1000;
+      seek.style.setProperty('--p', (seek.value / 10) + '%');
+      bar.querySelector('.bp-time').textContent = fmt(video.currentTime) + ' / ' + fmt(d);
+    }, 500);
+    paint();
+    return bar;
+  };
+
   function videoIdFrom(iframe) {
     var src = iframe.getAttribute('src') || '';
     var m = /(?:youtube\.com\/embed\/|youtu\.be\/)([A-Za-z0-9_-]{6,})/.exec(src);

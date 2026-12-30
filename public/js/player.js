@@ -138,6 +138,9 @@
         seek: (t) => { video.currentTime = Math.max(0, t); },
         play: () => { video.play().catch(() => {}); },
       };
+      if (typeof window.bpAttachVideo === 'function') {
+        try { window.bpAttachVideo(video, root); } catch (e) {}
+      }
       video.addEventListener('timeupdate', () => saveProgress(false));
       video.addEventListener('ended', () => saveProgress(true));
       if (resumeBtn && startAt > 30) resumeBtn.hidden = false;
