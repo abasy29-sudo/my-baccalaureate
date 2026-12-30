@@ -100,8 +100,9 @@
     /* الخطوط */
     L.nodes.forEach(function (n) {
       n.kids.forEach(function (k) {
-        var x1 = px(n) + nodeW(n), y1 = py(n) + nodeH(n) / 2;
-        var x2 = px(k), y2 = py(k) + nodeH(k) / 2;
+        var rtl = !vertical;
+        var x1 = rtl ? px(n) : px(n) + nodeW(n), y1 = py(n) + nodeH(n) / 2;
+        var x2 = rtl ? px(k) + nodeW(k) : px(k), y2 = py(k) + nodeH(k) / 2;
         var mx = (x1 + x2) / 2;
         var d = vertical
           ? 'M' + y1 + ',' + x1 + ' C' + y1 + ',' + mx + ' ' + y2 + ',' + mx + ' ' + y2 + ',' + x2
