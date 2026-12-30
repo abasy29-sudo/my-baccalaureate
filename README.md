@@ -143,3 +143,5 @@ Phase 1 ships: visual identity (dark/light, AR-RTL + EN-LTR, responsive), home d
 ---
 
 المرحلة الأولى · My Baccalaureate
+
+<!-- upload-test 2026-12-30 -->
