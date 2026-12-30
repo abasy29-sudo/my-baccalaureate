@@ -1,0 +1,663 @@
+{
+ "schema": "mybac-exam/v1",
+ "exam_id": "en-lost-world-quiz-1",
+ "generated_at": "2026-12-30",
+ "subject": {
+  "slug": "english",
+  "name_ar": "اللغة الإنجليزية",
+  "name_en": "English"
+ },
+ "teacher": {
+  "name_ar": "مدرّسو القصة — اللغة الإنجليزية",
+  "name_en": "English story teachers"
+ },
+ "lecture": {
+  "youtube_id": null,
+  "lecture_ids": [
+   "-T30ZRuTiB8",
+   "1ZzEoR8AI-c",
+   "3T7uUGwMwxo",
+   "PrGhkw8Qs_E",
+   "jicGHB6jobI",
+   "eZ5Qrh9xFG4",
+   "tAKPbLsCa5E",
+   "IiLi23_28YI"
+  ],
+  "title_ar": "كويز قصة The Lost World — الفصول ١–٥",
+  "chapter_ar": "قصة The Lost World",
+  "unit_ar": "قصة The Lost World",
+  "lesson_ar": "The Lost World",
+  "url": ""
+ },
+ "exam": {
+  "title_ar": "امتحان قصة The Lost World — الفصول ١–٥ (٢٠ سؤالًا)",
+  "difficulty": "medium",
+  "duration_options_minutes": [
+   20,
+   30
+  ],
+  "total_questions": 20,
+  "total_marks": 20,
+  "mcq": {
+   "count": 20,
+   "marks": 20
+  },
+  "essay": {
+   "count": 0,
+   "marks": 0
+  },
+  "sources_ar": [
+   "كويز The Lost World — ملف HTML من أحمد (٢٠ سؤالًا في الفصول ١–٥: الفكرة والأحداث والشخصيات)، النصوص والاختيارات منقولة زي ما هي",
+   "قصة The Lost World — اللغة الإنجليزية، الصف الثاني الثانوي بكالوريا (الفصول ١–٥)"
+  ],
+  "instructions_ar": "الامتحان ٢٠ سؤالًا اختيار من متعدد، كل سؤال بدرجة، والدرجة الكلية ٢٠. الأسئلة بالإنجليزي زي ما هي في الكويز الأصلي، والتصحيح تلقائي فوري، والإجابات والشرح مقفولين ومش بيظهروا قبل التسليم النهائي.",
+  "answer_key_locked": true,
+  "answer_key_note_ar": "الإجابات والتفسيرات موجودة في exam.json فقط، ونسخة الطالب exam.public.json بدون أي إجابة.",
+  "scope": "custom",
+  "scope_ref_ar": "قصة The Lost World — الفصول ١–٥",
+  "kind_label_ar": "كويز القصة"
+ },
+ "passages": [],
+ "questions": [
+  {
+   "id": "q1",
+   "no": 1,
+   "type": "mcq",
+   "marks": 1,
+   "difficulty": "medium",
+   "skill_ar": "Chapter 1 — A Dream of Adventure",
+   "passage_id": null,
+   "stem_ar": "Why does Malone ask Mr McArdle for a dangerous assignment?",
+   "options": [
+    {
+     "key": "أ",
+     "text_ar": "He wants to earn more money for his family"
+    },
+    {
+     "key": "ب",
+     "text_ar": "He hopes to prove himself brave after Gladys says she admires a man who has faced danger"
+    },
+    {
+     "key": "ج",
+     "text_ar": "His editor orders him to leave London"
+    },
+    {
+     "key": "د",
+     "text_ar": "He wants to travel to South America to study animals"
+    }
+   ],
+   "answer": "ب",
+   "explanation_ar": "الإجابة الصحيحة: ب) He hopes to prove himself brave after Gladys says she admires a man who has faced danger • الشرح: جلاتيس قالت لمالون إنها معجبة بالراجل اللي عمل حاجة شجاعة. كلامها فضل في دماغه، ولندن بقت مالية أمان زيادة، فراح يدور على تحدٍّ يختبره، والمهمة الخطرة كانت فرصته. • Explanation: Gladys tells Malone that she admires a man who has done something brave. Her words stay with him, London suddenly seems too safe, and he looks for a challenge that will test him. The dangerous assignment is his chance. • ترجمة السؤال: ليه مالون طلب من مستر مكأردل مهمة خطرة؟"
+  },
+  {
+   "id": "q2",
+   "no": 2,
+   "type": "mcq",
+   "marks": 1,
+   "difficulty": "medium",
+   "skill_ar": "Chapter 1 — A Dream of Adventure",
+   "passage_id": null,
+   "stem_ar": "How does Malone manage to get an interview with Challenger?",
+   "options": [
+    {
+     "key": "أ",
+     "text_ar": "He arrives with a letter from the Zoological Institute"
+    },
+    {
+     "key": "ب",
+     "text_ar": "He offers to publish a favourable article about him"
+    },
+    {
+     "key": "ج",
+     "text_ar": "He asks Mrs Challenger to arrange the meeting"
+    },
+    {
+     "key": "د",
+     "text_ar": "He pretends to be a student interested in Challenger's scientific work"
+    }
+   ],
+   "answer": "د",
+   "explanation_ar": "الإجابة الصحيحة: د) He pretends to be a student interested in Challenger's scientific work • الشرح: شالنجر بيكره الصحفيين، فمالون نقل جملة معقدة من مقالة علمية لشالنجر وكتب له على إنه طالب معجب عنده سؤال. شالنجر رد عليه، والحيلة دي اللي دخّلته المكتب. • Explanation: Challenger hates journalists, so Malone copies one complicated sentence from Challenger's scientific paper and writes as a young admirer with a question. Challenger replies, and the trick gets Malone inside the study. • ترجمة السؤال: إزاي مالون قدر يدخل ويقابل شالنجر؟"
+  },
+  {
+   "id": "q3",
+   "no": 3,
+   "type": "mcq",
+   "marks": 1,
+   "difficulty": "medium",
+   "skill_ar": "Chapter 1 — A Dream of Adventure",
+   "passage_id": null,
+   "stem_ar": "What does Mr McArdle ask Malone to find out about Challenger?",
+   "options": [
+    {
+     "key": "أ",
+     "text_ar": "Whether Challenger's book about the Amazon is worth publishing"
+    },
+    {
+     "key": "ب",
+     "text_ar": "Whether Challenger is mistaken or lying about his South American discovery"
+    },
+    {
+     "key": "ج",
+     "text_ar": "Whether Challenger would accept a job at the Gazette"
+    },
+    {
+     "key": "د",
+     "text_ar": "Whether Challenger has really travelled to Vienna"
+    }
+   ],
+   "answer": "ب",
+   "explanation_ar": "الإجابة الصحيحة: ب) Whether Challenger is mistaken or lying about his South American discovery • الشرح: مكأردل قال إن شالنجر رجع من أمريكا الجنوبية بحكاية غريبة وبيتهرب من التفاصيل، وأغلب الناس شايفينه إما غلطان أو بيكدب. مهمة مالون إنه يعرف أي الاتنين. • Explanation: McArdle says Challenger came back from South America with a remarkable story but refuses to give details, and most people think he is either mistaken or lying. Malone's job is to find out which. • ترجمة السؤال: مستر مكأردل طلب من مالون يعرف إيه عن شالنجر؟"
+  },
+  {
+   "id": "q4",
+   "no": 4,
+   "type": "mcq",
+   "marks": 1,
+   "difficulty": "medium",
+   "skill_ar": "Chapter 1 — A Dream of Adventure",
+   "passage_id": null,
+   "stem_ar": "What advice does Tarp Henry give Malone about Challenger?",
+   "options": [
+    {
+     "key": "أ",
+     "text_ar": "To take a photographer with him"
+    },
+    {
+     "key": "ب",
+     "text_ar": "To offer Challenger money for the interview"
+    },
+    {
+     "key": "ج",
+     "text_ar": "Not to mention newspapers, because Challenger argues with everyone"
+    },
+    {
+     "key": "د",
+     "text_ar": "To wait until Challenger publishes a new book"
+    }
+   ],
+   "answer": "ج",
+   "explanation_ar": "الإجابة الصحيحة: ج) Not to mention newspapers, because Challenger argues with everyone • الشرح: في نادي سافاج، هنري قال إن شالنجر ذكي بس مستحيل تتعامل معاه وبيتخانق مع الكل. ونصح مالون إنه ميجيبش سيرة الجرايد، ودي كانت الفكرة اللي خلّته يكتب على إنه طالب. • Explanation: At the Savage Club, Henry says Challenger is clever but impossible and that he argues with everyone. He warns Malone not to mention newspapers, which gives Malone the idea of writing as a student. • ترجمة السؤال: إيه النصيحة اللي طارپ هنري نصح بيها مالون عن شالنجر؟"
+  },
+  {
+   "id": "q5",
+   "no": 5,
+   "type": "mcq",
+   "marks": 1,
+   "difficulty": "medium",
+   "skill_ar": "Chapter 2 — Professor Challenger's Secret",
+   "passage_id": null,
+   "stem_ar": "Which evidence does Challenger show Malone to support his story?",
+   "options": [
+    {
+     "key": "أ",
+     "text_ar": "Maple White's sketchbook, a damaged photograph and part of a pterodactyl's wing"
+    },
+    {
+     "key": "ب",
+     "text_ar": "A live pterodactyl he brought back in a box"
+    },
+    {
+     "key": "ج",
+     "text_ar": "A map of the Amazon and a letter from the Brazilian government"
+    },
+    {
+     "key": "د",
+     "text_ar": "Bones of an iguanodon found near the river"
+    }
+   ],
+   "answer": "أ",
+   "explanation_ar": "الإجابة الصحيحة: أ) Maple White's sketchbook, a damaged photograph and part of a pterodactyl's wing • الشرح: ورّاه كراسة الرسم وفيها الجروف الحمراء والحيوان الغريب، وصورة تالفة للهضبة، وعظمة من جناح عليه غشاء ناشف. كل دليل لوحده ممكن يتشكك فيه، لكن مع بعض صعب يتنفى. • Explanation: He shows the sketchbook with the red cliffs and the strange animal, a damaged photograph of the plateau, and a wing bone with dried membrane. Each item alone could be doubted, but together they are hard to dismiss. • ترجمة السؤال: إيه الأدلة اللي ورّاها شالنجر لمالون عشان يدعم كلامه؟"
+  },
+  {
+   "id": "q6",
+   "no": 6,
+   "type": "mcq",
+   "marks": 1,
+   "difficulty": "medium",
+   "skill_ar": "Chapter 2 — Professor Challenger's Secret",
+   "passage_id": null,
+   "stem_ar": "Why does Challenger change his attitude towards Malone after their fight?",
+   "options": [
+    {
+     "key": "أ",
+     "text_ar": "Malone promises to publish nothing about the visit"
+    },
+    {
+     "key": "ب",
+     "text_ar": "Malone refuses to press charges and admits he was partly at fault"
+    },
+    {
+     "key": "ج",
+     "text_ar": "The policeman tells him that Malone is a famous reporter"
+    },
+    {
+     "key": "د",
+     "text_ar": "Mrs Challenger asks him to forgive Malone"
+    }
+   ],
+   "answer": "ب",
+   "explanation_ar": "الإجابة الصحيحة: ب) Malone refuses to press charges and admits he was partly at fault • الشرح: كان ممكن مالون يقدم شكوى بسهولة، لكنه افتكر إنه دخل باسم غير اسمه وقال إن الخناقة جزء منها غلطته. شالنجر شاف صدق وإنصاف، فرجّعه جوّه البيت. • Explanation: Malone could easily have complained to the police, but he remembered that he had entered under a false name and said the fight was partly his fault. Challenger sees honesty and fairness, and invites him back inside. • ترجمة السؤال: ليه شالنجر غيّر موقفه من مالون بعد الخناقة؟"
+  },
+  {
+   "id": "q7",
+   "no": 7,
+   "type": "mcq",
+   "marks": 1,
+   "difficulty": "medium",
+   "skill_ar": "Chapter 2 — Professor Challenger's Secret",
+   "passage_id": null,
+   "stem_ar": "According to Challenger, why have prehistoric animals survived on the plateau?",
+   "options": [
+    {
+     "key": "أ",
+     "text_ar": "They were brought there by an ancient civilisation"
+    },
+    {
+     "key": "ب",
+     "text_ar": "The climate there is warmer than anywhere else"
+    },
+    {
+     "key": "ج",
+     "text_ar": "They moved there from another continent recently"
+    },
+    {
+     "key": "د",
+     "text_ar": "The plateau has been cut off by high cliffs, so its life developed in isolation"
+    }
+   ],
+   "answer": "د",
+   "explanation_ar": "الإجابة الصحيحة: د) The plateau has been cut off by high cliffs, so its life developed in isolation • الشرح: شالنجر شرح إن الهضبة انفصلت عن العالم لفترة طويلة جدًا. الجروف العالية عملت حاجز طبيعي، فالحيوانات والنباتات اللي انقرضت في باقي الدنيا قدرت تعيش هناك. • Explanation: Challenger explains that the plateau was separated from the rest of the world for an extremely long time. The high cliffs made a natural barrier, so animals and plants that disappeared elsewhere could survive there. • ترجمة السؤال: حسب شالنجر، ليه الحيوانات prehistoric فضلت عايشة على الهضبة؟"
+  },
+  {
+   "id": "q8",
+   "no": 8,
+   "type": "mcq",
+   "marks": 1,
+   "difficulty": "medium",
+   "skill_ar": "Chapter 2 — Professor Challenger's Secret",
+   "passage_id": null,
+   "stem_ar": "How does Malone behave when Challenger questions him at the start of Chapter 2?",
+   "options": [
+    {
+     "key": "أ",
+     "text_ar": "He tries to keep up the pretence but finally admits the truth"
+    },
+    {
+     "key": "ب",
+     "text_ar": "He answers every question with confidence"
+    },
+    {
+     "key": "ج",
+     "text_ar": "He leaves the house before Challenger speaks to him"
+    },
+    {
+     "key": "د",
+     "text_ar": "He pretends to be a doctor"
+    }
+   ],
+   "answer": "أ",
+   "explanation_ar": "الإجابة الصحيحة: أ) He tries to keep up the pretence but finally admits the truth • الشرح: أسئلة شالنجر بقت أصعب كل دقيقة. مالون اتردد، وشالنجر قاله إنه مش فاهم حاجة في الموضوع، فاعترف بكده وبعدها قاله إنه صحفي. • Explanation: Challenger's questions become more technical every minute. Malone hesitates, is told that he knows nothing about the subject, and then admits it before confessing that he is a reporter. • ترجمة السؤال: مالون تصرف إزاي لما شالنجر بدأ يسأله في أول الفصل التاني؟"
+  },
+  {
+   "id": "q9",
+   "no": 9,
+   "type": "mcq",
+   "marks": 1,
+   "difficulty": "medium",
+   "skill_ar": "Chapter 3 — The Expedition Is Chosen",
+   "passage_id": null,
+   "stem_ar": "Why does Professor Summerlee join the expedition?",
+   "options": [
+    {
+     "key": "أ",
+     "text_ar": "He wants to collect insects and plants in South America"
+    },
+    {
+     "key": "ب",
+     "text_ar": "Challenger asks him to look after Malone"
+    },
+    {
+     "key": "ج",
+     "text_ar": "He accepts a public challenge to test Challenger's claims himself"
+    },
+    {
+     "key": "د",
+     "text_ar": "The Daily Gazette pays him to write about the journey"
+    }
+   ],
+   "answer": "ج",
+   "explanation_ar": "الإجابة الصحيحة: ج) He accepts a public challenge to test Challenger's claims himself • الشرح: في المحاضرة سمرلي تحدّى شالنجر إنه يقدم دليل قابل للاختبار. شالنجر سأله لو مستعد يختبره بنفسه، وسمرلي قال أيوه قدام القاعة كلها. • Explanation: At the lecture Summerlee challenges Challenger to give proof that can be tested. Challenger asks whether he would be willing to test it himself, and Summerlee answers yes in front of the whole hall. • ترجمة السؤال: ليه البروفيسور سمرلي انضم للرحلة؟"
+  },
+  {
+   "id": "q10",
+   "no": 10,
+   "type": "mcq",
+   "marks": 1,
+   "difficulty": "medium",
+   "skill_ar": "Chapter 3 — The Expedition Is Chosen",
+   "passage_id": null,
+   "stem_ar": "Why does Challenger send the team a blank sheet of paper in Manaos?",
+   "options": [
+    {
+     "key": "أ",
+     "text_ar": "He intended to guide the expedition himself and kept the plan secret"
+    },
+    {
+     "key": "ب",
+     "text_ar": "He had forgotten to write the directions"
+    },
+    {
+     "key": "ج",
+     "text_ar": "He wanted to test whether the team could find the way alone"
+    },
+    {
+     "key": "د",
+     "text_ar": "Summerlee had taken the real instructions"
+    }
+   ],
+   "answer": "أ",
+   "explanation_ar": "الإجابة الصحيحة: أ) He intended to guide the expedition himself and kept the plan secret • الشرح: شالنجر كان سافر البرازيل في السر. كان شايف إن مفيش ورقة إرشادات ممكن تكون أدق من ذاكرته، وخبّى الخطة عشان محدش من الصحفيين أو الفضوليين يتبعهم. • Explanation: Challenger had secretly travelled to Brazil. He believed no written directions could be as reliable as his own memory, and he kept the plan private so that no reporters or curious travellers would follow. • ترجمة السؤال: ليه شالنجر بعتلهم ورقة فاضية في ماناوس؟"
+  },
+  {
+   "id": "q11",
+   "no": 11,
+   "type": "mcq",
+   "marks": 1,
+   "difficulty": "medium",
+   "skill_ar": "Chapter 3 — The Expedition Is Chosen",
+   "passage_id": null,
+   "stem_ar": "What does Lord John Roxton bring to the expedition?",
+   "options": [
+    {
+     "key": "أ",
+     "text_ar": "Money to pay for the whole journey"
+    },
+    {
+     "key": "ب",
+     "text_ar": "A letter of introduction from the government"
+    },
+    {
+     "key": "ج",
+     "text_ar": "Knowledge of the Amazon, its rivers and its languages, and experience of danger"
+    },
+    {
+     "key": "د",
+     "text_ar": "Scientific instruments from the Zoological Institute"
+    }
+   ],
+   "answer": "ج",
+   "explanation_ar": "الإجابة الصحيحة: ج) Knowledge of the Amazon, its rivers and its languages, and experience of danger • الشرح: رودكستون سافر الأمازون قبل كده. عارف الأنهار واللغة اللي بيتكلمها التجار والأدلاء، وعارف نوع الرجالة اللي هتحتاجها، وكمان اختبر مالون في الرمي والتسلق والهدوء. • Explanation: Roxton has travelled the Amazon before. He knows the rivers, the language used by traders and guides, and the kind of men they will need, and he tests whether Malone can shoot, climb and stay calm. • ترجمة السؤال: اللورد جون رودكستون بيضيف إيه للبعثة؟"
+  },
+  {
+   "id": "q12",
+   "no": 12,
+   "type": "mcq",
+   "marks": 1,
+   "difficulty": "medium",
+   "skill_ar": "Chapter 3 — The Expedition Is Chosen",
+   "passage_id": null,
+   "stem_ar": "Why does Lord John have dangerous enemies in South America?",
+   "options": [
+    {
+     "key": "أ",
+     "text_ar": "He stole rubber from local traders"
+    },
+    {
+     "key": "ب",
+     "text_ar": "He refused to pay his guides"
+    },
+    {
+     "key": "ج",
+     "text_ar": "He hunted animals that the local people protected"
+    },
+    {
+     "key": "د",
+     "text_ar": "He helped workers escape from Pedro Lopez's rubber-trading group"
+    }
+   ],
+   "answer": "د",
+   "explanation_ar": "الإجابة الصحيحة: د) He helped workers escape from Pedro Lopez's rubber-trading group • الشرح: رودكستون وقف في طريق مجموعة تجارة كاوتش قوية بيرأسها بيدرو لوبيز، وساعد العمال اللي كانوا بيتعاملوا وحش يهربوا، وقضى على نفوذ لوبيز في المنطقة. كسب أصدقاء أوفياء وأعداء خطرين. • Explanation: Roxton interfered with a powerful rubber-trading group led by Pedro Lopez, helped badly treated workers escape, and ended Lopez's influence in the area. It made him loyal friends and dangerous enemies. • ترجمة السؤال: ليه اللورد جون عنده أعداء خطرين في أمريكا الجنوبية؟"
+  },
+  {
+   "id": "q13",
+   "no": 13,
+   "type": "mcq",
+   "marks": 1,
+   "difficulty": "medium",
+   "skill_ar": "Chapter 4 — Into the Unknown",
+   "passage_id": null,
+   "stem_ar": "How does the team reach the top of the plateau?",
+   "options": [
+    {
+     "key": "أ",
+     "text_ar": "Through an old cave passage under the cliff"
+    },
+    {
+     "key": "ب",
+     "text_ar": "By following the river up to a waterfall"
+    },
+    {
+     "key": "ج",
+     "text_ar": "By climbing the rock tower and cutting a tree to fall across the gap"
+    },
+    {
+     "key": "د",
+     "text_ar": "With a rope dropped from above by Zambo"
+    }
+   ],
+   "answer": "ج",
+   "explanation_ar": "الإجابة الصحيحة: ج) By climbing the rock tower and cutting a tree to fall across the gap • الشرح: الجدار الأساسي شبه عمودي ومدخل الكهف مسدود. طلعوا البرج الصخري المنفصل، وقطعوا الشجرة اللي فوقه عشان تقع على الشق وتعمل كوبري. • Explanation: The main wall is almost vertical and the cave entrance is blocked. They climb the isolated rock tower, then cut down the tree on its top so that it falls across the chasm and makes a bridge. • ترجمة السؤال: إزاي الفريق وصل لسطح الهضبة؟"
+  },
+  {
+   "id": "q14",
+   "no": 14,
+   "type": "mcq",
+   "marks": 1,
+   "difficulty": "medium",
+   "skill_ar": "Chapter 4 — Into the Unknown",
+   "passage_id": null,
+   "stem_ar": "Why are the explorers trapped on the plateau?",
+   "options": [
+    {
+     "key": "أ",
+     "text_ar": "Gomez pushes the tree into the chasm to avenge Pedro Lopez, his brother"
+    },
+    {
+     "key": "ب",
+     "text_ar": "A dinosaur destroys the bridge during the night"
+    },
+    {
+     "key": "ج",
+     "text_ar": "Challenger loses the map of the route"
+    },
+    {
+     "key": "د",
+     "text_ar": "The Accala take their ropes away"
+    }
+   ],
+   "answer": "أ",
+   "explanation_ar": "الإجابة الصحيحة: أ) Gomez pushes the tree into the chasm to avenge Pedro Lopez, his brother • الشرح: جوميز كان أخو بيدرو لوبيز، تاجر الكاوتش اللي رودكستون قضى على نفوذه. استنى سنين للانتقام، وبعد ما الأربعة عدّوا دفع الشجرة في الشق. • Explanation: Gomez was the brother of Pedro Lopez, the rubber trader whose power Roxton had ended. He had waited years for revenge, and after the four crossed he pushed the tree bridge down. • ترجمة السؤال: ليه المستكشفين اتحبسوا فوق الهضبة؟"
+  },
+  {
+   "id": "q15",
+   "no": 15,
+   "type": "mcq",
+   "marks": 1,
+   "difficulty": "medium",
+   "skill_ar": "Chapter 4 — Into the Unknown",
+   "passage_id": null,
+   "stem_ar": "What do the explorers see before they reach the cliffs?",
+   "options": [
+    {
+     "key": "أ",
+     "text_ar": "A living iguanodon in the forest"
+    },
+    {
+     "key": "ب",
+     "text_ar": "A large flying creature that Challenger calls a pterodactyl"
+    },
+    {
+     "key": "ج",
+     "text_ar": "A group of ape-men on a ridge"
+    },
+    {
+     "key": "د",
+     "text_ar": "Maple White's old camp"
+    }
+   ],
+   "answer": "ب",
+   "explanation_ar": "الإجابة الصحيحة: ب) A large flying creature that Challenger calls a pterodactyl • الشرح: في اليوم التاسع بعد ما سابوا الكانو، جسم رمادي ضخم طار على ارتفاع قريب فوق السرخس. شالنجر صرخ «بتروداكتيل!»، سمرلي قال «طير كبير»، ورودكستون قال إنه عمره ما شاف طير بالشكل ده. • Explanation: On the ninth day after leaving the canoes, a huge grey shape flies low across the tree-ferns. Challenger cries \"A pterodactyl!\", Summerlee says \"A large bird\", and Roxton admits he has never seen a bird shaped like that. • ترجمة السؤال: المستكشفين شافوا إيه قبل ما يوصلوا للجروف؟"
+  },
+  {
+   "id": "q16",
+   "no": 16,
+   "type": "mcq",
+   "marks": 1,
+   "difficulty": "medium",
+   "skill_ar": "Chapter 4 — Into the Unknown",
+   "passage_id": null,
+   "stem_ar": "Why does Challenger make the team promise not to publish the exact location of the plateau?",
+   "options": [
+    {
+     "key": "أ",
+     "text_ar": "He wants to sell the information to a museum"
+    },
+    {
+     "key": "ب",
+     "text_ar": "He is afraid of being proved wrong"
+    },
+    {
+     "key": "ج",
+     "text_ar": "The Brazilian government asked him to keep it secret"
+    },
+    {
+     "key": "د",
+     "text_ar": "He fears careless visitors could destroy a place that science has barely discovered"
+    }
+   ],
+   "answer": "د",
+   "explanation_ar": "الإجابة الصحيحة: د) He fears careless visitors could destroy a place that science has barely discovered • الشرح: قال إن الزوار اللي مش حريصين ممكن يخرّبوا مكان العلم لسه ما اكتشفوش، فالأربعة وعدوا إنهم مش ينشروا معلومات كفاية تخلي حد غريب يوصل للهضبة. • Explanation: He says careless visitors could destroy a place that science has barely discovered, so the four promise not to publish enough information for strangers to find the plateau. • ترجمة السؤال: ليه شالنجر خلّى الفريق يوعدوه إنهم مش ينشروا مكان الهضبة بالتحديد؟"
+  },
+  {
+   "id": "q17",
+   "no": 17,
+   "type": "mcq",
+   "marks": 1,
+   "difficulty": "medium",
+   "skill_ar": "Chapter 5 — Trapped in the Lost World",
+   "passage_id": null,
+   "stem_ar": "What finally convinces Summerlee that Challenger was right?",
+   "options": [
+    {
+     "key": "أ",
+     "text_ar": "The attack of the pterodactyls"
+    },
+    {
+     "key": "ب",
+     "text_ar": "Finding Maple White's old camp"
+    },
+    {
+     "key": "ج",
+     "text_ar": "Seeing living iguanodons feeding in a glade"
+    },
+    {
+     "key": "د",
+     "text_ar": "A photograph of Challenger becoming clear"
+    }
+   ],
+   "answer": "ج",
+   "explanation_ar": "الإجابة الصحيحة: ج) Seeing living iguanodons feeding in a glade • الشرح: في الفسحة شافوا إيجوانودون كبار وصغار بيرعوا. سمرلي سكت عن الجدال ووشه اتغير من الشك للدهشة، وقال في الآخر: «كنت صح». • Explanation: In the glade they watch adults and young iguanodons feeding. Summerlee forgets to argue, his face changes from doubt to amazement, and he says at last: \"You were right.\" • ترجمة السؤال: إيه اللي أقنع سمرلي في الآخر إن شالنجر كان صح؟"
+  },
+  {
+   "id": "q18",
+   "no": 18,
+   "type": "mcq",
+   "marks": 1,
+   "difficulty": "medium",
+   "skill_ar": "Chapter 5 — Trapped in the Lost World",
+   "passage_id": null,
+   "stem_ar": "What does Malone see from the top of a high tree?",
+   "options": [
+    {
+     "key": "أ",
+     "text_ar": "A river that leads out of the plateau"
+    },
+    {
+     "key": "ب",
+     "text_ar": "A group of ape-men watching the camp"
+    },
+    {
+     "key": "ج",
+     "text_ar": "A safe path down the cliffs"
+    },
+    {
+     "key": "د",
+     "text_ar": "The lake in the centre of the plateau and a thin line of smoke near some caves"
+    }
+   ],
+   "answer": "د",
+   "explanation_ar": "الإجابة الصحيحة: د) The lake in the centre of the plateau and a thin line of smoke near some caves • الشرح: شاف إن الهضبة أكبر بكتير من اللي تخيّل، وفي وسطها بحيرة كبيرة وفي الجروف البعيدة كهوف. خيط رفيع من الدخان معناه نار، والنار عادةً معناها ناس. • Explanation: He sees that the plateau is far larger than he imagined, with a broad lake in the centre and caves in the far cliffs. A thin line of smoke means fire, and fire usually means people. • ترجمة السؤال: إيه اللي مالون شافه من فوق شجرة عالية؟"
+  },
+  {
+   "id": "q19",
+   "no": 19,
+   "type": "mcq",
+   "marks": 1,
+   "difficulty": "medium",
+   "skill_ar": "Chapter 5 — Trapped in the Lost World",
+   "passage_id": null,
+   "stem_ar": "What shows the explorers that a dangerous predator lives on the plateau?",
+   "options": [
+    {
+     "key": "أ",
+     "text_ar": "They hear a loud roar at night"
+    },
+    {
+     "key": "ب",
+     "text_ar": "They find one of the iguanodons torn apart, with deep claw and tooth marks"
+    },
+    {
+     "key": "ج",
+     "text_ar": "They see huge footprints near the lake"
+    },
+    {
+     "key": "د",
+     "text_ar": "A pterodactyl attacks their camp"
+    }
+   ],
+   "answer": "ب",
+   "explanation_ar": "الإجابة الصحيحة: ب) They find one of the iguanodons torn apart, with deep claw and tooth marks • الشرح: لما رجعوا للفسحة لقوا واحد من الحيوانات الكبيرة آكل نبات مقطّع، وعليه آثار مخالب وأسنان غويطة. سمرلي قال ديناصور لاحم كبير، وشالنجر رجّح إنه ألوصور. • Explanation: When they return to the glade, one of the great plant-eaters has been torn apart and deep claw and tooth marks are visible. Summerlee says a large carnivorous dinosaur, and Challenger suggests an allosaurus. • ترجمة السؤال: إيه اللي ورّى المستكشفين إن في حيوان مفترس خطير عايش على الهضبة؟"
+  },
+  {
+   "id": "q20",
+   "no": 20,
+   "type": "mcq",
+   "marks": 1,
+   "difficulty": "medium",
+   "skill_ar": "Chapter 5 — Trapped in the Lost World",
+   "passage_id": null,
+   "stem_ar": "What happens when the explorers approach the pterodactyl swamp?",
+   "options": [
+    {
+     "key": "أ",
+     "text_ar": "The pterodactyls attack them and they escape with injuries"
+    },
+    {
+     "key": "ب",
+     "text_ar": "They collect eggs without any trouble"
+    },
+    {
+     "key": "ج",
+     "text_ar": "Challenger is carried away by a pterodactyl"
+    },
+    {
+     "key": "د",
+     "text_ar": "They find a way down the cliff"
+    }
+   ],
+   "answer": "أ",
+   "explanation_ar": "الإجابة الصحيحة: أ) The pterodactyls attack them and they escape with injuries • الشرح: واحد منهم شافهم وصرخته جمعت الباقي. السما اتملت أجنحة، والمناقير بقت جنب روسهم، ومالون اتضرب في رقبته، وهَدُوم رودكستون اتقطعت، وبندقية رودكستون هي اللي خلّتهم يوصلوا للشجر. • Explanation: One creature sees them and its cry brings the others. The sky fills with wings, beaks snap near their heads, Malone is stabbed in the neck, Roxton's coat is torn, and only Roxton's rifle lets them reach the trees. • ترجمة السؤال: حصل إيه لما المستكشفين اقتربوا من مستنقع البتروداكتيل؟"
+  }
+ ]
+}

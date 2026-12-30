@@ -1,6 +1,6 @@
 {
  "schema": "mybac-exam-index/v1",
- "updated_at": "2026-12-30T15:01:18+02:00",
+ "updated_at": "2026-12-30T15:11:47+02:00",
  "notes_ar": "خانة مستقلة للنماذج الاسترشادية (models_ar) تُضاف مادة مادة أول ما ينزل نموذج، وكل نموذج يخرج ملزمة بخط اليد. كل سؤال في أي امتحان يحمل source_ar: «كتاب الوزارة» أو «على نمط الكتب الخارجية»، والامتحان يخلط بين المصدرين.",
  "exams": [
   {
@@ -1857,6 +1857,34 @@
     "exam": "arabic/writing-bank-t1/exam.json",
     "public": "arabic/writing-bank-t1/exam.public.json",
     "answer_pdf": "arabic/writing-bank-t1/answer-key.pdf"
+   }
+  },
+  {
+   "exam_id": "en-lost-world-quiz-1",
+   "scope": "custom",
+   "subject": "english",
+   "youtube_id": null,
+   "lecture_ids": [
+    "-T30ZRuTiB8",
+    "1ZzEoR8AI-c",
+    "3T7uUGwMwxo",
+    "PrGhkw8Qs_E",
+    "jicGHB6jobI",
+    "eZ5Qrh9xFG4",
+    "tAKPbLsCa5E",
+    "IiLi23_28YI"
+   ],
+   "title_ar": "امتحان قصة The Lost World — الفصول ١–٥ (٢٠ سؤالًا)",
+   "chapter_ar": "قصة The Lost World",
+   "teacher_ar": "مدرّسو القصة — اللغة الإنجليزية",
+   "questions": 20,
+   "marks": 20,
+   "passages": 0,
+   "dir": "english/story-lost-world-quiz-1",
+   "files": {
+    "exam": "english/story-lost-world-quiz-1/exam.json",
+    "public": "english/story-lost-world-quiz-1/exam.public.json",
+    "answer_pdf": "english/story-lost-world-quiz-1/answer-key.pdf"
    }
   }
  ],

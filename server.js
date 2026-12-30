@@ -1814,14 +1814,16 @@ function pdfViewerPage(ctx, data) {
 }
 
 /* Digital Asset Links: بتربط دومين الموقع بتطبيق الأندرويد (لازم تتطابق البصمة والباكدج). */
-get('/assetlinks.json', (ctx) => {
+get('/.well-known/assetlinks.json', (ctx) => assetLinks(ctx));
+get('/assetlinks.json', (ctx) => assetLinks(ctx));
+function assetLinks(ctx) {
   const list = ANDROID_APP.certs.map((sha) => ({
     relation: ['delegate_permission/common.handle_all_urls'],
     target: { namespace: 'android_app', package_name: ANDROID_APP.pkg, sha256_cert_fingerprints: [sha] },
   }));
   ctx.res.writeHead(200, { 'content-type': 'application/json; charset=utf-8', 'cache-control': 'public, max-age=300' });
   ctx.res.end(JSON.stringify(list));
-});
+}
 
 get('/library/f/:id', (ctx) => {
   if (!needUser(ctx)) return;
