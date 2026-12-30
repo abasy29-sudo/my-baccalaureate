@@ -2707,12 +2707,50 @@ const lectureExams = require('./src/lecture-exams')({
   store: require('./src/lecture-exams-sqlite'),
 });
 
+/* رفع فيديو محاضرة على الفوليوم، محمي بـINQUIRY_FEED_TOKEN. بيستقبل البايتات زي ما هي
+   (body خام) وبيكتبها على /data/videos/<name> — مفيش ملفات فيديو في الريبو. */
+function uploadLectureVideo(req, res, url) {
+  const token = String(process.env.INQUIRY_FEED_TOKEN || '');
+  const given = String(url.searchParams.get('token') || '');
+  if (!token || given !== token) return H.send(res, 404, 'not found');
+  if (req.method !== 'POST') return H.send(res, 405, 'method not allowed');
+  const name = String(url.searchParams.get('name') || '').replace(/[^\w.\-]/g, '').slice(0, 80);
+  if (!/\.(mp4|m4v|webm)$/i.test(name)) return H.send(res, 400, 'bad name');
+  const dir = path.join(config.dataDir, 'videos');
+  try { fs.mkdirSync(dir, { recursive: true }); } catch (e) { return H.send(res, 500, 'mkdir failed'); }
+  const full = path.join(dir, name);
+  const out = fs.createWriteStream(full);
+  let size = 0;
+  let failed = false;
+  req.on('data', (chunk) => {
+    size += chunk.length;
+    if (size > config.maxUploadBytes && !failed) {
+      failed = true;
+      req.destroy();
+      out.destroy();
+      try { fs.unlinkSync(full); } catch (e) {}
+    }
+  });
+  req.pipe(out);
+  out.on('finish', () => {
+    if (failed) return;
+    let seeded = 0;
+    try {
+      seeded = require('./src/lost-world-seed').seedLostWorld(db, getSetting, setSetting, now);
+    } catch (e) { console.error('[upload] seed', e && e.message); }
+    console.log('[upload] video saved', name, size, 'bytes; seeded', seeded);
+    H.json(res, 200, { uploaded: true, path: 'videos/' + name, bytes: size, seeded: seeded });
+  });
+  out.on('error', (e) => { console.error('[upload] write', e && e.message); try { H.send(res, 500, 'write failed'); } catch (err) {} });
+}
+
 const server = http.createServer(async (req, res) => {
   const url = new URL(req.url, `http://${req.headers.host || 'localhost'}`);
   const pathname = decodeURIComponent(url.pathname);
 
   try {
     if (pathname.startsWith('/static/')) return H.serveStatic(req, res, pathname);
+    if (pathname === '/api/assistant/upload-video') return uploadLectureVideo(req, res, url);
     if (pathname === '/lecture-exams' || pathname.startsWith('/lecture-exams/')) {
       return lectureExams(req, res);
     }
