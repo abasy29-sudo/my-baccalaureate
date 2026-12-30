@@ -159,10 +159,8 @@ function filePage(ctx, data) {
   const isImage = file.mime.startsWith('image/');
   const title = lang === 'en' ? (file.title_en || file.title_ar) : file.title_ar;
   const viewer = isPdf
-    ? `<div class="pdfview pdfview--native">
-        <iframe class="pdfview__frame" src="/files/${file.id}/content#view=FitH" title="${esc(title)}" loading="lazy"></iframe>
-        <p class="pdfview__hint">${L(lang, 'لو الملف مش ظاهر جوه الصفحة، افتحه في صفحة منفصلة أو حمّله من فوق.', 'If the file does not show inside the page, open it in a separate page or download it above.')}</p>
-      </div>`
+    ? `<iframe class="viewer__frame" src="/files/${file.id}/content#view=FitH" title="${esc(title)}" loading="lazy"></iframe>
+       <p class="viewer__hint">${L(lang, 'لو الملف مش ظاهر جوه الصفحة، افتحه في صفحة منفصلة أو حمّله من فوق.', 'If the file does not show inside the page, open it in a separate page or download it above.')}</p>`
     : isImage
       ? `<img class="viewer__img" src="/files/${file.id}/content" alt="${esc(title)}">`
       : `<div class="viewer__none">${icon('pdf')}<p>${L(lang, 'الملف ده مش PDF ولا صورة، تقدر تنزّله.', 'This file is neither PDF nor image. You can download it.')}</p></div>`;
@@ -232,10 +230,6 @@ function filesIndex(ctx, data) {
     </section>`;
   }).join('')}
   <style>
-    .pdfview{border:1px solid var(--line,#243049);border-radius:16px;overflow:hidden;background:#0b1220}
-    .pdfview__frame{display:block;width:100%;height:78vh;min-height:520px;border:0;background:#fff}
-    .pdfview__hint{margin:0;padding:8px 12px;font-size:12px;color:#8b98a9;background:#0b1220}
-    @media (max-width:720px){.pdfview__frame{height:70vh;min-height:420px}}
     .files-block{margin:14px 0 4px}
     .files-block__head{display:flex;align-items:center;gap:8px;margin:0 4px 8px;font-size:15px}
   </style>`;
