@@ -985,6 +985,23 @@ function ensureTerm2BookletUnit() {
     db.prepare('INSERT INTO units(term_id, name_ar, name_en, sort) VALUES(?,?,?,?)').run(term2.id, nameAr, nameEn, sortRow.n);
     console.log('[seed] added term-2 unit: ' + nameAr);
   });
+
+  /* محاضرة مراجعة الفصل الثاني (عبد المعبود) جوه خانتها — بتتضاف مرة واحدة بس،
+     ولو المستر نزّل مراجعة تانية بنفس الوحدة بتتضاف من مسار /api/assistant/add-lecture. */
+  const revUnit = db.prepare('SELECT id FROM units WHERE term_id = ? AND TRIM(name_ar) = ? LIMIT 1')
+    .get(term2.id, 'مراجعة عبد المعبود — الفصل الثاني');
+  if (revUnit) {
+    const yt = 'HZQ1tmKHU9g';
+    const title = 'مراجعة الفصل الثاني كاملا هدية | شرح وحل وتطبيق | فيزياء 2 بكالوريا | أ/ محمد عبد المعبود';
+    if (!db.prepare('SELECT id FROM lectures WHERE youtube_id = ? AND chapter_id = ? LIMIT 1').get(yt, revUnit.id)) {
+      const teacher = db.prepare("SELECT id FROM teachers WHERE name LIKE '%عبد المعبود%' ORDER BY id LIMIT 1").get();
+      const sortRow = db.prepare('SELECT COALESCE(MAX(sort), 0) + 1 AS n FROM lectures WHERE chapter_id = ?').get(revUnit.id);
+      db.prepare(`INSERT INTO lectures(teacher_id, subject_id, chapter_id, title, description, youtube_id, external_url, duration_sec, sort, published, term, created_at)
+        VALUES(?,?,?,?,?,?,?,?,?,?,?,?)`)
+        .run(teacher ? teacher.id : null, subject.id, revUnit.id, title, '', yt, '', 0, sortRow.n, 1, 'term2', now());
+      console.log('[seed] added Abdel Maaboud chapter-2 review lecture');
+    }
+  }
 }
 
 /* One-off: the order of the lectures inside each chapter follows the order in the
