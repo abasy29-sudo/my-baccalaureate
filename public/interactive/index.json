@@ -17,8 +17,31 @@
         }
       ]
     },
-    { "slug": "history", "name_ar": "تاريخ", "name_en": "History", "pages": [] },
-    { "slug": "arabic", "name_ar": "عربي", "name_en": "Arabic", "pages": [] },
-    { "slug": "physics", "name_ar": "فيزياء", "name_en": "Physics", "pages": [] }
+    {
+      "slug": "history",
+      "name_ar": "تاريخ",
+      "name_en": "History",
+      "pages": [
+        {
+          "slug": "history-unit-2",
+          "title_ar": "تاريخ — الوحدة الثانية — مراجعة تفاعلية",
+          "title_en": "History — Unit 2 — Interactive review",
+          "desc_ar": "مراجعة تفاعلية للوحدة الثانية في التاريخ: ملخصات وأسئلة ونسخة PDF.",
+          "file": "history-unit-2.html"
+        }
+      ]
+    },
+    {
+      "slug": "arabic",
+      "name_ar": "عربي",
+      "name_en": "Arabic",
+      "pages": []
+    },
+    {
+      "slug": "physics",
+      "name_ar": "فيزياء",
+      "name_en": "Physics",
+      "pages": []
+    }
   ]
 }
