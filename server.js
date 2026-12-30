@@ -2877,6 +2877,30 @@ function uploadLectureVideo(req, res, url) {
   out.on('error', (e) => { console.error('[upload] write', e && e.message); try { H.send(res, 500, 'write failed'); } catch (err) {} });
 }
 
+/* حالة مزوّدي الذكاء الاصطناعي (بدون أي مفاتيح): مين متظبط ودلوقتي شغال ولا لأ. */
+async function assistantAiStatus(req, res, url) {
+  const token = String(process.env.INQUIRY_FEED_TOKEN || '');
+  if (!token || String(url.searchParams.get('token') || '') !== token) return H.send(res, 404, 'not found');
+  const out = {
+    groq: Boolean(AI.hasGroq && AI.hasGroq()),
+    gemini: Boolean((AI.geminiKeys && AI.geminiKeys().length) || 0),
+    github: Boolean(AI.githubKey && AI.githubKey()),
+    groqModel: process.env.GROQ_MODEL || '(default)',
+    groqBase: process.env.GROQ_BASE_URL || '(default)',
+    configured: Boolean(AI.isConfigured && AI.isConfigured()),
+  };
+  try {
+    const r = await AI.ask({ userId: 0, question: 'قول كلمة: تمام', lang: 'ar' });
+    out.askOk = true;
+    out.sample = String((r && (r.reply || r.text)) || '').slice(0, 80);
+  } catch (e) {
+    out.askOk = false;
+    out.askError = String((e && e.message) || e).slice(0, 200);
+    out.askStatus = e && e.status;
+  }
+  H.json(res, 200, out);
+}
+
 /* استكشاف الفوليوم (JSON): كل الملفات على القرص وأحجامها، مع تحديد المسجّل في قاعدة البيانات.
    للاستخدام الداخلي، محمي بـINQUIRY_FEED_TOKEN. */
 function assistantStorage(req, res, url) {
@@ -3070,6 +3094,7 @@ const server = http.createServer(async (req, res) => {
     if (pathname === '/api/assistant/lectures') return assistantLectureList(req, res, url);
     if (pathname === '/api/assistant/files') return assistantFileList(req, res, url);
     if (pathname === '/api/assistant/storage') return assistantStorage(req, res, url);
+    if (pathname === '/api/assistant/ai-status') return assistantAiStatus(req, res, url);
     if (pathname === '/api/assistant/upload-booklet') return uploadBooklet(req, res, url);
     if (pathname === '/api/assistant/booklet-visibility') return bookletVisibility(req, res, url);
 
