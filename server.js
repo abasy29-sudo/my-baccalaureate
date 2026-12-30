@@ -1791,6 +1791,7 @@ function pdfViewerPage(ctx, data) {
   const bar = `<div class="mbv-bar" dir="rtl">
   <a class="mbv-back" href="${backHref}">${lang === 'en' ? '&#8592; Back' : 'رجوع &#8594;'}</a>
   <span class="mbv-title">${escHtml(title)}</span>
+  <a class="mbv-reader" href="/library/f/${file.id}">قارئ الصفحات</a>
   <a class="mbv-app" id="mbvApp" href="#" hidden>${lang === 'en' ? 'Open in app' : 'افتح في التطبيق'}</a>
   ${file.allow_download ? `<a class="mbv-dl" href="/files/${file.id}/content?download=1">&#11015; ${lang === 'en' ? 'Download' : 'تحميل'}</a>` : ''}
 </div>
@@ -1800,6 +1801,7 @@ function pdfViewerPage(ctx, data) {
 .mbv-back,.mbv-dl{color:#cfe0ff;text-decoration:none;border:1px solid #2a3757;border-radius:8px;padding:6px 10px;white-space:nowrap}
 .mbv-back:hover,.mbv-dl:hover{background:#16203a}
 .mbv-title{flex:1;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-weight:600}
+.mbv-reader{color:#cfe0ff;text-decoration:none;border:1px solid #2a3757;border-radius:8px;padding:6px 10px;white-space:nowrap}
 .mbv-app{color:#0b1020;background:#9fd0ff;border:1px solid #9fd0ff;border-radius:8px;padding:6px 10px;text-decoration:none;white-space:nowrap;font-weight:600}
 .mbv-note{margin:0;padding:6px 12px;background:#16203a;color:#cfe0ff;font-size:13px;text-align:center;border-bottom:1px solid #1e2742}
 .mbv-note a{color:#9fd0ff}
@@ -1854,6 +1856,14 @@ get('/library/f/:id', (ctx) => {
   if (!data) return H.html(ctx.res, 404, authPages.errorPage(ctx, 404, ctx.lang === 'en' ? 'File not found.' : 'الملف مش موجود.'));
   db.prepare('INSERT INTO file_opens(user_id, file_id, opened_at) VALUES(?,?,?)').run(ctx.user.id, data.file.id, now());
   if (/^application\/pdf\b/i.test(String(data.file.mime || ''))) {
+    /* الموبايل والتابلت: قارئ صفحات الصور هو الافتراضي (مضمون على أي جهاز).
+       الديسكتوب: pdf.js زي ما هو. والاتنين فيهم لينك للتاني. */
+    const ua = String(ctx.req.headers['user-agent'] || '');
+    const mobile = /Android|iPhone|iPad|iPod|Mobile|Tablet/i.test(ua);
+    const advanced = String(ctx.query.viewer || '') === 'advanced';
+    if (mobile && !advanced) {
+      return H.html(ctx.res, 200, require('./src/pdf-image-reader').imageReaderPage(ctx, data));
+    }
     return H.html(ctx.res, 200, pdfViewerPage(ctx, data));
   }
   H.html(ctx.res, 200, lib.filePage(ctx, data));
