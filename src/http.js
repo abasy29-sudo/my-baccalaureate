@@ -148,12 +148,12 @@ function serveFile(req, res, filePath, opts = {}) {
       'Content-Type': mime,
       'Accept-Ranges': 'bytes',
       'Cache-Control': 'private, max-age=60',
-      // PDFs are shown with the browser's own viewer inside an iframe; a `default-src 'none'`
-      // CSP blocks that viewer, so PDF responses get a CSP that still keeps them same-origin.
-      'Content-Security-Policy': /^application\/pdf\b/.test(mime)
-        ? "default-src 'self'; frame-ancestors 'self'"
-        : "default-src 'none'; frame-ancestors 'self'",
     };
+    // PDFs are shown with the browser's own viewer, which loads its own extension
+    // resources; any default-src CSP makes Chrome drop to a download prompt instead.
+    if (!/^application\/pdf\b/.test(mime)) {
+      headers['Content-Security-Policy'] = "default-src 'none'; frame-ancestors 'self'";
+    }
     if (opts.download || opts.inlineName) {
       const safe = String(opts.name || path.basename(filePath)).replace(/["\\\r\n]/g, '_');
       const ascii = safe.replace(/[^\x20-\x7e]/g, '_').replace(/["\\]/g, '_') || 'file';
