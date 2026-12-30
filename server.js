@@ -2036,8 +2036,16 @@ post('/api/assistant/delete-test-user', (ctx) => {
   const token = String(process.env.INQUIRY_FEED_TOKEN || '');
   if (!token || String((ctx.body && ctx.body.token) || '') !== token) return H.send(ctx.res, 404, 'not found');
   const email = String((ctx.body && ctx.body.email) || '').trim().toLowerCase();
-  if (!/^test-viewer-[a-z0-9-]+@/.test(email)) return H.json(ctx.res, 400, { error: 'not a test account' });
-  const user = db.prepare('SELECT id, email, role FROM users WHERE lower(email) = ?').get(email);
+  const name = String((ctx.body && ctx.body.name) || '').trim();
+  let user = null;
+  if (/^test-viewer-[a-z0-9-]+@/.test(email)) {
+    user = db.prepare('SELECT id, email, role FROM users WHERE lower(email) = ?').get(email);
+  } else if (name && /(فحص|test)/i.test(name)) {
+    /* حساب فحص قديم بالاسم بالظبط، وبشرط إنه مش مشرف */
+    user = db.prepare('SELECT id, email, role FROM users WHERE TRIM(name) = ?').get(name);
+  } else {
+    return H.json(ctx.res, 400, { error: 'not a test account' });
+  }
   if (!user) return H.json(ctx.res, 404, { error: 'no such user' });
   if (user.role === 'admin') return H.json(ctx.res, 400, { error: 'refusing to delete an admin' });
   const tables = db.prepare("SELECT name FROM sqlite_master WHERE type='table'").all().map((t) => t.name);
