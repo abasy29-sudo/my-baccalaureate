@@ -8,31 +8,37 @@ const path = require('path');
 const BOOKLETS = [
   {
     youtube_id: 'OHJEkR5UIbA',
+    name: 'متجهات السرعة والسرعة النسبية.pdf',
     title: 'مذكرة المحاضرة — متجهات السرعة والسرعة النسبية',
     file: '01-motejahat-alsoraa.pdf',
   },
   {
     youtube_id: 'MG9WqLzFcPY',
+    name: 'حركة المقذوفات الأفقية.pdf',
     title: 'مذكرة المحاضرة — حركة المقذوفات الأفقية',
     file: '02-maqzoofat-ofoqiya.pdf',
   },
   {
     youtube_id: 'yfPGNv8JQRM',
+    name: 'المقذوفات بزاوية — فارس العناني.pdf',
     title: 'مذكرة المحاضرة — المقذوفات بزاوية',
     file: '06-maqzoofat-bzawya-fares.pdf',
   },
   {
     youtube_id: 'zonBe4sdlhE',
+    name: 'المقذوفات بزاوية.pdf',
     title: 'مذكرة المحاضرة — المقذوفات بزاوية',
     file: '05-maqzoofat-bzawya.pdf',
   },
   {
     youtube_id: 'NMsm0U6hwvU',
+    name: 'حركة المقذوفات الأفقية — فارس العناني.pdf',
     title: 'مذكرة المحاضرة — حركة المقذوفات الأفقية',
     file: '04-maqzoofat-fares.pdf',
   },
   {
     youtube_id: 'BPuXwLE0sc4',
+    name: 'متجهات السرعة والسرعة النسبية — فارس العناني.pdf',
     title: 'مذكرة المحاضرة — متجهات السرعة والسرعة النسبية',
     file: '03-motejahat-fares.pdf',
   },
@@ -55,18 +61,18 @@ function seedLectureBooklets(db, config, now) {
       fs.mkdirSync(destDir, { recursive: true });
       fs.copyFileSync(src, abs);
     } catch (e) { return; }
-    let file = db.prepare('SELECT id FROM files WHERE original_name = ? LIMIT 1').get(b.file);
+    let file = db.prepare('SELECT id FROM files WHERE stored_path = ? OR original_name = ? LIMIT 1').get(rel, b.file);
     if (!file) {
       const size = fs.statSync(abs).size;
       const res = db.prepare(`INSERT INTO files(lesson_id, subject_id, title_ar, title_en, kind, stored_path,
         original_name, mime, size, published, allow_download, created_at)
         VALUES(?,?,?,?,?,?,?,?,?,?,?,?)`)
-        .run(null, lecture.subject_id, b.title, '', 'note', rel, b.file, 'application/pdf', size, 1, 1, now());
+        .run(null, lecture.subject_id, b.title, '', 'note', rel, b.name || b.file, 'application/pdf', size, 1, 1, now());
       file = { id: Number(res.lastInsertRowid) };
       added += 1;
     } else {
-      db.prepare('UPDATE files SET size = ?, subject_id = COALESCE(subject_id, ?) WHERE id = ?')
-        .run(fs.statSync(abs).size, lecture.subject_id, file.id);
+      db.prepare('UPDATE files SET size = ?, title_ar = ?, original_name = ?, subject_id = COALESCE(subject_id, ?) WHERE id = ?')
+        .run(fs.statSync(abs).size, b.title, b.name || b.file, lecture.subject_id, file.id);
     }
     db.prepare('INSERT OR IGNORE INTO lecture_files(lecture_id, file_id) VALUES(?,?)').run(lecture.id, file.id);
   });
