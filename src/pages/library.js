@@ -197,6 +197,7 @@ function filesIndex(ctx, data) {
   const { lang } = ctx;
   const groups = data.groups;
   const total = groups.reduce((a, g) => a + g.files.length, 0);
+  const isPlatform = (f) => f.kind === 'note' && String(f.title_ar || '').indexOf('مذكرة المحاضرة') === 0;
   const row = (f) => `<a class="lesson-row" href="/library/f/${f.id}">
       <span class="lesson-row__no">${icon(kindIcon(f.kind))}</span>
       <span class="lesson-row__text">
@@ -209,14 +210,34 @@ function filesIndex(ctx, data) {
   ${pageHead(ctx, L(lang, 'الملفات', 'Files'),
     lang === 'en' ? `${total} file(s) — grouped by subject` : `${total} ملف — مرتبين تحت كل مادة`,
     ctx.user.role === 'admin' ? `<a class="btn btn--primary" href="/admin/library">${icon('plus')}${L(lang, 'ارفع ملف', 'Upload file')}</a>` : '')}
-  ${groups.map((g) => `
+  ${groups.map((g) => {
+    const platform = g.files.filter(isPlatform);
+    const teacherFiles = g.files.filter((f) => !isPlatform(f));
+    const byTeacher = [];
+    teacherFiles.forEach((f) => {
+      const key = f.teacher_name || '';
+      let bucket = byTeacher.find((b) => b.name === key);
+      if (!bucket) { bucket = { name: key, files: [] }; byTeacher.push(bucket); }
+      bucket.files.push(f);
+    });
+    byTeacher.sort((a, b) => (a.name ? 0 : 1) - (b.name ? 0 : 1));
+    const block = (title, files, note) => `
+      <div class="files-block">
+        <div class="files-block__head"><strong>${esc(title)}</strong><span class="badge badge--muted">${files.length}</span></div>
+        ${files.length ? files.map(row).join('') : `<p class="empty-inline">${esc(note)}</p>`}
+      </div>`;
+    return `
     <section class="card" id="sub-${esc(g.slug)}">
       <div class="card__head">
         <h3>${esc(subjectName(g, lang))}</h3>
         <span class="badge badge--muted">${g.files.length} ${L(lang, 'ملف', 'files')}</span>
       </div>
-      ${g.files.length ? g.files.map(row).join('') : `<p class="empty-inline">${L(lang, 'لسه مفيش ملفات تحت المادة دي.', 'No files under this subject yet.')}</p>`}
-    </section>`).join('')}
+      ${block(L(lang, 'مذكرات المنصة', 'Platform notes'), platform, L(lang, 'لسه مفيش مذكرات من المنصة في المادة دي.', 'No platform notes here yet.'))}
+      ${byTeacher.length
+        ? byTeacher.map((b) => block(b.name || L(lang, 'ملفات المدرسين', 'Teacher files'), b.files, '')).join('')
+        : block(L(lang, 'ملفات المدرسين', 'Teacher files'), [], L(lang, 'لسه مفيش ملفات من المدرسين في المادة دي.', 'No teacher files here yet.'))}
+    </section>`;
+  }).join('')}
   <style>
     .pdfview{border:1px solid var(--line,#243049);border-radius:16px;overflow:hidden;background:#0b1220}
     .pdfview__bar{display:flex;align-items:center;gap:8px;padding:10px 12px;border-bottom:1px solid var(--line,#243049);flex-wrap:wrap}
@@ -225,6 +246,8 @@ function filesIndex(ctx, data) {
     .pdfview__pages{max-height:78vh;overflow:auto;padding:12px;display:flex;flex-direction:column;align-items:center;gap:12px;background:#111a2b}
     .pdfview__page{box-shadow:0 6px 24px rgba(0,0,0,.35);background:#fff;line-height:0}
     .pdfview__page canvas{max-width:100%;height:auto}
+    .files-block{margin:14px 0 4px}
+    .files-block__head{display:flex;align-items:center;gap:8px;margin:0 4px 8px;font-size:15px}
   </style>`;
   return layout(ctx, { title: L(lang, 'الملفات', 'Files'), active: 'files', body });
 }

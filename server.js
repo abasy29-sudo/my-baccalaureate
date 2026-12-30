@@ -1652,7 +1652,8 @@ function fileGroups() {
   const rows = db.prepare(`
     SELECT f.*, s.slug AS subject_slug, s.name_ar AS subject_ar, s.name_en AS subject_en,
            s.color AS subject_color, s.icon AS subject_icon,
-           (SELECT le.title FROM lecture_files lf JOIN lectures le ON le.id = lf.lecture_id WHERE lf.file_id = f.id LIMIT 1) AS lecture_title
+           (SELECT le.title FROM lecture_files lf JOIN lectures le ON le.id = lf.lecture_id WHERE lf.file_id = f.id LIMIT 1) AS lecture_title,
+           (SELECT t.name FROM lecture_files lf JOIN lectures le ON le.id = lf.lecture_id LEFT JOIN teachers t ON t.id = le.teacher_id WHERE lf.file_id = f.id LIMIT 1) AS teacher_name
     FROM files f LEFT JOIN subjects s ON s.id = f.subject_id
     WHERE f.published = 1 ORDER BY f.created_at DESC`).all();
   const subjects = db.prepare('SELECT * FROM subjects ORDER BY sort, id').all();
