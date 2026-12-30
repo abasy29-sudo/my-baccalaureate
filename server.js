@@ -2773,7 +2773,7 @@ function assistantFileList(req, res, url) {
   const rows = db.prepare(`
     SELECT f.id, f.title_ar, f.kind, f.stored_path, f.original_name, f.mime, f.size, f.published, f.allow_download,
            s.slug AS subject_slug, s.name_ar AS subject_ar,
-           u.name_ar AS chapter_ar, l.title_ar AS lesson_ar
+           u.name_ar AS chapter_ar, l.name_ar AS lesson_ar
     FROM files f
     LEFT JOIN subjects s ON s.id = f.subject_id
     LEFT JOIN lessons l ON l.id = f.lesson_id
