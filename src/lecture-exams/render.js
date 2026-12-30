@@ -496,6 +496,74 @@ function locked({ exam, attempt, opts }) {
   return shell({ title: 'ملف الإجابات — مقفول', content, opts });
 }
 
+
+/* ------------------------------------------------- النماذج الاسترشادية ---- */
+const SUBJECT_AR = { arabic: 'اللغة العربية', history: 'التاريخ', english: 'اللغة الإنجليزية', physics: 'الفيزياء' };
+
+function modelsHub({ models, subjects, opts, subject = '' }) {
+  const list = models.filter((m) => !subject || m.subjectSlug === subject);
+  const chips = [`<a class="chip ${subject ? '' : 'is-active'}" href="${opts.basePath}/models">كل المواد</a>`]
+    .concat([...subjects.values()].map((s) => `<a class="chip ${subject === s.slug ? 'is-active' : ''}" href="${opts.basePath}/models?subject=${encodeURIComponent(s.slug)}">${esc(s.name)} <small>${s.count}</small></a>`))
+    .join('');
+
+  const cards = list.map((m) => `
+    <section class="card lx-exam">
+      <div class="card__head">
+        <h3>${esc(m.title)}</h3>
+        <span class="badge">${esc(m.subject)}</span>
+      </div>
+      <p class="lx-sub">${esc(m.scope || '')}${m.pages ? ' · ' + m.pages + ' صفحة' : ''}${m.minutes ? ' · ' + minutesLabel(m.minutes) : ''}${m.marks ? ' · ' + num(m.marks, 0) + ' درجة' : ''}</p>
+      ${m.notes ? `<p class="hint">${esc(m.notes)}</p>` : ''}
+      <div class="lx-start">
+        <a class="btn btn--primary btn--sm" href="${opts.basePath}/models/f/${encodeURIComponent(m.id)}">افتح النموذج</a>
+        <a class="btn btn--ghost btn--sm" href="${opts.basePath}/models/file/${encodeURIComponent(m.id)}/paper" target="_blank" rel="noopener">تحميل</a>
+        ${m.answersFile ? `<a class="btn btn--ghost btn--sm" href="${opts.basePath}/models/file/${encodeURIComponent(m.id)}/answers" target="_blank" rel="noopener">ملف الإجابات</a>` : ''}
+      </div>
+    </section>`).join('');
+
+  const pending = ['arabic', 'history', 'english', 'physics']
+    .filter((slug) => !subjects.has(slug))
+    .map((slug) => `<span class="chip chip--empty">${esc(SUBJECT_AR[slug] || slug)} — لسه</span>`)
+    .join('');
+
+  const content = `
+  <div class="page-head">
+    <div>
+      <h1 class="page-title">النماذج الاسترشادية</h1>
+      <p class="page-sub">نماذج امتحانات على شكل ورقة الامتحان الحقيقي، بخط اليد، لكل مادة على حدة. بتنزل مادة مادة أول ما تجهز.</p>
+    </div>
+    <a class="btn btn--ghost btn--sm" href="${opts.basePath}">امتحانات المحاضرات</a>
+  </div>
+  ${subjects.size ? `<div class="chips">${chips}</div>` : ''}
+  <div class="grid grid--2 grid--wide lx-grid">
+    ${cards || `<div class="card"><div class="empty"><p>لسه مفيش نماذج نزلت. أول ما نموذج مادة يجهز بيظهر هنا على طول.</p>${pending ? `<div class="chips chips--tight lx-pending">${pending}</div>` : ''}</div></div>`}
+  </div>`;
+  return shell({ title: 'النماذج الاسترشادية', content, opts, activeHref: `${opts.basePath}/models` });
+}
+
+function modelPage({ model, opts }) {
+  const paper = `${opts.basePath}/models/file/${encodeURIComponent(model.id)}/paper`;
+  const viewer = model.kind === 'pdf'
+    ? `<iframe class="lx-model__frame" src="${paper}#view=FitH" title="${esc(model.title)}"></iframe>`
+    : `<img class="lx-model__img" src="${paper}" alt="${esc(model.title)}">`;
+  const content = `
+  <div class="page-head">
+    <div>
+      <h1 class="page-title">${esc(model.title)}</h1>
+      <p class="page-sub">${esc(model.subject)} · ${esc(model.scope || '')}${model.pages ? ' · ' + model.pages + ' صفحة' : ''}${model.minutes ? ' · ' + minutesLabel(model.minutes) : ''}${model.marks ? ' · ' + num(model.marks, 0) + ' درجة' : ''}</p>
+    </div>
+    <div class="lx-start">
+      <a class="btn btn--ghost btn--sm" href="${opts.basePath}/models">كل النماذج</a>
+      <a class="btn btn--primary btn--sm" href="${paper}" target="_blank" rel="noopener">تحميل / طبع</a>
+      ${model.answersFile ? `<a class="btn btn--ghost btn--sm" href="${opts.basePath}/models/file/${encodeURIComponent(model.id)}/answers" target="_blank" rel="noopener">ملف الإجابات</a>` : ''}
+    </div>
+  </div>
+  <section class="card lx-model">
+    ${viewer}
+  </section>`;
+  return shell({ title: model.title, content, opts, activeHref: `${opts.basePath}/models` });
+}
+
 /* -------------------------------------------------------------- error ---- */
 function errorPage({ title, message, opts }) {
   const content = `
@@ -508,4 +576,4 @@ function errorPage({ title, message, opts }) {
   return shell({ title, content, opts });
 }
 
-module.exports = { hub, landing, paper, result, answers, locked, errorPage, num, minutesLabel, dateLabel, durationLabel, KIND_LABEL };
+module.exports = { hub, landing, paper, result, answers, locked, errorPage, modelsHub, modelPage, num, minutesLabel, dateLabel, durationLabel, KIND_LABEL };

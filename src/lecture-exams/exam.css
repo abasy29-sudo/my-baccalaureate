@@ -178,3 +178,9 @@
   .lx-answer, .lx-answer--model { background: #f7f7f7 !important; border-color: #ddd; color: #111 !important; }
   .lx-q__n { background: #eee !important; color: #111 !important; }
 }
+
+/* النماذج الاسترشادية */
+.lx-model { padding: 10px; }
+.lx-model__frame { width: 100%; height: 82vh; border: 0; border-radius: var(--radius-sm); background: #fff; }
+.lx-model__img { display: block; width: 100%; height: auto; border-radius: var(--radius-sm); background: #fff; }
+.lx-pending { margin-top: 12px; justify-content: center; }

@@ -56,6 +56,11 @@ module.exports = [
   "svg": "<svg class=\"ic \" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.7\" stroke-linecap=\"round\" stroke-linejoin=\"round\" aria-hidden=\"true\"><path d=\"M7 3.5h7l4 4V21H7z\"></path><path d=\"M14 3.5v4h4\"></path><path d=\"m9.5 14 2 2 3.5-3.5\"></path></svg>"
  },
  {
+  "href": "/lecture-exams/models",
+  "label": "النماذج الاسترشادية",
+  "svg": "<svg class=\"ic \" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.7\" stroke-linecap=\"round\" stroke-linejoin=\"round\" aria-hidden=\"true\"><rect x=\"3.5\" y=\"4.5\" width=\"12\" height=\"15\" rx=\"1.8\"></rect><path d=\"M8 4.5v15\"></path><path d=\"M18.5 7.5v12.8a1.2 1.2 0 0 1-1.7 1.1l-1.3-.6\"></path><path d=\"M12.5 9h3M12.5 12h3M12.5 15h2\"></path></svg>"
+ },
+ {
   "href": "/mistakes",
   "label": "أخطائي",
   "svg": "<svg class=\"ic \" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.7\" stroke-linecap=\"round\" stroke-linejoin=\"round\" aria-hidden=\"true\"><path d=\"M6 21V4\"></path><path d=\"M6 5h9l-1.5 3.5L15 12H6z\"></path></svg>"

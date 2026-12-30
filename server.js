@@ -2352,6 +2352,7 @@ for (const area of ['library', 'files', 'lectures', 'teachers', 'audio', 'studen
 const lectureExams = require('./src/lecture-exams')({
   basePath: '/lecture-exams',
   examsDir: path.join(__dirname, 'exams'),
+  modelsDir: path.join(__dirname, 'models'),
   dataDir: config.dataDir,
   currentUser: (req) => {
     try {

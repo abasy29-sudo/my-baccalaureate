@@ -1,7 +1,7 @@
 {
  "schema": "mybac-exam-index/v1",
- "updated_at": "2026-12-30T03:57:00+02:00",
- "notes_ar": "كل امتحان مربوط بالمحاضرة عن طريق lecture.youtube_id. النسخة الكاملة فيها الإجابات، وexam.public.json نسخة الطالب بدون أي إجابة. أنماط الأسئلة اتظبطت على كتاب الأداءات والتقييمات الرسمي: المقصود بالكلمة، علاقة الجملة بما قبلها، نوع الأسلوب، نوع الخطاب، زاوية الرؤية، الإملاء، وسؤال مقالي بصيغة «اكتب فقرة بعنوان … مراعيًا: تمهيد، مثال، شاهد، جملة ختامية». الوحدة الثالثة اتبنت على النمط ده من الأول، والوحدتان الأولى والثانية والمحاضرات الثلاث اتعدّلوا عليه امتحان الترم الأول (١٠٠ سؤال/٢٠٠ درجة) مبني بنفس النمط، ويجمع الوحدات الثلاث مع ١٩ صورة نص مادة العربي خلصت بالكامل: ٣ محاضرات نصية أصلية + ٨ محاضرات (٤ نحو + ٤ نصوص) + ٣ وحدات + امتحان الترم. كتاب إجابات تقييمات الوزارة المتاح خاص بالإنجليزي فقط الفيزياء: لكل درس نسخة exam.<youtube_id>.json لكل مدرس (٣ مدرسين)، بنفس الأسئلة وanswer-key.pdf المشترك.",
+ "updated_at": "2026-12-30T03:58:00+02:00",
+ "notes_ar": "خانة مستقلة للنماذج الاسترشادية (models_ar) تُضاف مادة مادة أول ما ينزل نموذج، وكل نموذج يخرج ملزمة بخط اليد. كل سؤال في أي امتحان يحمل source_ar: «كتاب الوزارة» أو «على نمط الكتب الخارجية»، والامتحان يخلط بين المصدرين.",
  "exams": [
   {
    "exam_id": "ar-1AUBTSYFgl8",
@@ -939,13 +939,70 @@
     "answer_pdf": "physics/12-kepler-gravitation/answer-key.pdf"
    },
    "note_ar": "نفس أسئلة الدرس، معرّف المحاضرة لمدرس مختلف؛ الإجابات مشتركة في exam.json الأصلي."
+  },
+  {
+   "exam_id": "ph-unit1-mechanics",
+   "scope": "unit",
+   "subject": "physics",
+   "youtube_id": "",
+   "teacher_ar": "",
+   "title_ar": "امتحان شامل — الوحدة الأولى: الميكانيكا",
+   "chapter_ar": "الفصل الأول — الميكانيكا",
+   "questions": 50,
+   "marks": 100,
+   "passages": 3,
+   "dir": "physics/unit-01-mechanics",
+   "files": {
+    "exam": "physics/unit-01-mechanics/exam.json",
+    "public": "physics/unit-01-mechanics/exam.public.json",
+    "answer_pdf": "physics/unit-01-mechanics/answer-key.pdf"
+   },
+   "note_ar": "٤٠ اختياريًا + ١٠ مقالية، ٥٠/٥٠ درجة. يخلط أسئلة كتاب الوزارة وأسئلة على نمط الكتب الخارجية، والمصدر مكتوب لكل سؤال."
+  },
+  {
+   "exam_id": "ph-unit2-oscillation-waves",
+   "scope": "unit",
+   "subject": "physics",
+   "youtube_id": "",
+   "teacher_ar": "",
+   "title_ar": "امتحان شامل — الوحدة الثانية: الحركة الاهتزازية والموجات",
+   "chapter_ar": "الفصل الثاني — الحركة الاهتزازية والموجات",
+   "questions": 50,
+   "marks": 100,
+   "passages": 3,
+   "dir": "physics/unit-02-oscillation-waves",
+   "files": {
+    "exam": "physics/unit-02-oscillation-waves/exam.json",
+    "public": "physics/unit-02-oscillation-waves/exam.public.json",
+    "answer_pdf": "physics/unit-02-oscillation-waves/answer-key.pdf"
+   },
+   "note_ar": "٤٠ اختياريًا + ١٠ مقالية، ٥٠/٥٠ درجة. مزج وزارة + على نمط الكتب الخارجية."
+  },
+  {
+   "exam_id": "ph-term1-full",
+   "scope": "term",
+   "subject": "physics",
+   "youtube_id": "",
+   "teacher_ar": "",
+   "title_ar": "امتحان الترم الأول الشامل — الفيزياء",
+   "chapter_ar": "الترم الأول",
+   "questions": 100,
+   "marks": 200,
+   "passages": 6,
+   "dir": "physics/term-01-full",
+   "files": {
+    "exam": "physics/term-01-full/exam.json",
+    "public": "physics/term-01-full/exam.public.json",
+    "answer_pdf": "physics/term-01-full/answer-key.pdf"
+   },
+   "note_ar": "٨٠ اختياريًا + ٢٠ مقالية، ١٠٠/١٠٠ درجة. مبني من بنك أسئلة الوحدتين بإعادة ترتيب الاختيارات، ومصدر كل سؤال مكتوب."
   }
  ],
  "queue_ar": [
-  "فيزياء — امتحانات الوحدات (٥٠ سؤالًا) ثم امتحان الترم (١٠٠ سؤال)",
   "تاريخ — الوحدات ١ و٢ و٣ ثم امتحان الترم",
   "إنجليزي — Units 1-5 + القصة ثم امتحان الترم",
-  "مراجعة الإجابات النموذجية للعربي على حل تقييمات العربي المُجابة"
+  "مراجعة الإجابات النموذجية للعربي على حل تقييمات العربي المُجابة",
+  "نماذج استرشادية — ملزمة بخط اليد + خانة مستقلة، مادة مادة أول ما تنزل"
  ],
  "levels_ar": "lecture: 40 سؤال/80 درجة — unit: 50 سؤال/100 درجة (10 مقالي) — term: 100 سؤال/200 درجة (20 مقالي)",
  "assessment_alignment": {
@@ -961,5 +1018,6 @@
    "ar-unit3-insan-wa-karama بني على النمط أصلًا",
    "امتحان الترم الأول والوحدات القادمة هتتبع نفس النمط"
   ]
- }
+ },
+ "models_ar": []
 }

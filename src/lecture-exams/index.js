@@ -27,12 +27,14 @@ const crypto = require('crypto');
 const { loadBanks } = require('./bank');
 const { createStore } = require('./store');
 const { gradeAttempt } = require('./grade');
+const { loadModels } = require('./models');
 const render = require('./render');
 
 const DEFAULTS = {
   basePath: '/lecture-exams',
   dataDir: path.join(__dirname, '..', '..', 'data'),
   examsDir: path.join(__dirname, '..', '..', 'exams'),
+  modelsDir: path.join(__dirname, '..', '..', 'models'),
   assetBase: '',
   currentUser: null, // (req) => ({id, name}) when the site's session should own attempts
   title: 'امتحانات المحاضرات',
@@ -47,6 +49,8 @@ const MIME = {
   '.jpeg': 'image/jpeg',
   '.webp': 'image/webp',
   '.svg': 'image/svg+xml',
+  '.pdf': 'application/pdf',
+  '.gif': 'image/gif',
   '.css': 'text/css; charset=utf-8',
   '.js': 'application/javascript; charset=utf-8',
 };
@@ -123,6 +127,7 @@ function createLectureExams(options = {}) {
     }
   }
   const store = opts.store || createStore(opts.dataDir);
+  const modelLibrary = loadModels(opts.modelsDir);
   const now = opts.now || (() => Date.now());
 
   function examBySlug(slug) {
@@ -232,6 +237,46 @@ function createLectureExams(options = {}) {
       attempt.endsAt = new Date(now() - 60000).toISOString();
       store.put(attempt);
       return sendJson(res, 200, { ok: true, endsAt: attempt.endsAt });
+    }
+
+    // --- النماذج الاسترشادية (guidance models) ------------------------------
+    if (method === 'GET' && (pathname === '/models' || pathname === '/models/')) {
+      return sendHtml(res, 200, render.modelsHub({
+        models: modelLibrary.models,
+        subjects: modelLibrary.subjects,
+        subject: url.searchParams.get('subject') || '',
+        opts: { ...opts, basePath: base },
+      }));
+    }
+    if (method === 'GET' && pathname.startsWith('/models/f/')) {
+      const id = pathname.slice('/models/f/'.length);
+      const model = modelLibrary.models.find((m) => m.id === id);
+      if (!model) return sendHtml(res, 404, render.errorPage({ title: 'النموذج مش موجود', message: 'النموذج ده مش موجود في المكتبة.', opts: { ...opts, basePath: base } }));
+      return sendHtml(res, 200, render.modelPage({ model, opts: { ...opts, basePath: base } }));
+    }
+    if (method === 'GET' && pathname.startsWith('/models/file/')) {
+      const rest = pathname.slice('/models/file/'.length);
+      const slash = rest.lastIndexOf('/');
+      const id = slash < 0 ? rest : rest.slice(0, slash);
+      const which = slash < 0 ? 'paper' : rest.slice(slash + 1);
+      const model = modelLibrary.models.find((m) => m.id === id);
+      const rel = model ? (which === 'answers' ? model.answersFile : model.file) : '';
+      if (!model || !rel) return sendHtml(res, 404, render.errorPage({ title: 'الملف مش موجود', message: 'الملف ده مش موجود.', opts: { ...opts, basePath: base } }));
+      const file = path.resolve(modelLibrary.dir, rel);
+      if (!file.startsWith(path.resolve(modelLibrary.dir) + path.sep) || !fs.existsSync(file)) {
+        return sendHtml(res, 404, render.errorPage({ title: 'الملف مش موجود', message: 'الملف ده مش موجود.', opts: { ...opts, basePath: base } }));
+      }
+      const ext = path.extname(file).toLowerCase();
+      const body = fs.readFileSync(file);
+      const name = `${model.id}${which === 'answers' ? '-answers' : ''}${ext}`;
+      res.writeHead(200, {
+        'content-type': MIME[ext] || 'application/octet-stream',
+        'content-length': body.length,
+        'content-disposition': `inline; filename="${encodeURIComponent(name)}"`,
+        'cache-control': 'public, max-age=600',
+      });
+      res.end(body);
+      return;
     }
 
     // --- JSON list for lecture-page buttons --------------------------------
@@ -479,6 +524,9 @@ function createLectureExams(options = {}) {
     return id ? [...exams.values()].filter((e) => e.lecture.youtubeIds.includes(id)) : [];
   };
   lectureExams.examsForSubject = (slug) => [...exams.values()].filter((e) => e.subjectSlug === slug);
+  lectureExams.models = () => modelLibrary.models;
+  lectureExams.modelsForSubject = (slug) => modelLibrary.models.filter((m) => m.subjectSlug === slug);
+  lectureExams.modelUrl = (id) => `${base}/models/f/${encodeURIComponent(id)}`;
   lectureExams.store = store;
   lectureExams.urlFor = (examId) => `${base}/e/${encodeURIComponent(examId)}`;
 

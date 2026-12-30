@@ -119,6 +119,7 @@ const NAV = [
   { key: 'qbank', href: '/questions', ar: 'بنك الأسئلة', en: 'Question Bank', icon: 'bank' },
   { key: 'exams', href: '/exams', ar: 'الامتحانات', en: 'Exams', icon: 'exam' },
   { key: 'lecture-exams', href: '/lecture-exams', ar: 'امتحانات المحاضرات', en: 'Lecture exams', icon: 'exam' },
+  { key: 'models', href: '/lecture-exams/models', ar: 'النماذج الاسترشادية', en: 'Model papers', icon: 'book' },
   { key: 'mistakes', href: '/mistakes', ar: 'أخطائي', en: 'My Mistakes', icon: 'flag' },
   { key: 'dictionary', href: '/dictionary', ar: 'قاموس الكلمات', en: 'Word Dictionary', icon: 'book' },
   { key: 'calculator', href: '/calculator', ar: 'الآلة الحاسبة', en: 'Calculator', icon: 'exam' },

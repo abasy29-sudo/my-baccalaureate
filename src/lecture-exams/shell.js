@@ -16,10 +16,11 @@ function esc(value) {
     .replace(/"/g, '&quot;');
 }
 
-function navHtml(activeHref) {
+function navHtml(activeHref, base) {
   return NAV.map((item) => {
-    const active = item.href === activeHref ? ' is-active' : '';
-    return `<a class="nav__item${active}" href="${esc(item.href)}"><span class="nav__ic">${item.svg}</span><span class="nav__label">${esc(item.label)}</span></a>`;
+    const href = base && item.href.startsWith('/lecture-exams') ? base + item.href.slice('/lecture-exams'.length) : item.href;
+    const active = href === activeHref || item.href === activeHref ? ' is-active' : '';
+    return `<a class="nav__item${active}" href="${esc(href)}"><span class="nav__ic">${item.svg}</span><span class="nav__label">${esc(item.label)}</span></a>`;
   }).join('');
 }
 
@@ -45,7 +46,7 @@ function shell({ title, content, opts, activeHref = '/exams', pageScript = '', b
       <span class="brand__mark"><img class="brand__logo" src="${base}/static/img/logo.png" alt="My Baccalaureate" width="40" height="40"></span>
       <span class="brand__text"><strong>My Baccalaureate</strong><small>كل مذاكرتك في مكان واحد</small></span>
     </a>
-    <nav class="nav" aria-label="الأقسام">${navHtml(activeHref)}</nav>
+    <nav class="nav" aria-label="الأقسام">${navHtml(activeHref, opts.basePath)}</nav>
   </aside>
   <div class="main">
     <header class="topbar">
