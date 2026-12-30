@@ -159,7 +159,16 @@ function filePage(ctx, data) {
   const isImage = file.mime.startsWith('image/');
   const title = lang === 'en' ? (file.title_en || file.title_ar) : file.title_ar;
   const viewer = isPdf
-    ? `<iframe class="viewer__frame" src="/files/${file.id}/content#toolbar=1&view=FitH" title="${esc(title)}"></iframe>`
+    ? `<div class="pdfview" data-src="/files/${file.id}/content">
+        <div class="pdfview__bar">
+          <button type="button" class="btn btn--ghost" data-act="out" title="${L(lang, 'تصغير', 'Zoom out')}">−</button>
+          <span class="pdfview__zoom">100%</span>
+          <button type="button" class="btn btn--ghost" data-act="in" title="${L(lang, 'تكبير', 'Zoom in')}">+</button>
+          <button type="button" class="btn btn--ghost" data-act="fit">${L(lang, 'ملء العرض', 'Fit width')}</button>
+          <span class="pdfview__count"></span>
+        </div>
+        <div class="pdfview__pages"></div>
+      </div>`
     : isImage
       ? `<img class="viewer__img" src="/files/${file.id}/content" alt="${esc(title)}">`
       : `<div class="viewer__none">${icon('pdf')}<p>${L(lang, 'الملف ده مش PDF ولا صورة، تقدر تنزّله.', 'This file is neither PDF nor image. You can download it.')}</p></div>`;
@@ -179,7 +188,45 @@ function filePage(ctx, data) {
     </div>
   </div>
   <section class="viewer">${viewer}</section>`;
-  return layout(ctx, { title, active: 'library', body, bodyClass: 'page-body--wide' });
+  const scripts = isPdf ? `<script type="module" src="/static/js/pdfview.js?v=${Date.now().toString(36)}"></script>` : '';
+  return layout(ctx, { title, active: 'files', body, bodyClass: 'page-body--wide', scripts });
 }
 
-module.exports = { libraryIndex, subjectPage, lessonPage, filePage, lectureCard };
+/* ── the files section: every published file, grouped under its subject ── */
+function filesIndex(ctx, data) {
+  const { lang } = ctx;
+  const groups = data.groups;
+  const total = groups.reduce((a, g) => a + g.files.length, 0);
+  const row = (f) => `<a class="lesson-row" href="/library/f/${f.id}">
+      <span class="lesson-row__no">${icon(kindIcon(f.kind))}</span>
+      <span class="lesson-row__text">
+        <strong>${esc(lang === 'en' ? (f.title_en || f.title_ar) : f.title_ar)}</strong>
+        <small>${esc(kindLabel(f.kind, lang))} · ${fmtSize(f.size)} · ${fmtDate(f.created_at, lang)}${f.lecture_title ? ' · ' + esc(f.lecture_title) : ''}</small>
+      </span>
+      ${icon('arrow', 'lesson-row__arrow')}
+    </a>`;
+  const body = `
+  ${pageHead(ctx, L(lang, 'الملفات', 'Files'),
+    lang === 'en' ? `${total} file(s) — grouped by subject` : `${total} ملف — مرتبين تحت كل مادة`,
+    ctx.user.role === 'admin' ? `<a class="btn btn--primary" href="/admin/library">${icon('plus')}${L(lang, 'ارفع ملف', 'Upload file')}</a>` : '')}
+  ${groups.map((g) => `
+    <section class="card" id="sub-${esc(g.slug)}">
+      <div class="card__head">
+        <h3>${esc(subjectName(g, lang))}</h3>
+        <span class="badge badge--muted">${g.files.length} ${L(lang, 'ملف', 'files')}</span>
+      </div>
+      ${g.files.length ? g.files.map(row).join('') : `<p class="empty-inline">${L(lang, 'لسه مفيش ملفات تحت المادة دي.', 'No files under this subject yet.')}</p>`}
+    </section>`).join('')}
+  <style>
+    .pdfview{border:1px solid var(--line,#243049);border-radius:16px;overflow:hidden;background:#0b1220}
+    .pdfview__bar{display:flex;align-items:center;gap:8px;padding:10px 12px;border-bottom:1px solid var(--line,#243049);flex-wrap:wrap}
+    .pdfview__zoom{min-width:52px;text-align:center;font-variant-numeric:tabular-nums}
+    .pdfview__count{opacity:.7;font-size:13px;margin-inline-start:auto}
+    .pdfview__pages{max-height:78vh;overflow:auto;padding:12px;display:flex;flex-direction:column;align-items:center;gap:12px;background:#111a2b}
+    .pdfview__page{box-shadow:0 6px 24px rgba(0,0,0,.35);background:#fff;line-height:0}
+    .pdfview__page canvas{max-width:100%;height:auto}
+  </style>`;
+  return layout(ctx, { title: L(lang, 'الملفات', 'Files'), active: 'files', body });
+}
+
+module.exports = { libraryIndex, subjectPage, lessonPage, filePage, filesIndex, lectureCard };

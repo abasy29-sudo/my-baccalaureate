@@ -1647,6 +1647,29 @@ get('/library', (ctx) => {
   H.html(ctx.res, 200, lib.libraryIndex(ctx, subjectRows(ctx.user)));
 });
 
+/* ── the files section: every published file grouped under its subject ── */
+function fileGroups() {
+  const rows = db.prepare(`
+    SELECT f.*, s.slug AS subject_slug, s.name_ar AS subject_ar, s.name_en AS subject_en,
+           s.color AS subject_color, s.icon AS subject_icon,
+           (SELECT le.title FROM lecture_files lf JOIN lectures le ON le.id = lf.lecture_id WHERE lf.file_id = f.id LIMIT 1) AS lecture_title
+    FROM files f LEFT JOIN subjects s ON s.id = f.subject_id
+    WHERE f.published = 1 ORDER BY f.created_at DESC`).all();
+  const subjects = db.prepare('SELECT * FROM subjects ORDER BY sort, id').all();
+  const groups = subjects.map((s) => ({
+    slug: s.slug, name_ar: s.name_ar, name_en: s.name_en, color: s.color, icon: s.icon,
+    files: rows.filter((r) => Number(r.subject_id) === Number(s.id)),
+  }));
+  const loose = rows.filter((r) => !r.subject_id);
+  if (loose.length) groups.push({ slug: 'other', name_ar: 'بدون مادة', name_en: 'No subject', color: '#64748b', icon: 'folder', files: loose });
+  return groups;
+}
+
+get('/files', (ctx) => {
+  if (!needUser(ctx)) return;
+  H.html(ctx.res, 200, lib.filesIndex(ctx, { groups: fileGroups() }));
+});
+
 get('/library/s/:slug', (ctx) => {
   if (!needUser(ctx)) return;
   const data = subjectDetail(ctx.params.slug, ctx.user);

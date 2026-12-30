@@ -109,6 +109,7 @@ function icon(name, cls) {
 const NAV = [
   { key: 'home', href: '/', ar: 'الرئيسية', en: 'Home', icon: 'home' },
   { key: 'library', href: '/library', ar: 'مكتبة البكالوريا', en: 'Baccalaureate Library', icon: 'library' },
+  { key: 'files', href: '/files', ar: 'الملفات', en: 'Files', icon: 'pdf' },
   { key: 'lectures', href: '/lectures', ar: 'المحاضرات', en: 'Lectures', icon: 'play' },
   { key: 'audio', href: '/audio', ar: 'المكتبة الصوتية', en: 'Audio Library', icon: 'audio' },
   { key: 'study', href: '/hall', ar: 'ركن المذاكرة', en: 'Study Room', icon: 'room' },
