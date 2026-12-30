@@ -27,6 +27,7 @@ const schPages = require('./src/pages/schedule');
 const commPages = require('./src/pages/community');
 const statsPages = require('./src/pages/stats');
 const mmPages = require('./src/pages/mindmaps');
+const mmTree = require('./src/pages/mindmap-tree');
 const dictPages = require('./src/pages/dictionary');
 const calcPages = require('./src/pages/calculator');
 const contentPages = require('./src/pages/content');
@@ -772,10 +773,10 @@ get('/mindmaps', (ctx) => {
 /* ── خريطة ذهنية تفاعلية لمادة: كل درس في قسم لوحده (بيانات data/mindmaps/<key>.json) ── */
 get('/mindmaps/:key', (ctx) => {
   if (!needUser(ctx)) return;
-  const map = mmPages.loadMap(ctx.params.key);
+  const map = mmTree.loadMap(ctx.params.key);
   if (!map) return H.html(ctx.res, 404, authPages.errorPage(ctx, 404, ctx.lang === 'en' ? 'No mind map for this subject yet.' : 'مفيش خرائط ذهنية للمادة دي لسه.'));
   try {
-    H.html(ctx.res, 200, mmPages.mindmapTreePage(ctx, map));
+    H.html(ctx.res, 200, mmTree.mindmapTreePage(ctx, map));
   } catch (e) {
     console.error('[mindmap] render failed', e && e.message);
     H.send(ctx.res, 500, 'mindmap render: ' + String((e && e.stack) || e).slice(0, 400));
