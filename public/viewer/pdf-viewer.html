@@ -44,6 +44,17 @@ dialog{width:min(92vw,440px);border:0;border-radius:18px;padding:16px;background
 dialog img{max-width:100%;border:2px solid var(--line);border-radius:8px}
 dialog input,dialog textarea{width:100%;margin:4px 0;padding:8px;font:inherit}
 dialog button{margin:4px 0 4px 6px}
+
+/* الموبايل: الزراير أصغر والسطر بيلف بدل ما يعمل تمرير أفقي */
+@media (max-width:560px){
+  header{gap:3px;padding:4px;padding-top:calc(4px + env(safe-area-inset-top,0px))}
+  button,label{min-width:34px;min-height:34px;padding:3px 6px;font-size:13px}
+  #zoom,#sizeval{display:none}
+  #size{width:64px}
+  body{overflow-x:hidden}
+  main{padding:6px}
+  #info{font-size:12px}
+}
 </style>
 </head>
 <body>
