@@ -716,6 +716,7 @@ function seedLectures() {
   seedTeacherLectures('./history-seed', 'history_lectures_seeded_v1');
   seedTeacherLectures('./masdar-seed', 'masdar_lectures_seeded_v1');
   seedTeacherLectures('./english-seed', 'english_lectures_seeded_v1');
+  require('./lost-world-seed').seedLostWorld(db, getSetting, setSetting, now);
   applyArabicReviews();
   applyArabicTextsMerge();
   applyTeacherContentChapters();
