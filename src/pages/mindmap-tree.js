@@ -89,7 +89,7 @@ ${pageHead(ctx, title, L(lang, `كل درس في قسم لوحده — ${lessonC
 .mm-btn{background:rgba(120,160,255,.12);border:1px solid rgba(120,160,255,.28);color:inherit;border-radius:10px;padding:6px 10px;font:inherit;font-size:12px;cursor:pointer}
 .mm-btn:hover{background:rgba(120,160,255,.22)}
 .mm-stage{position:relative;height:70vh;min-height:380px;overflow:hidden;touch-action:none;background:radial-gradient(circle at 30% 20%,rgba(120,160,255,.08),transparent 60%)}
-.mm-svg{width:100%;height:100%;display:block;cursor:grab}
+.mm-svg{position:absolute;inset:0;width:100%;height:100%;display:block;cursor:grab}
 .mm-svg:active{cursor:grabbing}
 .mm-empty{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;font-size:14px;opacity:.6;padding:20px;text-align:center}
 .mm-ref{font-size:12px;opacity:.75;text-decoration:none;border:1px solid rgba(120,160,255,.3);border-radius:10px;padding:6px 10px;display:inline-block}
