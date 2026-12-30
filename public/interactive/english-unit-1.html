@@ -1,0 +1,127 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8"/>
+<meta name="viewport" content="width=device-width,initial-scale=1"/>
+<title>Unit 1 — Interactive Review</title>
+<style>
+:root{--bg:#f5f7fb;--card:#fff;--ink:#182033;--muted:#667085;--accent:#6d5dfc;--accent2:#12b886;--border:#e7e9f2;--danger:#e5484d}
+*{box-sizing:border-box}body{margin:0;background:linear-gradient(135deg,#f8f9ff,#eefbf8);font-family:Tahoma,Arial,sans-serif;color:var(--ink)}
+header{padding:26px 18px;text-align:center;background:linear-gradient(135deg,#6658e8,#8a7cf8);color:#fff;box-shadow:0 8px 30px #4d43aa30}header h1{margin:0 0 8px;font-size:30px}header p{margin:0;opacity:.92}
+nav{position:sticky;top:0;z-index:10;background:#ffffffee;backdrop-filter:blur(10px);display:flex;gap:8px;padding:10px;overflow:auto;border-bottom:1px solid var(--border)}nav button{border:0;border-radius:999px;padding:10px 16px;background:#f0f1f7;color:var(--ink);cursor:pointer;white-space:nowrap;font-weight:700}nav button.active{background:var(--accent);color:#fff}
+main{max-width:1200px;margin:auto;padding:18px}.tab{display:none}.tab.active{display:block}.hero{background:var(--card);border:1px solid var(--border);border-radius:22px;padding:18px;margin-bottom:16px;box-shadow:0 10px 30px #2221}.search{width:100%;padding:14px 16px;border:1px solid var(--border);border-radius:14px;font-size:16px;outline:none}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(280px,1fr));gap:14px}.term,.qcard{background:var(--card);border:1px solid var(--border);border-radius:18px;padding:16px;box-shadow:0 5px 18px #2220000d;cursor:pointer;transition:.18s}.term:hover,.qcard:hover{transform:translateY(-2px);box-shadow:0 10px 24px #2222}.term h3,.qcard h3{margin:0 0 8px}.term .ar{color:var(--accent);font-weight:700}.term .def{color:#334155;line-height:1.65}.example{margin-top:10px;padding:10px;border-radius:12px;background:#f2fbf8;border-right:4px solid var(--accent2);line-height:1.55}.qnum{color:var(--accent);font-weight:900}.choices{margin-top:10px;display:grid;gap:6px}.choice{padding:8px 10px;border-radius:10px;background:#f7f7fa}.answer{display:none;margin-top:10px;padding:10px;border-radius:12px;background:#fff4f4;border-right:4px solid var(--danger);font-weight:700}.qcard.open .answer{display:block}.hint{color:var(--muted);font-size:13px}
+.viewer{background:#20232b;border-radius:18px;padding:12px}.viewerTop{display:flex;gap:8px;align-items:center;justify-content:center;flex-wrap:wrap;margin-bottom:10px}.viewerTop button,.fileBtn{border:0;border-radius:10px;padding:9px 12px;cursor:pointer;font-weight:700}.pageNo{color:#fff}.canvasWrap{text-align:center;background:#111;border-radius:12px;overflow:auto;min-height:400px}.canvasWrap canvas{max-width:100%;height:auto;display:block;margin:auto}.fileBox{border:2px dashed #cdd2e1;padding:24px;border-radius:16px;text-align:center;background:#fafbff}.fileBox input{margin-top:12px}.note{font-size:13px;color:var(--muted);line-height:1.6}
+.modal{display:none;position:fixed;inset:0;background:#1119;z-index:50;align-items:center;justify-content:center;padding:18px}.modal.show{display:flex}.modalBox{background:#fff;max-width:700px;width:100%;max-height:85vh;overflow:auto;border-radius:22px;padding:20px}.close{float:left;border:0;background:#eee;border-radius:50%;width:34px;height:34px;cursor:pointer}
+footer{text-align:center;color:var(--muted);padding:30px}
+@media(max-width:600px){header h1{font-size:24px}main{padding:10px}.grid{grid-template-columns:1fr}}
+</style>
+</head>
+<body>
+<header><h1>📚 Unit 1 — مراجعة تفاعلية</h1><p>Definitions • Examples • Questions & Answers • PDF Viewer</p></header>
+<nav id="nav"><button class="active" data-tab="vocab">الكلمات والتعريفات</button><button data-tab="questions">الأسئلة والحلول</button><button data-tab="pdf">الـ PDF الأصلي</button></nav>
+<main>
+<section id="vocab" class="tab active">
+<div class="hero"><input id="termSearch" class="search" placeholder="ابحث عن كلمة..."/><p class="hint">اضغط على أي كلمة لفتح التعريف والمثال كما وردا في الـPDF.</p></div>
+<div id="terms" class="grid"></div>
+</section>
+<section id="questions" class="tab">
+<div class="hero"><input id="qSearch" class="search" placeholder="ابحث برقم السؤال أو كلمة منه..."/><p class="hint">اضغط على السؤال لإظهار الإجابة الموجودة في الملف. لا توجد إجابات مولّدة من خارج المصدر.</p></div>
+<div id="questionsGrid" class="grid"></div>
+</section>
+<section id="pdf" class="tab">
+<div class="hero fileBox"><b>شغّل ملف الـPDF داخل الصفحة</b><br><span class="note">اختار نفس ملف الـPDF الذي أرسلته لك. لا يتم رفعه إلى أي مكان؛ القراءة تتم داخل المتصفح.</span><br><input id="pdfInput" type="file" accept="application/pdf"/></div>
+<div class="viewer"><div class="viewerTop"><button id="prev">◀ السابق</button><span class="pageNo" id="pageNo">— / —</span><button id="next">التالي ▶</button><button id="zoomOut">−</button><button id="zoomIn">+</button></div><div class="canvasWrap"><canvas id="pdfCanvas"></canvas></div></div>
+</section>
+</main>
+<div id="modal" class="modal"><div class="modalBox"><button class="close" onclick="closeModal()">×</button><div id="modalContent"></div></div></div>
+<footer>المحتوى التعليمي داخل البطاقات مبني على المادة الظاهرة في ملف Unit 1.</footer>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/4.4.168/pdf.min.mjs" type="module"></script>
+<script>
+const TERMS = [
+['absolute word','كلمة قاطعة','a word that has a complete and definite meaning.','“Always” is an absolute word.'],
+['bias','تحيز','a strong opinion for or against someone or something, that may not be fair.','She showed a bias against the idea without listening to all opinions.'],
+['biased language','لغة متحيزة','words that show a bias and are not neutral.','The headline used biased language to influence readers.'],
+['evaluative adjective','صفة تقييمية','an adjective that shows an opinion (e.g. amazing, awful, excellent).','It was an amazing experience.'],
+['hedging word','لفظ متحفظ / كلمة احترازية','a word that shows you are not 100% sure.','Maybe he will come later.'],
+['highlight-reel effect','تأثير اللقطات البارزة والمثالية','the tendency to see only the best parts of someone’s life, creating a false image.','Social media often shows a highlight-reel effect.'],
+['intensifier','أداة تقوية / مكثف','a word that makes the meaning stronger.','She is very talented.'],
+['neutral language','لغة محايدة','balanced, fair language without showing a strong opinion.','The report used neutral language to present both sides.'],
+['rhetorical question','سؤال بلاغي','a question that does not need an answer and is used to make the reader think.','Don’t we all want a better future?'],
+['social comparison','مقارنة اجتماعية','evaluating yourself by comparing yourself to others.','Many people compare their lives on social media.'],
+['measurable','قابل للقياس','noticeable or able to be tracked, counted, or seen.','Test scores are a measurable result of hard work.'],
+['mindfulness','اليقظة الذهنية','paying careful attention to the present moment.','Mindfulness can help you focus and feel less stressed.'],
+['nutritionist','أخصائي تغذية','a health expert who gives advice on what to eat to stay healthy.','The nutritionist suggested a balanced diet.'],
+['processed food','طعام مُصنّع','any food that has been changed from its natural state, often by adding sugar, salt, or chemicals to last longer.','Chips and soft drinks are examples of processed food.'],
+['sedentary','خامل / قليل الحركة','involving little physical movement.','A sedentary lifestyle can lead to health problems.'],
+['underestimated','غير مقدّر كفاية','not valued enough.','His abilities were often underestimated by others.'],
+['well-being','الرفاهية / العافية','a state of being comfortable, healthy, and happy.','Exercise improves both physical and mental well-being.'],
+['agency','قدرة على الاختيار والتصرف','the power to make choices and take independent action.','Young people need agency to shape their own future.'],
+['disempowering','مُضعِف للقدرة / مُفقِد للسيطرة','making someone feel less capable or in control.','Constant criticism can be disempowering.'],
+['locus of control','موضع التحكم / مركز التحكم','a person’s belief about whether they control their own life.','People with an internal locus of control believe they can change their future.'],
+['nudge','دفعة لطيفة / توجيه غير مباشر','a gentle push toward a certain behavior without force.','A short reminder can nudge.'],
+['resilience','مرونة / قدرة على التعافي','the ability to recover and adapt in the face of difficulty.','She showed great resilience after a hard time.'],
+['self-efficacy','الكفاءة الذاتية','the belief in one’s own capacity to succeed.','I believe in my ability to improve.'],
+['structural barriers','عوائق بنيوية / حواجز هيكلية','an obstacle in the environment that limits genuine choice.','Lack of access to education is a structural barrier.'],
+['collectivist','ذو نزعة جماعية','giving priority to the interests and needs of the group rather than those of the individual.','Our class is collectivist and always works together.'],
+['counseling','الإرشاد النفسي','professional advice and support given to help someone deal with personal or emotional problems.','She decided to try counseling to deal with her stress.'],
+['decisive','حاسم - مؤثر في النتيجة','having a very important influence on the final result of a situation.','That decision was decisive in winning the competition.'],
+['individualistic','فردي النزعة','giving priority to personal independence, choices, and needs.','He is individualistic and prefers to work alone.'],
+['interact','يتفاعل','to act on, communicate with, or affect one another.','Students interact with each other during group activities.'],
+['rank','يُصنّف','to place people or things in order according to importance, quality, or success.','The team was ranked first in the league.'],
+['rural','ريفي','connected with the countryside rather than a town or city.','They live in a rural area near the mountains.'],
+['targeted','موجه - مستهدف','directed at a particular person, group, or purpose.','The campaign was targeted at young people.'],
+['urban','حضري - متعلق بالمدينة','connected with a town or city.','He prefers urban life because of more opportunities.'],
+['variable','متغير','a factor, amount, or condition that can change and may affect a result.','Temperature is a variable in this experiment.']
+];
+const QUESTIONS = [
+[1,'A lifestyle account shows only carefully selected achievements and removes ordinary moments. The account is best described as','a. balanced','b. curated','c. private','d. unrelated','b. curated'],
+[2,'Hind begins to judge her ordinary school day against influencers’ holiday photographs. This is an example of','a. social comparison','b. mindful consumption','c. structural support','d. personal agency','a. social comparison'],
+[3,'Which sentence is the most neutral?','a. Anyone who rests is lazy.','b. This routine is absolutely perfect for everyone.','c. Some students may find an early routine helpful.','d. Only unsuccessful people miss a workout.','c. Some students may find an early routine helpful.'],
+[4,'Which persuasive technique is used in “Can any teenager realistically maintain this routine every day?”','a. An intensifier','b. A rhetorical question','c. An absolute word','d. A relative clause','b. A rhetorical question'],
+[5,'Doctors recommend regular exercise to counter the effects of a/an ______ routine.','a. active','b. energetic','c. sedentary','d. mindful','c. sedentary'],
+[6,'Health experts recommend combining a/an ______ lifestyle with physical activity to combat the risks of a sedentary routine.','a. biased','b. balanced','c. underestimated','d. mindless','b. balanced'],
+[7,'Mindful consumption includes being aware of','a. only the amount of food on a plate','b. food, nutrients, and information we take in','c. only the number of hours spent studying','d. competitive sports results','b. food, nutrients, and information we take in'],
+[8,'Maintaining physical health and mental balance is essential for achieving overall well-being. Based on the context, what does “well-being” mean?','a. The ability to succeed in difficult tasks','b. A state of being healthy, comfortable, and happy','c. The habit of following a strict daily routine','d. A feeling of excitement caused by achievement','b. A state of being healthy, comfortable, and happy'],
+[9,'“Actions can improve health, even if change takes time.” This belief best shows','a. self-efficacy','b. social comparison','c. highlight-reel effect','d. sedentary behavior','a. self-efficacy'],
+[10,'Which situation is a structural barrier?','a. A student chooses not to bring sneakers.','b. A neighborhood has no safe pavement or affordable sports facility.','c. A teenager prefers reading to football.','d. A family reminds a child to sleep earlier.','b. A neighborhood has no safe pavement or affordable sports facility.'],
+[11,'Which example is a nudge?','a. Banning every drink except water','b. Placing free water stations beside school entrances.','c. Punishing students who buy snacks.','d. Removing all choice from the cafeteria.','b. Placing free water stations beside school entrances.'],
+[12,'Agency refers to a person’s ability to','a. make choices and take independent action','b. copy the behavior of influencers','c. avoid all social expectations','d. control other people’s decisions','a. make choices and take independent action'],
+[13,'Which factor is most likely to weaken a claim based on a school survey?','a. A clearly described sample','b. A very small or unrepresentative sample','c. A question about stress','d. A table showing percentages','b. A very small or unrepresentative sample'],
+[14,'Why might access to counselling affect mental health outcomes?','a. Support is useful only for top-performing students.','b. Students cannot manage stress on their own.','c. Students need a realistic opportunity to seek guidance when problems arise.','d. Counselling removes all academic demands.','c. Students need a realistic opportunity to seek guidance when problems arise.'],
+[15,'A sedentary lifestyle with little physical movement can harm health. The word “sedentary” means','a. energetic','b. active','c. inactive','d. mindful','c. inactive'],
+[16,'A ______ is a health expert who gives advice on diet and nutrition.','a. nutritionist','b. curator','c. representative','d. psychologist','a. nutritionist'],
+[17,'The workshop aims to ______ students to take control of their financial future.','a. weaken','b. empower','c. restrain','d. deprive','b. empower'],
+[18,'A post showing only perfect moments is ______.','a. curated','b. sedentary','c. structural','d. measurable','a. curated'],
+[19,'Comparing ordinary life with influencers’ best moments is ______.','a. social comparison','b. mindfulness','c. agency','d. nutrition','a. social comparison'],
+[20,'Paying careful attention to the present moment is ______.','a. mindfulness','b. bias','c. agency','d. pressure','a. mindfulness'],
+[21,'A lifestyle with very little movement is ______.','a. sedentary','b. curated','c. mindful','d. balanced','a. sedentary'],
+[22,'Language that strongly favors one side shows ______.','a. bias','b. resilience','c. mindfulness','d. nutrition','a. bias'],
+[23,'Food that provides the body with what it needs supports good ______.','a. nutrition','b. comparison','c. advertising','d. isolation','a. nutrition'],
+[24,'The phrase “highlight-reel effect” is closest in meaning to ______.','a. curated reality','b. complete picture','c. honest presentation','d. real image','a. curated reality'],
+[25,'The ability to recover after difficulty is ______.','a. resilience','b. bias','c. nutrition','d. agency','a. resilience'],
+[26,'A person confident in the ability to succeed has high ______.','a. self-efficacy','b. bias','c. social comparison','d. curation','a. self-efficacy'],
+[27,'The power to make choices and act independently is ______.','a. agency','b. bias','c. nutrition','d. isolation','a. agency'],
+[28,'A barrier in the environment that limits genuine choice is a ______.','a. structural barrier','b. highlight reel','c. rhetorical question','d. intensifier','a. structural barrier'],
+[29,'A gentle policy that encourages a choice without forcing it is a ______.','a. nudge','b. bias','c. comparison','d. claim','a. nudge'],
+[30,'A health expert who advises about diet is a ______.','a. nutritionist','b. curator','c. representative','d. journalist','a. nutritionist'],
+[31,'Belief in one’s ability to succeed is ______.','a. self-efficacy','b. social comparison','c. sedentary behavior','d. bias','a. self-efficacy']
+];
+
+const termsEl=document.getElementById('terms'), qsEl=document.getElementById('questionsGrid');
+function renderTerms(list=TERMS){termsEl.innerHTML=list.map((t,i)=>`<article class="term" onclick="showTerm(${i})"><h3>${i+1}. ${t[0]}</h3><div class="ar">${t[1]}</div><div class="def">${t[2]}</div><div class="example"><b>Example:</b> ${t[3]}</div></article>`).join('')}
+function renderQuestions(list=QUESTIONS){qsEl.innerHTML=list.map(q=>`<article class="qcard" onclick="this.classList.toggle('open')"><h3><span class="qnum">${q[0]}.</span> ${q[1]}</h3><div class="choices"><div class="choice">${q[2]}</div><div class="choice">${q[3]}</div><div class="choice">${q[4]}</div><div class="choice">${q[5]}</div></div><div class="answer">الإجابة الموجودة في الملف: ${q[6]}</div></article>`).join('')}
+function showTerm(i){let t=TERMS[i];document.getElementById('modalContent').innerHTML=`<h2>${t[0]}</h2><h3 style="color:#6d5dfc">${t[1]}</h3><p style="line-height:1.8"><b>Definition:</b><br>${t[2]}</p><div class="example"><b>Example:</b><br>${t[3]}</div>`;document.getElementById('modal').classList.add('show')}
+function closeModal(){document.getElementById('modal').classList.remove('show')}
+document.getElementById('termSearch').oninput=e=>{let s=e.target.value.toLowerCase();renderTerms(TERMS.filter(t=>t.join(' ').toLowerCase().includes(s)))};
+document.getElementById('qSearch').oninput=e=>{let s=e.target.value.toLowerCase();renderQuestions(QUESTIONS.filter(q=>q.join(' ').toLowerCase().includes(s)))};
+document.querySelectorAll('nav button').forEach(b=>b.onclick=()=>{document.querySelectorAll('nav button').forEach(x=>x.classList.remove('active'));document.querySelectorAll('.tab').forEach(x=>x.classList.remove('active'));b.classList.add('active');document.getElementById(b.dataset.tab).classList.add('active')});
+renderTerms();renderQuestions();
+
+let pdf=null,page=1,scale=1.15,ctx=document.getElementById('pdfCanvas').getContext('2d');
+const pdfjsReady=(async()=>{const pdfjs=await import('https://cdnjs.cloudflare.com/ajax/libs/pdf.js/4.4.168/pdf.min.mjs');return pdfjs;})();
+async function draw(){if(!pdf)return;let p=await pdf.getPage(page);let v=p.getViewport({scale});let c=document.getElementById('pdfCanvas');c.width=v.width;c.height=v.height;await p.render({canvasContext:ctx,viewport:v}).promise;document.getElementById('pageNo').textContent=`${page} / ${pdf.numPages}`}
+document.getElementById('pdfInput').onchange=async e=>{let f=e.target.files[0];if(!f)return;let buf=await f.arrayBuffer();let pdfjs=await pdfjsReady;pdf=await pdfjs.getDocument({data:buf}).promise;page=1;scale=1.15;draw()};
+document.getElementById('prev').onclick=()=>{if(pdf&&page>1){page--;draw()}};document.getElementById('next').onclick=()=>{if(pdf&&page<pdf.numPages){page++;draw()}};document.getElementById('zoomIn').onclick=()=>{if(pdf){scale=Math.min(2.5,scale+.15);draw()}};document.getElementById('zoomOut').onclick=()=>{if(pdf){scale=Math.max(.6,scale-.15);draw()}};
+</script>
+</body></html>

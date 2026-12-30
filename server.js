@@ -771,6 +771,17 @@ get('/mindmaps', (ctx) => {
 });
 
 /* ── خريطة ذهنية تفاعلية لمادة: كل درس في قسم لوحده (بيانات data/mindmaps/<key>.json) ── */
+/* صفحة تفاعلية جاهزة (HTML مستقل) — بتتقدم زي ما هي */
+get('/interactive/english-unit-1', (ctx) => {
+  if (!needUser(ctx)) return;
+  const file = path.join(config.publicDir, 'interactive', 'english-unit-1.html');
+  let html = '';
+  try { html = fs.readFileSync(file, 'utf8'); } catch (e) {
+    return H.html(ctx.res, 404, authPages.errorPage(ctx, 404, ctx.lang === 'en' ? 'Interactive review is not installed.' : 'الصفحة التفاعلية مش موجودة.'));
+  }
+  H.html(ctx.res, 200, html);
+});
+
 get('/mindmaps/:key', (ctx) => {
   if (!needUser(ctx)) return;
   const map = mmTree.loadMap(ctx.params.key);
