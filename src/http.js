@@ -22,6 +22,7 @@ const MIME = {
   '.webm': 'video/webm',
   '.mp3': 'audio/mpeg',
   '.m4a': 'audio/mp4',
+  '.apk': 'application/vnd.android.package-archive',
 };
 
 function send(res, status, body, headers = {}) {

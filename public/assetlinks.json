@@ -1,0 +1,12 @@
+[
+  {
+    "relation": ["delegate_permission/common.handle_all_urls"],
+    "target": {
+      "namespace": "android_app",
+      "package_name": "com.mybac.viewer",
+      "sha256_cert_fingerprints": [
+        "4C:C3:CC:08:3C:11:97:AA:8A:93:7C:80:06:A9:86:CB:5C:D9:8B:93:2D:78:D7:4B:08:45:57:9E:E5:76:FE:BB"
+      ]
+    }
+  }
+]

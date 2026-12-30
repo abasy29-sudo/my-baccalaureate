@@ -1755,8 +1755,8 @@ get('/library/l/:id', (ctx) => {
 /* تطبيق الأندرويد: الباكدج والبصمة بييجوا من إعدادات Railway، ولو مش متظبطين
    الصفحة بتفضل تشتغل بالعارض على الويب زي ما هي. */
 const ANDROID_APP = {
-  pkg: String(process.env.ANDROID_APP_PACKAGE || 'com.mybac.app').trim(),
-  url: String(process.env.ANDROID_APP_URL || '').trim(),
+  pkg: String(process.env.ANDROID_APP_PACKAGE || 'com.mybac.viewer').trim(),
+  url: String(process.env.ANDROID_APP_URL || '/download/mybac.apk').trim(),
   certs: String(process.env.ANDROID_CERT_SHA256 || '').split(',').map((x) => x.trim()).filter(Boolean),
 };
 
@@ -1768,7 +1768,7 @@ function escHtml(v) {
 function appLaunchScript(ctx, file) {
   const pathPart = '/library/f/' + file.id;
   const host = 'my-baccalaureate-production.up.railway.app';
-  const intent = 'intent://' + host + pathPart + '#Intent;scheme=https;package=' + ANDROID_APP.pkg
+  const intent = 'intent://library/f/' + file.id + '#Intent;scheme=https;package=' + ANDROID_APP.pkg
     + ';S.browser_fallback_url=' + encodeURIComponent('https://' + host + pathPart) + ';end';
   const data = { intent: intent, note: true };
   return '<script>(function(){try{var d=' + JSON.stringify(data).replace(/</g, '\\u003c') + ';'
@@ -1813,16 +1813,29 @@ function pdfViewerPage(ctx, data) {
   return html;
 }
 
+/* صفحة تحميل تطبيق الأندرويد (زرار واحد + ملاحظة إن الويب شغال عادي) */
+get('/app', (ctx) => {
+  let html = '';
+  try { html = fs.readFileSync(path.join(config.publicDir, 'app.html'), 'utf8'); } catch (e) { html = ''; }
+  if (!html) return H.redirect(ctx.res, '/download/mybac.apk');
+  H.html(ctx.res, 200, html);
+});
+
 /* Digital Asset Links: بتربط دومين الموقع بتطبيق الأندرويد (لازم تتطابق البصمة والباكدج). */
 get('/.well-known/assetlinks.json', (ctx) => assetLinks(ctx));
 get('/assetlinks.json', (ctx) => assetLinks(ctx));
 function assetLinks(ctx) {
-  const list = ANDROID_APP.certs.map((sha) => ({
-    relation: ['delegate_permission/common.handle_all_urls'],
-    target: { namespace: 'android_app', package_name: ANDROID_APP.pkg, sha256_cert_fingerprints: [sha] },
-  }));
+  /* الملف اللي اتبنى مع التطبيق (باكدج + بصمة) هو المصدر؛ ولو مش موجود بنبنيه من الإعدادات */
+  let body = '';
+  try { body = fs.readFileSync(path.join(config.publicDir, 'assetlinks.json'), 'utf8').trim(); } catch (e) { body = ''; }
+  if (!body) {
+    body = JSON.stringify(ANDROID_APP.certs.map((sha) => ({
+      relation: ['delegate_permission/common.handle_all_urls'],
+      target: { namespace: 'android_app', package_name: ANDROID_APP.pkg, sha256_cert_fingerprints: [sha] },
+    })));
+  }
   ctx.res.writeHead(200, { 'content-type': 'application/json; charset=utf-8', 'cache-control': 'public, max-age=300' });
-  ctx.res.end(JSON.stringify(list));
+  ctx.res.end(body);
 }
 
 get('/library/f/:id', (ctx) => {
