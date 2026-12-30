@@ -1747,11 +1747,44 @@ get('/library/l/:id', (ctx) => {
   H.html(ctx.res, 200, lib.lessonPage(ctx, data));
 });
 
+/* عارض PDF التفاعلي (قلم/هايلايتر/نوتة/تكبير) بدل الـiframe القديم.
+   الصفحة نفسها هي العارض، وفوقه شريط رفيع فيه رجوع واسم الملف وتحميل.
+   الملف بيتقرا من /files/:id/content بنفس الجلسة — يعني ملفات المكتبة نفسها، مفيش رفع يدوي. */
+function escHtml(v) {
+  return String(v == null ? '' : v).replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+}
+function pdfViewerPage(ctx, data) {
+  const { file, lesson, subject } = data;
+  const lang = ctx.lang;
+  const title = lang === 'en' ? (file.title_en || file.title_ar) : file.title_ar;
+  const backHref = lesson ? '/library/l/' + lesson.id : (subject ? '/library/s/' + subject.slug : '/library');
+  const bar = `<div class="mbv-bar" dir="rtl">
+  <a class="mbv-back" href="${backHref}">${lang === 'en' ? '&#8592; Back' : 'رجوع &#8594;'}</a>
+  <span class="mbv-title">${escHtml(title)}</span>
+  ${file.allow_download ? `<a class="mbv-dl" href="/files/${file.id}/content?download=1">&#11015; ${lang === 'en' ? 'Download' : 'تحميل'}</a>` : ''}
+</div>
+<style>
+.mbv-bar{display:flex;align-items:center;gap:10px;padding:8px 12px;background:#0b1020;color:#e8ecf8;font-family:system-ui,"Segoe UI",Tahoma,sans-serif;font-size:14px;border-bottom:1px solid #1e2742;flex:0 0 auto}
+.mbv-back,.mbv-dl{color:#cfe0ff;text-decoration:none;border:1px solid #2a3757;border-radius:8px;padding:6px 10px;white-space:nowrap}
+.mbv-back:hover,.mbv-dl:hover{background:#16203a}
+.mbv-title{flex:1;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-weight:600}
+@media(max-width:520px){.mbv-bar{font-size:13px;gap:6px;padding:6px 8px}.mbv-title{font-size:12px}}
+</style>`;
+  const meta = { file: '/files/' + file.id + '/content', title: title, lang: lang };
+  const html = fs.readFileSync(path.join(config.publicDir, 'viewer', 'pdf-viewer.html'), 'utf8')
+    .replace('<body>', '<body>' + bar)
+    .replace('<script type="module">', '<script>window.__MB__=' + JSON.stringify(meta).replace(/</g, '\\u003c') + '</script>\n<script type="module">');
+  return html;
+}
+
 get('/library/f/:id', (ctx) => {
   if (!needUser(ctx)) return;
   const data = fileDetail(ctx.params.id, ctx.user);
   if (!data) return H.html(ctx.res, 404, authPages.errorPage(ctx, 404, ctx.lang === 'en' ? 'File not found.' : 'الملف مش موجود.'));
   db.prepare('INSERT INTO file_opens(user_id, file_id, opened_at) VALUES(?,?,?)').run(ctx.user.id, data.file.id, now());
+  if (/^application\/pdf\b/i.test(String(data.file.mime || ''))) {
+    return H.html(ctx.res, 200, pdfViewerPage(ctx, data));
+  }
   H.html(ctx.res, 200, lib.filePage(ctx, data));
 });
 

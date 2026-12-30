@@ -1,0 +1,535 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>عارض PDF</title>
+<style>
+:root{--bg:#f1edff;--bar:#ffffff;--ink:#2a2150;--line:#d9d0fa;--accent:#6c4cf1;color-scheme:light}
+*{box-sizing:border-box}
+html,body{height:100%;margin:0}
+body{display:flex;flex-direction:column;background:var(--bg);color:var(--ink);font-family:system-ui,"Segoe UI",Tahoma,sans-serif}
+header{display:flex;flex-wrap:wrap;gap:6px;align-items:center;justify-content:center;padding:6px;padding-top:calc(6px + env(safe-area-inset-top,0px));background:var(--bar);border-bottom:1px solid var(--line)}
+button,label{min-width:42px;min-height:42px;padding:6px 10px;border:1px solid var(--line);border-radius:8px;background:transparent;color:inherit;font:inherit;cursor:pointer;text-align:center}
+button[aria-pressed=true]{border:3px solid var(--accent)}
+.dot{width:42px;border-radius:50%;background:var(--c)}
+button:disabled{opacity:.4}
+:focus-visible,label:focus-within{outline:2px solid var(--accent);outline-offset:2px}
+input[type=file]{position:absolute;opacity:0;width:1px;height:1px}
+.stage{position:relative;flex:1;min-height:0;display:flex;direction:ltr}
+main{flex:1;min-width:0;overflow:auto;padding:12px;direction:ltr}
+#msg{direction:rtl;text-align:center;margin:0 0 8px}
+.page{position:relative;margin:0 auto 12px;background:#fff;overflow:hidden}
+.page canvas{position:absolute;display:block}
+.page .base{inset:0;width:100%;height:100%}
+.page svg{position:absolute;inset:0;width:100%;height:100%;fill:none;stroke-linecap:round;stroke-linejoin:round;-webkit-user-select:none;user-select:none}
+main.draw,main.draw *{touch-action:none}
+main.draw svg{cursor:crosshair}
+#bar{position:relative;width:32px;background:var(--bar);border-left:1px solid var(--line);touch-action:none;cursor:pointer}
+#thumb{position:absolute;left:5px;right:5px;top:0;height:56px;border-radius:12px;background:var(--accent)}
+#notes{position:absolute;top:0;bottom:0;left:0;width:min(78%,440px);overflow:auto;padding:10px;background:var(--bar);box-shadow:4px 0 14px #0005;z-index:2;text-align:center}
+#notes[hidden]{display:none}
+.sheet{position:relative;aspect-ratio:1/1.41;margin:0 0 12px;border-radius:4px 10px 10px 4px;box-shadow:0 2px 6px #0004;background:#fffdf3 linear-gradient(transparent calc(100% - 1px),#a9c1e8 0) 0 0/100% calc(100%/22)}
+.sheet::after{content:"";position:absolute;top:0;bottom:0;right:11%;border-right:2px solid #e58b8b}
+.sheet svg{position:absolute;inset:0;width:100%;height:100%;z-index:1;fill:none;stroke-linecap:round;stroke-linejoin:round;user-select:none;-webkit-user-select:none}
+#notes,#notes *{touch-action:pan-x pan-y}
+body.draw #notes,body.draw #notes *{touch-action:none}
+header{flex-wrap:nowrap;justify-content:flex-start;overflow-x:auto;background:linear-gradient(90deg,#ffe3f1,#e6e0ff,#d8f6ff)}
+header>*{flex:none;white-space:nowrap}
+header button,header label,header select{background:#fff;border-radius:999px;border-width:2px}
+header .dot{background:var(--c)}
+header button[aria-pressed=true]:not(.dot){background:var(--accent);color:#fff}
+main.night canvas{filter:invert(.92) hue-rotate(180deg)}
+dialog{width:min(92vw,440px);border:0;border-radius:18px;padding:16px;background:#fff;color:var(--ink);direction:rtl}
+dialog img{max-width:100%;border:2px solid var(--line);border-radius:8px}
+dialog input,dialog textarea{width:100%;margin:4px 0;padding:8px;font:inherit}
+dialog button{margin:4px 0 4px 6px}
+</style>
+</head>
+<body>
+<header>
+  <button data-tool="hand" aria-pressed="true" aria-label="تحريك" title="تحريك">✋</button>
+  <button data-tool="pen" aria-pressed="false" aria-label="قلم" title="قلم">✏️</button>
+  <button data-tool="mark" aria-pressed="false" aria-label="هايلايتر" title="هايلايتر"><svg viewBox="0 0 24 24" width="26" height="26" aria-hidden="true" stroke="#2a2150" stroke-width="1.5" stroke-linejoin="round" style="vertical-align:middle"><g transform="rotate(45 12 12)"><rect x="7.5" y="1" width="9" height="15" rx="2" fill="#ffd400"/><path d="M8.5 16h7l-1.5 4h-4z" fill="#fff"/><path d="M10 20h4v3h-4z" fill="#ffd400"/></g></svg></button>
+  <button data-tool="erase" aria-pressed="false" aria-label="استيكة" title="استيكة"><svg viewBox="0 0 24 24" width="26" height="26" aria-hidden="true" stroke="#2a2150" stroke-width="1.5" stroke-linejoin="round" style="vertical-align:middle"><g transform="rotate(-35 12 11)"><rect x="3" y="7" width="18" height="9" rx="2" fill="#ff8fb1"/><path d="M14 7h5a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2h-5z" fill="#6fa8ff"/></g><path d="M4 22h16" fill="none"/></svg></button>
+  <button class="dot" data-color="#1747d1" style="--c:#1747d1" aria-label="أزرق" aria-pressed="true"></button>
+  <button class="dot" data-color="#d11f2f" style="--c:#d11f2f" aria-label="أحمر" aria-pressed="false"></button>
+  <button class="dot" data-color="#0f8a3c" style="--c:#0f8a3c" aria-label="أخضر" aria-pressed="false"></button>
+  <button class="dot" data-color="#ff7a00" style="--c:#ff7a00" aria-label="برتقاني" aria-pressed="false"></button>
+  <button class="dot" data-color="#ffd400" style="--c:#ffd400" aria-label="أصفر" aria-pressed="false"></button>
+  <button class="dot" data-color="#111111" style="--c:#111111" aria-label="أسود" aria-pressed="false"></button>
+  <span title="السُمك">〰️ <input type="range" id="size" min="1" max="20" value="3" aria-label="سُمك الخط"> <output id="sizeval">3</output></span>
+  <span dir="ltr"><button id="undo" aria-label="رجّع" disabled>↶</button> <button id="redo" aria-label="قدّم" disabled>↷</button></span>
+  <button data-tool="crop" aria-pressed="false" title="قص غلطة" aria-label="قص غلطة">✂️</button>
+  <button id="star" aria-label="علّم الصفحة مهمة">⭐</button>
+  <button id="stars" title="الصفحات المهمة" aria-label="الصفحات المهمة">📌</button>
+  <button id="wrong" title="دفتر الأخطاء" aria-label="دفتر الأخطاء">📕</button>
+  <button id="cards" title="كروت" aria-label="كروت">🃏</button>
+  <select id="subject" aria-label="المادة"><option value="عربي" aria-label="عربي">📖</option><option value="تاريخ" aria-label="تاريخ">🏛️</option><option value="فيزياء" aria-label="فيزياء">⚛️</option><option value="انجليزي" aria-label="انجليزي">🔤</option></select>
+  <button id="timer">⏱ 25:00</button>
+  <button id="stats" title="وقتي" aria-label="وقتي">📊</button>
+  <button id="night" aria-pressed="false" title="ليلي" aria-label="ليلي">🌙</button>
+  <button id="notesbtn" aria-expanded="false" aria-controls="notes" disabled title="النوتة" aria-label="النوتة">📓</button>
+  <button id="out" aria-label="تصغير">−</button>
+  <span id="zoom">100%</span>
+  <button id="in" aria-label="تكبير">+</button>
+  <span id="info">- / -</span>
+  <label title="اختار ملف">📂<input type="file" id="pick" accept="application/pdf" aria-label="اختار ملف"></label>
+</header>
+<div class="stage">
+<aside id="notes" aria-label="النوتة" hidden><div id="sheets"></div><button id="addsheet" title="ورقة جديدة" aria-label="ورقة جديدة">➕📄</button></aside>
+<main>
+  <p id="msg" role="status">دوس 📂 عشان تختار ملف PDF.</p>
+  <div id="pages"></div>
+</main>
+<div id="bar" role="scrollbar" aria-label="تحريك الملف" aria-orientation="vertical" aria-controls="pages" aria-valuenow="0"><div id="thumb"></div></div>
+</div>
+
+<dialog id="dlg"><div id="body"></div><button id="close" title="اقفل" aria-label="اقفل">✖️</button></dialog>
+
+<script type="module">
+const $ = id => document.getElementById(id);
+const CDN = "https://cdn.jsdelivr.net/npm/pdfjs-dist@4.10.38/";
+const NS = "http://www.w3.org/2000/svg";
+const main = document.querySelector("main");
+let lib, doc = null, zoom = 1, observer = null, width = 0, timer;
+let done = [], undone = [];
+let tool = "hand", color = "#1747d1", marks = {}, key = "";
+const touches = new Map();
+let panning = false, cancelStroke = null, pinch = null;
+const pair = () => { const [a, b] = [...touches.values()]; return {d: Math.hypot(a[0]-b[0], a[1]-b[1]) || 1, x: (a[0]+b[0])/2, y: (a[1]+b[1])/2}; };
+
+const save = () => { try{ localStorage.setItem(key, JSON.stringify(marks)); }catch(e){} };
+const load = () => { try{ return JSON.parse(localStorage.getItem(key)) || {}; }catch(e){ return {}; } };
+const fail = (n,e) => { if(e.name !== "RenderingCancelledException") $("msg").textContent = "مشكلة في صفحة " + n + ": " + e.name + " - " + e.message; };
+
+function current(){
+  if(!doc) return 1;
+  const mid = main.getBoundingClientRect().top + main.clientHeight / 2;
+  const boxes = [...$("pages").children];
+  const i = boxes.findIndex(b => b.getBoundingClientRect().bottom >= mid);
+  return i < 0 ? boxes.length : i + 1;
+}
+function status(){
+  $("info").textContent = doc ? current() + " / " + doc.numPages : "- / -";
+  $("zoom").textContent = Math.round(zoom * 100) + "%";
+  $("in").disabled = !doc || zoom >= 15;
+  $("out").disabled = !doc || zoom <= .5;
+}
+
+function history(){ $("undo").disabled = !done.length; $("redo").disabled = !undone.length; }
+function record(a){ done.push(a); undone = []; history(); }
+// بيضيف الخط أو بيشيله من الصفحة
+function put(n, s, show){
+  const svg = typeof n === "string" ? document.querySelector(`.sheet svg[data-n="${n}"]`) : $("pages").children[n-1].querySelector("svg");
+  marks[n] = (marks[n] || []).filter(x => x !== s);
+  [...svg.children].find(p => p.stroke_ === s)?.remove();
+  if(show){ marks[n].push(s); addPath(svg, s); }
+  save();
+}
+function step(from, to, undo){
+  const a = from.pop();
+  if(!a) return;
+  put(a.n, a.s, a.added !== undo);
+  to.push(a); history();
+}
+function moveThumb(){
+  const max = main.scrollHeight - main.clientHeight, f = max > 0 ? main.scrollTop / max : 0;
+  $("thumb").style.top = f * ($("bar").clientHeight - $("thumb").offsetHeight) + "px";
+  $("bar").setAttribute("aria-valuenow", Math.round(f * 100));
+}
+
+function addSheet(i){
+  const n = "note" + i, div = document.createElement("div"), svg = document.createElementNS(NS, "svg");
+  div.className = "sheet";
+  svg.dataset.n = n;
+  svg.setAttribute("viewBox", "0 0 1000 1410");
+  (marks[n] || []).forEach(s => addPath(svg, s));
+  bindDrawing(svg, n);
+  div.append(svg);
+  $("sheets").append(div);
+  return div;
+}
+function loadSheets(){
+  $("sheets").replaceChildren();
+  for(let i = 1; i <= (marks.sheets || 1); i++) addSheet(i);
+  $("notesbtn").disabled = false;
+}
+
+function addPath(svg, s){
+  const p = document.createElementNS(NS, "path");
+  p.setAttribute("d", s.d);
+  p.setAttribute("stroke", s.c);
+  p.setAttribute("stroke-width", s.w);
+  p.setAttribute("stroke-opacity", s.o);
+  p.style.pointerEvents = "stroke";
+  p.stroke_ = s;
+  svg.append(p);
+  return p;
+}
+
+function bindDrawing(svg, n){
+  let live = null, id = null;
+  const point = e => {
+    const r = svg.getBoundingClientRect(), k = 1000 / r.width;
+    return ((e.clientX - r.left) * k).toFixed(1) + " " + ((e.clientY - r.top) * k).toFixed(1);
+  };
+  const erase = e => {
+    const el = document.elementFromPoint(e.clientX, e.clientY);
+    if(!el || el.parentNode !== svg || !el.stroke_) return;
+    marks[n] = marks[n].filter(s => s !== el.stroke_);
+    record({n, s:el.stroke_, added:false});
+    el.remove(); save();
+  };
+  svg.onpointerdown = e => {
+    if(tool === "hand" || panning || id !== null || e.button > 0) return;
+    e.preventDefault();
+    id = e.pointerId;
+    svg.setPointerCapture(id);
+    if(tool === "crop") return crop(svg, n, e);
+    cancelStroke = () => { live?.remove(); live = null; id = null; };
+    if(tool === "erase") return erase(e);
+    // السُمك متناسب مع التكبير عشان الكتابة الدقيقة تطلع رفيعة
+    const unit = 1000 / svg.getBoundingClientRect().width;
+    const s = tool === "pen" ? {c:color, w:+(+$("size").value * unit).toFixed(2), o:1} : {c:color, w:+($("size").value * 6 * unit).toFixed(2), o:.4};
+    const start = point(e);
+    s.d = "M" + start + "L" + start;
+    live = addPath(svg, s);
+  };
+  svg.onpointermove = e => {
+    if(e.pointerId !== id) return;
+    if(tool === "erase") return erase(e);
+    if(live){ live.stroke_.d += "L" + point(e); live.setAttribute("d", live.stroke_.d); }
+  };
+  svg.onpointerup = svg.onpointercancel = e => {
+    if(e.pointerId !== id) return;
+    if(live){ (marks[n] ||= []).push(live.stroke_); save(); record({n, s:live.stroke_, added:true}); }
+    live = null; id = null;
+  };
+}
+
+function viewportFor(page, box){
+  return page.getViewport({scale: parseFloat(box.style.width) / page.getViewport({scale:1}).width});
+}
+
+async function draw(box){
+  if(box.job) return;
+  const job = box.job = {};
+  try{
+    const page = await doc.getPage(+box.dataset.n);
+    if(box.job !== job) return;
+    const view = viewportFor(page, box);
+    box.style.height = view.height + "px";
+    box.querySelector("svg").setAttribute("viewBox", "0 0 1000 " + 1000 * view.height / view.width);
+    // حد أقصى لحجم الصورة عشان الموبايل ميقفش مع التكبير العالي
+    const ratio = Math.min(window.devicePixelRatio || 1, 2, Math.sqrt(4e6 / (view.width * view.height)));
+    const c = document.createElement("canvas");
+    c.className = "base";
+    c.width = Math.floor(view.width * ratio);
+    c.height = Math.floor(view.height * ratio);
+    job.ratio = ratio;
+    job.task = page.render({canvasContext: c.getContext("2d"), viewport: view, transform: [ratio,0,0,ratio,0,0]});
+    await job.task.promise;
+    if(box.job !== job) return;
+    box.prepend(c);
+    later();
+  }catch(e){ if(box.job === job) fail(box.dataset.n, e); }
+}
+
+// عند التكبير بنرسم الجزء الظاهر بس بدقة عالية
+async function sharpen(box){
+  const job = box.job;
+  if(!job || !job.ratio || job.ratio >= Math.min(window.devicePixelRatio || 1, 2)) return;
+  const b = box.getBoundingClientRect(), m = main.getBoundingClientRect();
+  const x = Math.max(0, m.left - b.left), y = Math.max(0, m.top - b.top);
+  const w = Math.min(b.width, m.right - b.left) - x, h = Math.min(b.height, m.bottom - b.top) - y;
+  if(w <= 0 || h <= 0) return;
+  try{
+    const page = await doc.getPage(+box.dataset.n);
+    if(box.job !== job) return;
+    if(job.detail) job.detail.cancel();
+    const dpr = Math.min(window.devicePixelRatio || 1, 2);
+    const c = document.createElement("canvas");
+    c.className = "detail";
+    c.width = Math.floor(w * dpr); c.height = Math.floor(h * dpr);
+    Object.assign(c.style, {left:x+"px", top:y+"px", width:w+"px", height:h+"px"});
+    job.detail = page.render({canvasContext: c.getContext("2d"), viewport: viewportFor(page, box), transform: [dpr,0,0,dpr,-x*dpr,-y*dpr]});
+    await job.detail.promise;
+    if(box.job !== job) return;
+    box.querySelector(".detail")?.remove();
+    box.insertBefore(c, box.querySelector("svg"));
+  }catch(e){ if(box.job === job) fail(box.dataset.n, e); }
+}
+function later(){ clearTimeout(timer); timer = setTimeout(() => [...$("pages").children].forEach(sharpen), 200); }
+
+function clear(box){
+  box.job?.task?.cancel();
+  box.job?.detail?.cancel();
+  box.job = null;
+  box.querySelectorAll("canvas").forEach(c => c.remove());
+}
+
+async function layout(){
+  if(!doc) return;
+  const d = doc;
+  const first = (await d.getPage(1)).getViewport({scale:1});
+  if(d !== doc) return;
+  observer?.disconnect();
+  [...$("pages").children].forEach(clear);
+  width = main.clientWidth;
+  const w = (width - 24) * zoom;
+  $("pages").replaceChildren(...Array.from({length: d.numPages}, (_, i) => {
+    const n = i + 1, b = document.createElement("div"), svg = document.createElementNS(NS, "svg");
+    b.className = "page";
+    b.dataset.n = n;
+    b.style.width = w + "px";
+    b.style.height = w * first.height / first.width + "px";
+    svg.setAttribute("viewBox", "0 0 1000 " + 1000 * first.height / first.width);
+    (marks[n] || []).forEach(s => addPath(svg, s));
+    bindDrawing(svg, n);
+    b.append(svg);
+    return b;
+  }));
+  observer = new IntersectionObserver(list => list.forEach(x => x.isIntersecting ? draw(x.target) : clear(x.target)),
+    {root: main, rootMargin: "300px 0px"});
+  [...$("pages").children].forEach(b => observer.observe(b));
+  status(); moveThumb();
+}
+
+// بيحافظ على نفس المكان اللي كنت واقف عنده
+async function relayout(z, x, y){
+  const m = main.getBoundingClientRect();
+  x ??= m.left + m.width/2;
+  y ??= m.top + m.height/2;
+  const boxes = [...$("pages").children];
+  let n = boxes.findIndex(el => el.getBoundingClientRect().bottom >= y);
+  if(n < 0) n = boxes.length - 1;
+  const old = boxes[n].getBoundingClientRect();
+  const fx = (x - old.left) / old.width, fy = (y - old.top) / old.height;
+  zoom = z;
+  await layout();
+  $("pages").style.transform = "";
+  const now = $("pages").children[n].getBoundingClientRect();
+  main.scrollLeft += now.left + fx * now.width - x;
+  main.scrollTop += now.top + fy * now.height - y;
+  later();
+}
+
+async function open(source, name){
+  $("msg").textContent = "بيحمّل الملف...";
+  try{
+    const next = await lib.getDocument({...source, isEvalSupported:false, disableRange:true, disableStream:true,
+      cMapUrl: CDN + "cmaps/", cMapPacked:true, standardFontDataUrl: CDN + "standard_fonts/"}).promise;
+    doc?.destroy();
+    doc = next; zoom = 1; key = "marks:" + name; marks = load(); done = []; undone = []; history(); loadSheets();
+    $("msg").textContent = "";
+    await layout();
+    main.scrollTop = 0;
+    const lastPage = read("page:" + key, 1);
+    $("pages").children[lastPage - 1]?.scrollIntoView();
+  }catch(e){
+    $("msg").textContent = e.name === "MissingPDFException"
+      ? "الملف مش موجود على السيرفر (404)."
+      : "معرفتش أفتح الملف. اتأكد إنه PDF سليم وإنك مسجل دخول.";
+  }
+}
+
+function press(group, button){
+  document.querySelectorAll(group).forEach(b => b.setAttribute("aria-pressed", b === button));
+}
+function setTool(name){
+  tool = name;
+  press("[data-tool]", document.querySelector(`[data-tool=${name}]`));
+  main.classList.toggle("draw", name !== "hand");
+  document.body.classList.toggle("draw", name !== "hand");
+}
+
+// صباعين في وضع الكتابة = تحريك الملف
+const down = e => {
+  if(e.pointerType !== "touch") return;
+  touches.set(e.pointerId, [e.clientX, e.clientY]);
+  if(doc && tool !== "hand" && touches.size === 2){
+    panning = true; cancelStroke?.();
+    const g = pair(), r = $("pages").getBoundingClientRect();
+    if(e.currentTarget !== main) return;
+    pinch = {start:g.d, x:g.x, y:g.y, ratio:1};
+    $("pages").style.transformOrigin = (g.x - r.left) + "px " + (g.y - r.top) + "px";
+  }
+};
+const move = e => {
+  const last = touches.get(e.pointerId);
+  if(!last) return;
+  if(panning) (pinch ? main : e.currentTarget).scrollBy((last[0] - e.clientX) / touches.size, (last[1] - e.clientY) / touches.size);
+  touches.set(e.pointerId, [e.clientX, e.clientY]);
+  if(pinch && touches.size >= 2){
+    const g = pair();
+    pinch.x = g.x; pinch.y = g.y;
+    pinch.ratio = Math.min(15, Math.max(.5, zoom * g.d / pinch.start)) / zoom;
+    $("pages").style.transform = `scale(${pinch.ratio})`;
+    $("zoom").textContent = Math.round(zoom * pinch.ratio * 100) + "%";
+  }
+};
+[main, $("notes")].forEach(el => {
+  el.addEventListener("pointerdown", down, true);
+  el.addEventListener("pointermove", move, true);
+});
+const lift = e => {
+  touches.delete(e.pointerId);
+  if(pinch && touches.size < 2){
+    const {ratio, x, y} = pinch;
+    pinch = null;
+    if(Math.abs(ratio - 1) > .05) relayout(zoom * ratio, x, y);
+    else { $("pages").style.transform = ""; status(); later(); }
+  }
+  if(!touches.size) panning = false;
+};
+addEventListener("pointerup", lift, true);
+addEventListener("pointercancel", lift, true);
+$("undo").onclick = () => step(done, undone, true);
+$("redo").onclick = () => step(undone, done, false);
+const drag = e => {
+  const r = $("bar").getBoundingClientRect(), h = $("thumb").offsetHeight;
+  const f = Math.min(1, Math.max(0, (e.clientY - r.top - h/2) / (r.height - h)));
+  main.scrollTop = f * (main.scrollHeight - main.clientHeight);
+};
+$("bar").onpointerdown = e => { $("bar").setPointerCapture(e.pointerId); drag(e); };
+$("bar").onpointermove = e => { if($("bar").hasPointerCapture(e.pointerId)) drag(e); };
+$("notesbtn").onclick = () => {
+  $("notes").hidden = !$("notes").hidden;
+  $("notesbtn").setAttribute("aria-expanded", !$("notes").hidden);
+};
+// تكبير ورق النوتة بصباعين
+let noteZoom = 1, gap = 0;
+const spread = t => Math.hypot(t[0].clientX - t[1].clientX, t[0].clientY - t[1].clientY);
+$("notes").addEventListener("touchstart", e => { if(e.touches.length === 2){ gap = spread(e.touches); cancelStroke?.(); } }, {passive:true});
+$("notes").addEventListener("touchmove", e => {
+  if(e.touches.length !== 2 || !gap) return;
+  e.preventDefault();
+  const box = $("notes"), r = box.getBoundingClientRect(), now = spread(e.touches);
+  const x = (e.touches[0].clientX + e.touches[1].clientX) / 2 - r.left, y = (e.touches[0].clientY + e.touches[1].clientY) / 2 - r.top;
+  const next = Math.min(6, Math.max(1, noteZoom * now / gap)), k = next / noteZoom;
+  const left = (box.scrollLeft + x) * k - x, top = (box.scrollTop + y) * k - y;
+  noteZoom = next; gap = now;
+  $("sheets").style.width = next * 100 + "%";
+  box.scrollLeft = left; box.scrollTop = top;
+}, {passive:false});
+$("addsheet").onclick = () => {
+  marks.sheets = (marks.sheets || 1) + 1;
+  save();
+  addSheet(marks.sheets).scrollIntoView({block:"nearest"});
+};
+$("size").oninput = () => $("sizeval").textContent = $("size").value;
+
+// ===== أدوات المذاكرة =====
+const read = (k, d) => { try{ return JSON.parse(localStorage.getItem(k)) ?? d; }catch(e){ return d; } };
+const write = (k, v) => { try{ localStorage.setItem(k, JSON.stringify(v)); return true; }catch(e){ return false; } };
+const el = (tag, text, click) => { const x = document.createElement(tag); if(text) x.textContent = text; if(click) x.onclick = click; return x; };
+function show(title, ...items){ $("body").replaceChildren(el("h3", title), ...items); if(!$("dlg").open) $("dlg").showModal(); }
+$("close").onclick = () => $("dlg").close();
+
+function crop(svg, n, e){
+  if(typeof n !== "number") return;
+  const at = ev => { const r = svg.getBoundingClientRect(), k = 1000 / r.width; return [(ev.clientX - r.left) * k, (ev.clientY - r.top) * k]; };
+  const a = at(e); let b = a;
+  const path = addPath(svg, {d:"", c:"#6c4cf1", w:4000 / svg.getBoundingClientRect().width, o:1});
+  const stop = () => { path.remove(); svg.removeEventListener("pointermove", drag); svg.removeEventListener("pointerup", end); };
+  const drag = ev => { b = at(ev); path.setAttribute("d", `M${a}H${b[0]}V${b[1]}H${a[0]}Z`); };
+  const end = async () => {
+    stop();
+    const x = Math.min(a[0], b[0]), y = Math.min(a[1], b[1]), w = Math.abs(b[0] - a[0]), h = Math.abs(b[1] - a[1]);
+    if(w < 30 || h < 20) return;
+    const page = await doc.getPage(n);
+    const view = page.getViewport({scale: 900 / page.getViewport({scale:1}).width}), k = .9;
+    const c = document.createElement("canvas");
+    c.width = w * k; c.height = h * k;
+    await page.render({canvasContext: c.getContext("2d"), viewport: view, transform: [1,0,0,1,-x*k,-y*k]}).promise;
+    const list = read("mistakes", []);
+    list.push({img: c.toDataURL("image/jpeg", .7), subject: $("subject").value, page: n});
+    show(write("mistakes", list) ? "اتحفظت في دفتر الأخطاء ✅" : "مفيش مساحة، امسح أخطاء قديمة");
+  };
+  cancelStroke = stop;
+  svg.addEventListener("pointermove", drag);
+  svg.addEventListener("pointerup", end);
+}
+
+$("wrong").onclick = function open_(){
+  const list = read("mistakes", []);
+  show("دفتر الأخطاء", ...(list.length ? list.map((m, i) => {
+    const box = el("div"), img = el("img");
+    img.src = m.img;
+    box.append(el("p", m.subject + " - صفحة " + m.page), img, el("button", "فهمتها، امسح", () => { list.splice(i, 1); write("mistakes", list); open_(); }));
+    return box;
+  }) : [el("p", "دوس ✂️ وارسم مربع حوالين السؤال.")]));
+};
+
+$("star").onclick = () => {
+  if(!doc) return;
+  const n = current(), set = new Set(marks.stars || []);
+  set.has(n) ? set.delete(n) : set.add(n);
+  marks.stars = [...set].sort((a, b) => a - b); save();
+  show(set.has(n) ? "صفحة " + n + " بقت مهمة ⭐" : "شلت العلامة من صفحة " + n);
+};
+$("stars").onclick = () => show("الصفحات المهمة", ...(marks.stars?.length
+  ? marks.stars.map(n => el("button", "صفحة " + n, () => { $("dlg").close(); $("pages").children[n-1].scrollIntoView(); }))
+  : [el("p", "لسه معلمتش على صفحات.")]));
+
+const DAY = 864e5;
+$("cards").onclick = function review(){
+  const list = read("cards", []), card = list.find(c => c.due <= Date.now());
+  const items = [];
+  if(card){
+    const answer = el("p", card.a); answer.hidden = true;
+    const rate = ok => { card.box = ok ? card.box + 1 : 0; card.due = Date.now() + [1,3,7,30][Math.min(card.box, 3)] * DAY; write("cards", list); review(); };
+    items.push(el("h4", card.q), answer, el("button", "ورّيني الإجابة", () => answer.hidden = false), el("button", "عرفتها", () => rate(true)), el("button", "لسه", () => rate(false)));
+  } else items.push(el("p", "مفيش كروت مستحقة دلوقتي."));
+  const q = el("input"), a = el("textarea");
+  q.placeholder = "السؤال"; a.placeholder = "الإجابة";
+  items.push(el("hr"), q, a, el("button", "ضيف كارت", () => {
+    if(!q.value.trim() || !a.value.trim()) return;
+    list.push({q:q.value, a:a.value, box:0, due:Date.now()}); write("cards", list); review();
+  }));
+  show("كروت المراجعة", ...items);
+};
+
+let tick = null, rest = false, left = 1500, lastTime, studied = 0, subject;
+const face = () => $("timer").textContent = (rest ? "☕ " : "⏱ ") + Math.floor(left/60) + ":" + String(Math.floor(left%60)).padStart(2, "0");
+function count_(){
+  const now = Date.now(), passed = Math.min((now - lastTime) / 1000, left);
+  lastTime = now; left -= passed;
+  if(!rest){ studied += passed; const t = read("time", {}); t[subject] = (t[subject] || 0) + passed; write("time", t); }
+  if(left <= 0){ rest = !rest; left = rest ? 300 : 1500; clearInterval(tick); tick = null; show(rest ? "برافو! خد 5 دقايق راحة" : "الراحة خلصت، يلا نكمّل"); }
+  face();
+}
+$("timer").onclick = () => {
+  if(tick){ count_(); clearInterval(tick); tick = null; return; }
+  subject = $("subject").value; lastTime = Date.now(); tick = setInterval(count_, 1000);
+};
+$("stats").onclick = () => show("ذاكرت قد إيه", ...Object.entries(read("time", {})).map(([k, v]) => el("p", k + ": " + Math.round(v / 60) + " دقيقة")));
+$("night").onclick = () => $("night").setAttribute("aria-pressed", main.classList.toggle("night"));
+
+status();
+try{
+  lib = await import(CDN + "legacy/build/pdf.min.mjs");
+  lib.GlobalWorkerOptions.workerSrc = CDN + "legacy/build/pdf.worker.min.mjs";
+
+  document.querySelectorAll("[data-tool]").forEach(b => b.onclick = () => setTool(b.dataset.tool));
+  document.querySelectorAll("[data-color]").forEach(b => b.onclick = () => { color = b.dataset.color; press("[data-color]", b); if(tool !== "mark") setTool("pen"); });
+  $("in").onclick = () => relayout(Math.min(15, zoom * 1.5));
+  $("out").onclick = () => relayout(Math.max(.5, zoom / 1.5));
+  $("pick").onchange = async e => { const f = e.target.files[0]; if(f) open({data: await f.arrayBuffer()}, f.name + f.size); };
+  main.addEventListener("scroll", () => { status(); moveThumb(); later(); if(doc) write("page:" + key, current()); }, {passive:true});
+  addEventListener("resize", () => { if(doc && main.clientWidth !== width) relayout(zoom); });
+
+  if(window.__MB__ && window.__MB__.title) document.title = window.__MB__.title;
+  const file = (window.__MB__ && window.__MB__.file) || new URLSearchParams(location.search).get("file");
+  if(file){
+    const url = new URL(file, location.href);
+    if(url.origin === location.origin) open({url: url.href, withCredentials:true}, url.pathname);
+    else $("msg").textContent = "العارض بيفتح ملفات من نفس الموقع بس.";
+  }
+}catch(e){
+  $("msg").textContent = "مكتبة العرض محملتش. اتأكد من النت.";
+}
+</script>
+</body>
+</html>
