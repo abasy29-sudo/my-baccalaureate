@@ -1,7 +1,7 @@
 {
  "schema": "mybac-exam-index/v1",
- "updated_at": "2026-12-30T03:48:58+02:00",
- "notes_ar": "كل امتحان مربوط بالمحاضرة عن طريق lecture.youtube_id. النسخة الكاملة فيها الإجابات، وexam.public.json نسخة الطالب بدون أي إجابة. أنماط الأسئلة اتظبطت على كتاب الأداءات والتقييمات الرسمي: المقصود بالكلمة، علاقة الجملة بما قبلها، نوع الأسلوب، نوع الخطاب، زاوية الرؤية، الإملاء، وسؤال مقالي بصيغة «اكتب فقرة بعنوان … مراعيًا: تمهيد، مثال، شاهد، جملة ختامية». الوحدة الثالثة اتبنت على النمط ده من الأول، والوحدتان الأولى والثانية والمحاضرات الثلاث اتعدّلوا عليه امتحان الترم الأول (١٠٠ سؤال/٢٠٠ درجة) مبني بنفس النمط، ويجمع الوحدات الثلاث مع ١٩ صورة نص.",
+ "updated_at": "2026-12-30T03:51:05+02:00",
+ "notes_ar": "كل امتحان مربوط بالمحاضرة عن طريق lecture.youtube_id. النسخة الكاملة فيها الإجابات، وexam.public.json نسخة الطالب بدون أي إجابة. أنماط الأسئلة اتظبطت على كتاب الأداءات والتقييمات الرسمي: المقصود بالكلمة، علاقة الجملة بما قبلها، نوع الأسلوب، نوع الخطاب، زاوية الرؤية، الإملاء، وسؤال مقالي بصيغة «اكتب فقرة بعنوان … مراعيًا: تمهيد، مثال، شاهد، جملة ختامية». الوحدة الثالثة اتبنت على النمط ده من الأول، والوحدتان الأولى والثانية والمحاضرات الثلاث اتعدّلوا عليه امتحان الترم الأول (١٠٠ سؤال/٢٠٠ درجة) مبني بنفس النمط، ويجمع الوحدات الثلاث مع ١٩ صورة نص مادة العربي خلصت بالكامل: ٣ محاضرات نصية أصلية + ٨ محاضرات (٤ نحو + ٤ نصوص) + ٣ وحدات + امتحان الترم. كتاب إجابات تقييمات الوزارة المتاح خاص بالإنجليزي فقط.",
  "exams": [
   {
    "exam_id": "ar-1AUBTSYFgl8",
@@ -187,13 +187,80 @@
     "public": "arabic/07-atf/exam.public.json",
     "answer_pdf": "arabic/07-atf/answer-key.pdf"
    }
+  },
+  {
+   "exam_id": "ar-mp6Weg-Ljr0",
+   "scope": "lecture",
+   "subject": "arabic",
+   "youtube_id": "mp6Weg-Ljr0",
+   "title_ar": "أثر الكلمة وحفظ اللسان — الدرس",
+   "chapter_ar": "النصوص",
+   "questions": 40,
+   "marks": 80,
+   "passages": 1,
+   "dir": "arabic/08-athar-alkalima",
+   "files": {
+    "exam": "arabic/08-athar-alkalima/exam.json",
+    "public": "arabic/08-athar-alkalima/exam.public.json",
+    "answer_pdf": "arabic/08-athar-alkalima/answer-key.pdf"
+   }
+  },
+  {
+   "exam_id": "ar-qXPLwtJmr74",
+   "scope": "lecture",
+   "subject": "arabic",
+   "youtube_id": "qXPLwtJmr74",
+   "title_ar": "حقوق الإنسان بين العالمية والخصوصية — الدرس",
+   "chapter_ar": "النصوص",
+   "questions": 40,
+   "marks": 80,
+   "passages": 4,
+   "dir": "arabic/09-huquq-alinsan",
+   "files": {
+    "exam": "arabic/09-huquq-alinsan/exam.json",
+    "public": "arabic/09-huquq-alinsan/exam.public.json",
+    "answer_pdf": "arabic/09-huquq-alinsan/answer-key.pdf"
+   }
+  },
+  {
+   "exam_id": "ar-MDdiD-YC2bY",
+   "scope": "lecture",
+   "subject": "arabic",
+   "youtube_id": "MDdiD-YC2bY",
+   "title_ar": "الحرية الفكرية — الدرس",
+   "chapter_ar": "النصوص",
+   "questions": 40,
+   "marks": 80,
+   "passages": 1,
+   "dir": "arabic/10-hurriya-fikriyya",
+   "files": {
+    "exam": "arabic/10-hurriya-fikriyya/exam.json",
+    "public": "arabic/10-hurriya-fikriyya/exam.public.json",
+    "answer_pdf": "arabic/10-hurriya-fikriyya/answer-key.pdf"
+   }
+  },
+  {
+   "exam_id": "ar-Rj0yr9TOO-8",
+   "scope": "lecture",
+   "subject": "arabic",
+   "youtube_id": "Rj0yr9TOO-8",
+   "title_ar": "يا أخي الإنسان — الدرس",
+   "chapter_ar": "النصوص",
+   "questions": 40,
+   "marks": 80,
+   "passages": 1,
+   "dir": "arabic/11-akhi-alinsan",
+   "files": {
+    "exam": "arabic/11-akhi-alinsan/exam.json",
+    "public": "arabic/11-akhi-alinsan/exam.public.json",
+    "answer_pdf": "arabic/11-akhi-alinsan/answer-key.pdf"
+   }
   }
  ],
  "queue_ar": [
-  "عربي — باقي المحاضرات: أثر الكلمة، حقوق الإنسان، الحرية الفكرية، أخي الإنسان",
-  "فيزياء — وحدات الفصل الأول والثاني ثم امتحان الترم",
+  "فيزياء — محاضرات ووحدات الفصل الأول والثاني ثم امتحان الترم",
   "تاريخ — الوحدات ١ و٢ و٣ ثم امتحان الترم",
-  "إنجليزي — Units 1-5 + القصة ثم امتحان الترم"
+  "إنجليزي — Units 1-5 + القصة ثم امتحان الترم (كتاب الإجابات الرسمي متاح)"
  ],
  "levels_ar": "lecture: 40 سؤال/80 درجة — unit: 50 سؤال/100 درجة (10 مقالي) — term: 100 سؤال/200 درجة (20 مقالي)",
  "assessment_alignment": {
