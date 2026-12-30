@@ -316,6 +316,7 @@ function layout(ctx, opts) {
 <script src="/static/js/countdown.js?v=${config.assetVersion}" defer></script>
 <script src="/static/js/notify.js?v=${config.assetVersion}" defer></script>
 <script src="/static/js/today.js?v=${config.assetVersion}" defer></script>
+<script src="/static/js/fileoverlay.js?v=${config.assetVersion}" defer></script>
 ${opts.scripts || ''}
 </body></html>`;
 }

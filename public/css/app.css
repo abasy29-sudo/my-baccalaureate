@@ -1773,3 +1773,19 @@ body.no-scroll { overflow: hidden; }
 }
 .nav__item--push.is-on { border-style: solid; color: var(--brand-2, #7aa7ff); }
 .nav__item--push.is-on .nav__ic { color: var(--brand-2, #7aa7ff); }
+
+/* ── in-page file overlay ─────────────────────────────────────────── */
+html.fov-open, html.fov-open body { overflow: hidden; }
+.fov { position: fixed; inset: 0; z-index: 130; display: flex; flex-direction: column; background: rgba(6, 10, 18, .96); }
+.fov[hidden] { display: none; }
+.fov__bar { display: flex; align-items: center; gap: 10px; padding: 10px 14px; border-bottom: 1px solid var(--stroke); color: var(--text); background: #0b1220; flex-wrap: wrap; }
+.fov__title { font-size: 15px; font-weight: 600; }
+.fov__spacer { flex: 1 1 auto; }
+.fov__close { display: inline-flex; align-items: center; justify-content: center; width: 36px; height: 36px; border-radius: 10px; border: 1px solid var(--stroke); background: transparent; color: inherit; cursor: pointer; }
+.fov__close:hover { background: rgba(255, 255, 255, .06); }
+.fov__stage { position: relative; flex: 1 1 auto; background: #111a2b; }
+.fov__frame { width: 100%; height: 100%; border: 0; display: block; background: #fff; }
+.fov__spin { position: absolute; inset: 0; display: grid; place-items: center; }
+.fov__spin::after { content: ''; width: 34px; height: 34px; border-radius: 50%; border: 3px solid rgba(255, 255, 255, .25); border-top-color: #3b82f6; animation: fovspin .8s linear infinite; }
+@keyframes fovspin { to { transform: rotate(360deg); } }
+@media (max-width: 720px) { .fov__title { font-size: 13px; max-width: 40vw; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; } .fov__bar { padding: 8px 10px; gap: 6px; } }
