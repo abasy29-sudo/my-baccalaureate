@@ -292,6 +292,8 @@
     }
     target = state.byId[String(id)];
     if (!target) return;
+    /* نفتح فروع الدرس نفسه كمان */
+    if (state.collapsed[target.id]) { delete state.collapsed[target.id]; draw(); target = state.byId[String(id)] || target; }
     /* مقاس الإطار: حوالي ٣ أضعاف عرض العقدة */
     var pad = Math.max(260, target.w * 3.2);
     var cx = target.x + target.w / 2, cy = target.y + target.h / 2;
