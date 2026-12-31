@@ -922,7 +922,69 @@ function seedLectures() {
   dropCheckAccounts();
   dropCheckAttempts();
   dropEmptyUploadLesson();
+  dropDuplicateMaaboudUnit();
+  recheckEmptyLesson103();
   spaceCleanup();
+}
+
+/* تأكيد تاني للدرس الفاضي 103 (لو التنضيف الأول ما اشتغلش لسبب): بيتشيك تاني مرة،
+   وبيمسح بس لو لسه فاضي تمامًا. لو بقى عليه حاجة بيسيبه ويكتب حالته. */
+function recheckEmptyLesson103() {
+  if (getSetting('empty_lesson_103_recheck_v1') === '1') return;
+  const row = db.prepare('SELECT id, name_ar FROM lessons WHERE id = 103').get();
+  if (!row) { console.log('[cleanup] lesson 103: already gone'); setSetting('empty_lesson_103_recheck_v1', '1'); return; }
+  const files = Number(db.prepare('SELECT COUNT(*) AS c FROM files WHERE lesson_id = 103').get().c || 0);
+  const lecs = Number(db.prepare('SELECT COUNT(*) AS c FROM lectures WHERE lesson_id = 103').get().c || 0);
+  if (files === 0 && lecs === 0) {
+    db.prepare('DELETE FROM lessons WHERE id = 103').run();
+    console.log('[cleanup] lesson 103: removed now (was still empty)');
+  } else {
+    console.log('[cleanup] lesson 103: kept, files ' + files + ', lectures ' + lecs);
+  }
+  setSetting('empty_lesson_103_recheck_v1', '1');
+}
+
+/* وحدة مكررة: «مراجعة عبد المعبود — الفصل الثاني» اتعملت غلط في الترم الأول (unit 241)
+   جنب الوحدة الصح في الترم الثاني اللي فيها الدروس. بنشيل الوحدة المكررة **بعد** ما ننقل
+   أي ملف عليها للوحدة الصح، عشان الملف يفضل في المكتبة. مفيش أي حذف لملف. */
+function dropDuplicateMaaboudUnit() {
+  if (getSetting('maaboud_dup_unit_cleanup_v1') === '1') return;
+  const NAME = 'مراجعة عبد المعبود — الفصل الثاني';
+  const subject = db.prepare("SELECT id FROM subjects WHERE slug = 'physics'").get();
+  if (!subject) return;
+  const terms = db.prepare('SELECT id, sort FROM terms WHERE subject_id = ? ORDER BY sort, id').all(subject.id);
+  const term1 = (terms.find((t) => t.sort === 0) || terms[0] || {}).id;
+  const term2 = (terms.find((t) => t.sort === 1) || terms[1] || {}).id;
+  if (!term1 || !term2) return;
+  const dup = db.prepare('SELECT id FROM units WHERE id = 241 AND term_id = ? AND TRIM(name_ar) = ?').get(term1, NAME)
+    || db.prepare('SELECT id FROM units WHERE term_id = ? AND TRIM(name_ar) = ? LIMIT 1').get(term1, NAME);
+  if (!dup) { setSetting('maaboud_dup_unit_cleanup_v1', '1'); return; }
+  const twin = db.prepare('SELECT id FROM units WHERE term_id = ? AND TRIM(name_ar) = ? LIMIT 1').get(term2, NAME);
+  if (!twin) { console.log('[cleanup] maaboud duplicate kept: no term-2 twin found'); return; }
+  const twinLectures = Number(db.prepare('SELECT COUNT(*) AS c FROM lectures WHERE chapter_id = ?').get(twin.id).c || 0);
+  if (!twinLectures) { console.log('[cleanup] maaboud duplicate kept: term-2 unit has no lectures'); return; }
+  /* نقل أي ملفات معلّقة على دروس الوحدة المكررة للوحدة الصح */
+  const fileRows = db.prepare(`SELECT f.id, f.title_ar, l.name_ar AS lesson_name
+    FROM files f JOIN lessons l ON l.id = f.lesson_id WHERE l.unit_id = ?`).all(dup.id);
+  let moved = 0;
+  fileRows.forEach((f) => {
+    let lesson = db.prepare('SELECT id FROM lessons WHERE unit_id = ? AND TRIM(name_ar) = ? LIMIT 1').get(twin.id, String(f.lesson_name || '').trim());
+    if (!lesson) lesson = db.prepare('SELECT id FROM lessons WHERE unit_id = ? ORDER BY sort, id LIMIT 1').get(twin.id);
+    if (!lesson) {
+      const r = db.prepare('INSERT INTO lessons(unit_id, name_ar, name_en, description, sort) VALUES(?,?,?,?,?)')
+        .run(twin.id, 'ملازم ومراجعات', 'Booklets & reviews', '', 0);
+      lesson = { id: Number(r.lastInsertRowid) };
+    }
+    db.prepare('UPDATE files SET lesson_id = ? WHERE id = ?').run(lesson.id, f.id);
+    moved += 1;
+  });
+  db.prepare('DELETE FROM units WHERE id = ?').run(dup.id);
+  const gone = !db.prepare('SELECT 1 FROM units WHERE id = ?').get(dup.id);
+  const left = Number(db.prepare('SELECT COUNT(*) AS c FROM units WHERE term_id = ? AND TRIM(name_ar) = ?').get(term1, NAME).c || 0);
+  const twinNow = Number(db.prepare('SELECT COUNT(*) AS c FROM lectures WHERE chapter_id = ?').get(twin.id).c || 0);
+  console.log('[cleanup] maaboud duplicate: removed=' + gone + ', files moved=' + moved
+    + ', copies left in term1=' + left + ', twin lectures=' + twinNow);
+  if (gone) setSetting('maaboud_dup_unit_cleanup_v1', '1');
 }
 
 /* درس زيادة من مسار الرفع: صف فاضي بلا أي ملف ولا محاضرة في وحدة «أساسيات اللغة».
