@@ -22,6 +22,7 @@ function adminNav(ctx, active) {
     { k: 'content', href: '/admin/content', ar: 'إدارة المحتوى', en: 'Content manager', ic: 'folder' },
     { k: 'settings', href: '/admin/settings', ar: 'إعدادات الموقع', en: 'Site settings', ic: 'gear' },
     { k: 'audit', href: '/admin/audit', ar: 'سجل العمليات', en: 'Audit log', ic: 'eye' },
+    { k: 'backup', href: '/admin/backup', ar: 'النسخ الاحتياطي', en: 'Backup', ic: 'folder' },
   ];
   return `<div class="admin-tabs">${items.map((i) => `<a class="admin-tab ${active === i.k ? 'is-active' : ''}" href="${i.href}">${icon(i.ic)}<span>${L(lang, i.ar, i.en)}</span>${i.count ? `<b class="admin-tab__n">${i.count}</b>` : ''}</a>`).join('')}</div>`;
 }
@@ -721,5 +722,44 @@ function motivSrc(p) {
   return v.charAt(0) === '/' ? v : '/' + v;
 }
 
+
+/* ── backup / export ──────────────────────────────────────────────── */
+function backupPage(ctx, info) {
+  const { lang } = ctx;
+  const ar = lang !== 'en';
+  const row = (label, value) => `<div class="krow"><span>${esc(label)}</span><strong>${esc(String(value))}</strong></div>`;
+  const body = `
+  <div class="grid grid--2">
+    <section class="card">
+      <div class="card__head"><h3>${ar ? 'نسخة من قاعدة البيانات' : 'Database snapshot'}</h3></div>
+      <p class="muted">${ar
+        ? 'ملف واحد فيه كل المحتوى والطلاب والتقدّم. خُد نسخة قبل أي تعديل كبير.'
+        : 'One file with all content, students and progress. Take one before a big change.'}</p>
+      ${row(ar ? 'حجم قاعدة البيانات' : 'Database size', fmtSize(info.dbSize))}
+      ${row(ar ? 'عدد الطلاب' : 'Students', info.users)}
+      ${row(ar ? 'عدد المحاضرات' : 'Lectures', info.lectures)}
+      ${row(ar ? 'عدد الملفات' : 'Files', info.files)}
+      ${row(ar ? 'حجم الملفات المرفوعة' : 'Uploaded files', fmtSize(info.uploadsSize))}
+      <p style="margin-top:14px"><a class="btn" href="/admin/backup/db">${ar ? 'حمّل قاعدة البيانات (.db)' : 'Download database (.db)'}</a></p>
+      <p class="muted small">${ar
+        ? 'الملف بيتم إنشاؤه لحظيًا من نسخة متسقة، ومش بيتخزن على السيرفر بعد التحميل.'
+        : 'The file is built on the fly from a consistent copy and is not kept on the server after download.'}</p>
+    </section>
+
+    <section class="card">
+      <div class="card__head"><h3>${ar ? 'نسخة المحتوى (JSON)' : 'Content snapshot (JSON)'}</h3></div>
+      <p class="muted">${ar
+        ? 'كل المحتوى نصيًا: المواد، الوحدات، الدروس، المدرسين، المحاضرات، الملفات، بنك الأسئلة، الخرائط، الإعدادات. من غير كلمات سر ولا مفاتيح ولا بيانات طلاب.'
+        : 'All content as text: subjects, units, lessons, teachers, lectures, files, question bank, mind maps, settings. No passwords, keys or student data.'}</p>
+      <p><a class="btn btn--ghost" href="/admin/backup/content.json">${ar ? 'حمّل المحتوى (.json)' : 'Download content (.json)'}</a></p>
+      <p style="margin-top:14px"><a class="btn btn--ghost" href="/admin/backup/exams.json">${ar ? 'حمّل بيانات الامتحانات (.json)' : 'Download exam data (.json)'}</a></p>
+      <p class="muted small">${ar
+        ? 'ده احتياطي للمحتوى مش بديل عن نسخة قاعدة البيانات: التقدّم ونتايج الطلاب موجودين في نسخة الـ.db بس.'
+        : 'This backs up content, not student progress: progress and results live only in the .db snapshot.'}</p>
+    </section>
+  </div>`;
+  return adminShell(ctx, 'backup', body);
+}
+
 module.exports = {
-  adminShell, adminNav, dashboard, libraryPage, filesPage, lecturesPage, inquiriesPage, studentsPage, studentPage, teachersPage, audioPage, communityPage, settingsPage, auditPage, mindmapsPage, motivationsPage };
+  adminShell, adminNav, dashboard, libraryPage, filesPage, lecturesPage, inquiriesPage, studentsPage, studentPage, teachersPage, audioPage, communityPage, settingsPage, auditPage, mindmapsPage, motivationsPage, backupPage };
