@@ -929,6 +929,7 @@ function seedLectures() {
   diagUnitsOnce();
   dedupeMaaboudLessonOne();
   dropDuplicateEnglishFileRecord();
+  diagEnglishLessonNine();
   spaceCleanup();
 }
 
@@ -1006,6 +1007,55 @@ function dropDuplicateEnglishFileRecord() {
     + ' files now ' + JSON.stringify(left) + ' | rows sharing the path ' + sharing
     + ' | disk exists=' + onDisk + ' bytes=' + bytes + ' pdf pages=' + pages + ' published=' + keep.published);
   setSetting('en_dup_file_record_v1', '1');
+}
+
+/* تشخيص مؤقت: صورة كاملة لملفات أول درس في الإنجليزي (الدرس 9) — عدد الصفحات، الحجم،
+   بصمة البايتات، بصمة النص، وأول سطرين من الصفحة ١. قراءة بس: مفيش كتابة ولا حذف. */
+function diagEnglishLessonNine() {
+  if (getSetting('diag_en_lesson9_v1') === '1') return;
+  setSetting('diag_en_lesson9_v1', '1');
+  const LESSON = 9;
+  const timer = setTimeout(() => {
+    try {
+      const cp = require('child_process');
+      const crypto = require('crypto');
+      const bin = { pdfinfo: process.env.PDFINFO_PATH || 'pdfinfo', pdftotext: process.env.PDFTOTEXT_PATH || 'pdftotext' };
+      const rows = db.prepare('SELECT id, title_ar, original_name, stored_path, size, kind, published FROM files WHERE lesson_id = ? ORDER BY id').all(LESSON);
+      const out = [];
+      rows.forEach((r) => {
+        const full = path.join(config.dataDir, String(r.stored_path || ''));
+        const rec = { id: r.id, title: r.title_ar || r.original_name, name: r.original_name, bytes: Number(r.size) || 0, pages: 0, sha: '', txt: '', disk: 0, p1: '' };
+        try { rec.disk = fs.statSync(full).size; rec.sha = crypto.createHash('sha256').update(fs.readFileSync(full)).digest('hex').slice(0, 12); } catch (e) { rec.disk = 0; }
+        if (rec.disk) {
+          try {
+            const info = cp.execFileSync(bin.pdfinfo, [full], { encoding: 'utf8', timeout: 30000 });
+            const m = /Pages:\s+(\d+)/i.exec(String(info || ''));
+            rec.pages = m ? Number(m[1]) : 0;
+          } catch (e) {}
+          try {
+            const txt = cp.execFileSync(bin.pdftotext, ['-f', '1', '-l', '1', '-enc', 'UTF-8', full, '-'], { encoding: 'utf8', timeout: 30000, maxBuffer: 8 * 1024 * 1024 });
+            const lines = String(txt || '').split(/\r?\n/).map((x) => x.trim()).filter(Boolean).slice(0, 2);
+            rec.p1 = lines.join(' ¶ ').slice(0, 180);
+          } catch (e) { rec.p1 = '(no text)'; }
+          try {
+            const all = cp.execFileSync(bin.pdftotext, ['-enc', 'UTF-8', full, '-'], { encoding: 'utf8', timeout: 60000, maxBuffer: 32 * 1024 * 1024 });
+            rec.txt = crypto.createHash('sha256').update(String(all || '').replace(/\s+/g, ' ').trim()).digest('hex').slice(0, 12);
+          } catch (e) {}
+        }
+        out.push(rec);
+        console.log('[diag9] ' + rec.id + ' | ' + String(rec.title).slice(0, 70) + ' | name=' + String(rec.name).slice(0, 70)
+          + ' | bytes=' + rec.bytes + ' disk=' + rec.disk + ' | pages=' + rec.pages + ' | sha=' + rec.sha + ' | txt=' + rec.txt
+          + ' | p1: ' + (rec.p1 || '-'));
+      });
+      const groups = (key) => {
+        const map = new Map();
+        out.forEach((r) => { if (!r[key]) return; if (!map.has(r[key])) map.set(r[key], []); map.get(r[key]).push(r.id); });
+        return Array.from(map.values()).filter((g) => g.length > 1).map((g) => g.join('=')).join(', ') || 'none';
+      };
+      console.log('[diag9] total=' + out.length + ' | identical bytes: ' + groups('sha') + ' | identical text: ' + groups('txt'));
+    } catch (e) { console.log('[diag9] failed ' + (e && e.message)); }
+  }, 8000);
+  if (timer && timer.unref) timer.unref();
 }
 
 /* تشخيص مؤقت: يطبع وحدات الإنجليزي ودروسها، ووحدات عبد المعبود ودروسها — مرة واحدة بس. */
