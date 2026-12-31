@@ -198,7 +198,13 @@ function filesPage(ctx, data) {
       </td>
     </tr>`).join('');
 
+  const upCount = Number(ctx.query && ctx.query.count) || 0;
+  const upSkipped = Number(ctx.query && ctx.query.skipped) || 0;
+  const flash = upCount
+    ? `<div class="alert alert--ok">${L(lang, `اترفع ${upCount} ملف بنجاح.`, `${upCount} file(s) uploaded.`)}${upSkipped ? ' ' + L(lang, `${upSkipped} ملف اتخطى لأن نوعه مش مسموح.`, `${upSkipped} skipped: file type not allowed.`) : ''}</div>`
+    : '';
   const body = adminShell(ctx, 'files', `
+  ${flash}
   <section class="card">
     <div class="card__head"><h3>${L(lang, 'رفع ملف', 'Upload a file')}</h3><span class="tiny">${L(lang, `الحد الأقصى ${Math.round(config.maxUploadBytes / 1048576)} ميجا`, `max ${Math.round(config.maxUploadBytes / 1048576)} MB`)}</span></div>
     <form method="post" action="/admin/files" enctype="multipart/form-data" class="form form--grid">
@@ -207,9 +213,10 @@ function filesPage(ctx, data) {
         <select class="input" name="lesson_id" required><option value="">${L(lang, 'اختار الدرس', 'Choose a lesson')}</option>${opts}</select></label>
       <label class="field"><span>${L(lang, 'نوع الملف', 'File type')}</span>
         <select class="input" name="kind">${Object.entries(FILE_KINDS).map(([k, v]) => `<option value="${k}">${L(lang, v.ar, v.en)}</option>`).join('')}</select></label>
-      <label class="field field--wide"><span>${L(lang, 'عنوان الملف (عربي)', 'File title (AR)')}</span><input class="input" name="title_ar" required maxlength="160" placeholder="${L(lang, 'مثال: ملزمة الحركة الدائرية', 'e.g. Circular motion booklet')}"></label>
+      <label class="field field--wide"><span>${L(lang, 'عنوان الملف (عربي)', 'File title (AR)')}</span><input class="input" name="title_ar" maxlength="160" placeholder="${L(lang, 'مثال: ملزمة الحركة الدائرية', 'e.g. Circular motion booklet')}"></label>
       <label class="field field--wide"><span>${L(lang, 'عنوان بالإنجليزي (اختياري)', 'Title in English (optional)')}</span><input class="input" name="title_en" maxlength="160"></label>
-      <label class="field field--wide"><span>${L(lang, 'الملف', 'File')}</span><input class="input input--file" type="file" name="file" required></label>
+      <label class="field field--wide"><span>${L(lang, 'الملفات (تقدر تختار أكتر من ملف)', 'Files (you can pick more than one)')}</span><input class="input input--file" type="file" name="file" multiple required></label>
+      <p class="hint field--wide">${L(lang, 'لو رفعت أكتر من ملف مرة واحدة: العنوان اللي فوق بيتحط لأول ملف بس، والباقي بياخد اسم الملف نفسه كعنوان. تقدر تعدّل أي عنوان بعد الرفع.', 'Uploading several files at once: the title above is used for the first file only; the rest take their own file name as the title. You can edit any title after upload.')}</p>
       <div class="field field--wide check-row">
         <label class="switch"><input type="checkbox" name="published" value="1" checked><span></span>${L(lang, 'انشر فوراً', 'Publish now')}</label>
         <label class="switch"><input type="checkbox" name="allow_download" value="1" checked><span></span>${L(lang, 'اسمح بالتحميل', 'Allow download')}</label>
