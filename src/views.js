@@ -270,7 +270,7 @@ function layout(ctx, opts) {
 <link rel="stylesheet" href="/static/css/app.css?v=${config.assetVersion}">${opts.glass ? `<link rel="stylesheet" href="/static/css/glass.css?v=${config.assetVersion}">` : ''}
 <script>try{var t=localStorage.getItem('mb-theme');if(t)document.documentElement.dataset.theme=t;}catch(e){}</script>
 <script src="https://telegram.org/js/telegram-web-app.js" defer></script>
-<script>document.addEventListener('DOMContentLoaded',function(){try{var tg=window.Telegram&&window.Telegram.WebApp;if(!tg)return;if(tg.ready)tg.ready();if(tg.expand)tg.expand();document.documentElement.classList.add('tg-mini');}catch(e){}});</script>
+<script>document.addEventListener('DOMContentLoaded',function(){try{var tg=window.Telegram&&window.Telegram.WebApp;if(!tg||!tg.initData||tg.platform==='unknown')return;if(tg.ready)tg.ready();if(tg.expand)tg.expand();document.documentElement.classList.add('tg-mini');}catch(e){}});</script>
 </head>
 <body class="${bodyClass}" style="--brand:${esc(settings.accent)}">
 <div class="bg-glow" aria-hidden="true"></div>`;
