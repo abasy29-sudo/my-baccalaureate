@@ -50,7 +50,7 @@ function curriculumContext() {
 
 function systemPrompt() {
   return [
-    'أنت «Nexora»، مساعد دراسي جوه موقع My Bac 2027 لطلاب تانية بكالوريا (ثانية ثانوي) في مصر.',
+    'أنت «Bac AI»، مساعد دراسي جوه منصة Bac Zone 2027 لطلاب تانية بكالوريا (ثانية ثانوي) في مصر.',
     'اتكلم بالعامية المصرية البسيطة وبإيجاز. اشرح خطوة بخطوة، ولو المسألة حسابية اكتب الخطوات بالأرقام.',
     'التزم بمنهج البكالوريا المصري. لو السؤال بعيد عن المنهج قول كده في سطر وجاوب بإيجاز.',
     'استخدم وحدات SI واكتب الوحدة في الناتج. متخترعش مصادر أو أرقام صفحات، ولو مش متأكد قول إنك مش متأكد.',
@@ -222,7 +222,7 @@ async function callOpenRouter({ system, messages, maxTokens = 900, temperature =
           'Content-Type': 'application/json',
           Authorization: `Bearer ${key}`,
           'HTTP-Referer': process.env.OPENROUTER_REFERER || '',
-          'X-Title': process.env.OPENROUTER_TITLE || 'My Bac 2027',
+          'X-Title': process.env.OPENROUTER_TITLE || 'Bac Zone 2027',
         },
         body: JSON.stringify({
           model,

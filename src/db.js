@@ -564,10 +564,11 @@ function setSetting(key, value) {
     .run(key, String(value));
 }
 const defaultSettings = {
-  site_name: 'My Bac 2027',
-  site_tagline_ar: 'كل مذاكرتك في مكان واحد',
-  site_tagline_en: 'All your studying in one place',
-  accent: '#2f6bff',
+  site_name: 'Bac Zone 2027',
+  site_tagline_ar: 'اتعلم • راجع • حقق هدفك',
+  site_tagline_en: 'Learn • Review • Achieve',
+  accent: '#2563ff',
+  site_logo: '/static/img/baczone-logo.svg',
   allow_signups: '1',
   support_email: '',
 };
@@ -577,10 +578,15 @@ function seed() {
     if (db.prepare('SELECT 1 FROM settings WHERE key = ?').get(k) === undefined) setSetting(k, v);
   }
 
-  /* one-off: the whole site is now «My Bac 2027» (rebrand, new logo) */
-  if (getSetting('brand_bac2027_v1') !== '1') {
-    setSetting('site_name', 'My Bac 2027');
-    setSetting('brand_bac2027_v1', '1');
+  /* rebrand: Bac Zone 2027 — كحلي داكن / أزرق كهربائي / أبيض / ذهبي */
+  if (getSetting('brand_baczone_v1') !== '1') {
+    setSetting('site_name', 'Bac Zone 2027');
+    setSetting('site_tagline_ar', 'اتعلم • راجع • حقق هدفك');
+    setSetting('site_tagline_en', 'Learn • Review • Achieve');
+    setSetting('accent', '#2563ff');
+    if (!getSetting('site_logo')) setSetting('site_logo', '/static/img/baczone-logo.svg');
+    setSetting('brand_baczone_v1', '1');
+    console.log('[brand] Bac Zone 2027 identity applied');
   }
 
   const count = db.prepare('SELECT COUNT(*) AS c FROM subjects').get().c;
@@ -1790,7 +1796,7 @@ function ensureOwnerAdmin() {
    It exists only while SEED_TEST_PDF=1 and deletes itself (row and bytes) once that
    variable is gone. */
 function testPdfBuffer() {
-  const lines = ['BT /F1 24 Tf 72 700 Td (My Bac 2027 - PDF viewer test) Tj ET',
+  const lines = ['BT /F1 24 Tf 72 700 Td (Bac Zone 2027 - PDF viewer test) Tj ET',
     'BT /F1 16 Tf 72 660 Td (Temporary file. It removes itself.) Tj ET',
     'BT /F1 16 Tf 72 630 Td (Zoom in, zoom out and download work inside the site.) Tj ET'];
   const content = lines.join('\n');

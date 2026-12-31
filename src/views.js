@@ -250,7 +250,7 @@ function layout(ctx, opts) {
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<meta name="theme-color" content="${theme === 'dark' ? '#05070f' : '#f4f6fc'}">
+<meta name="theme-color" content="${theme === 'dark' ? '#060b1c' : '#f7f9ff'}">
 <title>${esc(title)}</title>
 <link rel="icon" href="/static/img/favicon-32.png" sizes="32x32" type="image/png">
 <link rel="icon" href="/static/img/icon-192.png" sizes="192x192" type="image/png">
@@ -284,7 +284,7 @@ function layout(ctx, opts) {
   const unread = ctx.unread || 0;
   const sidebar = `<aside class="sidebar" id="sidebar">
   <a class="brand" href="/">
-    <span class="brand__mark"><img class="brand__logo" src="/static/img/logo.png" alt="${esc(settings.site_name)}" width="40" height="40"></span>
+    <span class="brand__mark"><img class="brand__logo" src="${esc(settings.site_logo || '/static/img/baczone-logo.svg')}" alt="${esc(settings.site_name)}" width="40" height="40"></span>
     <span class="brand__text"><strong>${esc(settings.site_name)}</strong><small>${L(lang, settings.site_tagline_ar, settings.site_tagline_en)}</small></span>
   </a>
   <nav class="nav" aria-label="${L(lang, 'الأقسام', 'Sections')}">${navLinks(ctx, opts.active || '')}</nav>
