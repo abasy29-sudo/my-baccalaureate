@@ -1,6 +1,6 @@
 {
  "schema": "mybac-exam-index/v1",
- "updated_at": "2026-12-31T02:51:15+02:00",
+ "updated_at": "2026-12-31T12:03:31+02:00",
  "notes_ar": "خانة مستقلة للنماذج الاسترشادية (models_ar) تُضاف مادة مادة أول ما ينزل نموذج، وكل نموذج يخرج ملزمة بخط اليد. كل سؤال في أي امتحان يحمل source_ar: «كتاب الوزارة» أو «على نمط الكتب الخارجية»، والامتحان يخلط بين المصدرين.",
  "exams": [
   {
@@ -2147,6 +2147,23 @@
     "exam": "arabic/13-fikra-raisa-faria/exam.json",
     "public": "arabic/13-fikra-raisa-faria/exam.public.json",
     "answer_pdf": "arabic/13-fikra-raisa-faria/answer-key.pdf"
+   }
+  },
+  {
+   "exam_id": "ar-ozXE5UdUpuM",
+   "scope": "lecture",
+   "subject": "arabic",
+   "youtube_id": "ozXE5UdUpuM",
+   "title_ar": "امتحان شامل على المحاضرة — الإيجاز والإطناب والوظيفة الحجاجية",
+   "chapter_ar": "روائع الأدب",
+   "questions": 40,
+   "marks": 80,
+   "passages": 3,
+   "dir": "arabic/14-ejaz-itnab",
+   "files": {
+    "exam": "arabic/14-ejaz-itnab/exam.json",
+    "public": "arabic/14-ejaz-itnab/exam.public.json",
+    "answer_pdf": "arabic/14-ejaz-itnab/answer-key.pdf"
    }
   }
  ],
