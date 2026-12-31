@@ -526,12 +526,15 @@ body.gz-body {
   .gz-top-grid .gz-hero { order: 1; }
 }
 
-/* تظبيطات الصفحة الحقيقية: البراند والشرائح العائمة */
-.gz-brand > span { display: flex; flex-direction: column; min-width: 0; }
-.gz-brand__name, .gz-brand__sub { display: block; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-.gz-brand__sub { max-width: 150px; }
-.gz-hero__stage { overflow: visible; }
-.gz-chip-float--a { top: -8%; inset-inline-start: -10%; }
-.gz-chip-float--b { bottom: -6%; inset-inline-end: -12%; }
-.gz-chip-float--c { top: 40%; inset-inline-end: -18%; }
-.gz-hero__stage .gz-chip-float { z-index: 3; }
+/* الشرائح العائمة جوه حدود الهيرو + تظبيطات الشاشات القصيرة */
+.gz-hero__stage { padding: 0 18px; }
+.gz-chip-float--a { top: 0; inset-inline-start: -4%; }
+.gz-chip-float--b { bottom: 4%; inset-inline-start: -6%; }
+.gz-chip-float--c { top: 46%; inset-inline-end: -6%; }
+@media (max-height: 860px) {
+  .gz-nav__group { padding: 8px 12px 3px; }
+  .gz-nav__link { padding: 6px 12px; font-size: 12.2px; }
+  .gz-side { padding: 14px 12px; }
+}
+/* شريط «ثبّت التطبيق» ميغطّيش السايدبار في الشل الجديد */
+body.gz-body .install-chip { inset-inline-end: auto; inset-inline-start: 16px; }
