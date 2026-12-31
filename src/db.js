@@ -929,6 +929,7 @@ function seedLectures() {
   diagUnitsOnce();
   dedupeMaaboudLessonOne();
   dropDuplicateEnglishFileRecord();
+  dropResurrectedEnglishBooklets();
   spaceCleanup();
 }
 
@@ -1006,6 +1007,40 @@ function dropDuplicateEnglishFileRecord() {
     + ' files now ' + JSON.stringify(left) + ' | rows sharing the path ' + sharing
     + ' | disk exists=' + onDisk + ' bytes=' + bytes + ' pdf pages=' + pages + ' published=' + keep.published);
   setSetting('en_dup_file_record_v1', '1');
+}
+
+/* ملازم الإنجليزي القديمة (اللي رسم الحروف فيها مكسور) اتشالت من لستة السيد،
+   بس البووت اللي نزل قبل التعديل رجّعها بصفوف جديدة (133–137). بنشيل الصفوف دي
+   مرة واحدة بالمسار بالظبط، من غير أي لمس لملفات الريبو. */
+function dropResurrectedEnglishBooklets() {
+  if (getSetting('en_booklet_rows_v1') === '1') return;
+  const paths = [
+    'uploads/files/booklet-EWeD5Es0AQc.pdf',
+    'uploads/files/booklet-ez2KeO9RBRM.pdf',
+    'uploads/files/booklet-tJz95l1Z_og.pdf',
+    'uploads/files/booklet-TR-yWnVbA-g.pdf',
+    'uploads/files/booklet-cSXvUclDLsA.pdf',
+  ];
+  const english = db.prepare("SELECT id FROM subjects WHERE slug = 'english'").get();
+  if (!english) return;
+  const marks = paths.map(() => '?').join(',');
+  const rows = db.prepare('SELECT id, stored_path, size, lesson_id FROM files WHERE stored_path IN (' + marks + ') AND (subject_id = ? OR subject_id IS NULL)')
+    .all(...paths, english.id);
+  const removed = [];
+  rows.forEach((r) => {
+    db.prepare('DELETE FROM lecture_files WHERE file_id = ?').run(r.id);
+    try { db.prepare('DELETE FROM file_opens WHERE file_id = ?').run(r.id); } catch (e) {}
+    db.prepare('DELETE FROM files WHERE id = ?').run(r.id);
+    removed.push(r.id);
+  });
+  const left = db.prepare("SELECT id, stored_path FROM files WHERE subject_id = ? AND stored_path LIKE 'uploads/files/booklet-%' ORDER BY id").all(english.id);
+  const lessonIds = Array.from(new Set(rows.map((r) => r.lesson_id).filter((x) => x != null)));
+  const lessonLeft = lessonIds.length
+    ? db.prepare('SELECT id FROM files WHERE lesson_id = ? ORDER BY id').all(lessonIds[0]).map((f) => f.id)
+    : [];
+  console.log('[cleanup] en booklet rows: found ' + rows.length + ' removed ' + JSON.stringify(removed)
+    + ' | english booklet rows left ' + left.length + ' | english lesson ' + (lessonIds[0] || '-') + ' files now ' + JSON.stringify(lessonLeft));
+  setSetting('en_booklet_rows_v1', '1');
 }
 
 /* تشخيص مؤقت: يطبع وحدات الإنجليزي ودروسها، ووحدات عبد المعبود ودروسها — مرة واحدة بس. */
