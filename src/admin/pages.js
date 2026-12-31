@@ -513,6 +513,7 @@ function settingsPage(ctx, settings) {
       <input type="hidden" name="action" value="settings.save">
       <label class="field"><span>${L(lang, 'اسم الموقع', 'Site name')}</span><input class="input" name="site_name" value="${esc(settings.site_name)}" required></label>
       <label class="field"><span>${L(lang, 'اللون الأساسي', 'Accent colour')}</span><input class="input input--color" type="color" name="accent" value="${esc(settings.accent)}"></label>
+      <label class="field"><span>${L(lang, 'اللوجو (رابط صورة)', 'Logo (image URL)')}</span><input class="input" name="site_logo" value="${esc(settings.site_logo || '')}" placeholder="/static/img/baczone-logo.svg"></label>
       <label class="field"><span>${L(lang, 'الشعار (عربي)', 'Tagline (AR)')}</span><input class="input" name="site_tagline_ar" value="${esc(settings.site_tagline_ar)}"></label>
       <label class="field"><span>${L(lang, 'الشعار (إنجليزي)', 'Tagline (EN)')}</span><input class="input" name="site_tagline_en" value="${esc(settings.site_tagline_en)}"></label>
       <label class="field"><span>${L(lang, 'بريد الدعم', 'Support email')}</span><input class="input" name="support_email" value="${esc(settings.support_email)}" dir="ltr"></label>
