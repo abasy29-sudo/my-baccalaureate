@@ -105,7 +105,7 @@ function settingsObj() {
     site_name: getSetting('site_name', 'Bac Zone 2027'),
     site_tagline_ar: getSetting('site_tagline_ar', 'اتعلم • راجع • حقق هدفك'),
     site_tagline_en: getSetting('site_tagline_en', 'Learn • Review • Achieve'),
-    site_logo: getSetting('site_logo', '/static/img/baczone-logo.svg'),
+    site_logo: getSetting('site_logo', '/static/img/baczone-logo.png'),
     accent: getSetting('accent', '#2563ff'),
     allow_signups: getSetting('allow_signups', '1'),
     support_email: getSetting('support_email', ''),
