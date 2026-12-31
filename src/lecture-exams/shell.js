@@ -26,25 +26,28 @@ function navHtml(activeHref, base) {
 
 function shell({ title, content, opts, activeHref = '/exams', pageScript = '', bodyClass = 'page-body' }) {
   const base = opts.assetBase || '';
+  /* الهوية من الإعدادات (قابلة للتغيير من لوحة المشرف) — مفيش اسم مكتوب في الصفحة */
+  let B = { name: 'Bac Zone 2027', taglineAr: 'اتعلم • راجع • حقق هدفك', logo: '/static/img/baczone-logo.svg', accent: '#2563ff' };
+  try { B = { ...B, ...require('../brand').brand() }; } catch (e) {}
   return `<!doctype html>
 <html lang="ar" dir="rtl" data-theme="dark">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<meta name="theme-color" content="#05070f">
-<title>${esc(title)} · My Bac 2027</title>
+<meta name="theme-color" content="#060b1c">
+<title>${esc(title)} · ${esc(B.name)}</title>
 <link rel="icon" href="${base}/static/img/favicon-32.png" sizes="32x32" type="image/png">
 <link rel="stylesheet" href="${base}/static/css/app.css">
 <link rel="stylesheet" href="${opts.basePath}/exam.css">
 <script>try{var t=localStorage.getItem('mb-theme');if(t)document.documentElement.dataset.theme=t;}catch(e){}</script>
 </head>
-<body class="${bodyClass}" style="--brand:#2f6bff">
+<body class="${bodyClass}" style="--brand:${esc(B.accent)}">
 <div class="bg-glow" aria-hidden="true"></div>
 <div class="shell">
   <aside class="sidebar" id="sidebar">
     <a class="brand" href="/">
-      <span class="brand__mark"><img class="brand__logo" src="${base}/static/img/logo.png" alt="My Bac 2027" width="40" height="40"></span>
-      <span class="brand__text"><strong>My Bac 2027</strong><small>كل مذاكرتك في مكان واحد</small></span>
+      <span class="brand__mark"><img class="brand__logo" src="${base}${esc(B.logo)}" alt="${esc(B.name)}" width="40" height="40"></span>
+      <span class="brand__text"><strong>${esc(B.name)}</strong><small>${esc(B.taglineAr)}</small></span>
     </a>
     <nav class="nav" aria-label="الأقسام">${navHtml(activeHref, opts.basePath)}</nav>
   </aside>
@@ -64,7 +67,7 @@ function shell({ title, content, opts, activeHref = '/exams', pageScript = '', b
     <main class="page" id="page">
 ${content}
     </main>
-    <footer class="foot">My Bac 2027 · المرحلة الأولى · <a href="/status">حالة الموقع والخدمات</a></footer>
+    <footer class="foot">${esc(B.name)} · <a href="/status">حالة الموقع والخدمات</a></footer>
   </div>
 </div>
 <script src="${base}/static/js/app.js"></script>
