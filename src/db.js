@@ -929,6 +929,7 @@ function seedLectures() {
   dedupeMaaboudLessonOne();
   dropDuplicateEnglishFileRecord();
   dropResurrectedEnglishBooklets();
+  dropBrokenFullmarkLecture();
   spaceCleanup();
 }
 
@@ -1040,6 +1041,20 @@ function dropResurrectedEnglishBooklets() {
   console.log('[cleanup] en booklet rows: found ' + rows.length + ' removed ' + JSON.stringify(removed)
     + ' | english booklet rows left ' + left.length + ' | english lesson ' + (lessonIds[0] || '-') + ' files now ' + JSON.stringify(lessonLeft));
   setSetting('en_booklet_rows_v1', '1');
+}
+
+/* محاضرة اتسجلت بمعرّف يوتيوب ناقص (V5LeNiyl5s — ١٠ حروف بدل ١١) فطلعت بلا عنوان وفيديو مكسور.
+   البذرة اتصلحت للمعرّف الصح، وده بيشيل الصف الغلط مرة واحدة. */
+function dropBrokenFullmarkLecture() {
+  if (getSetting('fullmark_broken_lecture_v1') === '1') return;
+  const row = db.prepare("SELECT id, title, chapter_id FROM lectures WHERE youtube_id = 'V5LeNiyl5s'").get();
+  if (!row) { setSetting('fullmark_broken_lecture_v1', '1'); return; }
+  db.prepare("DELETE FROM lectures WHERE id = ?").run(row.id);
+  const fixed = db.prepare("SELECT id, title FROM lectures WHERE youtube_id = 'V5LePNiyl5s'").get();
+  const teacher = db.prepare("SELECT COUNT(*) AS c FROM lectures l JOIN teachers t ON t.id = l.teacher_id WHERE TRIM(t.name) = 'Fullmark In English'").get();
+  console.log('[cleanup] removed broken lecture ' + row.id + " (youtube_id V5LeNiyl5s) — fixed row present " + Boolean(fixed)
+    + ', Fullmark lectures now ' + (teacher ? teacher.c : 0));
+  setSetting('fullmark_broken_lecture_v1', '1');
 }
 
 /* تشخيص مؤقت: يطبع وحدات الإنجليزي ودروسها، ووحدات عبد المعبود ودروسها — مرة واحدة بس. */
