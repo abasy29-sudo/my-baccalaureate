@@ -213,27 +213,35 @@ async function handle(ctx, area, body, files) {
     const id = Number(body.id);
     switch (action) {
       case 'file.upload': {
-        const upload = (files || []).find((f) => f.field === 'file');
-        if (!upload || !upload.data || !upload.data.length) fail(ctx, 'اختار ملف', 'Choose a file');
-        if (!FILE_MIME_OK.includes(upload.mime) && !upload.mime.startsWith('image/')) {
-          fail(ctx, 'نوع الملف مش مسموح. ارفع PDF أو صورة أو مستند.', 'That file type is not allowed. Upload a PDF, image or document.');
-        }
+        const uploads = (files || []).filter((f) => (f.field === 'file' || f.field === 'files') && f.data && f.data.length);
+        if (!uploads.length) fail(ctx, 'اختار ملف', 'Choose a file');
         const lessonId = Number(body.lesson_id);
         const lesson = db.prepare('SELECT l.*, u.term_id FROM lessons l JOIN units u ON l.unit_id = u.id WHERE l.id = ?').get(lessonId);
         if (!lesson) fail(ctx, 'اختار درس صحيح', 'Choose a valid lesson');
         const term = db.prepare('SELECT * FROM terms WHERE id = ?').get(lesson.term_id);
-        const stored = storeUpload(upload, 'files', extFor(upload));
         const fileTerm = (term && Number(term.sort) === 1) ? 'term2' : 'term1';
-        const res = db.prepare(`INSERT INTO files(lesson_id, subject_id, title_ar, title_en, kind, stored_path, original_name, mime, size, published, allow_download, term, uploaded_by, created_at)
-          VALUES(?,?,?,?,?,?,?,?,?,?,?,?,?,?)`).run(
-          lessonId, term.subject_id,
-          String(body.title_ar || '').trim() || upload.filename,
-          String(body.title_en || '').trim(),
-          String(body.kind || 'explanation'),
-          stored.rel, safeFileName(upload.filename), upload.mime, stored.size,
-          body.published ? 1 : 0, body.allow_download ? 1 : 0, fileTerm, actor.id, now());
-        A.audit(actor, 'file.upload', `${body.title_ar || upload.filename} (${(stored.size / 1048576).toFixed(1)} MB)`);
-        return { redirect: `/admin/files?uploaded=${Number(res.lastInsertRowid)}` };
+        const insert = db.prepare(`INSERT INTO files(lesson_id, subject_id, title_ar, title_en, kind, stored_path, original_name, mime, size, published, allow_download, term, uploaded_by, created_at)
+          VALUES(?,?,?,?,?,?,?,?,?,?,?,?,?,?)`);
+        const inserted = [];
+        const skipped = [];
+        for (const upload of uploads) {
+          if (!FILE_MIME_OK.includes(upload.mime) && !upload.mime.startsWith('image/')) { skipped.push(upload.filename); continue; }
+          const stored = storeUpload(upload, 'files', extFor(upload));
+          const baseName = String(upload.filename || '').replace(/\.[^.]+$/, '').trim();
+          const title = (inserted.length === 0 && String(body.title_ar || '').trim()) || baseName || upload.filename;
+          const res = insert.run(
+            lessonId, term.subject_id,
+            title,
+            String(body.title_en || '').trim(),
+            String(body.kind || 'explanation'),
+            stored.rel, safeFileName(upload.filename), upload.mime, stored.size,
+            body.published ? 1 : 0, body.allow_download ? 1 : 0, fileTerm, actor.id, now());
+          inserted.push(Number(res.lastInsertRowid));
+          A.audit(actor, 'file.upload', `${title} (${(stored.size / 1048576).toFixed(1)} MB)`);
+        }
+        if (!inserted.length) fail(ctx, 'نوع الملف مش مسموح. ارفع PDF أو صورة أو مستند.', 'That file type is not allowed. Upload a PDF, image or document.');
+        const q = `uploaded=${inserted[0]}&count=${inserted.length}` + (skipped.length ? `&skipped=${skipped.length}` : '');
+        return { redirect: `/admin/files?${q}` };
       }
       case 'file.update': {
         const row = db.prepare('SELECT * FROM files WHERE id = ?').get(id);
