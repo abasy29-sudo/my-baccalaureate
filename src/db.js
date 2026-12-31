@@ -1009,50 +1009,74 @@ function dropDuplicateEnglishFileRecord() {
   setSetting('en_dup_file_record_v1', '1');
 }
 
-/* تشخيص مؤقت: صورة كاملة لملفات أول درس في الإنجليزي (الدرس 9) — عدد الصفحات، الحجم،
-   بصمة البايتات، بصمة النص، وأول سطرين من الصفحة ١. قراءة بس: مفيش كتابة ولا حذف. */
+/* تشخيص مؤقت (قراءة بس): صورة كاملة لملفات أول درس في الإنجليزي (الدرس 9).
+   بيقرا الملف من مكانه الحقيقي زي ما السيرفر بيعمل: الفوليوم الأول، وبعده نسخة الريبو.
+   مفيش أي كتابة ولا حذف. */
 function diagEnglishLessonNine() {
-  if (getSetting('diag_en_lesson9_v1') === '1') return;
-  setSetting('diag_en_lesson9_v1', '1');
+  if (getSetting('diag_en_lesson9_v2') === '1') return;
+  setSetting('diag_en_lesson9_v2', '1');
   const LESSON = 9;
   const timer = setTimeout(() => {
     try {
       const cp = require('child_process');
       const crypto = require('crypto');
       const bin = { pdfinfo: process.env.PDFINFO_PATH || 'pdfinfo', pdftotext: process.env.PDFTOTEXT_PATH || 'pdftotext' };
+      let bookletMap = {};
+      try { require('./booklets-seed').BOOKLETS.forEach((b) => { bookletMap['booklet-' + b.youtube_id + '.pdf'] = b.file; }); } catch (e) {}
+      const resolve = (storedPath) => {
+        const rel = String(storedPath || '');
+        const onVolume = path.join(config.dataDir, rel);
+        try { if (fs.existsSync(onVolume)) return { full: onVolume, where: 'volume' }; } catch (e) {}
+        if (/^uploads[\\/]files[\\/]/.test(rel)) {
+          const name = path.basename(rel);
+          const cands = [];
+          if (bookletMap[name]) cands.push(path.join(__dirname, 'booklets', bookletMap[name]));
+          cands.push(path.join(__dirname, 'files', name));
+          cands.push(path.join(__dirname, 'booklets', name));
+          for (const c of cands) { try { if (fs.existsSync(c)) return { full: c, where: 'repo' }; } catch (e) {} }
+        }
+        return { full: onVolume, where: 'missing' };
+      };
       const rows = db.prepare('SELECT id, title_ar, original_name, stored_path, size, kind, published FROM files WHERE lesson_id = ? ORDER BY id').all(LESSON);
       const out = [];
       rows.forEach((r) => {
-        const full = path.join(config.dataDir, String(r.stored_path || ''));
-        const rec = { id: r.id, title: r.title_ar || r.original_name, name: r.original_name, bytes: Number(r.size) || 0, pages: 0, sha: '', txt: '', disk: 0, p1: '' };
-        try { rec.disk = fs.statSync(full).size; rec.sha = crypto.createHash('sha256').update(fs.readFileSync(full)).digest('hex').slice(0, 12); } catch (e) { rec.disk = 0; }
+        const found = resolve(r.stored_path);
+        const rec = { id: r.id, title: r.title_ar || r.original_name, name: r.original_name, path: r.stored_path, where: found.where,
+          bytes: Number(r.size) || 0, disk: 0, pages: 0, sha: '', txt: '', p1: '', err: '' };
+        if (found.where !== 'missing') {
+          try { rec.disk = fs.statSync(found.full).size; rec.sha = crypto.createHash('sha256').update(fs.readFileSync(found.full)).digest('hex').slice(0, 12); } catch (e) { rec.err += 'read:' + String(e && e.message).slice(0, 40); }
+        }
         if (rec.disk) {
           try {
-            const info = cp.execFileSync(bin.pdfinfo, [full], { encoding: 'utf8', timeout: 30000 });
+            const info = cp.execFileSync(bin.pdfinfo, [found.full], { encoding: 'utf8', timeout: 40000 });
             const m = /Pages:\s+(\d+)/i.exec(String(info || ''));
             rec.pages = m ? Number(m[1]) : 0;
-          } catch (e) {}
+          } catch (e) { rec.err += ' info:' + String(e && e.message).slice(0, 40); }
           try {
-            const txt = cp.execFileSync(bin.pdftotext, ['-f', '1', '-l', '1', '-enc', 'UTF-8', full, '-'], { encoding: 'utf8', timeout: 30000, maxBuffer: 8 * 1024 * 1024 });
+            const txt = cp.execFileSync(bin.pdftotext, ['-f', '1', '-l', '1', '-enc', 'UTF-8', found.full, '-'], { encoding: 'utf8', timeout: 40000, maxBuffer: 8 * 1024 * 1024 });
             const lines = String(txt || '').split(/\r?\n/).map((x) => x.trim()).filter(Boolean).slice(0, 2);
-            rec.p1 = lines.join(' ¶ ').slice(0, 180);
-          } catch (e) { rec.p1 = '(no text)'; }
+            rec.p1 = lines.join(' ¶ ').slice(0, 200) || '(no text layer)';
+          } catch (e) { rec.p1 = '(text failed)'; rec.err += ' p1:' + String(e && e.message).slice(0, 40); }
           try {
-            const all = cp.execFileSync(bin.pdftotext, ['-enc', 'UTF-8', full, '-'], { encoding: 'utf8', timeout: 60000, maxBuffer: 32 * 1024 * 1024 });
-            rec.txt = crypto.createHash('sha256').update(String(all || '').replace(/\s+/g, ' ').trim()).digest('hex').slice(0, 12);
-          } catch (e) {}
+            const all = cp.execFileSync(bin.pdftotext, ['-enc', 'UTF-8', found.full, '-'], { encoding: 'utf8', timeout: 90000, maxBuffer: 64 * 1024 * 1024 });
+            const norm = String(all || '').replace(/\s+/g, ' ').trim();
+            rec.txt = norm ? crypto.createHash('sha256').update(norm).digest('hex').slice(0, 12) : '';
+            rec.chars = norm.length;
+          } catch (e) { rec.err += ' txt:' + String(e && e.message).slice(0, 40); }
         }
         out.push(rec);
-        console.log('[diag9] ' + rec.id + ' | ' + String(rec.title).slice(0, 70) + ' | name=' + String(rec.name).slice(0, 70)
-          + ' | bytes=' + rec.bytes + ' disk=' + rec.disk + ' | pages=' + rec.pages + ' | sha=' + rec.sha + ' | txt=' + rec.txt
-          + ' | p1: ' + (rec.p1 || '-'));
+        console.log('[diag9] ' + rec.id + ' | ' + String(rec.title).slice(0, 60) + ' | name=' + String(rec.name).slice(0, 60)
+          + ' | path=' + String(rec.path) + ' | where=' + rec.where + ' | bytes=' + rec.bytes + ' disk=' + rec.disk
+          + ' | pages=' + rec.pages + ' | sha=' + rec.sha + ' | txt=' + rec.txt + ' chars=' + (rec.chars || 0)
+          + ' | p1: ' + (rec.p1 || '-') + (rec.err ? ' | ERR ' + rec.err : ''));
       });
       const groups = (key) => {
         const map = new Map();
         out.forEach((r) => { if (!r[key]) return; if (!map.has(r[key])) map.set(r[key], []); map.get(r[key]).push(r.id); });
         return Array.from(map.values()).filter((g) => g.length > 1).map((g) => g.join('=')).join(', ') || 'none';
       };
-      console.log('[diag9] total=' + out.length + ' | identical bytes: ' + groups('sha') + ' | identical text: ' + groups('txt'));
+      console.log('[diag9] total=' + out.length + ' | missing=' + out.filter((r) => r.where === 'missing').map((r) => r.id).join(',') || 'none'
+        + ' | identical bytes: ' + groups('sha') + ' | identical text: ' + groups('txt'));
     } catch (e) { console.log('[diag9] failed ' + (e && e.message)); }
   }, 8000);
   if (timer && timer.unref) timer.unref();
