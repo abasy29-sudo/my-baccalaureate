@@ -26,7 +26,7 @@
       if (!j || !j.ok) { setState('error'); return; }
       setState('saved');
       if (whenEl && j.at) whenEl.textContent = new Date(j.at).toLocaleString('ar-EG');
-      if (titleEl.value.trim()) document.title = titleEl.value.trim() + ' · My Bac 2027';
+      if (titleEl.value.trim()) document.title = titleEl.value.trim() + ' · Bac Zone 2027';
     }).catch(function () { setState('error'); });
   }
   function schedule() {
