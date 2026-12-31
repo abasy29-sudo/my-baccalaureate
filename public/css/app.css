@@ -1982,3 +1982,9 @@ body.has-mini-player { padding-block-end: 190px; }
 .krow:last-of-type { border-bottom: 0; }
 .krow strong { color: var(--gold-2); font-variant-numeric: tabular-nums; }
 .muted.small, .small.muted { font-size: 12px; line-height: 1.6; }
+
+/* ── تيليجرام Mini App: نخفي هيدر المنصة جوه تيليجرام ─────────────── */
+html.tg-mini .topbar { display: none; }
+html.tg-mini .gz-top { display: none; }
+html.tg-mini .shell { padding-top: 10px; }
+html.tg-mini .gz-shell { padding-top: 10px; }
