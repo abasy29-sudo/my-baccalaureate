@@ -1976,3 +1976,9 @@ a, button, .btn, .card, .subject-card, .nav__item, .iconbtn, .list__item, .tile 
 .bz-resume__x:hover { color: var(--text); }
 body.has-mini-player { padding-block-end: 190px; }
 @media (max-width: 640px) { .bz-resume { inset-inline-end: 10px; inset-block-end: 10px; font-size: 12px; } }
+
+/* النسخ الاحتياطي — صفوف المعلومات */
+.krow { display: flex; justify-content: space-between; gap: 12px; padding: 7px 0; border-bottom: 1px dashed var(--stroke-2); font-size: 13px; }
+.krow:last-of-type { border-bottom: 0; }
+.krow strong { color: var(--gold-2); font-variant-numeric: tabular-nums; }
+.muted.small, .small.muted { font-size: 12px; line-height: 1.6; }
