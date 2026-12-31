@@ -102,10 +102,11 @@ function matchPattern(pattern, pathname) {
 /* ── data helpers ─────────────────────────────────────────────────── */
 function settingsObj() {
   return {
-    site_name: getSetting('site_name', 'My Baccalaureate'),
-    site_tagline_ar: getSetting('site_tagline_ar', 'كل مذاكرتك في مكان واحد'),
-    site_tagline_en: getSetting('site_tagline_en', 'All your studying in one place'),
-    accent: getSetting('accent', '#2f6bff'),
+    site_name: getSetting('site_name', 'Bac Zone 2027'),
+    site_tagline_ar: getSetting('site_tagline_ar', 'اتعلم • راجع • حقق هدفك'),
+    site_tagline_en: getSetting('site_tagline_en', 'Learn • Review • Achieve'),
+    site_logo: getSetting('site_logo', '/static/img/baczone-logo.svg'),
+    accent: getSetting('accent', '#2563ff'),
     allow_signups: getSetting('allow_signups', '1'),
     support_email: getSetting('support_email', ''),
     exam_date: getSetting('exam_date', '2027-05-01'),
@@ -412,7 +413,7 @@ post('/register', async (ctx) => {
   /* the site owner becomes admin as soon as the account exists */
   try { require('./src/db').ensureOwnerAdmin(); } catch (e) { /* ignore */ }
   db.prepare('INSERT INTO notifications(user_id, title, body, href, created_at) VALUES(?,?,?,?,?)')
-    .run(userId, ctx.lang === 'en' ? 'Welcome to My Baccalaureate' : 'أهلاً بيك في My Baccalaureate',
+    .run(userId, ctx.lang === 'en' ? 'Welcome to Bac Zone 2027' : 'أهلاً بيك في Bac Zone 2027',
       ctx.lang === 'en' ? 'Your account is ready. Start with the library.' : 'حسابك جاهز. ابدأ من مكتبة البكالوريا.', '/library', now());
   const { token, expires } = A.createSession(userId, ctx.req.headers['user-agent']);
   A.audit({ id: userId, email }, 'user.register', email);
@@ -508,7 +509,7 @@ get('/auth/google/callback', async (ctx) => {
         .run(email, me.name || email.split('@')[0], 'google', me.sub || '', role, now());
       const id = Number(ins.lastInsertRowid);
       db.prepare('INSERT INTO notifications(user_id, title, body, href, created_at) VALUES(?,?,?,?,?)')
-        .run(id, ctx.lang === 'en' ? 'Welcome to My Baccalaureate' : 'أهلاً بيك في My Baccalaureate',
+        .run(id, ctx.lang === 'en' ? 'Welcome to Bac Zone 2027' : 'أهلاً بيك في Bac Zone 2027',
           ctx.lang === 'en' ? 'Your account is ready. Start with the library.' : 'حسابك جاهز. ابدأ من مكتبة البكالوريا.', '/library', now());
       user = db.prepare('SELECT * FROM users WHERE id = ?').get(id);
     } else if (user.blocked) {
@@ -728,7 +729,7 @@ post('/api/push/test', async (ctx) => {
   if (!ctx.user) return H.json(ctx.res, 401, { error: 'auth' });
   const out = await push.send(ctx.user.id, {
     title: ctx.lang === 'en' ? 'Notifications are working' : 'الإشعارات شغالة',
-    body: ctx.lang === 'en' ? 'This is a test from My Baccalaureate.' : 'ده إشعار تجريبي من My Baccalaureate — صلي على النبي ﷺ.',
+    body: ctx.lang === 'en' ? 'This is a test from Bac Zone 2027.' : 'ده إشعار تجريبي من Bac Zone 2027 — صلي على النبي ﷺ.',
     url: '/settings#notify',
     tag: 'test',
   });
@@ -1868,7 +1869,7 @@ function pdfViewerPage(ctx, data) {
   <a class="mbv-app" id="mbvApp" href="#" hidden>${lang === 'en' ? 'Open in app' : 'افتح في التطبيق'}</a>
   ${file.allow_download ? `<a class="mbv-dl" href="/files/${file.id}/content?download=1">&#11015; ${lang === 'en' ? 'Download' : 'تحميل'}</a>` : ''}
 </div>
-<p class="mbv-note" id="mbvNote" hidden>${lang === 'en' ? 'Install the My Bac app so files open faster.' : 'حمّل تطبيق My Bac عشان الملفات تفتح أسرع.'}${ANDROID_APP.url ? ` <a href="${escHtml(ANDROID_APP.url)}" target="_blank" rel="noopener">${lang === 'en' ? 'Download the app' : 'حمّل التطبيق'}</a>` : ''}</p>
+<p class="mbv-note" id="mbvNote" hidden>${lang === 'en' ? 'Install the Bac Zone app so files open faster.' : 'حمّل تطبيق Bac Zone عشان الملفات تفتح أسرع.'}${ANDROID_APP.url ? ` <a href="${escHtml(ANDROID_APP.url)}" target="_blank" rel="noopener">${lang === 'en' ? 'Download the app' : 'حمّل التطبيق'}</a>` : ''}</p>
 <style>
 .mbv-bar{display:flex;align-items:center;gap:10px;padding:8px 12px;background:#0b1020;color:#e8ecf8;font-family:system-ui,"Segoe UI",Tahoma,sans-serif;font-size:14px;border-bottom:1px solid #1e2742;flex:0 0 auto}
 .mbv-back,.mbv-dl{color:#cfe0ff;text-decoration:none;border:1px solid #2a3757;border-radius:8px;padding:6px 10px;white-space:nowrap}
@@ -3508,7 +3509,7 @@ server.listen(config.port, () => {
     setTimeout(runWatch, 90 * 1000);
     setInterval(runWatch, 24 * 60 * 60 * 1000);
   } catch (e) { console.error('[teachers-watch] off:', e && e.message); }
-  console.log(`My Bac 2027 running on http://localhost:${config.port}`);
+  console.log(`Bac Zone 2027 running on http://localhost:${config.port}`);
   console.log(`Admin email: ${config.adminEmail || '(not set)'} · Google: ${config.googleEnabled ? 'on' : 'off'} · AI: ${config.aiEnabled ? 'on' : 'off'}`);
 });
 
