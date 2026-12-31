@@ -12,4 +12,4 @@ RUN apk add --no-cache poppler-utils \
  && mkdir -p data
 
 EXPOSE 3000
-CMD ["node", "server.js"]
+CMD ["node", "start.js"]
