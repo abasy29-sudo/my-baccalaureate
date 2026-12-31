@@ -933,6 +933,7 @@ function seedLectures() {
   db.prepare("UPDATE units SET name_ar = 'روائع الأدب', name_en = 'Literary classics' WHERE TRIM(name_ar) IN ('النصوص', 'الأدب والنصوص')").run();
   ensureTerm2BookletUnit();
   ensureFreshLectures();
+  ensureBatchLectures();
   dropCheckAccounts();
   dropCheckAttempts();
   dropEmptyUploadLesson();
@@ -1409,6 +1410,112 @@ function ensureFreshLectures() {
     });
   });
   if (added || moved) console.log('[seed] fresh lectures: +' + added + ', moved ' + moved);
+}
+
+
+/* ── دفعة محاضرات يوتيوب (تانية بكالوريا 2027) ───────────────────────
+   فيزياء/تاريخ/إنجليزي، لكل فيديو خانته الصح. idempotent على youtube_id،
+   محمية بفلاج، ومبتلمسش أي محاضرة أو مدرس موجود. */
+function ensureBatchLectures() {
+  if (getSetting('batch_lectures_v1') === '1') return;
+  const BATCH = [
+    /* فيزياء — باب ١ و٢ */
+    { subject: 'physics', teacher: 'أشرف حسام', unit: 'المراجعات', items: [
+      ['مراجعة الوحدة الأولى فيزياء تانية بكالوريا 2027 | م. أشرف حسام', 'RynSuoxlUUA'],
+      ['ورشة حل تقييمات الوزارة — مراجعة امتحان شهر أكتوبر | فيزياء تانية بكالوريا 2027', '9I5TJyskt_c'],
+    ] },
+    { subject: 'physics', teacher: 'دكتور كيرلس', unit: 'الفصل الأول', items: [
+      ['معسكر البكالوريا — الفصل الأول كاملًا: شرح وقوانين وحل | د. كيرلس', '0O_-IoA8yJs'],
+    ] },
+    { subject: 'physics', teacher: 'محمود مجدي', unit: 'الفصل الثاني', items: [
+      ['ورشة النص الأول من الفصل الثاني | فيزياء تانية بكالوريا', '1eWsyR3w_XA'],
+    ] },
+    { subject: 'physics', teacher: 'وائل عبد المولى', unit: 'الفصل الثاني', items: [
+      ['مراجعة الفصل الثاني وحل نص الفصل الثاني | فيزياء تانية بكالوريا 2027', 'VvYiIMee7gE'],
+    ] },
+
+    /* تاريخ */
+    { subject: 'history', teacher: 'مهاب سلامة', unit: 'المراجعات', items: [
+      ['أفضل مراجعة تاريخ تانية بكالوريا — شرح المنهج كامل', 'mXpAYZGzXT4'],
+    ] },
+    { subject: 'history', teacher: 'نادر جورج', unit: 'الوحدة الأولى', items: [
+      ['مراجعة الوحدة الأولى (تقفيل الوحدة) | تاريخ وطني تانية بكالوريا 2027', 'uk6TLXE5qxM'],
+    ] },
+    { subject: 'history', teacher: 'نادر جورج', unit: 'الوحدة التانية', items: [
+      ['مراجعة الوحدة التانية | تاريخ وطني تانية بكالوريا', 'D8qPFAJrLHI'],
+    ] },
+    { subject: 'history', teacher: 'نادر جورج', unit: 'حل التقييمات', items: [
+      ['مراجعة 90 سؤالًا من تقييمات الوزارة | تاريخ تانية بكالوريا 2027', 'TG312weHc1o'],
+    ] },
+    { subject: 'history', teacher: 'إبراهيم بحيري', unit: 'الوحدة التالتة', items: [
+      ['مراجعة الوحدة الثالثة | تاريخ وطني تانية بكالوريا 2027', '3LxOnFZtGGU'],
+    ] },
+
+    /* إنجليزي */
+    { subject: 'english', teacher: 'محمود عبد العزيز', unit: 'المراجعات', items: [
+      ['مراجعة Unit 1 و2 و3 (كلمات + جرامر + قطعة فهم + J.R.E) | إنجليزي تانية بكالوريا 2027', 'j9gZjdJz9UY'],
+    ] },
+    { subject: 'english', teacher: 'عمرو رجب', unit: 'Unit 4', items: [
+      ['مراجعة الوحدة الرابعة — التقفيلة (كلمات + جرامر + حل أسئلة الوزارة) | إنجليزي تانية بكالوريا 2027', 'D15y_LcBq2M'],
+    ] },
+    { subject: 'english', teacher: 'محمود عبدالله', unit: 'Unit 5', items: [
+      ['فرم Unit 5 كامل — آخر يونت في المنهج | إنجليزي تانية بكالوريا 2027', '_VeBq-ZKhxk'],
+    ] },
+    { subject: 'english', teacher: 'أحمد رمضان', unit: 'المراجعات', items: [
+      ['ورشة مراجعة ربع المنهج (Units 1-3 جرامر وكلمات واسكلز ومقالي) | إنجليزي تانية بكالوريا 2027', 'TamqGTjfSx8'],
+    ] },
+    { subject: 'english', teacher: 'حسام سامح', unit: 'قصة The Lost World', items: [
+      ['مراجعة القصة Chapter 1,2 — The Lost World | إنجليزي تانية بكالوريا 2027', 'd2Xt7QTJhxA'],
+    ] },
+    { subject: 'english', teacher: 'مستر انجلش', unit: 'قصة The Lost World', items: [
+      ['شرح وحل Chapter 3 — قصة The Lost World | إنجليزي تانية بكالوريا الترم الأول 2027', 'eZ5Qrh9xFG4'],
+    ] },
+    { subject: 'english', teacher: 'مستر شاكر', unit: 'قصة The Lost World', items: [
+      ['The Lost World — شابتر 4 كامل | تانية بكالوريا 2027', 'bafOA1NeYgo'],
+    ] },
+    { subject: 'english', teacher: 'محمد أيمن', unit: 'قصة The Lost World', items: [
+      ['The Lost World — الفصل الخامس | قصة تانية بكالوريا', 'es4FhFPV9zk'],
+    ] },
+  ];
+
+  let added = 0, skipped = 0, newTeachers = 0, newUnits = 0;
+  BATCH.forEach((spec) => {
+    const subject = db.prepare('SELECT * FROM subjects WHERE slug = ?').get(spec.subject);
+    if (!subject) return;
+    const term = db.prepare('SELECT id FROM terms WHERE subject_id = ? ORDER BY sort, id').get(subject.id);
+    if (!term) return;
+
+    let teacher = db.prepare('SELECT id FROM teachers WHERE TRIM(name) = ? LIMIT 1').get(spec.teacher);
+    if (!teacher) teacher = db.prepare('SELECT id FROM teachers WHERE name LIKE ? LIMIT 1').get('%' + spec.teacher + '%');
+    if (!teacher) {
+      const r = db.prepare('INSERT INTO teachers(name, subject_id, channel_url, site_url, grade, term, tier, created_at) VALUES(?,?,?,?,?,?,?,?)')
+        .run(spec.teacher, subject.id, '', '', '2 Bac', 'term1', '', now());
+      teacher = { id: Number(r.lastInsertRowid) };
+      newTeachers += 1;
+    }
+
+    let unit = db.prepare('SELECT id FROM units WHERE term_id = ? AND TRIM(name_ar) = ? LIMIT 1').get(term.id, spec.unit);
+    if (!unit) {
+      const sortRow = db.prepare('SELECT COALESCE(MAX(sort), -1) + 1 AS n FROM units WHERE term_id = ?').get(term.id);
+      const r = db.prepare('INSERT INTO units(term_id, name_ar, name_en, sort) VALUES(?,?,?,?)')
+        .run(term.id, spec.unit, spec.unit, sortRow.n);
+      unit = { id: Number(r.lastInsertRowid) };
+      newUnits += 1;
+    }
+
+    spec.items.forEach(([title, yt]) => {
+      if (!yt) return;
+      const found = db.prepare('SELECT id FROM lectures WHERE youtube_id = ? LIMIT 1').get(yt);
+      if (found) { skipped += 1; return; }
+      const sortRow = db.prepare('SELECT COALESCE(MAX(sort), 0) + 1 AS n FROM lectures WHERE chapter_id = ?').get(unit.id);
+      db.prepare(`INSERT INTO lectures(teacher_id, subject_id, chapter_id, title, description, youtube_id, external_url, duration_sec, sort, published, term, created_at)
+        VALUES(?,?,?,?,?,?,?,?,?,?,?,?)`)
+        .run(teacher.id, subject.id, unit.id, title, '', yt, null, 0, sortRow.n, 1, 'term1', now());
+      added += 1;
+    });
+  });
+  setSetting('batch_lectures_v1', '1');
+  console.log('[batch] lectures: +' + added + ', skipped ' + skipped + ', teachers +' + newTeachers + ', units +' + newUnits);
 }
 
 /* تنضيف مساحة آمن: كاش صور صفحات الـPDF (بيتعاد توليده) وفيديوهات مش مربوطة بمحاضرة. */
