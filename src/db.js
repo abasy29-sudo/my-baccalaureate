@@ -925,7 +925,68 @@ function seedLectures() {
   dropDuplicateMaaboudUnit();
   recheckEmptyLesson103();
   placeMaaboudMergedFile();
+  placeEnglishMergedFile();
   spaceCleanup();
+}
+
+/* الملف المدموج بتاع الإنجليزي f/130 نزل غلط في «مذكرات المنصة» بتاعة الفيزياء (درس 114).
+   بننقله لوحدة «مذكرات المنصة» بتاعة الإنجليزي اللي فيها ملازم الوحدات (English-01..05)،
+   وبعدين نشيل الدرس الفاضي 114 من الفيزياء. الملف نفسه مش بيتلمس. */
+function placeEnglishMergedFile() {
+  if (getSetting('english_merged_file_v1') === '1') return;
+  const FILE_ID = 130;
+  const file = db.prepare('SELECT id, lesson_id, subject_id, title_ar FROM files WHERE id = ?').get(FILE_ID);
+  if (!file) { console.log('[cleanup] english merged file: file ' + FILE_ID + ' missing'); setSetting('english_merged_file_v1', '1'); return; }
+  const english = db.prepare("SELECT id FROM subjects WHERE slug = 'english'").get();
+  if (!english) return;
+  /* الوحدة الصح: «مذكرات المنصة» في الإنجليزي اللي فيها دروس English-0x */
+  const terms = db.prepare('SELECT id FROM terms WHERE subject_id = ? ORDER BY sort, id').all(english.id);
+  let target = null, targetCount = 0;
+  terms.forEach((t) => {
+    db.prepare('SELECT id FROM units WHERE term_id = ? AND TRIM(name_ar) = ?').all(t.id, 'مذكرات المنصة').forEach((u) => {
+      const n = Number(db.prepare("SELECT COUNT(*) AS c FROM lessons WHERE unit_id = ? AND name_ar LIKE 'English-0%'").get(u.id).c || 0);
+      if (n > targetCount) { target = u.id; targetCount = n; }
+    });
+  });
+  if (!target) {
+    /* لو مفيش وحدة فيها English-0x، ناخد أول «مذكرات المنصة» في الإنجليزي */
+    for (const t of terms) {
+      const u = db.prepare('SELECT id FROM units WHERE term_id = ? AND TRIM(name_ar) = ? ORDER BY sort, id LIMIT 1').get(t.id, 'مذكرات المنصة');
+      if (u) { target = u.id; break; }
+    }
+  }
+  if (!target) { console.log('[cleanup] english merged file: no English «مذكرات المنصة» unit'); return; }
+  const LESSON = 'English — Units 1–5 (٩٦ صفحة)';
+  let lesson = db.prepare('SELECT id FROM lessons WHERE unit_id = ? AND TRIM(name_ar) = ? LIMIT 1').get(target, LESSON);
+  if (!lesson) {
+    const n = Number(db.prepare('SELECT COALESCE(MAX(sort), 0) + 1 AS n FROM lessons WHERE unit_id = ?').get(target).n || 1);
+    const r = db.prepare('INSERT INTO lessons(unit_id, name_ar, name_en, description, sort) VALUES(?,?,?,?,?)')
+      .run(target, LESSON, 'English — Units 1–5', '', n);
+    lesson = { id: Number(r.lastInsertRowid) };
+  }
+  const oldLesson = file.lesson_id;
+  db.prepare('UPDATE files SET lesson_id = ?, subject_id = ? WHERE id = ?').run(lesson.id, english.id, FILE_ID);
+  /* الدرس القديم 114 في الفيزياء بيتشال لو بقى فاضي */
+  let removed = false, keptReason = '';
+  if (oldLesson) {
+    const ol = db.prepare('SELECT unit_id FROM lessons WHERE id = ?').get(oldLesson);
+    const unitRow = ol ? db.prepare('SELECT u.name_ar, s.slug FROM units u JOIN terms t ON t.id = u.term_id JOIN subjects s ON s.id = t.subject_id WHERE u.id = ?').get(ol.unit_id) : null;
+    const leftFiles = Number(db.prepare('SELECT COUNT(*) AS c FROM files WHERE lesson_id = ?').get(oldLesson).c || 0);
+    const leftLecs = Number(db.prepare('SELECT COUNT(*) AS c FROM lectures WHERE lesson_id = ?').get(oldLesson).c || 0);
+    const inPhysics = unitRow && unitRow.slug === 'physics';
+    if (inPhysics && leftFiles === 0 && leftLecs === 0) {
+      db.prepare('DELETE FROM lessons WHERE id = ?').run(oldLesson);
+      removed = true;
+    } else {
+      keptReason = ' (kept: physics=' + Boolean(inPhysics) + ', files ' + leftFiles + ', lectures ' + leftLecs + ')';
+    }
+  }
+  const fileNow = db.prepare('SELECT lesson_id, subject_id FROM files WHERE id = ?').get(FILE_ID);
+  const unitLessons = Number(db.prepare('SELECT COUNT(*) AS c FROM lessons WHERE unit_id = ?').get(target).c || 0);
+  console.log('[cleanup] english merged file: unit ' + target + ' (English-0x lessons ' + targetCount + '), lesson ' + lesson.id
+    + ', file lesson_id=' + (fileNow && fileNow.lesson_id) + ', subject_id=' + (fileNow && fileNow.subject_id)
+    + ', old lesson ' + oldLesson + ' removed=' + removed + keptReason + ', unit lessons=' + unitLessons);
+  if (removed || !oldLesson) setSetting('english_merged_file_v1', '1');
 }
 
 /* الملف المدموج f/129 لازم يبقى في وحدة «مراجعة عبد المعبود — الفصل الثاني» في الترم الثاني،
