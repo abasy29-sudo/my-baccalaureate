@@ -284,7 +284,7 @@ function layout(ctx, opts) {
   const unread = ctx.unread || 0;
   const sidebar = `<aside class="sidebar" id="sidebar">
   <a class="brand" href="/">
-    <span class="brand__mark"><img class="brand__logo" src="${esc(settings.site_logo || '/static/img/baczone-logo.svg')}" alt="${esc(settings.site_name)}" width="40" height="40"></span>
+    <span class="brand__mark"><img class="brand__logo" src="${esc(settings.site_logo || '/static/img/baczone-logo.png')}" alt="${esc(settings.site_name)}" width="40" height="40"></span>
     <span class="brand__text"><strong>${esc(settings.site_name)}</strong><small>${L(lang, settings.site_tagline_ar, settings.site_tagline_en)}</small></span>
   </a>
   <nav class="nav" aria-label="${L(lang, 'الأقسام', 'Sections')}">${navLinks(ctx, opts.active || '')}</nav>

@@ -7,7 +7,7 @@ const DEFAULTS = {
   name: 'Bac Zone 2027',
   taglineAr: 'اتعلم • راجع • حقق هدفك',
   taglineEn: 'Learn • Review • Achieve',
-  logo: '/static/img/baczone-logo.svg',
+  logo: '/static/img/baczone-logo.png',
   accent: '#2563ff',
 };
 

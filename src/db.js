@@ -568,7 +568,7 @@ const defaultSettings = {
   site_tagline_ar: 'اتعلم • راجع • حقق هدفك',
   site_tagline_en: 'Learn • Review • Achieve',
   accent: '#2563ff',
-  site_logo: '/static/img/baczone-logo.svg',
+  site_logo: '/static/img/baczone-logo.png',
   allow_signups: '1',
   support_email: '',
 };
@@ -584,9 +584,15 @@ function seed() {
     setSetting('site_tagline_ar', 'اتعلم • راجع • حقق هدفك');
     setSetting('site_tagline_en', 'Learn • Review • Achieve');
     setSetting('accent', '#2563ff');
-    if (!getSetting('site_logo')) setSetting('site_logo', '/static/img/baczone-logo.svg');
+    if (!getSetting('site_logo')) setSetting('site_logo', '/static/img/baczone-logo.png');
     setSetting('brand_baczone_v1', '1');
     console.log('[brand] Bac Zone 2027 identity applied');
+  }
+  /* اللوجو الرسمي وصل من أحمد — بنحوّل الشكل المؤقت للوجو الحقيقي مرة واحدة */
+  if (getSetting('brand_logo_v2') !== '1') {
+    const cur = getSetting('site_logo');
+    if (!cur || /baczone-logo\.svg$/.test(cur)) setSetting('site_logo', '/static/img/baczone-logo.png');
+    setSetting('brand_logo_v2', '1');
   }
 
   const count = db.prepare('SELECT COUNT(*) AS c FROM subjects').get().c;
