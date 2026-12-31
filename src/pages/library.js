@@ -41,7 +41,7 @@ function subjectPage(ctx, data) {
         <div class="unit">
           <h3 class="unit__title">${esc(lang === 'en' ? unit.name_en : unit.name_ar)}</h3>
           <div class="lessons">
-            ${unit.lessons.length ? unit.lessons.map((lesson, idx) => `
+            ${unit.lessons.filter((lesson) => Number(lesson.files) > 0).length ? unit.lessons.filter((lesson) => Number(lesson.files) > 0).map((lesson, idx) => `
               <a class="lesson-row" href="/library/l/${lesson.id}">
                 <span class="lesson-row__no">${esc(String(idx + 1).padStart(2, '0'))}</span>
                 <span class="lesson-row__text">
