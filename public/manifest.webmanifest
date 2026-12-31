@@ -1,13 +1,13 @@
 {
-  "name": "My Bac 2027 — كل مذاكرتك في مكان واحد",
-  "short_name": "My Bac 2027",
-  "description": "مكتبة البكالوريا، المحاضرات، المكتبة الصوتية، الكشكول، الامتحانات والمجتمع في مكان واحد.",
+  "name": "Bac Zone 2027 — اتعلم • راجع • حقق هدفك",
+  "short_name": "Bac Zone",
+  "description": "Bac Zone 2027 — مكتبة تانية بكالوريا: محاضرات، ملازم، امتحانات، كشكول و Bac AI في مكان واحد.",
   "start_url": "/",
   "scope": "/",
   "display": "standalone",
   "orientation": "portrait",
-  "background_color": "#05070f",
-  "theme_color": "#0b1224",
+  "background_color": "#060b1c",
+  "theme_color": "#0b1633",
   "lang": "ar",
   "dir": "rtl",
   "icons": [
