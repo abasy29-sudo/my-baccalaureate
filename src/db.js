@@ -922,7 +922,6 @@ function seedLectures() {
   dropCheckAccounts();
   dropCheckAttempts();
   dropEmptyUploadLesson();
-  dropDuplicateMaaboudUnit();
   recheckEmptyLesson103();
   placeMaaboudMergedFile();
   placeEnglishMergedFile();
@@ -930,7 +929,6 @@ function seedLectures() {
   dedupeMaaboudLessonOne();
   dropDuplicateEnglishFileRecord();
   dropResurrectedEnglishBooklets();
-  diagPhysicsTree();
   spaceCleanup();
 }
 
@@ -1042,30 +1040,6 @@ function dropResurrectedEnglishBooklets() {
   console.log('[cleanup] en booklet rows: found ' + rows.length + ' removed ' + JSON.stringify(removed)
     + ' | english booklet rows left ' + left.length + ' | english lesson ' + (lessonIds[0] || '-') + ' files now ' + JSON.stringify(lessonLeft));
   setSetting('en_booklet_rows_v1', '1');
-}
-
-/* تشخيص مؤقت (قراءة بس): شجرة الفيزياء — كل ترم ووحداته وملفاته، عشان نعرف
-   ملازم عبد المعبود متحطّة في أنهي ترم. مفيش أي كتابة أو حذف. */
-function diagPhysicsTree() {
-  if (getSetting('diag_ph_tree_v1') === '1') return;
-  setSetting('diag_ph_tree_v1', '1');
-  try {
-    const sub = db.prepare("SELECT id FROM subjects WHERE slug = 'physics'").get();
-    if (!sub) return;
-    const terms = db.prepare('SELECT id, name_ar, sort FROM terms WHERE subject_id = ? ORDER BY sort, id').all(sub.id);
-    terms.forEach((t) => {
-      const units = db.prepare('SELECT id, name_ar, sort FROM units WHERE term_id = ? ORDER BY sort, id').all(t.id);
-      console.log('[diagPh] TERM ' + t.id + ' | ' + t.name_ar + ' | sort ' + t.sort + ' | units ' + units.length);
-      units.forEach((u) => {
-        const files = db.prepare('SELECT id, lesson_id, original_name FROM files WHERE lesson_id IN (SELECT id FROM lessons WHERE unit_id = ?) ORDER BY id').all(u.id);
-        const les = db.prepare('SELECT id, name_ar, sort FROM lessons WHERE unit_id = ? ORDER BY sort, id').all(u.id);
-        const lecs = Number(db.prepare('SELECT COUNT(*) AS c FROM lectures WHERE chapter_id = ?').get(u.id).c || 0);
-        console.log('[diagPh]   u' + u.id + ' | ' + u.name_ar + ' | sort ' + u.sort + ' | lectures ' + lecs
-          + ' | lessons ' + les.length + ' ' + JSON.stringify(les.map((l) => l.id + ':' + String(l.name_ar).slice(0, 26)))
-          + ' | files ' + JSON.stringify(files.map((f) => f.id)));
-      });
-    });
-  } catch (e) { console.log('[diagPh] failed ' + (e && e.message)); }
 }
 
 /* تشخيص مؤقت: يطبع وحدات الإنجليزي ودروسها، ووحدات عبد المعبود ودروسها — مرة واحدة بس. */
@@ -1226,49 +1200,6 @@ function recheckEmptyLesson103() {
     console.log('[cleanup] lesson 103: kept, files ' + files + ', lectures ' + lecs);
   }
   setSetting('empty_lesson_103_recheck_v1', '1');
-}
-
-/* وحدة مكررة: «مراجعة عبد المعبود — الفصل الثاني» اتعملت غلط في الترم الأول (unit 241)
-   جنب الوحدة الصح في الترم الثاني اللي فيها الدروس. بنشيل الوحدة المكررة **بعد** ما ننقل
-   أي ملف عليها للوحدة الصح، عشان الملف يفضل في المكتبة. مفيش أي حذف لملف. */
-function dropDuplicateMaaboudUnit() {
-  if (getSetting('maaboud_dup_unit_cleanup_v1') === '1') return;
-  const NAME = 'مراجعة عبد المعبود — الفصل الثاني';
-  const subject = db.prepare("SELECT id FROM subjects WHERE slug = 'physics'").get();
-  if (!subject) return;
-  const terms = db.prepare('SELECT id, sort FROM terms WHERE subject_id = ? ORDER BY sort, id').all(subject.id);
-  const term1 = (terms.find((t) => t.sort === 0) || terms[0] || {}).id;
-  const term2 = (terms.find((t) => t.sort === 1) || terms[1] || {}).id;
-  if (!term1 || !term2) return;
-  const dup = db.prepare('SELECT id FROM units WHERE id = 241 AND term_id = ? AND TRIM(name_ar) = ?').get(term1, NAME)
-    || db.prepare('SELECT id FROM units WHERE term_id = ? AND TRIM(name_ar) = ? LIMIT 1').get(term1, NAME);
-  if (!dup) { setSetting('maaboud_dup_unit_cleanup_v1', '1'); return; }
-  const twin = db.prepare('SELECT id FROM units WHERE term_id = ? AND TRIM(name_ar) = ? LIMIT 1').get(term2, NAME);
-  if (!twin) { console.log('[cleanup] maaboud duplicate kept: no term-2 twin found'); return; }
-  const twinLectures = Number(db.prepare('SELECT COUNT(*) AS c FROM lectures WHERE chapter_id = ?').get(twin.id).c || 0);
-  if (!twinLectures) { console.log('[cleanup] maaboud duplicate kept: term-2 unit has no lectures'); return; }
-  /* نقل أي ملفات معلّقة على دروس الوحدة المكررة للوحدة الصح */
-  const fileRows = db.prepare(`SELECT f.id, f.title_ar, l.name_ar AS lesson_name
-    FROM files f JOIN lessons l ON l.id = f.lesson_id WHERE l.unit_id = ?`).all(dup.id);
-  let moved = 0;
-  fileRows.forEach((f) => {
-    let lesson = db.prepare('SELECT id FROM lessons WHERE unit_id = ? AND TRIM(name_ar) = ? LIMIT 1').get(twin.id, String(f.lesson_name || '').trim());
-    if (!lesson) lesson = db.prepare('SELECT id FROM lessons WHERE unit_id = ? ORDER BY sort, id LIMIT 1').get(twin.id);
-    if (!lesson) {
-      const r = db.prepare('INSERT INTO lessons(unit_id, name_ar, name_en, description, sort) VALUES(?,?,?,?,?)')
-        .run(twin.id, 'ملازم ومراجعات', 'Booklets & reviews', '', 0);
-      lesson = { id: Number(r.lastInsertRowid) };
-    }
-    db.prepare('UPDATE files SET lesson_id = ? WHERE id = ?').run(lesson.id, f.id);
-    moved += 1;
-  });
-  db.prepare('DELETE FROM units WHERE id = ?').run(dup.id);
-  const gone = !db.prepare('SELECT 1 FROM units WHERE id = ?').get(dup.id);
-  const left = Number(db.prepare('SELECT COUNT(*) AS c FROM units WHERE term_id = ? AND TRIM(name_ar) = ?').get(term1, NAME).c || 0);
-  const twinNow = Number(db.prepare('SELECT COUNT(*) AS c FROM lectures WHERE chapter_id = ?').get(twin.id).c || 0);
-  console.log('[cleanup] maaboud duplicate: removed=' + gone + ', files moved=' + moved
-    + ', copies left in term1=' + left + ', twin lectures=' + twinNow);
-  if (gone) setSetting('maaboud_dup_unit_cleanup_v1', '1');
 }
 
 /* درس زيادة من مسار الرفع: صف فاضي بلا أي ملف ولا محاضرة في وحدة «أساسيات اللغة».
@@ -1477,34 +1408,80 @@ function spaceCleanup() {
 function ensureTerm2BookletUnit() {
   const subject = db.prepare("SELECT id FROM subjects WHERE slug = 'physics'").get();
   if (!subject) return;
+  const term1 = db.prepare('SELECT id FROM terms WHERE subject_id = ? ORDER BY sort, id LIMIT 1').get(subject.id);
   const term2 = db.prepare('SELECT id FROM terms WHERE subject_id = ? ORDER BY sort DESC, id DESC LIMIT 1').get(subject.id);
   if (!term2) return;
-  const wanted = [
-    ['ملازم الفيزياء — الترم الثاني', 'Physics booklets — term 2'],
-    ['مراجعة عبد المعبود — الفصل الثاني', 'Abdel Maaboud review — chapter 2'],
-  ];
-  wanted.forEach(([nameAr, nameEn]) => {
-    if (db.prepare('SELECT id FROM units WHERE term_id = ? AND TRIM(name_ar) = ? LIMIT 1').get(term2.id, nameAr)) return;
+
+  /* الترم الثاني: وحدة ملازم الفيزياء بس */
+  const T2_NAME = 'ملازم الفيزياء — الترم الثاني';
+  if (!db.prepare('SELECT id FROM units WHERE term_id = ? AND TRIM(name_ar) = ? LIMIT 1').get(term2.id, T2_NAME)) {
     const sortRow = db.prepare('SELECT COALESCE(MAX(sort), -1) + 1 AS n FROM units WHERE term_id = ?').get(term2.id);
-    db.prepare('INSERT INTO units(term_id, name_ar, name_en, sort) VALUES(?,?,?,?)').run(term2.id, nameAr, nameEn, sortRow.n);
-    console.log('[seed] added term-2 unit: ' + nameAr);
+    db.prepare('INSERT INTO units(term_id, name_ar, name_en, sort) VALUES(?,?,?,?)')
+      .run(term2.id, T2_NAME, 'Physics booklets — term 2', sortRow.n);
+    console.log('[seed] added term-2 unit: ' + T2_NAME);
+  }
+
+  /* مراجعة عبد المعبود — الفصل الثاني تبع الترم الأول (الفصل الثاني بيتدرّس في الترم الأول).
+     لو الوحدة موجودة في الترم التاني بننقلها زي ما هي — من غير وحدة جديدة ومن غير نسخ. */
+  const REV_NAME = 'مراجعة عبد المعبود — الفصل الثاني';
+  if (!term1) return;
+  const sortAfterAnchor = () => {
+    const anchor = db.prepare('SELECT sort FROM units WHERE term_id = ? AND TRIM(name_ar) = ? LIMIT 1').get(term1.id, 'ملازم الفيزياء');
+    const n = anchor
+      ? Number(anchor.sort) + 1
+      : Number(db.prepare('SELECT COALESCE(MAX(sort), -1) + 1 AS n FROM units WHERE term_id = ?').get(term1.id).n);
+    db.prepare('UPDATE units SET sort = sort + 1 WHERE term_id = ? AND sort >= ?').run(term1.id, n);
+    return n;
+  };
+  let rev = db.prepare('SELECT id, term_id, sort FROM units WHERE term_id = ? AND TRIM(name_ar) = ? ORDER BY id LIMIT 1')
+    .get(term1.id, REV_NAME);
+  const others = db.prepare(`SELECT u.id, u.term_id FROM units u JOIN terms t ON t.id = u.term_id
+    WHERE t.subject_id = ? AND TRIM(u.name_ar) = ? AND u.term_id <> ? ORDER BY u.id`).all(subject.id, REV_NAME, term1.id);
+  if (!rev && others.length) {
+    /* مفيش نسخة في الترم الأول: بننقل الوحدة الموجودة زي ما هي (دروسها وملفاتها ومحاضراتها) */
+    const src = others.shift();
+    const targetSort = sortAfterAnchor();
+    db.prepare('UPDATE units SET term_id = ?, sort = ? WHERE id = ?').run(term1.id, targetSort, src.id);
+    const moved = Number(db.prepare("UPDATE lectures SET term = 'term1' WHERE chapter_id = ?").run(src.id).changes) || 0;
+    rev = { id: src.id, term_id: term1.id, sort: targetSort };
+    console.log('[cleanup] moved Abdel Maaboud review unit ' + src.id + ' from term ' + src.term_id + ' to term 1, sort '
+      + targetSort + ' (after «ملازم الفيزياء»), lectures updated ' + moved);
+  }
+  if (!rev) {
+    const targetSort = sortAfterAnchor();
+    const res = db.prepare('INSERT INTO units(term_id, name_ar, name_en, sort) VALUES(?,?,?,?)')
+      .run(term1.id, REV_NAME, 'Abdel Maaboud review — chapter 2', targetSort);
+    rev = { id: Number(res.lastInsertRowid), term_id: term1.id, sort: targetSort };
+    console.log('[seed] added term-1 unit: ' + REV_NAME + ' (sort ' + targetSort + ')');
+  }
+  /* أي نسخة زيادة بنفس الاسم في ترم تاني بتتدمج في وحدة الترم الأول وتتشال */
+  others.forEach((dup) => {
+    const lesMoved = Number(db.prepare('UPDATE lessons SET unit_id = ? WHERE unit_id = ?').run(rev.id, dup.id).changes) || 0;
+    const lecsMoved = Number(db.prepare("UPDATE lectures SET chapter_id = ?, term = 'term1' WHERE chapter_id = ?").run(rev.id, dup.id).changes) || 0;
+    db.prepare('DELETE FROM units WHERE id = ?').run(dup.id);
+    console.log('[cleanup] merged duplicate review unit ' + dup.id + ' (term ' + dup.term_id + ') into ' + rev.id
+      + ' — lessons moved ' + lesMoved + ', lectures moved ' + lecsMoved);
+  });
+  /* بعد الدمج ممكن يبقى نفس المحاضرة مرتين في نفس الخانة — بنسيب واحدة بس */
+  const dupLectures = db.prepare(`SELECT youtube_id, COUNT(*) AS c, MIN(id) AS keep FROM lectures
+    WHERE chapter_id = ? AND youtube_id IS NOT NULL AND youtube_id <> ''
+    GROUP BY youtube_id HAVING COUNT(*) > 1`).all(rev.id);
+  dupLectures.forEach((d) => {
+    const gone = Number(db.prepare('DELETE FROM lectures WHERE chapter_id = ? AND youtube_id = ? AND id <> ?')
+      .run(rev.id, d.youtube_id, d.keep).changes) || 0;
+    if (gone) console.log('[cleanup] dropped ' + gone + ' duplicate lecture(s) for ' + d.youtube_id + ' in unit ' + rev.id);
   });
 
-  /* محاضرة مراجعة الفصل الثاني (عبد المعبود) جوه خانتها — بتتضاف مرة واحدة بس،
-     ولو المستر نزّل مراجعة تانية بنفس الوحدة بتتضاف من مسار /api/assistant/add-lecture. */
-  const revUnit = db.prepare('SELECT id FROM units WHERE term_id = ? AND TRIM(name_ar) = ? LIMIT 1')
-    .get(term2.id, 'مراجعة عبد المعبود — الفصل الثاني');
-  if (revUnit) {
-    const yt = 'HZQ1tmKHU9g';
-    const title = 'مراجعة الفصل الثاني كاملا هدية | شرح وحل وتطبيق | فيزياء 2 بكالوريا | أ/ محمد عبد المعبود';
-    if (!db.prepare('SELECT id FROM lectures WHERE youtube_id = ? AND chapter_id = ? LIMIT 1').get(yt, revUnit.id)) {
-      const teacher = db.prepare("SELECT id FROM teachers WHERE name LIKE '%عبد المعبود%' ORDER BY id LIMIT 1").get();
-      const sortRow = db.prepare('SELECT COALESCE(MAX(sort), 0) + 1 AS n FROM lectures WHERE chapter_id = ?').get(revUnit.id);
-      db.prepare(`INSERT INTO lectures(teacher_id, subject_id, chapter_id, title, description, youtube_id, external_url, duration_sec, sort, published, term, created_at)
-        VALUES(?,?,?,?,?,?,?,?,?,?,?,?)`)
-        .run(teacher ? teacher.id : null, subject.id, revUnit.id, title, '', yt, '', 0, sortRow.n, 1, 'term2', now());
-      console.log('[seed] added Abdel Maaboud chapter-2 review lecture');
-    }
+  /* محاضرة مراجعة الفصل الثاني جوه خانتها — بتتضاف مرة واحدة بس. */
+  const yt = 'HZQ1tmKHU9g';
+  const title = 'مراجعة الفصل الثاني كاملا هدية | شرح وحل وتطبيق | فيزياء 2 بكالوريا | أ/ محمد عبد المعبود';
+  if (!db.prepare('SELECT id FROM lectures WHERE youtube_id = ? AND chapter_id = ? LIMIT 1').get(yt, rev.id)) {
+    const teacher = db.prepare("SELECT id FROM teachers WHERE name LIKE '%عبد المعبود%' ORDER BY id LIMIT 1").get();
+    const sortRow = db.prepare('SELECT COALESCE(MAX(sort), 0) + 1 AS n FROM lectures WHERE chapter_id = ?').get(rev.id);
+    db.prepare(`INSERT INTO lectures(teacher_id, subject_id, chapter_id, title, description, youtube_id, external_url, duration_sec, sort, published, term, created_at)
+      VALUES(?,?,?,?,?,?,?,?,?,?,?,?)`)
+      .run(teacher ? teacher.id : null, subject.id, rev.id, title, '', yt, '', 0, sortRow.n, 1, 'term1', now());
+    console.log('[seed] added Abdel Maaboud chapter-2 review lecture');
   }
 }
 
