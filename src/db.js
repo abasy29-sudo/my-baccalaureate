@@ -938,18 +938,21 @@ function dedupeMaaboudLessonOne() {
   const unit = db.prepare(`SELECT u.id FROM units u JOIN terms t ON t.id = u.term_id JOIN subjects s ON s.id = t.subject_id
     WHERE s.slug = 'physics' AND TRIM(u.name_ar) = 'مراجعة عبد المعبود — الفصل الثاني' ORDER BY t.sort DESC LIMIT 1`).get();
   if (!unit) { setSetting('maaboud_lesson1_dedupe_v1', '1'); return; }
-  const rows = db.prepare("SELECT id, name_ar, sort FROM lessons WHERE unit_id = ? AND name_ar LIKE 'درس 1%' ORDER BY sort, id").all(unit.id);
+  const rows = db.prepare("SELECT id, name_ar, sort FROM lessons WHERE unit_id = ? AND TRIM(name_ar) LIKE 'درس 1 —%' ORDER BY sort, id").all(unit.id);
   if (rows.length < 2) { console.log('[cleanup] lesson-1 duplicate: none (count ' + rows.length + ')'); setSetting('maaboud_lesson1_dedupe_v1', '1'); return; }
   const info = rows.map((r) => ({
-    id: r.id, sort: r.sort,
-    files: Number(db.prepare('SELECT COUNT(*) AS c FROM files WHERE lesson_id = ?').get(r.id).c || 0),
+    id: r.id, sort: r.sort, name: r.name_ar,
+    files: db.prepare('SELECT id FROM files WHERE lesson_id = ? ORDER BY id').all(r.id).map((f) => f.id),
     lectures: Number(db.prepare('SELECT COUNT(*) AS c FROM lectures WHERE lesson_id = ?').get(r.id).c || 0),
   }));
-  const keep = info.find((x) => x.files || x.lectures) || info[0];
+  const keep = info.find((x) => x.files.length || x.lectures) || info[0];
+  const keepFiles = new Set(keep.files);
   let removed = 0;
   info.forEach((x) => {
     if (x.id === keep.id) return;
-    if (x.files || x.lectures) return;
+    if (x.lectures) return;
+    /* بنشيل بس لو كل ملفاته موجودة أصلًا في الدرس اللي بنسيبه (مفيش محتوى فريد) */
+    if (x.files.some((f) => !keepFiles.has(f))) return;
     db.prepare('DELETE FROM lessons WHERE id = ?').run(x.id);
     removed += 1;
   });
