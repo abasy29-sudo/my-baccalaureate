@@ -1,6 +1,6 @@
 {
  "schema": "mybac-exam-index/v1",
- "updated_at": "2026-12-30T15:11:47+02:00",
+ "updated_at": "2026-12-31T02:42:59+02:00",
  "notes_ar": "خانة مستقلة للنماذج الاسترشادية (models_ar) تُضاف مادة مادة أول ما ينزل نموذج، وكل نموذج يخرج ملزمة بخط اليد. كل سؤال في أي امتحان يحمل source_ar: «كتاب الوزارة» أو «على نمط الكتب الخارجية»، والامتحان يخلط بين المصدرين.",
  "exams": [
   {
@@ -2008,6 +2008,116 @@
     "exam": "english/06-u5-unit/exam.json",
     "public": "english/06-u5-unit/exam.public.json",
     "answer_pdf": "english/06-u5-unit/answer-key.pdf"
+   }
+  },
+  {
+   "exam_id": "ar-alard",
+   "scope": "lecture",
+   "subject": "arabic",
+   "youtube_id": "PLXHn4jlyKY",
+   "lecture_ids": [
+    "PLXHn4jlyKY",
+    "gylGlHFadmo"
+   ],
+   "title_ar": "امتحان محاضرة — رواية «الأرض»",
+   "chapter_ar": "روائع الأدب — الترم الأول",
+   "teacher_ar": "مدرّسو اللغة العربية على المنصة",
+   "questions": 40,
+   "marks": 80,
+   "passages": 0,
+   "dir": "arabic/novel-alard",
+   "files": {
+    "exam": "arabic/novel-alard/exam.json",
+    "public": "arabic/novel-alard/exam.public.json",
+    "answer_pdf": "arabic/novel-alard/answer-key.pdf"
+   }
+  },
+  {
+   "exam_id": "ar-awdat-alrouh",
+   "scope": "lecture",
+   "subject": "arabic",
+   "youtube_id": "KcdWRFfaCK4",
+   "lecture_ids": [
+    "KcdWRFfaCK4",
+    "9HPehEfPWqY"
+   ],
+   "title_ar": "امتحان محاضرة — رواية «عودة الروح»",
+   "chapter_ar": "روائع الأدب — الترم الأول",
+   "teacher_ar": "مدرّسو اللغة العربية على المنصة",
+   "questions": 40,
+   "marks": 80,
+   "passages": 0,
+   "dir": "arabic/novel-awdat-alrouh",
+   "files": {
+    "exam": "arabic/novel-awdat-alrouh/exam.json",
+    "public": "arabic/novel-awdat-alrouh/exam.public.json",
+    "answer_pdf": "arabic/novel-awdat-alrouh/answer-key.pdf"
+   }
+  },
+  {
+   "exam_id": "ar-hakayat-algharib",
+   "scope": "lecture",
+   "subject": "arabic",
+   "youtube_id": "KcdWRFfaCK4",
+   "lecture_ids": [
+    "KcdWRFfaCK4",
+    "v7_ASf8ms6s",
+    "hvqGyNibVdk"
+   ],
+   "title_ar": "امتحان محاضرة — رواية «حكايات الغريب»",
+   "chapter_ar": "روائع الأدب — الترم الأول",
+   "teacher_ar": "مدرّسو اللغة العربية على المنصة",
+   "questions": 40,
+   "marks": 80,
+   "passages": 0,
+   "dir": "arabic/novel-hakayat-algharib",
+   "files": {
+    "exam": "arabic/novel-hakayat-algharib/exam.json",
+    "public": "arabic/novel-hakayat-algharib/exam.public.json",
+    "answer_pdf": "arabic/novel-hakayat-algharib/answer-key.pdf"
+   }
+  },
+  {
+   "exam_id": "ar-kifah-tiba",
+   "scope": "lecture",
+   "subject": "arabic",
+   "youtube_id": "A4l0IniY8KU",
+   "lecture_ids": [
+    "A4l0IniY8KU",
+    "k0hYZh2P_u4"
+   ],
+   "title_ar": "امتحان محاضرة — رواية «كفاح طيبة»",
+   "chapter_ar": "روائع الأدب — الترم الأول",
+   "teacher_ar": "مدرّسو اللغة العربية على المنصة",
+   "questions": 40,
+   "marks": 80,
+   "passages": 0,
+   "dir": "arabic/novel-kifah-tiba",
+   "files": {
+    "exam": "arabic/novel-kifah-tiba/exam.json",
+    "public": "arabic/novel-kifah-tiba/exam.public.json",
+    "answer_pdf": "arabic/novel-kifah-tiba/answer-key.pdf"
+   }
+  },
+  {
+   "exam_id": "ar-shams-wa-layl",
+   "scope": "lecture",
+   "subject": "arabic",
+   "youtube_id": "fdwPryG1T9E",
+   "lecture_ids": [
+    "fdwPryG1T9E"
+   ],
+   "title_ar": "امتحان محاضرة — «شمس وليل» لمحمود تيمور",
+   "chapter_ar": "روائع الأدب — الترم الأول",
+   "teacher_ar": "مدرّسو اللغة العربية على المنصة",
+   "questions": 40,
+   "marks": 80,
+   "passages": 0,
+   "dir": "arabic/book-shams-wa-layl",
+   "files": {
+    "exam": "arabic/book-shams-wa-layl/exam.json",
+    "public": "arabic/book-shams-wa-layl/exam.public.json",
+    "answer_pdf": "arabic/book-shams-wa-layl/answer-key.pdf"
    }
   }
  ],
