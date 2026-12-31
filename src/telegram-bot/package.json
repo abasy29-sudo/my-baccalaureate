@@ -1,0 +1,5 @@
+{
+  "name": "bac-zone-telegram-bot",
+  "private": true,
+  "main": "bot.js"
+}
