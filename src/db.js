@@ -710,6 +710,8 @@ function seedTeacherLectures(modulePath, flagKey) {
 }
 
 function seedLectures() {
+  /* الاسم الظاهر بيتغيّر قبل السيد عشان السيد يلاقي نفس المدرس مش يعمل واحد جديد */
+  renameFullmarkTeacher();
   /* one-off: the paid platform card is no longer wanted, and must not come back */
   if (getSetting('lectures_platform_removed') !== '1') {
     db.prepare("DELETE FROM lectures WHERE external_url IS NOT NULL AND external_url <> ''").run();
@@ -847,7 +849,7 @@ function seedLectures() {
 
   /* أفاتار المدرسين الجدد (٢٠٢٧) */
   if (getSetting('teacher_avatars_v2') !== '1') {
-    const avatars2 = {"أحمد غنيم": "https://yt3.googleusercontent.com/se3sWYC3oNd5rGoWmMaplGM5JZUDL4HRqK_xZIcLzWad9gFmKpYko8jJ0-l2tTADsdsqICHd-2c=s176-c-k-c0x00ffffff-no-rj", "Fullmark In English": "https://yt3.googleusercontent.com/lWGpx-kA5BS_HkqJujnCIpLX6gh5Tgo0LSN3HfnFELGkj9BJdkG0PVkIsWkcNX1ln9OO9Rjwww=s176-c-k-c0x00ffffff-no-rj", "More English": "https://yt3.googleusercontent.com/bgtpSgOJ1NV0s3kGURO0jln2EkSM_TCIjdnCgdpSsSJbYuoKu_GvRPgDrJG1i7UOaoM2BYntOQ=s176-c-k-c0x00ffffff-no-rj", "عبدالله الشهاوي": "https://yt3.googleusercontent.com/KaKcXCLwWCYX1XUzbrBUeZ-vdu8mXHgwQLIVGBlmFgbEq8LdoiT0pvb6JuMIqCA49v0iFX8kjQ=s176-c-k-c0x00ffffff-no-rj", "عبدالله الشافعي": "https://yt3.googleusercontent.com/PP1ZQuBB5d46vkztLStOi8XrRO066gNDgVz8pJ_NEFa_tFjZ56j2y9ed_HOlzDfkoa7I29F0B8Q=s176-c-k-c0x00ffffff-no-rj", "محمد ضياء": "https://yt3.googleusercontent.com/rw1I0GLbOZDMyi_iwDv85QPmezkvx2Syy87oVTqQNiOZwzvXDmI-kUueAjelK8hlT2DBECEkr_s=s176-c-k-c0x00ffffff-no-rj", "بروف إنجلش - السيد مصطفى": "https://yt3.googleusercontent.com/m_uTsZg2Fao54XwLwiIEGvCRpgyk2RdSz8hOgDgL_JcliPKgdv8Q-nPeeJSd-Jy6iL55zV4fFxA=s176-c-k-c0x00ffffff-no-rj", "عبدالله أبوالعلا": "https://yt3.googleusercontent.com/WgIBhIhpTRc2fPDNW-43y6I8IogiXYKkPQ5Pmi7258YuZa0nz6TXuXhpNMxNR_qoUGaL1fWf=s176-c-k-c0x00ffffff-no-rj"};
+    const avatars2 = {"أحمد غنيم": "https://yt3.googleusercontent.com/se3sWYC3oNd5rGoWmMaplGM5JZUDL4HRqK_xZIcLzWad9gFmKpYko8jJ0-l2tTADsdsqICHd-2c=s176-c-k-c0x00ffffff-no-rj", "عبدالحميد حامد — Fullmark": "https://yt3.googleusercontent.com/lWGpx-kA5BS_HkqJujnCIpLX6gh5Tgo0LSN3HfnFELGkj9BJdkG0PVkIsWkcNX1ln9OO9Rjwww=s176-c-k-c0x00ffffff-no-rj", "More English": "https://yt3.googleusercontent.com/bgtpSgOJ1NV0s3kGURO0jln2EkSM_TCIjdnCgdpSsSJbYuoKu_GvRPgDrJG1i7UOaoM2BYntOQ=s176-c-k-c0x00ffffff-no-rj", "عبدالله الشهاوي": "https://yt3.googleusercontent.com/KaKcXCLwWCYX1XUzbrBUeZ-vdu8mXHgwQLIVGBlmFgbEq8LdoiT0pvb6JuMIqCA49v0iFX8kjQ=s176-c-k-c0x00ffffff-no-rj", "عبدالله الشافعي": "https://yt3.googleusercontent.com/PP1ZQuBB5d46vkztLStOi8XrRO066gNDgVz8pJ_NEFa_tFjZ56j2y9ed_HOlzDfkoa7I29F0B8Q=s176-c-k-c0x00ffffff-no-rj", "محمد ضياء": "https://yt3.googleusercontent.com/rw1I0GLbOZDMyi_iwDv85QPmezkvx2Syy87oVTqQNiOZwzvXDmI-kUueAjelK8hlT2DBECEkr_s=s176-c-k-c0x00ffffff-no-rj", "بروف إنجلش - السيد مصطفى": "https://yt3.googleusercontent.com/m_uTsZg2Fao54XwLwiIEGvCRpgyk2RdSz8hOgDgL_JcliPKgdv8Q-nPeeJSd-Jy6iL55zV4fFxA=s176-c-k-c0x00ffffff-no-rj", "عبدالله أبوالعلا": "https://yt3.googleusercontent.com/WgIBhIhpTRc2fPDNW-43y6I8IogiXYKkPQ5Pmi7258YuZa0nz6TXuXhpNMxNR_qoUGaL1fWf=s176-c-k-c0x00ffffff-no-rj"};
     const upd2 = db.prepare("UPDATE teachers SET avatar_url = ? WHERE TRIM(name) = ? AND (avatar_url IS NULL OR avatar_url = '')");
     Object.keys(avatars2).forEach((name) => { upd2.run(avatars2[name], name); });
     setSetting('teacher_avatars_v2', '1');
@@ -1051,10 +1053,36 @@ function dropBrokenFullmarkLecture() {
   if (!row) { setSetting('fullmark_broken_lecture_v1', '1'); return; }
   db.prepare("DELETE FROM lectures WHERE id = ?").run(row.id);
   const fixed = db.prepare("SELECT id, title FROM lectures WHERE youtube_id = 'V5LePNiyl5s'").get();
-  const teacher = db.prepare("SELECT COUNT(*) AS c FROM lectures l JOIN teachers t ON t.id = l.teacher_id WHERE TRIM(t.name) = 'Fullmark In English'").get();
+  const teacher = db.prepare("SELECT COUNT(*) AS c FROM lectures l JOIN teachers t ON t.id = l.teacher_id WHERE TRIM(t.name) IN ('Fullmark In English', 'عبدالحميد حامد — Fullmark')").get();
   console.log('[cleanup] removed broken lecture ' + row.id + " (youtube_id V5LeNiyl5s) — fixed row present " + Boolean(fixed)
     + ', Fullmark lectures now ' + (teacher ? teacher.c : 0));
   setSetting('fullmark_broken_lecture_v1', '1');
+}
+
+/* اسم المدرس الظاهر للطلاب: «عبدالحميد حامد — Fullmark» بدل الاسم التجاري لوحده.
+   لو السيد كان عمل مدرس تاني بالاسم الجديد، بننقل محاضراته ونشيل الفاضي. */
+function renameFullmarkTeacher() {
+  if (getSetting('fullmark_rename_v1') === '1') return;
+  const NEW_NAME = 'عبدالحميد حامد — Fullmark';
+  const oldT = db.prepare("SELECT id FROM teachers WHERE TRIM(name) = 'Fullmark In English'").get();
+  if (!oldT) { setSetting('fullmark_rename_v1', '1'); return; }
+  const newT = db.prepare('SELECT id FROM teachers WHERE TRIM(name) = ?').get(NEW_NAME);
+  if (!newT) {
+    db.prepare('UPDATE teachers SET name = ? WHERE id = ?').run(NEW_NAME, oldT.id);
+    const n = db.prepare('SELECT COUNT(*) AS c FROM lectures WHERE teacher_id = ?').get(oldT.id);
+    console.log('[cleanup] renamed teacher ' + oldT.id + ' → ' + NEW_NAME + ' (lectures ' + (n ? n.c : 0) + ')');
+    setSetting('fullmark_rename_v1', '1');
+    return;
+  }
+  if (Number(newT.id) === Number(oldT.id)) { setSetting('fullmark_rename_v1', '1'); return; }
+  const oldCount = Number(db.prepare('SELECT COUNT(*) AS c FROM lectures WHERE teacher_id = ?').get(oldT.id).c || 0);
+  const newCount = Number(db.prepare('SELECT COUNT(*) AS c FROM lectures WHERE teacher_id = ?').get(newT.id).c || 0);
+  let moved = 0;
+  if (newCount === 0) moved = Number(db.prepare('UPDATE lectures SET teacher_id = ? WHERE teacher_id = ?').run(newT.id, oldT.id).changes) || 0;
+  let removed = false;
+  if (oldCount === moved) { db.prepare('DELETE FROM teachers WHERE id = ?').run(oldT.id); removed = true; }
+  console.log('[cleanup] merged Fullmark teacher: kept ' + newT.id + ', old ' + oldT.id + ' removed=' + removed + ', lectures moved ' + moved);
+  setSetting('fullmark_rename_v1', '1');
 }
 
 /* تشخيص مؤقت: يطبع وحدات الإنجليزي ودروسها، ووحدات عبد المعبود ودروسها — مرة واحدة بس. */

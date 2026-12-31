@@ -320,7 +320,7 @@ const TEACHERS = [
  ],
  },
  {
-  name: 'Fullmark In English',
+  name: 'عبدالحميد حامد — Fullmark',
   channel_url: 'https://www.youtube.com/@fullmarkinenglish',
   chapters: [
    { name: 'Unit 1', term: 'term1', sort: 0, items: [
