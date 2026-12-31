@@ -918,7 +918,100 @@ function seedLectures() {
   /* اسم «النصوص» الصح «روائع الأدب» — بعد كل خطوات الدمج عشان مايرجعش تاني */
   db.prepare("UPDATE units SET name_ar = 'روائع الأدب', name_en = 'Literary classics' WHERE TRIM(name_ar) IN ('النصوص', 'الأدب والنصوص')").run();
   ensureTerm2BookletUnit();
+  ensureFreshLectures();
   spaceCleanup();
+}
+
+/* محاضرات جديدة من قنوات المدرسين، كل واحدة في خانتها الصح.
+   بتشتغل كل مرة الموقع يقوم: لو الفيديو مش موجود بتضيفه، ولو موجود في خانة عامة
+   («دروس جديدة» / «المراجعات» / «تقييمات الوزارة») بتنقله لخانته الصح.
+   مفيش أي مسح لأي محاضرة. */
+function ensureFreshLectures() {
+  const FRESH = [
+    /* فيزياء — محمد عبد المعبود */
+    { teacher: 'محمد عبد المعبود', term: 0, unit: 'الفصل الثاني', unitSort: 1, items: [
+      ['الحركة التوافقية البسيطة | قانون هوك وتبادل الطاقة | فيزياء 2 بكالوريا — المحاضرة 13', 'vB16Zn6QHRE'],
+      ['البندول الزنبركي | محاضرة 14 | 2 بكالوريا | أ/ محمد عبد المعبود', 'SIlbtv57UC8'],
+      ['البندول البسيط | المحاضرة 15 | 2 بكالوريا 2027 | أ/ محمد عبد المعبود', 'YoRCfQ7RXo0'],
+    ] },
+    { teacher: 'محمد عبد المعبود', term: 0, unit: 'مراجعات وورش', unitSort: 0, items: [
+      ['الورشة الرابعة فيزياء (شرح وحل) 2 بكالوريا — الدروس 10 - 11 - 12 | أ/ محمد عبد المعبود', 'exjOVI4GVgM'],
+    ] },
+    /* تاريخ — أحمد غنيم */
+    { teacher: 'أحمد غنيم', term: 0, unit: 'المراجعات', unitSort: 3, items: [
+      ['اول 33 درجة من امتحان التاريخ بقوا في جيبك | لطلاب تانية بكالوريا — مراجعة ربع مشكل', 'VKngFo7P1DE'],
+    ] },
+    { teacher: 'أحمد غنيم', term: 0, unit: 'اكسب مع غنيم', unitSort: 8, items: [
+      ['اكسب مع غنيم | تحدي تاريخ تانية بكالوريا على 1000 جنيه | الحلقة 2', 'xxrhO0J5uHw'],
+      ['اكسب مع غنيم | تحدي تاريخ تانية بكالوريا على 1000 جنيه | الحلقة 3', 'N-x1Ig_Fmzk'],
+      ['اكسب مع غنيم | تحدي تاريخ تانية بكالوريا على 1000 جنيه | الحلقة 4', 'I2G4NmiWs5M'],
+    ] },
+    /* تاريخ — جمعة السيد */
+    { teacher: 'جمعة السيد', term: 0, unit: 'دروس متنوعة', unitSort: 2, items: [
+      ['موقع مصر الجيوسياسي | ليه مصر مميزة عن أي دولة عربية إسلامية تانية ايه السر؟ | تاريخ 2 بكالوريا', 'HJzcqkG5xYM'],
+    ] },
+    /* تاريخ — أحمد الدهبي */
+    { teacher: 'أحمد الدهبي', term: 0, unit: 'الوحدة الأولى', unitSort: 0, items: [
+      ['اهم تريكات بناء الدولة المصرية الحديثة | تاريخ تانية بكالوريا 2027', 'ygBfuei9YVA'],
+    ] },
+    { teacher: 'أحمد الدهبي', term: 0, unit: 'الوحدة التانية', unitSort: 1, items: [
+      ['سياسات الاحتلال في العصر الحديث | تاريخ تانية بكالوريا 2027 — الوحدة التانية', 'LwM8CzG0HuU'],
+    ] },
+    { teacher: 'أحمد الدهبي', term: 0, unit: 'الوحدة التالتة', unitSort: 2, items: [
+      ['درس مرتكزات الدور المصرى اقليميا | تاريخ تانية بكالوريا 2027', '6GPzi3gF2-Q'],
+      ['درس دور مصر في دعم حركات التحرر الوطني | تاريخ تانية بكالوريا 2027', 'SYtL7goxGmU'],
+    ] },
+    /* تاريخ — أحمد عادل */
+    { teacher: 'أحمد عادل', term: 0, unit: 'الوحدة الرابعة', unitSort: 3, items: [
+      ['إزاي ثورة في فرنسا تقلّب أوروبا؟ | بداية الوحدة الرابعة — تانية بكالوريا 2027', '6IARuG9X-W4'],
+    ] },
+    { teacher: 'أحمد عادل', term: 0, unit: 'دروس متنوعة', unitSort: 2, items: [
+      ['إيه العلاقة بين الهكسوس وماتش الأرجنتين؟ | التاريخ الوطنى — تانية بكالوريا 2027', 'nyyhTKdyNLU'],
+    ] },
+    /* إنجليزي — مستر انجلش */
+    { teacher: 'مستر انجلش', term: 0, unit: 'Unit 6', unitSort: 10, items: [
+      ['شرح جرامر Unit 6 Reported Speech | إنجليزي تانية بكالوريا الترم الثاني 2027', 'goeZyvhuyI8'],
+      ['شرح جرامر Unit 6 Lesson 2 | إنجليزي تانية بكالوريا الترم الثاني 2027', 'LXioci7YBWc'],
+    ] },
+    /* إنجليزي — عبقري لغة */
+    { teacher: 'عبقري لغة', term: 0, unit: 'المراجعات', unitSort: 6, items: [
+      ['حكاية القصة شابتر 2&3 | قصة 2 بكالوريا — مراجعة نوفمبر | عبقري لغة 2027', 'jC0ybQpEyJ4'],
+      ['حكاية كلمات Unit2+3 | مراجعة نوفمبر تانية بكالوريا | عبقري لغة ٢٠٢٧', 'yoR3KL8jzQ4'],
+    ] },
+  ];
+  const GENERIC = new Set(['دروس جديدة', 'المراجعات', 'تقييمات الوزارة']);
+  let added = 0, moved = 0;
+  FRESH.forEach((spec) => {
+    const teacher = db.prepare('SELECT id, subject_id FROM teachers WHERE TRIM(name) = ? LIMIT 1').get(spec.teacher);
+    if (!teacher || !teacher.subject_id) return;
+    const termRow = db.prepare('SELECT id FROM terms WHERE subject_id = ? ORDER BY sort, id').all(teacher.subject_id)[spec.term];
+    if (!termRow) return;
+    let unit = db.prepare('SELECT id FROM units WHERE term_id = ? AND TRIM(name_ar) = ? LIMIT 1').get(termRow.id, spec.unit);
+    if (!unit) {
+      const r = db.prepare('INSERT INTO units(term_id, name_ar, name_en, sort) VALUES(?,?,?,?)')
+        .run(termRow.id, spec.unit, spec.unit, spec.unitSort);
+      unit = { id: Number(r.lastInsertRowid) };
+    }
+    spec.items.forEach(([title, yt]) => {
+      if (!yt) return;
+      const row = db.prepare(`SELECT le.id, le.chapter_id, u.name_ar AS chapter
+        FROM lectures le LEFT JOIN units u ON u.id = le.chapter_id WHERE le.youtube_id = ? LIMIT 1`).get(yt);
+      if (row) {
+        /* موجود بالفعل: ننقله لخانته الصح بس لو كان في خانة عامة */
+        if (Number(row.chapter_id) !== Number(unit.id) && (!row.chapter_id || GENERIC.has(String(row.chapter || '').trim()))) {
+          db.prepare('UPDATE lectures SET chapter_id = ?, published = 1 WHERE id = ?').run(unit.id, row.id);
+          moved += 1;
+        }
+        return;
+      }
+      const sortRow = db.prepare('SELECT COALESCE(MAX(sort), 0) + 1 AS n FROM lectures WHERE chapter_id = ?').get(unit.id);
+      db.prepare(`INSERT INTO lectures(teacher_id, subject_id, chapter_id, title, description, youtube_id, external_url, duration_sec, sort, published, term, created_at)
+        VALUES(?,?,?,?,?,?,?,?,?,?,?,?)`)
+        .run(teacher.id, teacher.subject_id, unit.id, title, '', yt, null, 0, sortRow.n, 1, spec.term === 1 ? 'term2' : 'term1', now());
+      added += 1;
+    });
+  });
+  if (added || moved) console.log('[seed] fresh lectures: +' + added + ', moved ' + moved);
 }
 
 /* تنضيف مساحة آمن: كاش صور صفحات الـPDF (بيتعاد توليده) وفيديوهات مش مربوطة بمحاضرة. */
