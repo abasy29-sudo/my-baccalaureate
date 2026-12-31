@@ -52,6 +52,7 @@
     '        <option value="0.75">0.75x</option><option value="1" selected>1x</option>',
     '        <option value="1.25">1.25x</option><option value="1.5">1.5x</option><option value="2">2x</option>',
     '      </select>',
+    '      <select class="bp-quality" aria-label="الجودة" hidden></select>',
     '      <button class="bp-fs" type="button" aria-label="ملء الشاشة">⛶</button>',
     '    </div>',
     '    <p class="bp-msg" role="status"></p>',
@@ -221,6 +222,64 @@
       else if (target.requestFullscreen) target.requestFullscreen().catch(function () { target.classList.toggle('bp-full'); });
       else target.classList.toggle('bp-full');
     });
+    /* ── اختيار الجودة (من يوتيوب نفسه) ─────────────────────────── */
+    var qSel = bar.querySelector('.bp-quality');
+    var QUALITY_AR = { highres: 'أعلى جودة', hd2160: '4K', hd1440: '1440p', hd1080: '1080p', hd720: '720p', large: '480p', medium: '360p', small: '240p', tiny: '144p', auto: 'تلقائي' };
+    var qualityFilled = false;
+    function fillQuality() {
+      if (qualityFilled || !qSel) return;
+      var levels = [];
+      try { levels = yt.getAvailableQualityLevels ? yt.getAvailableQualityLevels() : []; } catch (e) { levels = []; }
+      if (!levels || !levels.length) return;
+      var current = '';
+      try { current = yt.getPlaybackQuality ? yt.getPlaybackQuality() : ''; } catch (e) {}
+      qSel.innerHTML = '<option value="default">الجودة: تلقائي</option>' + levels.map(function (q) {
+        return '<option value="' + q + '">' + (QUALITY_AR[q] || q) + '</option>';
+      }).join('');
+      if (current && levels.indexOf(current) >= 0) qSel.value = current;
+      qSel.hidden = false;
+      qualityFilled = true;
+    }
+    if (qSel) {
+      qSel.addEventListener('change', function (e) {
+        var v = e.target.value;
+        try {
+          if (v === 'default') {
+            if (yt.setPlaybackQualityRange) yt.setPlaybackQualityRange('default', 'default');
+          } else {
+            if (yt.setPlaybackQualityRange) yt.setPlaybackQualityRange(v, v);
+            if (yt.setPlaybackQuality) yt.setPlaybackQuality(v);
+          }
+        } catch (err) {}
+      });
+    }
+
+    /* ── المشغل المصغّر: لما الفيديو يخرج من الشاشة وهو شغّال ─────── */
+    var stageBox = mount.closest('.player') || mount;
+    var sentinel = document.createElement('div');
+    sentinel.className = 'bp-sentinel';
+    sentinel.setAttribute('aria-hidden', 'true');
+    if (stageBox.parentNode) stageBox.parentNode.insertBefore(sentinel, stageBox);
+    function setMini(on) {
+      stageBox.classList.toggle('player--mini', !!on);
+      document.body.classList.toggle('has-mini-player', !!on);
+    }
+    stageBox.addEventListener('click', function (e) {
+      if (!stageBox.classList.contains('player--mini')) return;
+      e.preventDefault();
+      setMini(false);
+      sentinel.scrollIntoView({ behavior: 'smooth', block: 'center' });
+    });
+    if ('IntersectionObserver' in window) {
+      var io = new IntersectionObserver(function (entries) {
+        entries.forEach(function (en) {
+          if (en.isIntersecting) setMini(false);
+          else if (state() === 1) setMini(true);
+        });
+      }, { threshold: 0.12 });
+      io.observe(sentinel);
+    }
+
     if (window.YT && window.YT.PlayerState) {
       /* حالة التشغيل بتيجي من player.js عن طريق setInterval بسيط */
     }
@@ -231,6 +290,8 @@
       var t = yt.getCurrentTime ? yt.getCurrentTime() : 0;
       var d = yt.getDuration ? yt.getDuration() : 0;
       if (!d) return;
+      fillQuality();
+      if (state() !== 1 && stageBox.classList.contains('player--mini')) setMini(false);
       if (!dragging) seek.value = (t / d) * 1000;
       seek.style.setProperty('--p', (seek.value / 10) + '%');
       bar.querySelector('.bp-time').textContent = fmt(t) + ' / ' + fmt(d);
