@@ -46,6 +46,7 @@
     '      <button class="bp-back" type="button" aria-label="رجوع ١٠ ثواني">−10</button>',
     '      <button class="bp-fwd" type="button" aria-label="تقديم ١٠ ثواني">+10</button>',
     '      <span class="bp-time">0:00 / 0:00</span>',
+    '      <span class="bp-pct" hidden></span>',
     '      <button class="bp-mute" type="button" aria-label="كتم الصوت">🔊</button>',
     '      <input class="bp-vol" type="range" min="0" max="100" value="100" aria-label="مستوى الصوت">',
     '      <select class="bp-speed" aria-label="السرعة">',
@@ -153,6 +154,7 @@
     '    <button class="bp-back" type="button" aria-label="رجوع ١٠ ثواني">−10</button>',
     '    <button class="bp-fwd" type="button" aria-label="تقديم ١٠ ثواني">+10</button>',
     '    <span class="bp-time">0:00 / 0:00</span>',
+    '    <span class="bp-pct" hidden></span>',
     '    <button class="bp-mute" type="button" aria-label="كتم الصوت">🔊</button>',
     '    <input class="bp-vol" type="range" min="0" max="100" value="100" aria-label="مستوى الصوت">',
     '    <select class="bp-speed" aria-label="السرعة">',
@@ -295,6 +297,7 @@
       if (!dragging) seek.value = (t / d) * 1000;
       seek.style.setProperty('--p', (seek.value / 10) + '%');
       bar.querySelector('.bp-time').textContent = fmt(t) + ' / ' + fmt(d);
+      paintPct(bar, t, d);
     }, 500);
     return bar;
   };
@@ -366,10 +369,23 @@
       if (!dragging) seek.value = (video.currentTime / d) * 1000;
       seek.style.setProperty('--p', (seek.value / 10) + '%');
       bar.querySelector('.bp-time').textContent = fmt(video.currentTime) + ' / ' + fmt(d);
+      paintPct(bar, video.currentTime, d);
     }, 500);
     paint();
     return bar;
   };
+
+  /* نسبة المشاهدة — بتظهر جوه الشريط وتفضل محفوظة في المتصفح */
+  function paintPct(bar, t, d) {
+    var el = bar.querySelector('.bp-pct');
+    if (!el) return;
+    if (!d || d < 30) { el.hidden = true; return; }
+    var pct = Math.min(100, Math.max(0, Math.round((t / d) * 100)));
+    if (pct < 1) { el.hidden = true; return; }
+    el.hidden = false;
+    el.textContent = 'شوهد ' + pct + '٪';
+    el.classList.toggle('is-done', pct >= 92);
+  }
 
   function videoIdFrom(iframe) {
     var src = iframe.getAttribute('src') || '';
