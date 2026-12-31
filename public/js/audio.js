@@ -628,4 +628,17 @@
     setIcon(false);
     markCard(-1);
   });
+
+  /* ── رجوع من شريط «كمّل سماع»: ?surah=N&t=SEC ─────────────────── */
+  (function autoResume() {
+    var q = new URLSearchParams(location.search);
+    var n = Number(q.get('surah') || 0);
+    var t = Number(q.get('t') || 0);
+    if (!n || !audio || !server) return;
+    var btn = document.querySelector('.surah[data-surah="' + n + '"]');
+    if (!btn) return;
+    var name = btn.getAttribute('data-name') || ('سورة ' + n);
+    setTimeout(function () { playSurah(n, name, t > 5 ? t : 0); }, 350);
+  })();
+
 })();
