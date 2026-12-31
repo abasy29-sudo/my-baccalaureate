@@ -526,15 +526,11 @@ body.gz-body {
   .gz-top-grid .gz-hero { order: 1; }
 }
 
-/* الشرائح العائمة جوه حدود الهيرو + تظبيطات الشاشات القصيرة */
-.gz-hero__stage { padding: 0 18px; }
-.gz-chip-float--a { top: 0; inset-inline-start: -4%; }
-.gz-chip-float--b { bottom: 4%; inset-inline-start: -6%; }
-.gz-chip-float--c { top: 46%; inset-inline-end: -6%; }
-@media (max-height: 860px) {
-  .gz-nav__group { padding: 8px 12px 3px; }
-  .gz-nav__link { padding: 6px 12px; font-size: 12.2px; }
-  .gz-side { padding: 14px 12px; }
+/* شريط التثبيت: نقل لجهة الشمال فعليًا (right مش inline-end) */
+body.gz-body .install-chip { right: auto !important; left: 16px !important; inset-inline-end: auto; inset-inline-start: 16px; }
+@media (max-height: 780px) {
+  .gz-nav__link { padding: 5px 12px; font-size: 11.8px; }
+  .gz-nav__group { padding: 6px 12px 2px; }
+  .gz-side { padding: 12px 10px; gap: 6px; }
+  .gz-brand { padding: 2px 6px 10px; }
 }
-/* شريط «ثبّت التطبيق» ميغطّيش السايدبار في الشل الجديد */
-body.gz-body .install-chip { inset-inline-end: auto; inset-inline-start: 16px; }
