@@ -928,6 +928,7 @@ function seedLectures() {
   placeEnglishMergedFile();
   diagUnitsOnce();
   dedupeMaaboudLessonOne();
+  dropDuplicateEnglishFileRecord();
   spaceCleanup();
 }
 
@@ -959,6 +960,52 @@ function dedupeMaaboudLessonOne() {
   const left = Number(db.prepare('SELECT COUNT(*) AS c FROM lessons WHERE unit_id = ?').get(unit.id).c || 0);
   console.log('[cleanup] lesson-1 duplicate: ' + JSON.stringify(info) + ' kept ' + keep.id + ', removed ' + removed + ', unit lessons now ' + left);
   if (removed) setSetting('maaboud_lesson1_dedupe_v1', '1');
+}
+
+/* في أول درس بوحدة الإنجليزي كان الملف الواحد مرفوع مرتين: صفّين (f/26 و f/32) على نفس
+   المسار على السيرفر بنفس الحجم. بنشيل الصف الزيادة من قاعدة البيانات **بس** — البايتات
+   على الديسك مبتتلمسش خالص، لأن f/26 لسه بيشاور على نفس الملف. */
+function dropDuplicateEnglishFileRecord() {
+  if (getSetting('en_dup_file_record_v1') === '1') return;
+  const KEEP = 26;
+  const DROP = 32;
+  const cols = 'id, lesson_id, subject_id, stored_path, size, title_ar, original_name, published';
+  const keep = db.prepare('SELECT ' + cols + ' FROM files WHERE id = ?').get(KEEP);
+  const drop = db.prepare('SELECT ' + cols + ' FROM files WHERE id = ?').get(DROP);
+  if (!keep || !drop) {
+    console.log('[cleanup] en dup file: keep=' + Boolean(keep) + ', drop=' + Boolean(drop) + ' (nothing to do)');
+    return;
+  }
+  const samePath = Boolean(keep.stored_path) && keep.stored_path === drop.stored_path;
+  const sameSize = Number(keep.size) === Number(drop.size);
+  const sameLesson = keep.lesson_id != null && keep.lesson_id === drop.lesson_id;
+  if (!samePath || !sameSize || !sameLesson) {
+    console.log('[cleanup] en dup file: skipped — samePath=' + samePath + ', sameSize=' + sameSize + ', sameLesson=' + sameLesson
+      + ' | keep ' + JSON.stringify(keep) + ' | drop ' + JSON.stringify(drop));
+    return;
+  }
+  db.prepare('DELETE FROM lecture_files WHERE file_id = ?').run(DROP);
+  try { db.prepare('DELETE FROM file_opens WHERE file_id = ?').run(DROP); } catch (e) {}
+  db.prepare('DELETE FROM files WHERE id = ?').run(DROP);
+  /* الكاش بتاع صفحات PDF للصف المشيل — بيتولد تاني لو احتاجه، مش ملف مصدر */
+  try { fs.rmSync(path.join(config.dataDir, 'pdfpages', String(DROP)), { recursive: true, force: true }); } catch (e) {}
+  /* تحقق: الملف على الديسك لسه موجود وبيتقرا، وكام صفحة، وكام صف فاضل في الدرس */
+  const full = path.join(config.dataDir, String(keep.stored_path));
+  let onDisk = false;
+  let bytes = 0;
+  try { const st = fs.statSync(full); onDisk = true; bytes = st.size; } catch (e) {}
+  let pages = 0;
+  try {
+    const out = require('child_process').execFileSync(process.env.PDFINFO_PATH || 'pdfinfo', [full], { encoding: 'utf8', timeout: 20000 });
+    const m = /Pages:\s+(\d+)/i.exec(String(out || ''));
+    pages = m ? Number(m[1]) : 0;
+  } catch (e) {}
+  const left = db.prepare('SELECT id, original_name, size FROM files WHERE lesson_id = ? ORDER BY id').all(keep.lesson_id);
+  const sharing = Number(db.prepare('SELECT COUNT(*) AS c FROM files WHERE stored_path = ?').get(keep.stored_path).c || 0);
+  console.log('[cleanup] en dup file: kept ' + KEEP + ', removed row ' + DROP + ' (disk untouched) | lesson ' + keep.lesson_id
+    + ' files now ' + JSON.stringify(left) + ' | rows sharing the path ' + sharing
+    + ' | disk exists=' + onDisk + ' bytes=' + bytes + ' pdf pages=' + pages + ' published=' + keep.published);
+  setSetting('en_dup_file_record_v1', '1');
 }
 
 /* تشخيص مؤقت: يطبع وحدات الإنجليزي ودروسها، ووحدات عبد المعبود ودروسها — مرة واحدة بس. */
