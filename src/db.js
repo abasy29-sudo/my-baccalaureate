@@ -930,6 +930,7 @@ function seedLectures() {
   dedupeMaaboudLessonOne();
   dropDuplicateEnglishFileRecord();
   dropResurrectedEnglishBooklets();
+  diagPhysicsTree();
   spaceCleanup();
 }
 
@@ -1041,6 +1042,30 @@ function dropResurrectedEnglishBooklets() {
   console.log('[cleanup] en booklet rows: found ' + rows.length + ' removed ' + JSON.stringify(removed)
     + ' | english booklet rows left ' + left.length + ' | english lesson ' + (lessonIds[0] || '-') + ' files now ' + JSON.stringify(lessonLeft));
   setSetting('en_booklet_rows_v1', '1');
+}
+
+/* تشخيص مؤقت (قراءة بس): شجرة الفيزياء — كل ترم ووحداته وملفاته، عشان نعرف
+   ملازم عبد المعبود متحطّة في أنهي ترم. مفيش أي كتابة أو حذف. */
+function diagPhysicsTree() {
+  if (getSetting('diag_ph_tree_v1') === '1') return;
+  setSetting('diag_ph_tree_v1', '1');
+  try {
+    const sub = db.prepare("SELECT id FROM subjects WHERE slug = 'physics'").get();
+    if (!sub) return;
+    const terms = db.prepare('SELECT id, name_ar, sort FROM terms WHERE subject_id = ? ORDER BY sort, id').all(sub.id);
+    terms.forEach((t) => {
+      const units = db.prepare('SELECT id, name_ar, sort FROM units WHERE term_id = ? ORDER BY sort, id').all(t.id);
+      console.log('[diagPh] TERM ' + t.id + ' | ' + t.name_ar + ' | sort ' + t.sort + ' | units ' + units.length);
+      units.forEach((u) => {
+        const files = db.prepare('SELECT id, lesson_id, original_name FROM files WHERE lesson_id IN (SELECT id FROM lessons WHERE unit_id = ?) ORDER BY id').all(u.id);
+        const les = db.prepare('SELECT id, name_ar, sort FROM lessons WHERE unit_id = ? ORDER BY sort, id').all(u.id);
+        const lecs = Number(db.prepare('SELECT COUNT(*) AS c FROM lectures WHERE chapter_id = ?').get(u.id).c || 0);
+        console.log('[diagPh]   u' + u.id + ' | ' + u.name_ar + ' | sort ' + u.sort + ' | lectures ' + lecs
+          + ' | lessons ' + les.length + ' ' + JSON.stringify(les.map((l) => l.id + ':' + String(l.name_ar).slice(0, 26)))
+          + ' | files ' + JSON.stringify(files.map((f) => f.id)));
+      });
+    });
+  } catch (e) { console.log('[diagPh] failed ' + (e && e.message)); }
 }
 
 /* تشخيص مؤقت: يطبع وحدات الإنجليزي ودروسها، ووحدات عبد المعبود ودروسها — مرة واحدة بس. */
