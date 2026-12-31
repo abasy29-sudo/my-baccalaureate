@@ -1947,3 +1947,32 @@ a, button, .btn, .card, .subject-card, .nav__item, .iconbtn, .list__item, .tile 
   border-radius: 8px; padding: 2px 6px; font-size: 12px; max-width: 120px;
 }
 .bp-quality option { color: #0a1020; }
+
+/* نسبة المشاهدة جوه شريط المشغل */
+.bp-pct {
+  font-size: 11px; padding: 2px 7px; border-radius: 999px;
+  background: rgba(255, 255, 255, .09); color: var(--gold-2, #f6c003);
+  white-space: nowrap;
+}
+.bp-pct.is-done { background: rgba(35, 197, 120, .2); color: #7ef0b5; }
+
+/* شريط «كمّل سماع» في كل صفحة */
+.bz-resume {
+  position: fixed; inset-block-end: 14px; inset-inline-end: 14px; z-index: 68;
+  display: flex; align-items: stretch; gap: 2px;
+  background: var(--panel); border: 1px solid var(--gold); border-radius: 999px;
+  box-shadow: 0 12px 30px rgba(0, 0, 0, .45); overflow: hidden;
+  font-size: 13px;
+}
+.bz-resume__go {
+  background: transparent; border: 0; color: var(--text); cursor: pointer;
+  padding: 8px 14px; font: inherit; display: flex; align-items: center; gap: 6px;
+}
+.bz-resume__go:hover { background: color-mix(in srgb, var(--gold) 16%, transparent); }
+.bz-resume__x {
+  background: transparent; border: 0; color: var(--muted); cursor: pointer;
+  padding: 8px 10px; font-size: 16px; line-height: 1;
+}
+.bz-resume__x:hover { color: var(--text); }
+body.has-mini-player { padding-block-end: 190px; }
+@media (max-width: 640px) { .bz-resume { inset-inline-end: 10px; inset-block-end: 10px; font-size: 12px; } }
