@@ -919,7 +919,34 @@ function seedLectures() {
   db.prepare("UPDATE units SET name_ar = 'روائع الأدب', name_en = 'Literary classics' WHERE TRIM(name_ar) IN ('النصوص', 'الأدب والنصوص')").run();
   ensureTerm2BookletUnit();
   ensureFreshLectures();
+  dropCheckAccounts();
   spaceCleanup();
+}
+
+/* حساب الفحص اللي بيتعمل من الوكيل للاختبار (ai.check.*@example.com) بيتشال تلقائيًا،
+   مرة واحدة، وبشرط إنه مش مشرف. مش بيمس أي حساب طالب حقيقي. */
+function dropCheckAccounts() {
+  if (getSetting('ai_check_cleanup_v1') === '1') return;
+  let removed = 0;
+  try {
+    const rows = db.prepare("SELECT id, email, role FROM users WHERE lower(email) LIKE 'ai.check.%@example.com'").all();
+    rows.forEach((u) => {
+      if (u.role === 'admin') return;
+      try {
+        const tables = db.prepare("SELECT name FROM sqlite_master WHERE type='table' AND name NOT LIKE 'sqlite_%'").all().map((t) => t.name);
+        tables.forEach((t) => {
+          if (t === 'users') return;
+          const cols = db.prepare('PRAGMA table_info(' + t + ')').all().map((c) => c.name);
+          if (cols.indexOf('user_id') === -1) return;
+          try { db.prepare('DELETE FROM ' + t + ' WHERE user_id = ?').run(u.id); } catch (e) {}
+        });
+        db.prepare('DELETE FROM users WHERE id = ?').run(u.id);
+        removed += 1;
+      } catch (e) { console.error('[cleanup] check account', e && e.message); }
+    });
+  } catch (e) { console.error('[cleanup] check accounts', e && e.message); }
+  setSetting('ai_check_cleanup_v1', '1');
+  if (removed) console.log('[cleanup] removed ' + removed + ' check account(s)');
 }
 
 /* محاضرات جديدة من قنوات المدرسين، كل واحدة في خانتها الصح.
