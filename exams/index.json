@@ -1,6 +1,6 @@
 {
  "schema": "mybac-exam-index/v1",
- "updated_at": "2026-12-31T12:14:09+02:00",
+ "updated_at": "2026-12-31T12:19:09+02:00",
  "notes_ar": "خانة مستقلة للنماذج الاسترشادية (models_ar) تُضاف مادة مادة أول ما ينزل نموذج، وكل نموذج يخرج ملزمة بخط اليد. كل سؤال في أي امتحان يحمل source_ar: «كتاب الوزارة» أو «على نمط الكتب الخارجية»، والامتحان يخلط بين المصدرين.",
  "exams": [
   {
@@ -2198,6 +2198,23 @@
     "exam": "arabic/16-itnab-wazeefa-iqnaiya/exam.json",
     "public": "arabic/16-itnab-wazeefa-iqnaiya/exam.public.json",
     "answer_pdf": "arabic/16-itnab-wazeefa-iqnaiya/answer-key.pdf"
+   }
+  },
+  {
+   "exam_id": "ar-0s1i-Y84yiE",
+   "scope": "lecture",
+   "subject": "arabic",
+   "youtube_id": "0s1i-Y84yiE",
+   "title_ar": "امتحان شامل على المحاضرة — مراجعة الوحدة الثانية كاملة",
+   "chapter_ar": "المراجعات",
+   "questions": 40,
+   "marks": 80,
+   "passages": 3,
+   "dir": "arabic/17-unit2-revision-lecture",
+   "files": {
+    "exam": "arabic/17-unit2-revision-lecture/exam.json",
+    "public": "arabic/17-unit2-revision-lecture/exam.public.json",
+    "answer_pdf": "arabic/17-unit2-revision-lecture/answer-key.pdf"
    }
   }
  ],
