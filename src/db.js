@@ -920,7 +920,23 @@ function seedLectures() {
   ensureTerm2BookletUnit();
   ensureFreshLectures();
   dropCheckAccounts();
+  dropCheckAttempts();
   spaceCleanup();
+}
+
+/* محاولات امتحان عملها الوكيل وقت الفحص على الموقع الحقيقي — بتتشال مرة واحدة
+   بالمعرّف بالظبط، ومش بتلمس أي محاولة طالب. */
+function dropCheckAttempts() {
+  if (getSetting('lex_check_attempts_cleanup_v1') === '1') return;
+  const has = db.prepare("SELECT 1 FROM sqlite_master WHERE type='table' AND name='lecture_exam_attempts'").get();
+  if (!has) return;
+  const ids = ['a_2ca40e270f3b7176e2', 'a_3ad9e3700c39e4a1a0'];
+  let removed = 0;
+  ids.forEach((id) => {
+    try { removed += Number(db.prepare('DELETE FROM lecture_exam_attempts WHERE id = ?').run(id).changes || 0); } catch (e) {}
+  });
+  setSetting('lex_check_attempts_cleanup_v1', '1');
+  if (removed) console.log('[cleanup] removed ' + removed + ' check attempt(s)');
 }
 
 /* حساب الفحص اللي بيتعمل من الوكيل للاختبار (ai.check.*@example.com) بيتشال تلقائيًا،
