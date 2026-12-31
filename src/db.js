@@ -921,7 +921,29 @@ function seedLectures() {
   ensureFreshLectures();
   dropCheckAccounts();
   dropCheckAttempts();
+  dropEmptyUploadLesson();
   spaceCleanup();
+}
+
+/* درس زيادة من مسار الرفع: صف فاضي بلا أي ملف ولا محاضرة في وحدة «أساسيات اللغة».
+   بيتشال مرة واحدة، وبشرط إنه فاضي فعلًا، وبعد ما نتأكد إن الدرس اللي بعده والملفات سليمة. */
+function dropEmptyUploadLesson() {
+  if (getSetting('empty_upload_lesson_cleanup_v1') === '1') return;
+  const row = db.prepare('SELECT id, unit_id, name_ar FROM lessons WHERE id = 103').get();
+  if (!row) { setSetting('empty_upload_lesson_cleanup_v1', '1'); return; }
+  const files = Number(db.prepare('SELECT COUNT(*) AS c FROM files WHERE lesson_id = 103').get().c || 0);
+  const lecs = Number(db.prepare('SELECT COUNT(*) AS c FROM lectures WHERE lesson_id = 103').get().c || 0);
+  const nameOk = /أساسيات اللغة/.test(String(row.name_ar || ''));
+  if (files || lecs || !nameOk) {
+    console.log('[cleanup] lesson 103 kept (files ' + files + ', lectures ' + lecs + ', nameOk ' + nameOk + ')');
+    return;
+  }
+  db.prepare('DELETE FROM lessons WHERE id = 103').run();
+  const still = db.prepare('SELECT COUNT(*) AS c FROM lessons WHERE id = 103').get().c;
+  const next = db.prepare('SELECT id, name_ar FROM lessons WHERE id = 104').get();
+  const f122 = db.prepare('SELECT id FROM files WHERE id = 122').get();
+  console.log('[cleanup] lesson 103 removed=' + (still === 0) + ', lesson 104 present=' + Boolean(next) + ', file 122 present=' + Boolean(f122));
+  if (still === 0) setSetting('empty_upload_lesson_cleanup_v1', '1');
 }
 
 /* محاولات امتحان عملها الوكيل وقت الفحص على الموقع الحقيقي — بتتشال مرة واحدة
