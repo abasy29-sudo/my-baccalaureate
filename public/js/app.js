@@ -89,4 +89,27 @@
       navigator.serviceWorker.register('/sw.js').catch(function () {});
     });
   }
+
+  /* ── كمّل سماع: شريط صغير في كل صفحة يرجعك للصوت اللي وقفته ───── */
+  (function audioResume() {
+    if (location.pathname.indexOf('/audio') === 0) return;
+    let st = null;
+    try { st = JSON.parse(localStorage.getItem('mb-quran') || 'null'); } catch (e) { st = null; }
+    if (!st || !st.surah || !(st.time > 20)) return;
+    const mm = Math.floor(st.time / 60), ss = String(Math.floor(st.time % 60)).padStart(2, '0');
+    const chip = document.createElement('div');
+    chip.className = 'bz-resume';
+    chip.innerHTML = '<button type="button" class="bz-resume__go">▶ <span></span></button>'
+      + '<button type="button" class="bz-resume__x" aria-label="إخفاء">×</button>';
+    chip.querySelector('.bz-resume__go span').textContent = 'كمّل سماع ' + (st.name || 'الصوت') + ' — ' + mm + ':' + ss;
+    chip.querySelector('.bz-resume__go').addEventListener('click', () => {
+      location.href = '/audio?tab=quran&surah=' + encodeURIComponent(st.surah) + '&t=' + Math.floor(st.time);
+    });
+    chip.querySelector('.bz-resume__x').addEventListener('click', () => {
+      try { localStorage.removeItem('mb-quran'); } catch (e) {}
+      chip.remove();
+    });
+    document.body.appendChild(chip);
+  })();
+
 })();
