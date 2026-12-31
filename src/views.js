@@ -244,7 +244,7 @@ function layout(ctx, opts) {
   const { user, lang, theme, settings } = ctx;
   const dir = lang === 'en' ? 'ltr' : 'rtl';
   const title = opts.title ? `${opts.title} · ${settings.site_name}` : `${settings.site_name} — ${L(lang, settings.site_tagline_ar, settings.site_tagline_en)}`;
-  const bodyClass = ['page-body', opts.bodyClass || ''].join(' ').trim();
+  const bodyClass = ['page-body', opts.glass ? 'gz-body' : '', opts.bodyClass || ''].join(' ').trim();
   const head = `<!doctype html>
 <html lang="${lang}" dir="${dir}" data-theme="${theme}">
 <head>
@@ -267,7 +267,7 @@ function layout(ctx, opts) {
 <meta name="twitter:title" content="${esc(title)}">
 <meta name="twitter:description" content="${esc(settings.site_tagline_ar)}">
 <meta name="twitter:image" content="${config.publicUrl}/static/img/icon-512.png">
-<link rel="stylesheet" href="/static/css/app.css?v=${config.assetVersion}">
+<link rel="stylesheet" href="/static/css/app.css?v=${config.assetVersion}">${opts.glass ? `<link rel="stylesheet" href="/static/css/glass.css?v=${config.assetVersion}">` : ''}
 <script>try{var t=localStorage.getItem('mb-theme');if(t)document.documentElement.dataset.theme=t;}catch(e){}</script>
 </head>
 <body class="${bodyClass}" style="--brand:${esc(settings.accent)}">
@@ -278,6 +278,66 @@ function layout(ctx, opts) {
 <main class="auth-wrap">${opts.body}</main>
 <script src="/static/js/app.js?v=${config.assetVersion}" defer></script>
 <script src="/static/js/countdown.js?v=${config.assetVersion}" defer></script>
+</body></html>`;
+  }
+
+
+  /* ── Glass shell (Bac Zone 2027 redesign) — used by pages that opt in ── */
+  if (opts.glass) {
+    const GROUPS = [
+      { ar: 'المذاكرة', en: 'Study', keys: ['home', 'library', 'lectures', 'files', 'notebook', 'schedule', 'mindmaps', 'audio'] },
+      { ar: 'أدواتي', en: 'Tools', keys: ['nexora', 'exams', 'qbank', 'mistakes', 'cards', 'interactive', 'dictionary', 'calculator', 'study', 'favorites'] },
+      { ar: 'حسابي', en: 'Account', keys: ['stats', 'settings', 'inquiries', 'community'] },
+    ];
+    const byKey = {};
+    for (const item of NAV) byKey[item.key] = item;
+    const active = opts.active || '';
+    const nav = GROUPS.map((g) => {
+      const links = g.keys.map((k) => byKey[k]).filter(Boolean).map((i) => `
+        <a class="gz-nav__link${active === i.key ? ' is-active' : ''}" href="${i.href}">${icon(i.icon)}<span>${esc(L(lang, i.ar, i.en))}</span></a>`).join('');
+      return `<div class="gz-nav__group">${esc(L(lang, g.ar, g.en))}</div>${links}`;
+    }).join('');
+    const unreadG = ctx.unread || 0;
+    const side = `<aside class="gz-side gz-glass">
+  <a class="gz-brand" href="/">
+    <img class="gz-brand__logo" src="${esc(settings.site_logo || '/static/img/baczone-logo.png')}" alt="${esc(settings.site_name)}" width="42" height="42">
+    <span><span class="gz-brand__name">${esc(settings.site_name)}</span><span class="gz-brand__sub">${esc(L(lang, settings.site_tagline_ar, settings.site_tagline_en))}</span></span>
+  </a>
+  <nav class="gz-nav" aria-label="${L(lang, 'الأقسام', 'Sections')}">${nav}</nav>
+  <div class="gz-side__foot">
+    <a class="gz-btn gz-btn--ghost" href="/notifications" style="width:100%">${icon('bell')}<span>${L(lang, 'الإشعارات', 'Notifications')}</span></a>
+    <form method="post" action="/logout" style="margin-top:8px"><button class="gz-btn gz-btn--ghost" style="width:100%" type="submit">${icon('logout')}<span>${L(lang, 'تسجيل الخروج', 'Sign out')}</span></button></form>
+    <p style="text-align:center;font-size:11px;color:var(--gz-text-2);margin:10px 0 0">Created by <b>Ahmed</b></p>
+  </div>
+</aside>`;
+
+    const top = `<header class="gz-top gz-glass">
+  <form class="gz-search" action="/search" method="get" role="search">
+    ${icon('search')}
+    <input type="search" name="q" placeholder="${L(lang, 'دوّر على محاضرة، ملزمة، أو سؤال…', 'Search lectures, files, questions…')}" value="${esc(ctx.query && ctx.query.q ? ctx.query.q : '')}" aria-label="${L(lang, 'بحث', 'Search')}">
+  </form>
+  <a class="gz-iconbtn" href="/notifications" aria-label="${L(lang, 'الإشعارات', 'Notifications')}" style="position:relative">${icon('bell')}${unreadG ? `<b style="position:absolute;top:3px;inset-inline-start:4px;min-width:16px;height:16px;border-radius:999px;background:#ff5a5a;color:#fff;font-size:9.5px;display:grid;place-items:center">${unreadG > 9 ? '9+' : unreadG}</b>` : ''}</a>
+  <button class="gz-iconbtn" data-theme-toggle aria-label="${L(lang, 'تبديل الوضع', 'Toggle theme')}">${theme === 'dark' ? icon('sun') : icon('moon')}</button>
+  <a class="gz-avatar" href="/settings" aria-label="${L(lang, 'حسابي', 'My account')}">
+    <span class="gz-avatar__img">${esc(user.name.charAt(0))}</span>
+    <span><span class="gz-avatar__name">${esc(user.name)}</span><span class="gz-avatar__role">${user.role === 'admin' ? L(lang, 'مشرف الموقع', 'Site admin') : L(lang, 'طالب', 'Student')}</span></span>
+  </a>
+</header>`;
+
+    return `${head}
+<div class="gz-shell">
+${side}
+<div class="gz-main">
+${top}
+<main class="gz-page" id="page">${opts.body}</main>
+</div>
+</div>
+<script src="/static/js/app.js?v=${config.assetVersion}" defer></script>
+<script src="/static/js/countdown.js?v=${config.assetVersion}" defer></script>
+<script src="/static/js/notify.js?v=${config.assetVersion}" defer></script>
+<script src="/static/js/today.js?v=${config.assetVersion}" defer></script>
+<script src="/static/js/bp-player.js?v=${config.assetVersion}" defer></script>
+${opts.scripts || ''}
 </body></html>`;
   }
 
