@@ -924,7 +924,65 @@ function seedLectures() {
   dropEmptyUploadLesson();
   dropDuplicateMaaboudUnit();
   recheckEmptyLesson103();
+  placeMaaboudMergedFile();
   spaceCleanup();
+}
+
+/* الملف المدموج f/129 لازم يبقى في وحدة «مراجعة عبد المعبود — الفصل الثاني» في الترم الثاني،
+   في درس مستقل بترتيب 0. أي وحدة بنفس الاسم في الترم الأول بتتشال بعد ما ننقل الملف منها
+   (ومبنمسحش أي ملف، ومبنمسحش وحدة فيها ملفات تانية). */
+function placeMaaboudMergedFile() {
+  if (getSetting('maaboud_merged_file_v1') === '1') return;
+  const NAME = 'مراجعة عبد المعبود — الفصل الثاني';
+  const LESSON = 'المراجعة الكاملة — الدروس ٦–١١ (٧٥ صفحة)';
+  const FILE_ID = 129;
+  const subject = db.prepare("SELECT id FROM subjects WHERE slug = 'physics'").get();
+  if (!subject) return;
+  const terms = db.prepare('SELECT id, sort FROM terms WHERE subject_id = ? ORDER BY sort, id').all(subject.id);
+  const t1 = (terms.find((t) => t.sort === 0) || terms[0] || {}).id;
+  const t2 = (terms.find((t) => t.sort === 1) || terms[1] || {}).id;
+  if (!t1 || !t2) return;
+  const twin = db.prepare('SELECT id FROM units WHERE term_id = ? AND TRIM(name_ar) = ? ORDER BY id LIMIT 1').get(t2, NAME);
+  if (!twin) { console.log('[cleanup] merged file: no term-2 unit, nothing done'); return; }
+  const file = db.prepare('SELECT id, lesson_id FROM files WHERE id = ?').get(FILE_ID);
+  if (!file) { console.log('[cleanup] merged file: file ' + FILE_ID + ' missing'); return; }
+  /* درس مستقل بترتيب 0 في أول الوحدة */
+  let lesson = db.prepare('SELECT id FROM lessons WHERE unit_id = ? AND TRIM(name_ar) = ? LIMIT 1').get(twin.id, LESSON);
+  if (!lesson) {
+    const r = db.prepare('INSERT INTO lessons(unit_id, name_ar, name_en, description, sort) VALUES(?,?,?,?,?)')
+      .run(twin.id, LESSON, 'Full review — lessons 6-11', '', 0);
+    lesson = { id: Number(r.lastInsertRowid) };
+  }
+  db.prepare('UPDATE lessons SET sort = 0 WHERE id = ?').run(lesson.id);
+  db.prepare('UPDATE files SET lesson_id = ? WHERE id = ?').run(lesson.id, FILE_ID);
+  /* أي درس فاضي اتساب من محاولة تنضيف قديمة («ملازم ومراجعات») بيتشال لو مش عليه حاجة */
+  let stray = 0;
+  db.prepare('SELECT id FROM lessons WHERE unit_id = ? AND TRIM(name_ar) = ?').all(twin.id, 'ملازم ومراجعات').forEach((row) => {
+    if (Number(row.id) === Number(lesson.id)) return;
+    const fs2 = Number(db.prepare('SELECT COUNT(*) AS c FROM files WHERE lesson_id = ?').get(row.id).c || 0);
+    const lc2 = Number(db.prepare('SELECT COUNT(*) AS c FROM lectures WHERE lesson_id = ?').get(row.id).c || 0);
+    if (fs2 || lc2) return;
+    db.prepare('DELETE FROM lessons WHERE id = ?').run(row.id);
+    stray += 1;
+  });
+  /* شيل أي نسخة من الوحدة في الترم الأول — بشرط إنها مفيهاش ملفات غير f/129 */
+  const dupes = db.prepare('SELECT id FROM units WHERE term_id = ? AND TRIM(name_ar) = ?').all(t1, NAME);
+  let removed = 0, skipped = 0;
+  dupes.forEach((u) => {
+    const others = Number(db.prepare(`SELECT COUNT(*) AS c FROM files f JOIN lessons l ON l.id = f.lesson_id
+      WHERE l.unit_id = ? AND f.id <> ?`).get(u.id, FILE_ID).c || 0);
+    if (others) { skipped += 1; console.log('[cleanup] merged file: term-1 unit ' + u.id + ' kept, has ' + others + ' other file(s)'); return; }
+    db.prepare('DELETE FROM units WHERE id = ?').run(u.id);
+    removed += 1;
+  });
+  const left = Number(db.prepare('SELECT COUNT(*) AS c FROM units WHERE term_id = ? AND TRIM(name_ar) = ?').get(t1, NAME).c || 0);
+  const twinLessons = Number(db.prepare('SELECT COUNT(*) AS c FROM lessons WHERE unit_id = ?').get(twin.id).c || 0);
+  const twinLectures = Number(db.prepare('SELECT COUNT(*) AS c FROM lectures WHERE chapter_id = ?').get(twin.id).c || 0);
+  const fileNow = db.prepare('SELECT lesson_id FROM files WHERE id = ?').get(FILE_ID);
+  console.log('[cleanup] merged file: lesson ' + lesson.id + ', stray empty lessons removed=' + stray + ', file lesson_id=' + (fileNow && fileNow.lesson_id)
+    + ', term-1 units removed=' + removed + ' (skipped ' + skipped + ', left ' + left + ')'
+    + ', twin lessons=' + twinLessons + ', twin lectures=' + twinLectures);
+  if (!left) setSetting('maaboud_merged_file_v1', '1');
 }
 
 /* تأكيد تاني للدرس الفاضي 103 (لو التنضيف الأول ما اشتغلش لسبب): بيتشيك تاني مرة،
