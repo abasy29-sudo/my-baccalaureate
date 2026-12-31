@@ -27,7 +27,7 @@ function navHtml(activeHref, base) {
 function shell({ title, content, opts, activeHref = '/exams', pageScript = '', bodyClass = 'page-body' }) {
   const base = opts.assetBase || '';
   /* الهوية من الإعدادات (قابلة للتغيير من لوحة المشرف) — مفيش اسم مكتوب في الصفحة */
-  let B = { name: 'Bac Zone 2027', taglineAr: 'اتعلم • راجع • حقق هدفك', logo: '/static/img/baczone-logo.svg', accent: '#2563ff' };
+  let B = { name: 'Bac Zone 2027', taglineAr: 'اتعلم • راجع • حقق هدفك', logo: '/static/img/baczone-logo.png', accent: '#2563ff' };
   try { B = { ...B, ...require('../brand').brand() }; } catch (e) {}
   return `<!doctype html>
 <html lang="ar" dir="rtl" data-theme="dark">
