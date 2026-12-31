@@ -926,7 +926,34 @@ function seedLectures() {
   recheckEmptyLesson103();
   placeMaaboudMergedFile();
   placeEnglishMergedFile();
+  diagUnitsOnce();
   spaceCleanup();
+}
+
+/* تشخيص مؤقت: يطبع وحدات الإنجليزي ودروسها، ووحدات عبد المعبود ودروسها — مرة واحدة بس. */
+function diagUnitsOnce() {
+  if (getSetting('diag_units_v1') === '1') return;
+  try {
+    const en = db.prepare("SELECT id FROM subjects WHERE slug = 'english'").get();
+    if (en) {
+      db.prepare('SELECT u.id, u.name_ar, t.name_ar AS term FROM units u JOIN terms t ON t.id = u.term_id WHERE t.subject_id = ? ORDER BY t.sort, u.sort, u.id').all(en.id).forEach((u) => {
+        const ls = db.prepare('SELECT id, name_ar, sort FROM lessons WHERE unit_id = ? ORDER BY sort, id').all(u.id);
+        const fs2 = Number(db.prepare('SELECT COUNT(*) AS c FROM files f JOIN lessons l ON l.id = f.lesson_id WHERE l.unit_id = ?').get(u.id).c || 0);
+        console.log('[diag] EN unit ' + u.id + ' | ' + u.term + ' | ' + u.name_ar + ' | files ' + fs2 + ' | lessons: '
+          + ls.map((l) => l.id + ':' + String(l.name_ar).slice(0, 28) + '@' + l.sort).join(' ; '));
+      });
+    }
+    const ph = db.prepare("SELECT id FROM subjects WHERE slug = 'physics'").get();
+    if (ph) {
+      db.prepare("SELECT u.id, u.name_ar, t.name_ar AS term FROM units u JOIN terms t ON t.id = u.term_id WHERE t.subject_id = ? AND (u.name_ar LIKE '%عبد المعبود%' OR u.name_ar LIKE '%مذكرات%') ORDER BY t.sort, u.sort").all(ph.id).forEach((u) => {
+        const ls = db.prepare('SELECT id, name_ar, sort FROM lessons WHERE unit_id = ? ORDER BY sort, id').all(u.id);
+        const lc = Number(db.prepare('SELECT COUNT(*) AS c FROM lectures WHERE chapter_id = ?').get(u.id).c || 0);
+        console.log('[diag] PH unit ' + u.id + ' | ' + u.term + ' | ' + u.name_ar + ' | lectures ' + lc + ' | lessons: '
+          + ls.map((l) => l.id + ':' + String(l.name_ar).slice(0, 30) + '@' + l.sort).join(' ; '));
+      });
+    }
+  } catch (e) { console.log('[diag] failed ' + (e && e.message)); }
+  setSetting('diag_units_v1', '1');
 }
 
 /* الملف المدموج بتاع الإنجليزي f/130 نزل غلط في «مذكرات المنصة» بتاعة الفيزياء (درس 114).
