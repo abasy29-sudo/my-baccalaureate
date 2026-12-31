@@ -1,22 +1,32 @@
 /* ─────────────────────────────────────────────────────────────────
-   My Baccalaureate — design system
-   Black / navy / electric blue · light + dark · RTL + LTR
+   Bac Zone 2027 — design system
+   كحلي داكن · أزرق كهربائي · أبيض · ذهبي · light + dark · RTL + LTR
    ───────────────────────────────────────────────────────────────── */
 :root {
-  --brand: #2f6bff;
-  --brand-2: #22d3ee;
-  --bg: #05070f;
-  --bg-2: #070c18;
+  /* Bac Zone 2027 — كحلي داكن / أزرق كهربائي / ذهبي */
+  --brand: #2563ff;
+  --brand-2: #3b82f6;
+  --brand-soft: rgba(37, 99, 255, .16);
+  --gold: #e8b64c;
+  --gold-2: #f7d580;
+  --gold-soft: rgba(232, 182, 76, .14);
+  --navy: #060b1c;
+  --navy-2: #0b1633;
+  --bg: #060b1c;
+  --bg-2: #080f24;
   --surface: rgba(255, 255, 255, .035);
   --surface-2: rgba(255, 255, 255, .06);
-  --panel: #0a1120;
+  --panel: #0b1633;
   --stroke: rgba(255, 255, 255, .08);
   --stroke-2: rgba(255, 255, 255, .14);
-  --text: #e9eefb;
-  --text-2: #b6c2da;
+  --text: #eef2ff;
+  --text-2: #b9c4e0;
   --muted: #8c9ab8;
   --shadow: 0 24px 60px rgba(0, 0, 0, .55);
   --shadow-sm: 0 8px 24px rgba(0, 0, 0, .35);
+  --ease: cubic-bezier(.22, .61, .36, 1);
+  --t-fast: 140ms var(--ease);
+  --t: 220ms var(--ease);
   --radius: 18px;
   --radius-sm: 12px;
   --radius-lg: 26px;
@@ -28,16 +38,20 @@
   --danger: #ef4444;
 }
 [data-theme="light"] {
-  --bg: #f3f6fd;
-  --bg-2: #eaf0fb;
+  --bg: #f7f9ff;
+  --bg-2: #eef3ff;
   --surface: #ffffff;
-  --surface-2: #f6f8fe;
+  --surface-2: #f4f7ff;
   --panel: #ffffff;
-  --stroke: #e2e8f6;
-  --stroke-2: #cfd9ee;
+  --stroke: #e0e7f8;
+  --stroke-2: #cbd7f0;
   --text: #0a1020;
-  --text-2: #33405c;
-  --muted: #5d6b8a;
+  --text-2: #2c3a58;
+  --muted: #5b6a8c;
+  --gold: #b8862a;
+  --gold-2: #d9a53a;
+  --gold-soft: rgba(184, 134, 42, .12);
+  --brand-soft: rgba(37, 99, 255, .10);
   --shadow: 0 20px 44px rgba(23, 40, 90, .10);
   --shadow-sm: 0 6px 18px rgba(23, 40, 90, .08);
 }
@@ -1869,3 +1883,30 @@ html.fov-open, html.fov-open body { overflow: hidden; }
 .nx-acts{display:flex;gap:6px;margin-top:8px;flex-wrap:wrap}
 .chip--sm{font-size:12px;padding:4px 10px;min-height:30px}
 .nx-dl{display:inline-block;margin-top:6px;font-size:12px;color:#9fd0ff;text-decoration:none;border:1px solid #2a3757;border-radius:8px;padding:3px 8px}
+
+
+/* ── Bac Zone 2027: حركات انتقالية خفيفة ولمسات ذهبية ─────────────── */
+a, button, .btn, .card, .subject-card, .nav__item, .iconbtn, .list__item, .tile {
+  transition: background-color var(--t), color var(--t), border-color var(--t),
+              box-shadow var(--t), transform var(--t-fast), opacity var(--t-fast);
+}
+.btn:active, .iconbtn:active, .subject-card:active, .nav__item:active { transform: translateY(1px) scale(.995); }
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { transition-duration: 1ms !important; animation-duration: 1ms !important; }
+}
+/* اللوجو الجديد: مربع بزوايا ناعمة بدون خلفية بيضاء */
+.brand__logo, .auth__logo img { border-radius: 12px; }
+.brand__mark { box-shadow: 0 6px 18px rgba(37, 99, 255, .22); border-radius: 14px; }
+/* أيقونة كل مادة داخل بطاقة المادة */
+.subject-card__ic { color: var(--gold); }
+.subject-card--lg .subject-card__ic svg { stroke: currentColor; }
+.subject-card--lg { border-color: var(--stroke); }
+.subject-card--lg:hover { border-color: var(--gold); box-shadow: 0 14px 34px rgba(0, 0, 0, .35); }
+/* الأرقام والشارات المهمة بالذهبي */
+.badge--gold { background: var(--gold-soft); color: var(--gold); border-color: var(--gold); }
+.stat__value, .hero__kicker { color: var(--gold); }
+/* خط فاصل ذهبي رقيق تحت عنوان الصفحة */
+.page-head h1::after {
+  content: ""; display: block; width: 42px; height: 3px; margin-top: 8px;
+  border-radius: 3px; background: linear-gradient(90deg, var(--gold), transparent);
+}
