@@ -2936,6 +2936,103 @@ get('/admin/settings', adminPage((ctx) => adminPages.settingsPage(ctx, settingsO
 get('/admin/audit', adminPage((ctx) => adminPages.auditPage(ctx,
   db.prepare('SELECT * FROM audit_log ORDER BY id DESC LIMIT 200').all())));
 
+/* ── backup / export (admin only, read-only) ──────────────────────── */
+function dirSize(dir) {
+  let total = 0;
+  const walk = (d) => {
+    let entries = [];
+    try { entries = fs.readdirSync(d, { withFileTypes: true }); } catch (e) { return; }
+    for (const e of entries) {
+      const p = path.join(d, e.name);
+      try { if (e.isDirectory()) walk(p); else total += fs.statSync(p).size; } catch (err) { /* skip */ }
+    }
+  };
+  walk(dir);
+  return total;
+}
+
+get('/admin/backup', adminPage((ctx) => {
+  const dbFile = path.join(config.dataDir, 'app.db');
+  const count = (t) => { try { return db.prepare(`SELECT COUNT(*) AS c FROM ${t}`).get().c; } catch (e) { return 0; } };
+  return adminPages.backupPage(ctx, {
+    dbSize: fs.existsSync(dbFile) ? fs.statSync(dbFile).size : 0,
+    uploadsSize: dirSize(path.join(config.dataDir, 'uploads')),
+    users: count('users'),
+    lectures: count('lectures'),
+    files: count('files'),
+  });
+}));
+
+get('/admin/backup/db', (ctx) => {
+  if (!needAdmin(ctx)) return;
+  const stamp = new Date().toISOString().slice(0, 10);
+  const tmp = path.join(config.dataDir, `backup-${Date.now().toString(36)}-${crypto.randomBytes(4).toString('hex')}.db`);
+  try {
+    db.exec(`VACUUM INTO '${tmp.replace(/'/g, "''")}'`);
+  } catch (err) {
+    console.error('backup failed', err);
+    return H.html(ctx.res, 500, authPages.errorPage(ctx, 500, ctx.lang === 'en'
+      ? 'The backup could not be created right now.'
+      : 'مش قادرين نعمل النسخة الاحتياطية دلوقتي.'));
+  }
+  A.audit(ctx.user, 'backup.db', `${stamp} ${fs.statSync(tmp).size} bytes`);
+  ctx.res.on('close', () => { try { fs.unlinkSync(tmp); } catch (e) { /* already gone */ } });
+  H.serveFile(ctx.req, ctx.res, tmp, { download: true, name: `bac-zone-${stamp}.db`, mime: 'application/octet-stream' });
+});
+
+/* Content export: text content only. No password hashes, no API keys, no student records. */
+const BACKUP_TABLES = ['subjects', 'terms', 'units', 'lessons', 'teachers', 'lectures', 'lecture_files', 'files',
+  'reciters', 'reciter_tracks', 'anthems', 'questions', 'exams', 'exam_questions', 'mindmaps', 'motivations',
+  'sections', 'section_items'];
+const SECRET_KEY = /(key|token|secret|password|passwd|api|credential)/i;
+
+function contentSnapshot() {
+  const out = { generated_at: now(), platform: getSetting('site_name') || 'Bac Zone 2027', tables: {} };
+  for (const t of BACKUP_TABLES) {
+    try { out.tables[t] = db.prepare(`SELECT * FROM ${t}`).all(); } catch (e) { out.tables[t] = []; }
+  }
+  try {
+    const rows = db.prepare('SELECT key, value FROM settings').all();
+    out.settings = {};
+    for (const r of rows) out.settings[r.key] = SECRET_KEY.test(r.key) ? '***' : r.value;
+  } catch (e) { out.settings = {}; }
+  return out;
+}
+
+get('/admin/backup/content.json', (ctx) => {
+  if (!needAdmin(ctx)) return;
+  const stamp = new Date().toISOString().slice(0, 10);
+  let payload;
+  try { payload = JSON.stringify(contentSnapshot(), null, 1); } catch (err) {
+    console.error('content export failed', err);
+    return H.json(ctx.res, 500, { error: 'export_failed' });
+  }
+  A.audit(ctx.user, 'backup.content', `${stamp} ${payload.length} bytes`);
+  ctx.res.writeHead(200, {
+    'Content-Type': 'application/json; charset=utf-8',
+    'Content-Disposition': `attachment; filename="bac-zone-content-${stamp}.json"`,
+    'Content-Length': Buffer.byteLength(payload),
+    'Cache-Control': 'no-store',
+  });
+  ctx.res.end(payload);
+});
+
+get('/admin/backup/exams.json', (ctx) => {
+  if (!needAdmin(ctx)) return;
+  const stamp = new Date().toISOString().slice(0, 10);
+  const file = path.join(config.dataDir, 'lecture-exams.json');
+  let payload = '{"exams":{}}';
+  try { if (fs.existsSync(file)) payload = fs.readFileSync(file, 'utf8'); } catch (e) { /* keep empty */ }
+  A.audit(ctx.user, 'backup.exams', `${stamp} ${payload.length} bytes`);
+  ctx.res.writeHead(200, {
+    'Content-Type': 'application/json; charset=utf-8',
+    'Content-Disposition': `attachment; filename="bac-zone-exams-${stamp}.json"`,
+    'Content-Length': Buffer.byteLength(payload),
+    'Cache-Control': 'no-store',
+  });
+  ctx.res.end(payload);
+});
+
 for (const area of ['library', 'files', 'lectures', 'teachers', 'audio', 'students', 'settings', 'mindmaps', 'motivations']) {
   post(`/admin/${area}`, async (ctx) => {
     if (!needAdmin(ctx)) return;
