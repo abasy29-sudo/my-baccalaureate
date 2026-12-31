@@ -525,3 +525,13 @@ body.gz-body {
   .gz-top-grid .gz-stats { order: 2; }
   .gz-top-grid .gz-hero { order: 1; }
 }
+
+/* تظبيطات الصفحة الحقيقية: البراند والشرائح العائمة */
+.gz-brand > span { display: flex; flex-direction: column; min-width: 0; }
+.gz-brand__name, .gz-brand__sub { display: block; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.gz-brand__sub { max-width: 150px; }
+.gz-hero__stage { overflow: visible; }
+.gz-chip-float--a { top: -8%; inset-inline-start: -10%; }
+.gz-chip-float--b { bottom: -6%; inset-inline-end: -12%; }
+.gz-chip-float--c { top: 40%; inset-inline-end: -18%; }
+.gz-hero__stage .gz-chip-float { z-index: 3; }
