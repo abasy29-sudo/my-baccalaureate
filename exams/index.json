@@ -1,6 +1,6 @@
 {
  "schema": "mybac-exam-index/v1",
- "updated_at": "2027-01-01T03:00:00+02:00",
+ "updated_at": "2027-01-01T01:20:00+02:00",
  "notes_ar": "خانة مستقلة للنماذج الاسترشادية (models_ar) تُضاف مادة مادة أول ما ينزل نموذج، وكل نموذج يخرج ملزمة بخط اليد. كل سؤال في أي امتحان يحمل source_ar: «كتاب الوزارة» أو «على نمط الكتب الخارجية»، والامتحان يخلط بين المصدرين.",
  "exams": [
   {
@@ -2252,6 +2252,24 @@
     "exam": "arabic/17-unit2-revision-lecture/exam.json",
     "public": "arabic/17-unit2-revision-lecture/exam.public.json",
     "answer_pdf": "arabic/17-unit2-revision-lecture/answer-key.pdf"
+   }
+  },
+  {
+   "exam_id": "ar-quiz-u1-rakiz",
+   "scope": "custom",
+   "subject": "arabic",
+   "youtube_id": null,
+   "lecture_ids": [],
+   "title_ar": "كويز الوحدة الأولى — نحو وصرف",
+   "chapter_ar": "الوحدة الأولى",
+   "teacher_ar": "كويز جاهز",
+   "questions": 8,
+   "marks": 8,
+   "passages": 0,
+   "dir": "arabic/quiz-u1-01-rakiz",
+   "files": {
+    "exam": "arabic/quiz-u1-01-rakiz/exam.json",
+    "public": "arabic/quiz-u1-01-rakiz/exam.public.json"
    }
   },
   {
