@@ -2181,7 +2181,48 @@ get('/inquiries', (ctx) => {
   const subjects = db.prepare('SELECT id, name_ar, name_en FROM subjects ORDER BY id').all();
   const lectures = db.prepare(`SELECT l.id, l.title, s.name_ar AS subject FROM lectures l
     LEFT JOIN subjects s ON s.id = l.subject_id ORDER BY l.subject_id, l.sort, l.id`).all();
-  H.html(ctx.res, 200, inquiryPages.inquiriesPage(ctx, { items, subjects, lectures }));
+  H.html(ctx.res, 200, inquiryPages.inquiriesPage(ctx, {
+    items, subjects, lectures,
+    chat: BACAI_CHAT.history(ctx.user.id, 40),
+    chatLeft: BACAI_CHAT.remaining(ctx.user.id),
+    chatLimit: BACAI_CHAT.LIMIT,
+    aiReady: AI.isConfigured(),
+  }));
+});
+
+/* ── Bac AI chat: the inquiries page talks to the assistant ───────── */
+const BACAI_CHAT = {
+  LIMIT: 20,
+  used(userId) {
+    const since = new Date(Date.now() - 24 * 3600 * 1000).toISOString();
+    try { return Number(db.prepare("SELECT COUNT(*) AS c FROM ai_messages WHERE user_id = ? AND role = 'user' AND created_at >= ?").get(userId, since).c) || 0; }
+    catch (e) { return 0; }
+  },
+  remaining(userId) { return Math.max(0, this.LIMIT - this.used(userId)); },
+  history(userId, limit) {
+    try { return AI.history(userId, limit); } catch (e) { return []; }
+  },
+};
+
+post('/api/bacai/chat', async (ctx) => {
+  if (!needUser(ctx)) return;
+  const message = String((ctx.body && ctx.body.message) || '').trim().slice(0, 1200);
+  if (!message) return H.json(ctx.res, 400, { error: 'empty', message: 'اكتب سؤالك الأول.' });
+  const used = BACAI_CHAT.used(ctx.user.id);
+  if (used >= BACAI_CHAT.LIMIT) {
+    return H.json(ctx.res, 429, { error: 'limit', limit: BACAI_CHAT.LIMIT, remaining: 0, message: 'خلصت الـ٢٠ رسالة بتاعت النهاردة. ابعت شكوى للمشرف تحت وأنا أوصّلها له.' });
+  }
+  if (!AI.isConfigured()) {
+    return H.json(ctx.res, 503, { error: 'off', message: 'Bac AI مش متظبط دلوقتي. ابعت سؤالك كشكوى للمشرف تحت.' });
+  }
+  try {
+    const reply = await AI.ask(ctx.user.id, message);
+    A.audit(ctx.user, 'bacai.chat', message.slice(0, 80));
+    return H.json(ctx.res, 200, { reply, remaining: BACAI_CHAT.remaining(ctx.user.id), limit: BACAI_CHAT.LIMIT });
+  } catch (err) {
+    console.error('bacai chat failed', err);
+    return H.json(ctx.res, 502, { error: 'ai_failed', message: 'مش قادر أرد دلوقتي — جرّب تاني بعد شوية، أو ابعت شكوى للمشرف تحت.' });
+  }
 });
 
 /* delete one lecture-exam attempt on the owner's behalf, guarded by INQUIRY_FEED_TOKEN */
