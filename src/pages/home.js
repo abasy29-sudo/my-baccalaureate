@@ -43,6 +43,7 @@ function homePage(ctx, data) {
     { href: '/interactive', icon: 'spark', ar: 'مراجعات تفاعلية', en: 'Interactive reviews' },
     { href: '/lecture-exams', icon: 'exam', ar: 'امتحانات المحاضرات', en: 'Lecture exams' },
     { href: '/game', icon: 'spark', ar: 'ذاكر والعب', en: 'Study & play' },
+    { href: '/study', icon: 'clock', ar: 'ذاكر معايا', en: 'Study with me' },
     { href: '/files', icon: 'pdf', ar: 'الملفات', en: 'Files' },
   ];
   const chips = (data.subjects || []).slice(0, 3).map((s, i) => {
