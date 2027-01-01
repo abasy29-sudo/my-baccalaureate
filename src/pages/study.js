@@ -38,6 +38,20 @@ function studyPage(ctx, data) {
       </div>
     </div>
   </section>
+  <div class="bz-dua-grid">
+    <section class="gz-card bz-dua">
+      <span class="bz-dua__tag">${L(lang, 'قبل ما تذاكر', 'Before you study')}</span>
+      <p>اللهم إني أسألك فهم النبيين، وحفظ المرسلين والملائكة المقربين. اللهم اجعل ألسنتنا عامرة بذكرك، إنك على كل شيء قدير، وحسبي الله ونعم الوكيل.</p>
+    </section>
+    <section class="gz-card bz-dua">
+      <span class="bz-dua__tag">${L(lang, 'بعد المذاكرة', 'After studying')}</span>
+      <p>اللهم إني أستودعك ما قرأت وما حفظت وما تعلمت، فرده عند حاجتي إليه، إنك على كل شيء قدير، وحسبي الله ونعم الوكيل.</p>
+    </section>
+    <section class="gz-card bz-dua">
+      <span class="bz-dua__tag">${L(lang, 'لتسهيل الحفظ', 'To make memorising easier')}</span>
+      <p>اللهم افتح لي أبواب حكمتك، وامنن عليّ بالحفظ والفهم. سبحانك لا علم لنا إلا ما علمتنا، إنك أنت العليم الحكيم. ربّ اشرح لي صدري ويسّر لي أمري، واحلل عقدة من لساني يفقه قولي.</p>
+    </section>
+  </div>
   <script src="/static/js/study.js?v=${require('../config').config.assetVersion}" defer></script>`;
   return layout(ctx, { title: L(lang, 'ذاكر معايا', 'Study with me'), active: 'study', body });
 }
