@@ -11,14 +11,31 @@ function gamePage(ctx, data) {
   const earned = new Set((prof.badges || []).map((b) => b.key));
   const allBadges = prof.allBadges || [];
 
-  const cards = subjects.map((s) => `
-    <button class="gz-card gz-subject bz-gm-subject" type="button" data-slug="${esc(s.slug)}" style="--s-tint:${esc(s.color)}33; --s-ink:${esc(s.color)}">
+  const groups = data.lessonGroups || [];
+  const lessonsOf = (slug) => (groups.find((g) => g.slug === slug) || {}).lessons || [];
+  const cards = subjects.map((s) => {
+    const n = lessonsOf(s.slug).length;
+    return `
+    <a class="gz-card gz-subject bz-gm-subject" href="/game?subject=${encodeURIComponent(s.slug)}" style="--s-tint:${esc(s.color)}33; --s-ink:${esc(s.color)}">
       <div class="gz-subject__top">
         <span class="gz-subject__icon">${icon(s.icon)}</span>
-        <small>${s.count} ${L(lang, 'سؤال', 'questions')}</small>
+        <small>${n ? L(lang, `${n} درس`, `${n} lessons`) : L(lang, `${s.count} سؤال`, `${s.count} questions`)}</small>
       </div>
       <div><h4>${esc(L(lang, s.name_ar, s.name_en || s.name_ar))}</h4></div>
-    </button>`).join('');
+    </a>`;
+  }).join('');
+
+  const group = data.group || null;
+  const lessonsHtml = group ? group.lessons.map((l) => `
+    <a class="gz-card bz-ls-row" href="/game/lesson/${encodeURIComponent(l.id)}">
+      <span class="bz-ls-row__ic">${icon('chat')}</span>
+      <span class="bz-ls-row__txt">
+        <b>${esc(l.title)}</b>
+        <small>${esc(l.unit || '')}${l.teacher ? ' · ' + esc(l.teacher) : ''}</small>
+      </span>
+      <span class="bz-ls-row__tag">${l.questions} ${L(lang, 'سؤال', 'q')}</span>
+      <span class="bz-ls-row__go">${icon('next')}</span>
+    </a>`).join('') : '';
 
   const badgeGrid = allBadges.map((b) => `
     <div class="bz-badge ${earned.has(b.key) ? 'is-on' : ''}" data-key="${esc(b.key)}" title="${esc(L(lang, b.hint_ar, b.hint_en || b.hint_ar))}">
@@ -50,7 +67,14 @@ function gamePage(ctx, data) {
     </section>
   </div>
 
-  <section class="bz-gm" id="bzGame" data-questions-api="/api/game/questions" data-result-api="/api/game/result" data-profile-api="/api/game/profile" data-board-api="/api/game/leaderboard">
+  ${group ? `<section class="gz-card bz-gm-section">
+    <div class="gz-head"><h2>${esc(group.name_ar)} — ${L(lang, 'الدروس', 'Lessons')}</h2><a href="/game">${L(lang, 'كل المواد', 'All subjects')}</a></div>
+    <p class="tiny">${L(lang, 'كل درس بيبدأ بمحادثة شرح بين سلمى وكريم، وبعدها ١٥ سؤال على نفس الدرس.', 'Each lesson starts with a Salma & Kareem explainer chat, then 15 questions on the same lesson.')}</p>
+    <div class="bz-ls__list">${lessonsHtml || `<p class="gz-meta">${L(lang, 'لسه مفيش دروس جاهزة في المادة دي.', 'No lessons ready in this subject yet.')}</p>`}</div>
+  </section>` : ''}
+  ${data.missing ? `<section class="gz-card bz-gm-section"><div class="gz-head"><h2>${L(lang, 'الدرس مش موجود', 'Lesson not found')}</h2></div><p class="gz-meta">${L(lang, 'الدرس ده مش موجود أو اتشال. ارجع لقائمة الدروس.', 'That lesson does not exist. Back to the lessons list.')}</p><a class="gz-btn gz-btn--ghost" href="/game">${L(lang, 'ذاكر والعب', 'Study & play')}</a></section>` : ''}
+
+  <section class="bz-gm" id="bzGame" data-exam="${esc((data.group && data.group.slug) ? '' : '')}" data-questions-api="/api/game/questions" data-result-api="/api/game/result" data-profile-api="/api/game/profile" data-board-api="/api/game/leaderboard">
     <div class="bz-gm__stage" id="bzGmStage">
       <div class="bz-gm__setup" id="bzGmSetup">
         <div class="bz-gm__modes">
