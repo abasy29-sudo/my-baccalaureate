@@ -935,6 +935,7 @@ function seedLectures() {
   ensureFreshLectures();
   ensureBatchLectures();
   ensureTeacherExpansion();
+  ensureEhabAnwar();
   dropCheckAccounts();
   dropCheckAttempts();
   dropEmptyUploadLesson();
@@ -1721,6 +1722,65 @@ function ensureTeacherExpansion() {
   });
   setSetting('teachers_expansion_v1', '1');
   console.log('[expand] teachers: +' + newTeachers + ', lectures: +' + added + ', skipped ' + skipped + ', units +' + newUnits);
+}
+
+
+/* ── المصدر إيهاب أنور: قناته + باقي محاضراته المنشورة ─────────────── */
+function ensureEhabAnwar() {
+  if (getSetting('ehab_anwar_v1') === '1') return;
+  const subject = db.prepare("SELECT * FROM subjects WHERE slug = 'history'").get();
+  if (!subject) return;
+  const term = db.prepare('SELECT id FROM terms WHERE subject_id = ? ORDER BY sort, id').get(subject.id);
+  if (!term) return;
+  let teacher = db.prepare("SELECT id FROM teachers WHERE TRIM(name) = 'إيهاب أنور' LIMIT 1").get()
+    || db.prepare("SELECT id FROM teachers WHERE name LIKE '%إيهاب%' LIMIT 1").get();
+  if (!teacher) {
+    const r = db.prepare('INSERT INTO teachers(name, subject_id, channel_url, site_url, grade, term, tier, created_at) VALUES(?,?,?,?,?,?,?,?)')
+      .run('المصدر إيهاب أنور', subject.id, 'https://www.youtube.com/@almasdarehabanwar', 'https://t.me/mr_ehab_anwar', '2 Bac', 'term1', '', now());
+    teacher = { id: Number(r.lastInsertRowid) };
+  }
+  db.prepare("UPDATE teachers SET channel_url = 'https://www.youtube.com/@almasdarehabanwar', site_url = 'https://t.me/mr_ehab_anwar', name = 'المصدر إيهاب أنور' WHERE id = ?").run(teacher.id);
+
+  const sec = (h) => { const p = String(h || '').split(':').map(Number); return p.length === 3 ? p[0] * 3600 + p[1] * 60 + p[2] : p.length === 2 ? p[0] * 60 + p[1] : 0; };
+  const GROUPS = [
+    { unit: 'المراجعات', items: [
+      ['أهم مراجعة لن يخرج عنها الامتحان — الوحدة الأولى | تاريخ تانية بكالوريا 2027', 'Qk2-4vsW-2k', '1:42:28'],
+      ['مراجعة الوحدة الثانية كاملة | تاريخ تانية بكالوريا 2027', 'EUJL-d3MpYg', '4:25:53'],
+      ['أهم الوثائق والمقولات في الوحدة الأولى | تاريخ تانية بكالوريا 2027', 'uSTlLWyEiTE', '29:21'],
+      ['النموذج التجريبي الأول — تجربة حقيقية | تاريخ تانية بكالوريا 2027', 'ZS4E4DPMNg4', '33:28'],
+      ['كتاب المصدر لأول مرة على يوتيوب | تاريخ وطني تانية بكالوريا 2027', 'dTldFPAY42o', '33:37'],
+    ] },
+    { unit: 'الوحدة الأولى', items: [
+      ['مراجعة الدرس الثاني: الدولة المصرية القديمة ومقاومة الاحتلال | تاريخ تانية بكالوريا 2027', 'n24h9l0ndQ8', '1:35:07'],
+    ] },
+    { unit: 'حل التقييمات', items: [
+      ['أقوى ورشة حل على الوحدة الأولى كاملة — حل كتاب المصدر | تاريخ تانية بكالوريا 2027', 'aRUaPJS7RbU', '1:29:45'],
+      ['حل تقييمات الوحدة الأولى كاملة — امتحان الشهر الأول | تاريخ تانية بكالوريا 2027', 'ElYcmoSmIuM', '1:27:43'],
+      ['ورشة حل على الوحدة الثانية كاملة — حل كتاب المصدر | تاريخ تانية بكالوريا 2027', 'jlucXM9SQbs', '49:29'],
+      ['ورشة حل على الوحدة الثالثة كاملة | تاريخ تانية بكالوريا 2027', 'qJa68hM6l-Y', '1:18:32'],
+      ['حل الدرس الأول من كتاب المصدر | تاريخ وطني تانية بكالوريا 2027', '8Fuz37qkw_w', '48:26'],
+      ['حل الامتحان الشامل على بناء الدولة المصرية — كتاب المصدر | تانية بكالوريا 2027', '4XacULuumXo', '18:25'],
+    ] },
+  ];
+  let added = 0, skipped = 0, newUnits = 0;
+  GROUPS.forEach((g) => {
+    let unit = db.prepare('SELECT id FROM units WHERE term_id = ? AND TRIM(name_ar) = ? LIMIT 1').get(term.id, g.unit);
+    if (!unit) {
+      const sortRow = db.prepare('SELECT COALESCE(MAX(sort), -1) + 1 AS n FROM units WHERE term_id = ?').get(term.id);
+      const r = db.prepare('INSERT INTO units(term_id, name_ar, name_en, sort) VALUES(?,?,?,?)').run(term.id, g.unit, g.unit, sortRow.n);
+      unit = { id: Number(r.lastInsertRowid) }; newUnits += 1;
+    }
+    g.items.forEach(([title, yt, len]) => {
+      if (db.prepare('SELECT id FROM lectures WHERE youtube_id = ? LIMIT 1').get(yt)) { skipped += 1; return; }
+      const sortRow = db.prepare('SELECT COALESCE(MAX(sort), 0) + 1 AS n FROM lectures WHERE chapter_id = ?').get(unit.id);
+      db.prepare(`INSERT INTO lectures(teacher_id, subject_id, chapter_id, title, description, youtube_id, external_url, duration_sec, sort, published, term, created_at)
+        VALUES(?,?,?,?,?,?,?,?,?,?,?,?)`)
+        .run(teacher.id, subject.id, unit.id, title, '', yt, null, sec(len), sortRow.n, 1, 'term1', now());
+      added += 1;
+    });
+  });
+  setSetting('ehab_anwar_v1', '1');
+  console.log('[ehab] lectures: +' + added + ', skipped ' + skipped + ', units +' + newUnits);
 }
 
 /* تنضيف مساحة آمن: كاش صور صفحات الـPDF (بيتعاد توليده) وفيديوهات مش مربوطة بمحاضرة. */
