@@ -303,6 +303,7 @@ function filesPage(ctx, data) {
     ? `<div class="alert alert--ok">${L(lang, `اترفع ${upCount} ملف بنجاح.`, `${upCount} file(s) uploaded.`)}${upSkipped ? ' ' + L(lang, `${upSkipped} ملف اتخطى لأن نوعه مش مسموح.`, `${upSkipped} skipped: file type not allowed.`) : ''}</div>`
     : '';
   const body = adminShell(ctx, 'files', `
+  ${ctx.query.err ? `<div class="alert alert--error">${esc(ctx.query.err)}</div>` : ''}
   ${flash}
   <section class="card">
     <div class="card__head"><h3>${L(lang, 'رفع ملف', 'Upload a file')}</h3><span class="tiny">${L(lang, `الحد الأقصى ${Math.round(config.maxUploadBytes / 1048576)} ميجا`, `max ${Math.round(config.maxUploadBytes / 1048576)} MB`)}</span></div>
