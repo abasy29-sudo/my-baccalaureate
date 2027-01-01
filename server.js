@@ -1,4 +1,545 @@
-'use strict';
+.res, 200, { correct, answer: q.answer, explanation: q.explanation || '' });
+});
+
+get('/mistakes', (ctx) => {
+  if (!needUser(ctx)) return;
+  const rows = db.prepare(`
+    SELECT m.*, s.name_ar AS subject_name, l.name_ar AS lesson_name
+    FROM mistakes m
+    LEFT JOIN subjects s ON s.id = m.subject_id
+    LEFT JOIN lessons l ON l.id = m.lesson_id
+    WHERE m.user_id = ? ORDER BY m.last_at DESC LIMIT 300`).all(ctx.user.id);
+  H.html(ctx.res, 200, qPages.mistakesPage(ctx, rows));
+});
+
+get('/exam/mistakes', (ctx) => {
+  if (!needUser(ctx)) return;
+  const rows = db.prepare('SELECT * FROM mistakes WHERE user_id = ? ORDER BY last_at DESC LIMIT 60').all(ctx.user.id);
+  H.html(ctx.res, 200, qPages.mistakesExamPage(ctx, rows));
+});
+
+post('/exam/mistakes', (ctx) => {
+  if (!needUser(ctx)) return;
+  const rows = db.prepare('SELECT * FROM mistakes WHERE user_id = ? ORDER BY last_at DESC LIMIT 60').all(ctx.user.id);
+  let correct = 0;
+  let wrong = 0;
+  rows.forEach((m) => {
+    const given = String(ctx.body['q' + m.id] || '').trim();
+    if (!given) { wrong += 1; return; }
+    if (sameAnswer(given, m.correct)) {
+      correct += 1;
+      db.prepare('DELETE FROM mistakes WHERE id = ?').run(m.id);
+    } else {
+      wrong += 1;
+      db.prepare('UPDATE mistakes SET given = ?, times = times + 1, last_at = ? WHERE id = ?').run(given, now(), m.id);
+    }
+  });
+  A.audit(ctx.user, 'exam.mistakes', `${correct}/${rows.length}`);
+  H.html(ctx.res, 200, qPages.mistakesExamResultPage(ctx, { correct, wrong, total: rows.length }));
+});
+
+/* ── ذاكر معايا: جلسات تركيز + حضور بسيط ─────────────────────────── */
+try {
+  db.exec(`CREATE TABLE IF NOT EXISTS study_sessions (
+    id INTEGER PRIMARY KEY AUTOINCREMENT,
+    user_id INTEGER NOT NULL,
+    minutes INTEGER NOT NULL,
+    started_at TEXT NOT NULL,
+    ended_at TEXT NOT NULL
+  )`);
+} catch (e) { console.error('study table', e && e.message); }
+
+const STUDY_NOW = new Map(); /* userId -> { name, startedAt, lastPing } */
+
+function studyStats(userId) {
+  const today = new Date().toISOString().slice(0, 10);
+  let todayCount = 0, todayMinutes = 0, weekMinutes = 0, totalMinutes = 0, streak = 0;
+  let week = [], recent = [];
+  try {
+    todayCount = db.prepare('SELECT COUNT(*) AS c FROM study_sessions WHERE user_id = ? AND substr(started_at, 1, 10) = ?').get(userId, today).c;
+    todayMinutes = db.prepare('SELECT COALESCE(SUM(minutes), 0) AS m FROM study_sessions WHERE user_id = ? AND substr(started_at, 1, 10) = ?').get(userId, today).m;
+    const weekAgo = new Date(Date.now() - 6 * 86400000).toISOString().slice(0, 10);
+    weekMinutes = db.prepare('SELECT COALESCE(SUM(minutes), 0) AS m FROM study_sessions WHERE user_id = ? AND substr(started_at, 1, 10) >= ?').get(userId, weekAgo).m;
+    totalMinutes = db.prepare('SELECT COALESCE(SUM(minutes), 0) AS m FROM study_sessions WHERE user_id = ?').get(userId).m;
+    const days = new Set(db.prepare('SELECT DISTINCT substr(started_at, 1, 10) AS d FROM study_sessions WHERE user_id = ? ORDER BY d DESC LIMIT 90').all(userId).map((r) => r.d));
+    for (let i = 0; i < 90; i += 1) {
+      const key = new Date(Date.now() - i * 86400000).toISOString().slice(0, 10);
+      if (days.has(key)) streak += 1;
+      else if (i === 0) continue; /* النهاردة لسه ما بدأش — مش بنكسر السلسلة */
+      else break;
+    }
+    /* آخر ٧ أيام للرسم البياني */
+    const byDay = {};
+    for (const r of db.prepare("SELECT substr(started_at, 1, 10) AS d, COALESCE(SUM(minutes),0) AS m FROM study_sessions WHERE user_id = ? AND substr(started_at,1,10) >= ? GROUP BY d").all(userId, weekAgo)) byDay[r.d] = Number(r.m) || 0;
+    const DAYS_AR = ['الأحد', 'الاتنين', 'الثلاثاء', 'الأربعاء', 'الخميس', 'الجمعة', 'السبت'];
+    const DAYS_EN = ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'];
+    week = [];
+    for (let i = 6; i >= 0; i -= 1) {
+      const d = new Date(Date.now() - i * 86400000);
+      const key = d.toISOString().slice(0, 10);
+      week.push({ key, minutes: byDay[key] || 0, ar: DAYS_AR[d.getUTCDay()], en: DAYS_EN[d.getUTCDay()] });
+    }
+    recent = db.prepare('SELECT minutes, started_at, ended_at FROM study_sessions WHERE user_id = ? ORDER BY ended_at DESC LIMIT 6').all(userId);
+  } catch (e) { /* first run */ }
+  return {
+    today: todayCount,
+    todayMinutes: Number(todayMinutes) || 0,
+    weekHours: Math.round((Number(weekMinutes) / 60) * 10) / 10,
+    totalHours: Math.round((Number(totalMinutes) / 60) * 10) / 10,
+    streak,
+    week,
+    recent,
+  };
+}
+
+get('/study', (ctx) => {
+  if (!needUser(ctx)) return;
+  H.html(ctx.res, 200, studyPages.studyPage(ctx, studyStats(ctx.user.id)));
+});
+
+post('/api/study/start', (ctx) => {
+  if (!needUser(ctx)) return;
+  const minutes = Math.max(5, Math.min(120, Number((ctx.body && ctx.body.minutes) || 25)));
+  STUDY_NOW.set(ctx.user.id, { name: ctx.user.name, startedAt: Date.now(), lastPing: Date.now(), minutes });
+  return H.json(ctx.res, 200, { ok: true, minutes });
+});
+
+post('/api/study/finish', (ctx) => {
+  if (!needUser(ctx)) return;
+  const minutes = Math.max(1, Math.min(240, Math.round(Number((ctx.body && ctx.body.minutes) || 1))));
+  const ended = now();
+  const startedAt = new Date(Date.now() - minutes * 60000).toISOString();
+  try { db.prepare('INSERT INTO study_sessions(user_id, minutes, started_at, ended_at) VALUES(?,?,?,?)').run(ctx.user.id, minutes, startedAt, ended); } catch (e) { /* ignore */ }
+  STUDY_NOW.delete(ctx.user.id);
+  A.audit(ctx.user, 'study.session', `${minutes} min`);
+  return H.json(ctx.res, 200, studyStats(ctx.user.id));
+});
+
+get('/api/study/presence', (ctx) => {
+  if (!needUser(ctx)) return;
+  const me = STUDY_NOW.get(ctx.user.id);
+  if (me) me.lastPing = Date.now();
+  const cut = Date.now() - 3 * 60000;
+  const people = [];
+  for (const [id, v] of STUDY_NOW) {
+    if (v.lastPing < cut) { STUDY_NOW.delete(id); continue; }
+    people.push({ name: v.name, minutes: Math.max(1, Math.round((Date.now() - v.startedAt) / 60000)) });
+  }
+  people.sort((a, b) => b.minutes - a.minutes);
+  return H.json(ctx.res, 200, { people: people.slice(0, 12), active: Boolean(me) });
+});
+
+/* ── لعبة الأسئلة ─────────────────────────────────────────────────── */
+get('/game', (ctx) => {
+  if (!needUser(ctx)) return;
+  const subjects = db.prepare(`SELECT s.*, (SELECT COUNT(*) FROM questions q WHERE q.subject_id = s.id AND q.hidden = 0 AND q.type = 'mcq') AS count
+    FROM subjects s ORDER BY s.sort, s.id`).all();
+  let profile = null;
+  try { profile = gameProgress.profile(db, ctx.user.id); } catch (e) { profile = null; }
+  H.html(ctx.res, 200, gamePages.gamePage(ctx, { subjects, profile }));
+});
+
+get('/api/game/questions', (ctx) => {
+  if (!needUser(ctx)) return;
+  const slug = String((ctx.query && ctx.query.subject) || 'all');
+  const mode = ['normal', 'blitz', 'mistakes'].includes(String(ctx.query && ctx.query.mode)) ? String(ctx.query.mode) : 'normal';
+  const n = Math.max(3, Math.min(60, Number(ctx.query && ctx.query.n) || 10));
+  if (mode === 'mistakes') {
+    /* تحدي الأخطاء: أسئلة الطالب اللي غلط فيها قبل كده */
+    const ids = db.prepare('SELECT question_id FROM game_mistakes WHERE user_id = ? ORDER BY created_at DESC LIMIT ?').all(ctx.user.id, n).map((r) => r.question_id);
+    if (!ids.length) return H.json(ctx.res, 200, { questions: [], mode, empty: 'mistakes' });
+    const rows = db.prepare(`SELECT q.*, s.slug AS subject_slug, s.name_ar AS subject_ar, s.name_en AS subject_en
+      FROM questions q LEFT JOIN subjects s ON s.id = q.subject_id
+      WHERE q.hidden = 0 AND q.type = 'mcq' AND q.id IN (${ids.map(() => '?').join(',')})`).all(...ids);
+    const shaped = [];
+    for (const q of rows) {
+      let opts = [];
+      try { const o = JSON.parse(q.options || '[]'); opts = Array.isArray(o) ? o.map((x) => String(x).trim()).filter(Boolean) : []; } catch (e) { opts = []; }
+      if (opts.length < 2) continue;
+      const ans = String(q.answer || '').trim();
+      let ai = opts.findIndex((o) => o === ans);
+      if (ai < 0) ai = opts.findIndex((o) => o.toLowerCase() === ans.toLowerCase());
+      if (ai < 0) continue;
+      shaped.push({ id: q.id, prompt: q.prompt, options: opts, answerIndex: ai, explanation: q.explanation || '', difficulty: q.difficulty || 'medium', subject: q.subject_ar || '' });
+    }
+    return H.json(ctx.res, 200, { questions: shaped.slice(0, n), mode });
+  }
+  let rows = [];
+  try {
+    const sql = `SELECT q.*, s.slug AS subject_slug, s.name_ar AS subject_ar, s.name_en AS subject_en
+      FROM questions q LEFT JOIN subjects s ON s.id = q.subject_id
+      WHERE q.hidden = 0 AND q.type = 'mcq' AND LENGTH(TRIM(q.options)) > 3
+      ${slug !== 'all' ? 'AND s.slug = ?' : ''}
+      ORDER BY RANDOM() LIMIT ?`;
+    rows = slug !== 'all' ? db.prepare(sql).all(slug, n * 4) : db.prepare(sql).all(n * 4);
+  } catch (e) { rows = []; }
+  const out = [];
+  for (const q of rows) {
+    let opts = [];
+    try { const o = JSON.parse(q.options || '[]'); opts = Array.isArray(o) ? o.map((x) => String(x).trim()).filter(Boolean) : []; } catch (e) { opts = []; }
+    if (opts.length < 2) continue;
+    const ans = String(q.answer || '').trim();
+    let answerIndex = opts.findIndex((o) => o === ans);
+    if (answerIndex < 0) answerIndex = opts.findIndex((o) => o.toLowerCase() === ans.toLowerCase());
+    if (answerIndex < 0) continue;
+    out.push({
+      id: q.id,
+      prompt: q.prompt,
+      options: opts,
+      answerIndex,
+      explanation: q.explanation || '',
+      difficulty: q.difficulty || 'medium',
+      subject: q.subject_ar || '',
+    });
+    if (out.length >= n) break;
+  }
+  return H.json(ctx.res, 200, { questions: out, subject: slug });
+});
+
+get('/admin/questions', adminPage((ctx) => qPages.adminQuestionsPage(ctx, {
+  questions: db.prepare(`
+    SELECT q.*, s.name_ar AS subject_name, l.name_ar AS lesson_name
+    FROM questions q LEFT JOIN subjects s ON s.id = q.subject_id LEFT JOIN lessons l ON l.id = q.lesson_id
+    ORDER BY q.id DESC LIMIT 300`).all(),
+  subjects: db.prepare('SELECT * FROM subjects ORDER BY sort, id').all(),
+  lessons: db.prepare(`
+    SELECT l.id, l.name_ar, l.name_en, t.subject_id
+    FROM lessons l JOIN units u ON u.id = l.unit_id JOIN terms t ON t.id = u.term_id
+    ORDER BY t.subject_id, l.id`).all(),
+})));
+
+post('/admin/questions', (ctx) => {
+  if (!needAdmin(ctx)) return;
+  const b = ctx.body;
+  const action = String(b.action || '');
+  const subjectId = Number(b.subject_id) || null;
+  const lessonId = Number(b.lesson_id) || null;
+  if (action === 'question.create') {
+    const prompt = String(b.prompt || '').trim();
+    const answer = String(b.answer || '').trim();
+    if (!prompt || !answer) return H.redirect(ctx.res, '/admin/questions?err=' + encodeURIComponent(ctx.lang === 'en' ? 'Question and answer are required.' : 'السؤال والإجابة مطلوبين.'));
+    const options = String(b.options || '').split('\n').map((x) => x.trim()).filter(Boolean);
+    const type = ['mcq', 'tf', 'fill', 'essay'].indexOf(String(b.type)) !== -1 ? String(b.type) : 'mcq';
+    const qTerm = b.term === 'term2' ? 'term2' : 'term1';
+    db.prepare('INSERT INTO questions(subject_id, lesson_id, type, difficulty, prompt, options, answer, explanation, term, created_by, created_at) VALUES(?,?,?,?,?,?,?,?,?,?,?)')
+      .run(subjectId, lessonId, type, String(b.difficulty || 'medium'), prompt, JSON.stringify(options), answer, String(b.explanation || ''), qTerm, ctx.user.id, now());
+    A.audit(ctx.user, 'question.create', prompt.slice(0, 80));
+    return H.redirect(ctx.res, '/admin/questions?notice=' + encodeURIComponent(ctx.lang === 'en' ? 'Question added.' : 'السؤال اتضاف.'));
+  }
+  if (action === 'question.import') {
+    const lines = String(b.bulk || '').split('\n').map((x) => x.trim()).filter(Boolean);
+    let added = 0;
+    const importTerm = b.term === 'term2' ? 'term2' : 'term1';
+    const ins = db.prepare('INSERT INTO questions(subject_id, lesson_id, type, difficulty, prompt, options, answer, explanation, term, created_by, created_at) VALUES(?,?,?,?,?,?,?,?,?,?,?)');
+    lines.forEach((line) => {
+      let type = 'mcq';
+      let rest = line;
+      const pre = /^(mcq|tf|fill|essay)\s*:\s*/i.exec(line);
+      if (pre) { type = pre[1].toLowerCase(); rest = line.slice(pre[0].length); }
+      const parts = rest.split('|').map((x) => x.trim());
+      if (parts.length < 2) return;
+      const prompt = parts[0];
+      const options = parts[1] ? parts[1].split(';').map((x) => x.trim()).filter(Boolean) : [];
+      const answer = parts[2] || '';
+      const explanation = parts[3] || '';
+      if (!prompt || !answer) return;
+      if (!options.length && type === 'tf') options.push('صح', 'غلط');
+      ins.run(subjectId, lessonId, type, 'medium', prompt, JSON.stringify(options), answer, explanation, importTerm, ctx.user.id, now());
+      added += 1;
+    });
+    A.audit(ctx.user, 'question.import', `${added} questions`);
+    return H.redirect(ctx.res, '/admin/questions?notice=' + encodeURIComponent(ctx.lang === 'en' ? `${added} questions imported.` : `${added} سؤال اتضافوا.`));
+  }
+  if (action === 'question.toggle') {
+    db.prepare('UPDATE questions SET hidden = ? WHERE id = ?').run(b.hidden === '1' ? 1 : 0, Number(b.id));
+    return H.redirect(ctx.res, '/admin/questions');
+  }
+  if (action === 'question.delete') {
+    db.prepare('DELETE FROM questions WHERE id = ?').run(Number(b.id));
+    A.audit(ctx.user, 'question.delete', `#${b.id}`);
+    return H.redirect(ctx.res, '/admin/questions');
+  }
+  H.redirect(ctx.res, '/admin/questions');
+});
+
+/* ── app pages ────────────────────────────────────────────────────── */
+get('/', (ctx) => {
+  if (!needUser(ctx)) return;
+  A.touchUser(ctx.user.id);
+  H.html(ctx.res, 200, homePage(ctx, homeData(ctx.user)));
+});
+
+get('/library', (ctx) => {
+  if (!needUser(ctx)) return;
+  H.html(ctx.res, 200, lib.libraryIndex(ctx, subjectRows(ctx.user)));
+});
+
+/* ── the files section: every published file grouped under its subject ── */
+function fileGroups() {
+  const rows = db.prepare(`
+    SELECT f.*, s.slug AS subject_slug, s.name_ar AS subject_ar, s.name_en AS subject_en,
+           s.color AS subject_color, s.icon AS subject_icon,
+           (SELECT le.title FROM lecture_files lf JOIN lectures le ON le.id = lf.lecture_id WHERE lf.file_id = f.id LIMIT 1) AS lecture_title,
+           (SELECT t.name FROM lecture_files lf JOIN lectures le ON le.id = lf.lecture_id LEFT JOIN teachers t ON t.id = le.teacher_id WHERE lf.file_id = f.id LIMIT 1) AS teacher_name
+    FROM files f LEFT JOIN subjects s ON s.id = f.subject_id
+    WHERE f.published = 1 ORDER BY f.created_at DESC`).all();
+  const subjects = db.prepare('SELECT * FROM subjects ORDER BY sort, id').all();
+  const groups = subjects.map((s) => ({
+    slug: s.slug, name_ar: s.name_ar, name_en: s.name_en, color: s.color, icon: s.icon,
+    files: rows.filter((r) => Number(r.subject_id) === Number(s.id)),
+  }));
+  const loose = rows.filter((r) => !r.subject_id);
+  if (loose.length) groups.push({ slug: 'other', name_ar: 'بدون مادة', name_en: 'No subject', color: '#64748b', icon: 'folder', files: loose });
+  return groups;
+}
+
+get('/files', (ctx) => {
+  if (!needUser(ctx)) return;
+  H.html(ctx.res, 200, lib.filesIndex(ctx, { groups: fileGroups() }));
+});
+
+get('/library/s/:slug', (ctx) => {
+  if (!needUser(ctx)) return;
+  const data = subjectDetail(ctx.params.slug, ctx.user);
+  if (!data) return H.html(ctx.res, 404, authPages.errorPage(ctx, 404, ctx.lang === 'en' ? 'Subject not found.' : 'المادة مش موجودة.'));
+  const term = ['term1', 'term2'].indexOf(String(ctx.query.term)) !== -1 ? String(ctx.query.term) : '';
+  const termId = term ? (db.prepare('SELECT id FROM terms WHERE subject_id = ? ORDER BY sort, id').all(data.subject.id)[term === 'term1' ? 0 : 1] || {}).id : null;
+  if (term && termId) data.terms = data.terms.filter((t) => t.id === termId);
+  data.term = term;
+  H.html(ctx.res, 200, lib.subjectPage(ctx, data));
+});
+
+get('/library/l/:id', (ctx) => {
+  if (!needUser(ctx)) return;
+  const data = lessonDetail(ctx.params.id, ctx.user);
+  if (!data) return H.html(ctx.res, 404, authPages.errorPage(ctx, 404, ctx.lang === 'en' ? 'Lesson not found.' : 'الدرس مش موجود.'));
+  H.html(ctx.res, 200, lib.lessonPage(ctx, data));
+});
+
+/* عارض PDF التفاعلي (قلم/هايلايتر/نوتة/تكبير) بدل الـiframe القديم.
+   الصفحة نفسها هي العارض، وفوقه شريط رفيع فيه رجوع واسم الملف وتحميل.
+   الملف بيتقرا من /files/:id/content بنفس الجلسة — يعني ملفات المكتبة نفسها، مفيش رفع يدوي. */
+/* تطبيق الأندرويد: الباكدج والبصمة بييجوا من إعدادات Railway، ولو مش متظبطين
+   الصفحة بتفضل تشتغل بالعارض على الويب زي ما هي. */
+const ANDROID_APP = {
+  pkg: String(process.env.ANDROID_APP_PACKAGE || 'com.mybac.viewer').trim(),
+  url: String(process.env.ANDROID_APP_URL || '/download/mybac.apk').trim(),
+  certs: String(process.env.ANDROID_CERT_SHA256 || '').split(',').map((x) => x.trim()).filter(Boolean),
+};
+
+function escHtml(v) {
+  return String(v == null ? '' : v).replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+}
+/* محاولة فتح الملف في تطبيق الأندرويد (intent://) ولو التطبيق مش مركّب،
+   الصفحة تفضل زي ما هي ويتظهر سطر صغير بإنه يحمّل التطبيق. */
+function appLaunchScript(ctx, file) {
+  const pathPart = '/library/f/' + file.id;
+  const host = 'my-baccalaureate-production.up.railway.app';
+  const intent = 'intent://library/f/' + file.id + '#Intent;scheme=https;package=' + ANDROID_APP.pkg
+    + ';S.browser_fallback_url=' + encodeURIComponent('https://' + host + pathPart) + ';end';
+  const data = { intent: intent, note: true };
+  return '<script>(function(){try{var d=' + JSON.stringify(data).replace(/</g, '\\u003c') + ';'
+    + 'var ua=navigator.userAgent||"";if(!/Android/i.test(ua))return;'
+    + 'var a=document.getElementById("mbvApp"),n=document.getElementById("mbvNote");'
+    + 'if(a){a.href=d.intent;a.hidden=false;}'
+    + 'var hidden=false;document.addEventListener("visibilitychange",function(){if(document.hidden)hidden=true;});'
+    + 'window.addEventListener("blur",function(){hidden=true;});'
+    + 'var tried=false;try{tried=!!sessionStorage.getItem("mbvTried");sessionStorage.setItem("mbvTried","1");}catch(e){}'
+    + 'if(!tried){try{location.href=d.intent;}catch(e){}}'
+    + 'setTimeout(function(){if(!hidden&&!document.hidden&&n)n.hidden=false;},1500);'
+    + '}catch(e){}})();</script>';
+}
+
+function pdfViewerPage(ctx, data) {
+  const { file, lesson, subject } = data;
+  const lang = ctx.lang;
+  const title = lang === 'en' ? (file.title_en || file.title_ar) : file.title_ar;
+  const backHref = lesson ? '/library/l/' + lesson.id : (subject ? '/library/s/' + subject.slug : '/library');
+  const bar = `<div class="mbv-bar" dir="rtl">
+  <a class="mbv-back" href="${backHref}">${lang === 'en' ? '&#8592; Back' : 'رجوع &#8594;'}</a>
+  <span class="mbv-title">${escHtml(title)}</span>
+  <a class="mbv-reader" href="/library/f/${file.id}">قارئ الصفحات</a>
+  <a class="mbv-app" id="mbvApp" href="#" hidden>${lang === 'en' ? 'Open in app' : 'افتح في التطبيق'}</a>
+  ${file.allow_download ? `<a class="mbv-dl" href="/files/${file.id}/content?download=1">&#11015; ${lang === 'en' ? 'Download' : 'تحميل'}</a>` : ''}
+</div>
+<p class="mbv-note" id="mbvNote" hidden>${lang === 'en' ? 'Install the Bac Zone app so files open faster.' : 'حمّل تطبيق Bac Zone عشان الملفات تفتح أسرع.'}${ANDROID_APP.url ? ` <a href="${escHtml(ANDROID_APP.url)}" target="_blank" rel="noopener">${lang === 'en' ? 'Download the app' : 'حمّل التطبيق'}</a>` : ''}</p>
+<style>
+.mbv-bar{display:flex;align-items:center;gap:10px;padding:8px 12px;background:#0b1020;color:#e8ecf8;font-family:system-ui,"Segoe UI",Tahoma,sans-serif;font-size:14px;border-bottom:1px solid #1e2742;flex:0 0 auto}
+.mbv-back,.mbv-dl{color:#cfe0ff;text-decoration:none;border:1px solid #2a3757;border-radius:8px;padding:6px 10px;white-space:nowrap}
+.mbv-back:hover,.mbv-dl:hover{background:#16203a}
+.mbv-title{flex:1;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-weight:600}
+.mbv-reader{color:#cfe0ff;text-decoration:none;border:1px solid #2a3757;border-radius:8px;padding:6px 10px;white-space:nowrap}
+.mbv-app{color:#0b1020;background:#9fd0ff;border:1px solid #9fd0ff;border-radius:8px;padding:6px 10px;text-decoration:none;white-space:nowrap;font-weight:600}
+.mbv-note{margin:0;padding:6px 12px;background:#16203a;color:#cfe0ff;font-size:13px;text-align:center;border-bottom:1px solid #1e2742}
+.mbv-note a{color:#9fd0ff}
+@media(max-width:520px){.mbv-bar{font-size:13px;gap:6px;padding:6px 8px}.mbv-title{font-size:12px}}
+</style>`;
+  const meta = { file: '/files/' + file.id + '/content', title: title, lang: lang };
+  const html = fs.readFileSync(path.join(config.publicDir, 'viewer', 'pdf-viewer.html'), 'utf8')
+    .replace('<body>', '<body>' + bar)
+    .replace('<script src="/static/vendor/pdfjs3/pdf.min.js"></script>',
+      '<script>window.__MB__=' + JSON.stringify(meta).replace(/</g, '\\u003c') + '</script>\n' + appLaunchScript(ctx, file) + '\n<script src="/static/vendor/pdfjs3/pdf.min.js"></script>');
+  return html;
+}
+
+/* تحميل ملفات التطبيق من public/download (الـAPK مش تحت /static عشان ينزل كملف) */
+get('/download/:name', (ctx) => {
+  const name = String(ctx.params.name || '').replace(/[^\w.\-]/g, '');
+  const dir = path.join(config.publicDir, 'download');
+  const full = path.join(dir, name);
+  if (!name || !full.startsWith(dir)) return H.send(ctx.res, 404, 'not found');
+  const mime = /\.apk$/i.test(name) ? 'application/vnd.android.package-archive' : undefined;
+  H.serveFile(ctx.req, ctx.res, full, { mime: mime, download: true, name: name });
+});
+
+/* صفحة تحميل تطبيق الأندرويد (زرار واحد + ملاحظة إن الويب شغال عادي) */
+get('/app', (ctx) => {
+  let html = '';
+  try { html = fs.readFileSync(path.join(config.publicDir, 'app.html'), 'utf8'); } catch (e) { html = ''; }
+  if (!html) return H.redirect(ctx.res, '/download/mybac.apk');
+  H.html(ctx.res, 200, html);
+});
+
+/* Digital Asset Links: بتربط دومين الموقع بتطبيق الأندرويد (لازم تتطابق البصمة والباكدج). */
+get('/.well-known/assetlinks.json', (ctx) => assetLinks(ctx));
+get('/assetlinks.json', (ctx) => assetLinks(ctx));
+function assetLinks(ctx) {
+  /* الملف اللي اتبنى مع التطبيق (باكدج + بصمة) هو المصدر؛ ولو مش موجود بنبنيه من الإعدادات */
+  let body = '';
+  try { body = fs.readFileSync(path.join(config.publicDir, 'assetlinks.json'), 'utf8').trim(); } catch (e) { body = ''; }
+  if (!body) {
+    body = JSON.stringify(ANDROID_APP.certs.map((sha) => ({
+      relation: ['delegate_permission/common.handle_all_urls'],
+      target: { namespace: 'android_app', package_name: ANDROID_APP.pkg, sha256_cert_fingerprints: [sha] },
+    })));
+  }
+  ctx.res.writeHead(200, { 'content-type': 'application/json; charset=utf-8', 'cache-control': 'public, max-age=300' });
+  ctx.res.end(body);
+}
+
+get('/library/f/:id', (ctx) => {
+  if (!needUser(ctx)) return;
+  const data = fileDetail(ctx.params.id, ctx.user);
+  if (!data) return H.html(ctx.res, 404, authPages.errorPage(ctx, 404, ctx.lang === 'en' ? 'File not found.' : 'الملف مش موجود.'));
+  db.prepare('INSERT INTO file_opens(user_id, file_id, opened_at) VALUES(?,?,?)').run(ctx.user.id, data.file.id, now());
+  if (/^application\/pdf\b/i.test(String(data.file.mime || ''))) {
+    /* الموبايل والتابلت: قارئ صفحات الصور هو الافتراضي (مضمون على أي جهاز).
+       الديسكتوب: pdf.js زي ما هو. والاتنين فيهم لينك للتاني. */
+    const ua = String(ctx.req.headers['user-agent'] || '');
+    const mobile = /Android|iPhone|iPad|iPod|Mobile|Tablet/i.test(ua);
+    const view = String(ctx.query.viewer || '');
+    const advanced = view === 'advanced';
+    if (view === 'pages' || (mobile && !advanced)) {
+      return H.html(ctx.res, 200, require('./src/pdf-image-reader').imageReaderPage(ctx, data));
+    }
+    return H.html(ctx.res, 200, pdfViewerPage(ctx, data));
+  }
+  H.html(ctx.res, 200, lib.filePage(ctx, data));
+});
+
+get('/files/:id/content', (ctx) => {
+  if (!needUser(ctx)) return;
+  const file = db.prepare('SELECT * FROM files WHERE id = ?').get(Number(ctx.params.id));
+  if (!file) return H.send(ctx.res, 404, 'not found');
+  if (!file.published && ctx.user.role !== 'admin') return H.send(ctx.res, 403, 'forbidden');
+  const download = ctx.query.download === '1';
+  if (download && !file.allow_download && ctx.user.role !== 'admin') {
+    return H.send(ctx.res, 403, 'download disabled');
+  }
+  H.serveFile(ctx.req, ctx.res, dataPath(file.stored_path), {
+    mime: file.mime, download, name: file.original_name, inlineName: !download,
+  });
+});
+
+/* ── PDF pages as pictures ──────────────────────────────────────────
+   A phone cannot show a PDF inside a frame (Chrome on Android leaves it blank, Safari shows
+   one page). These routes render each page to a JPEG with poppler, once, and keep it on disk,
+   so the student reads the file as a column of pages inside the page he is already on. */
+const { execFile } = require('child_process');
+
+function pdfTools() {
+  return { pdftoppm: process.env.PDFTOPPM_PATH || 'pdftoppm', pdfinfo: process.env.PDFINFO_PATH || 'pdfinfo' };
+}
+function pdfFileFor(ctx) {
+  const file = db.prepare('SELECT * FROM files WHERE id = ?').get(Number(ctx.params.id));
+  if (!file) return null;
+  if (!file.published && ctx.user.role !== 'admin') return null;
+  if (!/^application\/pdf\b/i.test(String(file.mime || ''))) return null;
+  return { file, full: dataPath(file.stored_path) };
+}
+function pdfPagesDir(file) {
+  const dir = path.join(config.dataDir, 'pdfpages', String(file.id));
+  fs.mkdirSync(dir, { recursive: true });
+  return dir;
+}
+/* the free volume is 0.5 GB: page pictures are a cache, not an archive, so the oldest
+   files' pages go first once the cache passes ~150 MB */
+function trimPageCache(keepId) {
+  try {
+    const root = path.join(config.dataDir, 'pdfpages');
+    const dirs = fs.readdirSync(root, { withFileTypes: true }).filter((d) => d.isDirectory());
+    let total = 0;
+    const sizes = dirs.map((d) => {
+      const full = path.join(root, d.name);
+      let bytes = 0;
+      for (const f of fs.readdirSync(full)) { try { bytes += fs.statSync(path.join(full, f)).size; } catch (e) {} }
+      total += bytes;
+      return { name: d.name, full, bytes, mtime: fs.statSync(full).mtimeMs };
+    });
+    if (total < 40 * 1024 * 1024) return;
+    sizes.sort((a, b) => a.mtime - b.mtime);
+    for (const item of sizes) {
+      if (total < 25 * 1024 * 1024) break;
+      if (item.name === String(keepId)) continue;
+      try { fs.rmSync(item.full, { recursive: true, force: true }); total -= item.bytes; } catch (e) {}
+    }
+  } catch (e) {}
+}
+function runTool(bin, args) {
+  return new Promise((resolve) => {
+    execFile(bin, args, { maxBuffer: 4 * 1024 * 1024, timeout: 45000 }, (err, stdout, stderr) => {
+      resolve({ err, stdout: String(stdout || ''), stderr: String(stderr || '') });
+    });
+  });
+}
+
+/* how many pages the file has, and whether the server can render them */
+get('/files/:id/pages', (ctx) => {
+  if (!needUser(ctx)) return;
+  const found = pdfFileFor(ctx);
+  if (!found) return H.json(ctx.res, 404, { error: 'no such pdf' });
+  const dir = pdfPagesDir(found.file);
+  const stamp = String(found.file.id) + '-' + String(found.file.size || 0);
+  const cacheFile = path.join(dir, 'meta.json');
+  if (fs.existsSync(cacheFile)) {
+    try { return H.json(ctx.res, 200, JSON.parse(fs.readFileSync(cacheFile, 'utf8'))); } catch (e) {}
+  }
+  return runTool(pdfTools().pdfinfo, [found.full]).then((r) => {
+    if (r.err) return H.json(ctx.res, 501, { error: 'pdf renderer unavailable' });
+    const m = /Pages:\s+(\d+)/i.exec(r.stdout);
+    const pages = m ? Number(m[1]) : 0;
+    const meta = { id: found.file.id, pages, stamp };
+    if (pages) { try { fs.writeFileSync(cacheFile, JSON.stringify(meta)); } catch (e) {} }
+    return H.json(ctx.res, 200, meta);
+  });
+});
+
+/* one page as a picture: /files/:id/pages/3?w=1400 */
+get('/files/:id/pages/:n', (ctx) => {
+  if (!needUser(ctx)) return;
+  const found = pdfFileFor(ctx);
+  if (!found) return H.send(ctx.res, 404, 'not found');
+  const n = Math.max(1, Number(ctx.params.n) || 1);
+  const width = Math.min(2000, Math.max(600, Number(ctx.query.w) || 1100));
+  const dir = pdfPagesDir(found.file);
+  const out = path.join(dir, `p${n}-w${width}.jpg`);
+  const deliver = () => {
+    res_file(ctx, out);
+  };
+  if (fs.existsSync(out)) return deliver();
+  return runTool(pdfTools().pdftoppm, ['-f', String(n), '-l', String(n), '-singlefile', '-scale-to-x', String(width), '-scale-to-y', '-1', '-jpeg', '-jpegopt', 'quality=72', '-r', '110', found.full, path.join(dir, `p${n}-w${width}`)]).then((r) => {
+    if (r.err) return H.send(ctx.res, 501, 'pdf renderer unavailable');
+    if (!fs.existsSync(out)) return H.send(ctx.res'use strict';
 const http = require('http');
 const fs = require('fs');
 const path = require('path');
@@ -1734,13 +2275,15 @@ try {
 const STUDY_NOW = new Map(); /* userId -> { name, startedAt, lastPing } */
 
 function studyStats(userId) {
-  const day = (t) => new Date(t).toISOString().slice(0, 10);
   const today = new Date().toISOString().slice(0, 10);
-  let todayCount = 0, weekMinutes = 0, streak = 0;
+  let todayCount = 0, todayMinutes = 0, weekMinutes = 0, totalMinutes = 0, streak = 0;
+  let week = [], recent = [];
   try {
     todayCount = db.prepare('SELECT COUNT(*) AS c FROM study_sessions WHERE user_id = ? AND substr(started_at, 1, 10) = ?').get(userId, today).c;
+    todayMinutes = db.prepare('SELECT COALESCE(SUM(minutes), 0) AS m FROM study_sessions WHERE user_id = ? AND substr(started_at, 1, 10) = ?').get(userId, today).m;
     const weekAgo = new Date(Date.now() - 6 * 86400000).toISOString().slice(0, 10);
     weekMinutes = db.prepare('SELECT COALESCE(SUM(minutes), 0) AS m FROM study_sessions WHERE user_id = ? AND substr(started_at, 1, 10) >= ?').get(userId, weekAgo).m;
+    totalMinutes = db.prepare('SELECT COALESCE(SUM(minutes), 0) AS m FROM study_sessions WHERE user_id = ?').get(userId).m;
     const days = new Set(db.prepare('SELECT DISTINCT substr(started_at, 1, 10) AS d FROM study_sessions WHERE user_id = ? ORDER BY d DESC LIMIT 90').all(userId).map((r) => r.d));
     for (let i = 0; i < 90; i += 1) {
       const key = new Date(Date.now() - i * 86400000).toISOString().slice(0, 10);
@@ -1748,8 +2291,28 @@ function studyStats(userId) {
       else if (i === 0) continue; /* النهاردة لسه ما بدأش — مش بنكسر السلسلة */
       else break;
     }
+    /* آخر ٧ أيام للرسم البياني */
+    const byDay = {};
+    for (const r of db.prepare("SELECT substr(started_at, 1, 10) AS d, COALESCE(SUM(minutes),0) AS m FROM study_sessions WHERE user_id = ? AND substr(started_at,1,10) >= ? GROUP BY d").all(userId, weekAgo)) byDay[r.d] = Number(r.m) || 0;
+    const DAYS_AR = ['الأحد', 'الاتنين', 'الثلاثاء', 'الأربعاء', 'الخميس', 'الجمعة', 'السبت'];
+    const DAYS_EN = ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'];
+    week = [];
+    for (let i = 6; i >= 0; i -= 1) {
+      const d = new Date(Date.now() - i * 86400000);
+      const key = d.toISOString().slice(0, 10);
+      week.push({ key, minutes: byDay[key] || 0, ar: DAYS_AR[d.getUTCDay()], en: DAYS_EN[d.getUTCDay()] });
+    }
+    recent = db.prepare('SELECT minutes, started_at, ended_at FROM study_sessions WHERE user_id = ? ORDER BY ended_at DESC LIMIT 6').all(userId);
   } catch (e) { /* first run */ }
-  return { today: todayCount, weekHours: Math.round((Number(weekMinutes) / 60) * 10) / 10, streak };
+  return {
+    today: todayCount,
+    todayMinutes: Number(todayMinutes) || 0,
+    weekHours: Math.round((Number(weekMinutes) / 60) * 10) / 10,
+    totalHours: Math.round((Number(totalMinutes) / 60) * 10) / 10,
+    streak,
+    week,
+    recent,
+  };
 }
 
 get('/study', (ctx) => {
