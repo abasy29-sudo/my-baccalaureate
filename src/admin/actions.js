@@ -37,11 +37,52 @@ function fail(ctx, ar, en) {
   throw err;
 }
 
-function storeUpload(file, subdir, ext) {
+/* المساحة الفاضية على الفوليوم. الفوليوم ٥٠٠ ميجا بس، فبنرفض الرفع قبل ما
+   نكتب بدل ما الفورم يرجع فاضي من غير أي رسالة. */
+const SPACE_RESERVE = 20 * 1024 * 1024;
+
+function freeBytes(dir) {
+  try {
+    const st = fs.statfsSync(dir);
+    return Number(st.bavail) * Number(st.bsize);
+  } catch (e) {
+    return null;
+  }
+}
+
+function spaceMessage(ctx, needBytes, free) {
+  const need = Math.ceil(Number(needBytes) / 1048576);
+  const left = Math.max(0, Math.floor(Number(free) / 1048576));
+  return {
+    ar: `المساحة على السيرفر خلصت: الملف محتاج ${need} ميجا ومفيش فاضي غير ${left} ميجا. امسح كام ملف قديم من صفحة الملفات وحاول تاني.`,
+    en: `The server is out of space: this file needs ${need} MB and only ${left} MB is free. Delete some old files from the files page and try again.`,
+  };
+}
+
+function storeUpload(file, subdir, ext, ctx) {
   const dir = path.join(config.uploadsDir, subdir);
   fs.mkdirSync(dir, { recursive: true });
+  const free = freeBytes(dir);
+  if (free !== null && free - file.data.length < SPACE_RESERVE) {
+    const msg = spaceMessage(ctx, file.data.length, free);
+    if (ctx) fail(ctx, msg.ar, msg.en);
+    const err = new Error(msg.ar);
+    err.userMessage = msg.ar;
+    throw err;
+  }
   const name = `${Date.now().toString(36)}-${crypto.randomBytes(6).toString('hex')}${ext}`;
-  fs.writeFileSync(path.join(dir, name), file.data);
+  try {
+    fs.writeFileSync(path.join(dir, name), file.data);
+  } catch (e) {
+    if (e && e.code === 'ENOSPC') {
+      const msg = spaceMessage(ctx, file.data.length, free === null ? 0 : free);
+      if (ctx) fail(ctx, msg.ar, msg.en);
+      const err = new Error(msg.ar);
+      err.userMessage = msg.ar;
+      throw err;
+    }
+    throw e;
+  }
   return { rel: path.join('uploads', subdir, name), size: file.data.length };
 }
 
@@ -240,7 +281,7 @@ async function handle(ctx, area, body, files) {
         const skipped = [];
         for (const upload of uploads) {
           if (!FILE_MIME_OK.includes(upload.mime) && !upload.mime.startsWith('image/')) { skipped.push(upload.filename); continue; }
-          const stored = storeUpload(upload, 'files', extFor(upload));
+          const stored = storeUpload(upload, 'files', extFor(upload), ctx);
           const baseName = String(upload.filename || '').replace(/\.[^.]+$/, '').trim();
           const title = (inserted.length === 0 && String(body.title_ar || '').trim()) || baseName || upload.filename;
           const res = insert.run(
@@ -402,7 +443,7 @@ async function handle(ctx, area, body, files) {
         const file = (files || []).find((f) => f.field === 'file');
         if (!file || !file.data || !file.data.length) fail(ctx, 'ارفع صورة', 'Upload a picture');
         if (!String(file.mime || '').startsWith('image/')) fail(ctx, 'الملف لازم يكون صورة', 'The file must be an image');
-        const stored = storeUpload(file, 'motivations', extFor(file));
+        const stored = storeUpload(file, 'motivations', extFor(file), ctx);
         const place = ['home', 'library', 'hall', 'schedule', 'cards', 'notebook'].includes(String(body.placement)) ? String(body.placement) : 'home';
         db.prepare('INSERT INTO motivations(image_path, caption_ar, caption_en, hidden, sort, placement, created_by, created_at) VALUES(?,?,?,0,?,?,?,?)')
           .run(stored.rel, String(body.caption_ar || '').trim().slice(0, 160), String(body.caption_en || '').trim().slice(0, 160),
@@ -444,7 +485,7 @@ async function handle(ctx, area, body, files) {
         if (!file || !file.data || !file.data.length) fail(ctx, 'ارفع صورة أو PDF للخريطة', 'Upload an image or a PDF');
         const isPdf = file.mime === 'application/pdf' || /\.pdf$/i.test(file.filename || '');
         if (!isPdf && !String(file.mime || '').startsWith('image/')) fail(ctx, 'الملف لازم يكون صورة أو PDF', 'The file must be an image or a PDF');
-        const stored = storeUpload(file, 'mindmaps', extFor(file));
+        const stored = storeUpload(file, 'mindmaps', extFor(file), ctx);
         db.prepare('INSERT INTO mindmaps(title_ar, title_en, subject_id, term, lesson, image_path, kind, sort, created_by, created_at) VALUES(?,?,?,?,?,?,?,?,?,?)')
           .run(title, String(body.title_en || '').trim(), body.subject_id ? Number(body.subject_id) : null,
             body.term === 'term2' ? 'term2' : 'term1', String(body.lesson || '').trim(), stored.rel,
@@ -483,7 +524,7 @@ async function handle(ctx, area, body, files) {
         const photo = (files || []).find((f) => f.field === 'photo');
         let photoPath = null;
         if (photo && photo.data && photo.data.length && photo.mime.startsWith('image/')) {
-          photoPath = storeUpload(photo, 'images', extFor(photo)).rel;
+          photoPath = storeUpload(photo, 'images', extFor(photo), ctx).rel;
         }
         db.prepare('INSERT INTO teachers(name, subject_id, channel_url, image_path, grade, term, created_at) VALUES(?,?,?,?,?,?,?)')
           .run(name, body.subject_id ? Number(body.subject_id) : null, String(body.channel_url || '').trim(), photoPath,
