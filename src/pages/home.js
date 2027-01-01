@@ -7,6 +7,16 @@ function gzBar(pct) {
   return `<div class="gz-bar"><i style="width:${v}%"></i></div>`;
 }
 
+function preStudyCard(lang) {
+  return `<section class="gz-card gz-card--lift" style="display:flex;gap:18px;align-items:center;justify-content:space-between;flex-wrap:wrap;padding:18px 20px">
+    <div style="flex:1;min-width:240px">
+      <span class="gz-kicker">${L(lang, 'قبل ما تذاكر', 'Before you study')}</span>
+      <p style="margin:8px 0 0;line-height:1.95;font-size:14px">اللهم إني أسألك فهم النبيين، وحفظ المرسلين والملائكة المقربين. اللهم اجعل ألسنتنا عامرة بذكرك، إنك على كل شيء قدير، وحسبي الله ونعم الوكيل.</p>
+    </div>
+    <a class="gz-btn gz-btn--primary" href="/study">${icon('clock')}${L(lang, 'ذاكر معايا', 'Study with me')}</a>
+  </section>`;
+}
+
 function gzSubjectCards(ctx, subjects) {
   const { lang } = ctx;
   return subjects.map((s) => `
@@ -116,6 +126,8 @@ function homePage(ctx, data) {
     </div>
     <a class="gz-btn gz-btn--primary" href="/lectures/${last.id}">${L(lang, 'استكمال', 'Continue')}</a>
   </section>` : ''}
+
+  ${preStudyCard(lang)}
 
   ${motivationCard(ctx, data.today || '')}
 
