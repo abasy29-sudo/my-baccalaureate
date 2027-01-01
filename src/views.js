@@ -118,6 +118,7 @@ const NAV = [
   { key: 'files', href: '/files', ar: 'الملفات', en: 'Files', icon: 'pdf' },
   { key: 'lectures', href: '/lectures', ar: 'المحاضرات', en: 'Lectures', icon: 'play' },
   { key: 'audio', href: '/audio', ar: 'المكتبة الصوتية', en: 'Audio Library', icon: 'audio' },
+  { key: 'telegram-bots', href: '/telegram-bots', ar: 'بوتاتنا على تليجرام', en: 'Our Telegram bots', icon: 'spark' },
   { key: 'podcast', href: '/podcast', ar: 'بودكاست عقلية', en: 'Aqleya Podcast', icon: 'audio' },
   { key: 'quran', href: '/quran', ar: 'تلاوات', en: 'Recitations', icon: 'audio' },
   { key: 'study', href: '/hall', ar: 'ركن المذاكرة', en: 'Study Room', icon: 'room' },
@@ -293,6 +294,7 @@ function layout(ctx, opts) {
     const GROUPS = [
       { ar: 'المذاكرة', en: 'Study', keys: ['home', 'library', 'lectures', 'files', 'notebook', 'schedule', 'mindmaps', 'audio'] },
       { ar: 'أدواتي', en: 'Tools', keys: ['nexora', 'game', 'studywithme', 'exams', 'qbank', 'mistakes', 'cards', 'interactive', 'dictionary', 'calculator', 'study', 'favorites'] },
+      { ar: 'بوتاتنا', en: 'Our bots', keys: ['telegram-bots'] },
       { ar: 'حسابي', en: 'Account', keys: ['stats', 'settings', 'inquiries', 'community'] },
     ];
     const byKey = {};
