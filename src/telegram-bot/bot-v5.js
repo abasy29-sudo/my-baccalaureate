@@ -24,6 +24,14 @@ const CHANNEL = (() => {
   if (/^https?:\/\//i.test(raw)) return raw;
   return 'https://t.me/' + raw.replace(/^@/, '');
 })();
+
+/* معرّف القناة (@name) للتحقق من اشتراك الطالب */
+const CHANNEL_ID = (() => {
+  const raw = String(process.env.TELEGRAM_CHANNEL || '').trim();
+  if (!raw) return '';
+  const m = raw.match(/([A-Za-z0-9_]{4,})\s*$/);
+  return m ? '@' + m[1] : '';
+})();
 const LESSON_THRESHOLD = 15; /* وحدة فيها أكتر من كده: نعرض الدروس الأول */
 
 const KIND_LABEL = {
@@ -886,6 +894,58 @@ const allSubscribers = () => db.prepare('SELECT chat_id, name FROM tg_users').al
 const getState = (k) => { const r = db.prepare('SELECT value FROM tg_state WHERE key = ?').get(String(k)); return r ? r.value : ''; };
 const setState = (k, v) => db.prepare('INSERT INTO tg_state(key, value) VALUES(?,?) ON CONFLICT(key) DO UPDATE SET value = excluded.value').run(String(k), String(v));
 
+/* ── شرط الاشتراك في قناة التحديثات ────────────────────────────────── */
+const memberCache = new Map();
+const MEMBER_TTL = 30 * 60 * 1000;
+
+function isAdminChat(chatId) {
+  try {
+    const row = db.prepare('SELECT u.role AS role, u.email AS email FROM tg_links l JOIN users u ON u.id = l.user_id WHERE l.chat_id = ?').get(Number(chatId));
+    if (!row) return false;
+    if (String(row.role) === 'admin') return true;
+    const em = String(row.email || '').toLowerCase();
+    return em === 'aalabasy29@gmail.com' || em === 'aalobasy29@gmail.com';
+  } catch (e) { return false; }
+}
+
+async function memberStatus(chatId, fresh) {
+  if (!CHANNEL_ID) return 'member';
+  const key = Number(chatId);
+  const now = Date.now();
+  const hit = memberCache.get(key);
+  if (!fresh && hit && now - hit.at < MEMBER_TTL) return hit.st;
+  let st = 'left';
+  try {
+    const m = await apiCall('getChatMember', { chat_id: CHANNEL_ID, user_id: key });
+    st = String((m && m.status) || 'left');
+  } catch (e) { st = 'left'; }
+  memberCache.set(key, { at: now, st: st });
+  return st;
+}
+
+const inChannel = (st) => st === 'creator' || st === 'administrator' || st === 'member' || st === 'restricted';
+
+function joinScreen() {
+  return {
+    text: '📣 <b>قناة Bac Zone 2027</b>\n\n'
+      + 'قناة التحديثات الرسمية: كل جديد على المنصة بينزل عليها أول بأول — ملازم ومذكرات، امتحانات جديدة، محاضرات وميزات، ونصايح مذاكرة.\n\n'
+      + 'اشترك الأول عشان البوت يفتحلك 👇',
+    markup: kb([
+      [{ text: '📣 اشترك في القناة', url: CHANNEL || 'https://t.me/BacZone2027Updates' }],
+      [{ text: '✅ تحققت', callback_data: 'CHK' }],
+    ]),
+  };
+}
+
+async function allowed(chatId, messageId, forceNew) {
+  if (!CHANNEL_ID) return true;
+  const st = await memberStatus(chatId, false);
+  if (inChannel(st)) return true;
+  if (isAdminChat(chatId)) return true;
+  await show(chatId, messageId, joinScreen(), forceNew);
+  return false;
+}
+
 /* أحدث الإضافات (ملفات + محاضرات) في آخر عدد أيام */
 function latestAdditions(days) {
   const since = new Date(Date.now() - Number(days || 7) * 86400000).toISOString();
@@ -1282,6 +1342,23 @@ async function onMessage(msg) {
     return show(chatId, null, welcomeScreen(), true);
   }
   if (/^\/updates(@\w+)?$/i.test(text)) return show(chatId, null, updatesScreen(7), true);
+  if (/^\/stats(@\w+)?$/i.test(text)) {
+    const st = await memberStatus(chatId, false);
+    if (!isAdminChat(chatId) && !(st === 'creator' || st === 'administrator')) return;
+    let total = 0, week = 0, files = 0, lectures = 0;
+    try { total = db.prepare('SELECT COUNT(*) AS n FROM tg_users').get().n; } catch (e) {}
+    try { week = db.prepare('SELECT COUNT(*) AS n FROM tg_users WHERE started_at >= ?').get(new Date(Date.now() - 7 * 86400000).toISOString()).n; } catch (e) {}
+    try { files = db.prepare('SELECT COUNT(*) AS n FROM files WHERE published = 1').get().n; } catch (e) {}
+    try { lectures = db.prepare('SELECT COUNT(*) AS n FROM lectures WHERE published = 1').get().n; } catch (e) {}
+    return apiCall('sendMessage', {
+      chat_id: chatId, parse_mode: 'HTML',
+      text: '📊 <b>أرقام البوت</b>\n\n'
+        + '👥 المستخدمين: <b>' + total + '</b>\n'
+        + '🆕 دخلوا آخر ٧ أيام: <b>' + week + '</b>\n'
+        + '📚 ملفات المكتبة: <b>' + files + '</b>\n'
+        + '🎬 محاضرات: <b>' + lectures + '</b>',
+    });
+  }
   if (/^\/link(@\w+)?/i.test(text)) {
     const email = text.replace(/^\/link(@\w+)?/i, '').trim().toLowerCase();
     if (!email) {
@@ -1417,8 +1494,24 @@ async function onCallback(cq) {
 }
 
 async function handleUpdate(update) {
-  if (update.message) return onMessage(update.message);
-  if (update.callback_query) return onCallback(update.callback_query);
+  if (update.message) {
+    const chatId = update.message.chat && update.message.chat.id;
+    if (chatId && !(await allowed(chatId))) return;
+    return onMessage(update.message);
+  }
+  if (update.callback_query) {
+    const cq = update.callback_query;
+    const chatId = cq.message && cq.message.chat && cq.message.chat.id;
+    const messageId = cq.message && cq.message.message_id;
+    if (String(cq.data || '') === 'CHK') {
+      try { await apiCall('answerCallbackQuery', { callback_query_id: cq.id }); } catch (e) {}
+      const st = await memberStatus(chatId, true);
+      if (inChannel(st) || isAdminChat(chatId)) return show(chatId, messageId, welcomeScreen());
+      return show(chatId, messageId, joinScreen());
+    }
+    if (chatId && !(await allowed(chatId, messageId))) return;
+    return onCallback(cq);
+  }
 }
 
 /* ── التشغيل ──────────────────────────────────────────────────────── */
@@ -1489,6 +1582,11 @@ function start() {
     const terms = listTerms();
     const total = terms.reduce((a, t) => a + Number(t.files || 0), 0);
     console.log('[tg] content: ' + total + ' PDF file(s); terms: ' + terms.map((t) => t.name + '(' + t.files + ')').join(', '));
+    try {
+      const uTotal = db.prepare('SELECT COUNT(*) AS n FROM tg_users').get().n;
+      const uWeek = db.prepare('SELECT COUNT(*) AS n FROM tg_users WHERE started_at >= ?').get(new Date(Date.now() - 7 * 86400000).toISOString()).n;
+      console.log('[tg] users: ' + uTotal + ' total, ' + uWeek + ' in last 7d');
+    } catch (e) { console.error('[tg] users count', e && e.message); }
   } catch (e) { console.error('[tg] content count', e && e.message); }
   setTimeout(() => { loop().catch((e) => console.error('[tg] fatal', e && e.message)); }, 3000);
   /* فحص الجديد كل ٦ ساعات: بيبعت مرة واحدة في اليوم كحد أقصى */
