@@ -14,7 +14,7 @@ function nexoraPage(ctx, { messages, ready, models = [], chosen = '', credits = 
   }).join('');
 
   const body = `
-  ${pageHead(ctx, L(lang, 'Nexora — المساعد الدراسي', 'Nexora — study assistant'),
+  ${pageHead(ctx, L(lang, 'Bac AI — المساعد الدراسي', 'Bac AI — study assistant'),
     L(lang, 'اسأل في أي حاجة في المنهج، اطلب شرح درس، أو خلّيه يصحّح إجابتك. أي سؤال تغلط فيه بيتحفظ لوحده في «أخطائي».',
       'Ask anything in the curriculum, ask for a lesson explained, or have it mark your answer. Anything you get wrong is saved to “My mistakes”.'),
     ready ? badge(L(lang, 'متصل', 'online'), 'ok') : badge(L(lang, 'محتاج مفتاح', 'needs a key'), 'warn'))}
@@ -79,7 +79,7 @@ function nexoraPage(ctx, { messages, ready, models = [], chosen = '', credits = 
   </div>
   <script src="/static/js/nexora.js?v=${config.assetVersion}" defer></script>`;
 
-  return layout(ctx, { title: L(lang, 'Nexora', 'Nexora'), active: 'nexora', body });
+  return layout(ctx, { title: L(lang, 'Bac AI', 'Bac AI'), active: 'nexora', body });
 }
 
 module.exports = { nexoraPage };
