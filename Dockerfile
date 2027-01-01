@@ -8,7 +8,7 @@ COPY package.json ./
 RUN npm install --omit=dev --no-audit --no-fund
 COPY . .
 
-RUN apk add --no-cache poppler-utils \
+RUN apk add --no-cache poppler-utils ghostscript qpdf zip \
  && mkdir -p data
 
 EXPOSE 3000
