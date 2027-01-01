@@ -140,14 +140,14 @@ function dashboard(ctx, s, audit, system) {
     <section class="card">
       <div class="card__head"><h3>${L(lang, 'حالة النظام', 'System status')}</h3><a href="/status">${L(lang, 'التفاصيل', 'Details')}</a></div>
       <ul class="checklist">
-        <li class="${system.adminConfigured ? 'ok' : 'warn'}">${icon(system.adminConfigured ? 'check' : 'close')}<span>${L(lang, 'بريد المشرف', 'Admin email')}: ${system.adminConfigured ? esc(config.adminEmail) : L(lang, 'لسه placeholder — حدده في ADMIN_EMAIL', 'still a placeholder — set ADMIN_EMAIL')}</span></li>
+        <li class="${(system.adminConfigured || system.adminAccount) ? 'ok' : 'warn'}">${icon((system.adminConfigured || system.adminAccount) ? 'check' : 'close')}<span>${L(lang, 'بريد المشرف', 'Admin email')}: ${system.adminAccount ? esc(system.adminAccount) : (system.adminConfigured ? esc(config.adminEmail) : L(lang, 'محتاج ADMIN_EMAIL أو حساب أدمن', 'needs ADMIN_EMAIL or an admin account'))}</span></li>
         <li class="${system.google ? 'ok' : 'warn'}">${icon(system.google ? 'check' : 'close')}<span>${L(lang, 'الدخول بجوجل', 'Google sign-in')}: ${system.google ? L(lang, 'مفعّل', 'enabled') : L(lang, 'محتاج GOOGLE_CLIENT_ID و GOOGLE_CLIENT_SECRET', 'needs GOOGLE_CLIENT_ID and GOOGLE_CLIENT_SECRET')}</span></li>
-        <li class="${system.ai ? 'ok' : 'warn'}">${icon(system.ai ? 'check' : 'close')}<span>${L(lang, 'Nexora AI', 'Nexora AI')}: ${system.ai ? L(lang, 'مفعّل', 'enabled') : L(lang, 'المرحلة ٣ — محتاج مفتاح خدمة', 'phase 3 — needs a service key')}</span></li>
+        <li class="${system.ai ? 'ok' : 'warn'}">${icon(system.ai ? 'check' : 'close')}<span>${L(lang, 'Bac AI', 'Bac AI')}: ${system.ai ? L(lang, 'مفعّل', 'enabled') : L(lang, 'المرحلة ٣ — محتاج مفتاح خدمة', 'phase 3 — needs a service key')}</span></li>
         <li class="ok">${icon('check')}<span>${L(lang, 'التخزين', 'Storage')}: ${esc(fmtSize(s.storage))} ${L(lang, 'في', 'in')} <code>data/uploads</code></span></li>
       </ul>
       <div class="callout">
         <strong>${L(lang, 'الأقسام اللي لسه مش مبنية', 'Sections not built yet')}</strong>
-        <p>${L(lang, 'قارئ PDF، الكشكول، Nexora AI، بنك الأسئلة، الامتحانات، أخطائي، البطاقات، الجدول، المجتمع — لسه في المراحل ٢–٥ وبتظهر في القائمة بعلامة المرحلة. مفيش ولا زرار منها بيدّعي إنه شغال. المكتبة الصوتية والأناشيد شغالة وبتتدار من تاب «المكتبة الصوتية».', 'PDF reader, notebook, Nexora AI, question bank, exams, mistakes, flashcards, schedule, community — still phases 2–5 and marked in the menu. None pretends to work. The audio library and anthems are live, managed from the Audio library tab.')}</p>
+        <p>${L(lang, 'قارئ PDF، الكشكول، Bac AI، بنك الأسئلة، الامتحانات، أخطائي، البطاقات، الجدول، المجتمع — لسه في المراحل ٢–٥ وبتظهر في القائمة بعلامة المرحلة. مفيش ولا زرار منها بيدّعي إنه شغال. المكتبة الصوتية والأناشيد شغالة وبتتدار من تاب «المكتبة الصوتية».', 'PDF reader, notebook, Bac AI, question bank, exams, mistakes, flashcards, schedule, community — still phases 2–5 and marked in the menu. None pretends to work. The audio library and anthems are live, managed from the Audio library tab.')}</p>
       </div>
     </section>
     <section class="card">
