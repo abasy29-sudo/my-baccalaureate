@@ -303,7 +303,7 @@ const kb = (rows) => ({ inline_keyboard: rows });
 const btn = (text, data) => [{ text: text, callback_data: data }];
 
 function welcomeText() {
-  return '<b>أدوات الملفات 📄</b>\n\nابعتلي ملفاتك وأنا أظبطها:\n• دمج أكتر من PDF في ملف واحد\n• تقسيم PDF (نطاق صفحات أو صفحة صفحة)\n• ضغط وتصغير الحجم\n• صور JPG/PNG ← PDF واحد\n• PDF ← صور\n• تدوير الصفحات\n• تغيير اسم الملف الناتج\n\nابعت ملف PDF أو صور (لحد ٢٠ ميجا للملف)، وبعدين اختار من الأزرار.';
+  return '<b>أدوات الملفات 📄</b>\n\nابعتلي ملفاتك وأنا أظبطها:\n• دمج أكتر من PDF في ملف واحد\n• تقسيم PDF (نطاق صفحات أو صفحة صفحة)\n• ضغط وتصغير الحجم\n• صور JPG/PNG ← PDF واحد\n• PDF ← صور\n• تدوير الصفحات\n• تغيير اسم الملف الناتج\n\nابعت ملف PDF أو صور (لحد ٢٠ ميجا للملف)، وبعدين اختار من الأزرار.\n\n📣 كل جديد وتحديثات البوت في القناة: <a href="https://t.me/FilesZoneUpdates">@FilesZoneUpdates</a>';
 }
 
 function welcomeKb() {
@@ -317,6 +317,7 @@ function welcomeKb() {
     btn('🔄 تدوير صفحات', 'R'),
     btn('✏️ اسم الملف الناتج', 'N'),
     btn('🗑 تفريغ القائمة', 'X'),
+    [{ text: '📣 قناة التحديثات', url: 'https://t.me/FilesZoneUpdates' }],
   ]);
 }
 
