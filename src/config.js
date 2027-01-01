@@ -38,6 +38,7 @@ const config = {
   maxUploadBytes: Number(process.env.MAX_UPLOAD_MB || 200) * 1024 * 1024,
   sessionDays: 30,
   siteVersion: '1.0.0',
+  telegramBotsEnabled: process.env.TELEGRAM_BOTS_ENABLED === 'true',
 };
 
 config.uploadsDir = path.join(config.dataDir, 'uploads');

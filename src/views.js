@@ -118,6 +118,7 @@ const NAV = [
   { key: 'files', href: '/files', ar: 'الملفات', en: 'Files', icon: 'pdf' },
   { key: 'lectures', href: '/lectures', ar: 'المحاضرات', en: 'Lectures', icon: 'play' },
   { key: 'audio', href: '/audio', ar: 'المكتبة الصوتية', en: 'Audio Library', icon: 'audio' },
+  { key: 'telegram-bots', href: '/telegram-bots', ar: 'بوتاتنا على تليجرام', en: 'Our Telegram bots', icon: 'spark' },
   { key: 'podcast', href: '/podcast', ar: 'بودكاست عقلية', en: 'Aqleya Podcast', icon: 'audio' },
   { key: 'quran', href: '/quran', ar: 'تلاوات', en: 'Recitations', icon: 'audio' },
   { key: 'study', href: '/hall', ar: 'ركن المذاكرة', en: 'Study Room', icon: 'room' },
@@ -213,7 +214,7 @@ function avatarRow(row, size) {
 function navLinks(ctx, active) {
   const { user, lang } = ctx;
   const isAdmin = user && user.role === 'admin';
-  const items = NAV.map((item) => {
+  const items = NAV.filter((item) => item.key !== 'telegram-bots' || config.telegramBotsEnabled).map((item) => {
     const label = L(lang, item.ar, item.en);
     const chip = item.phase ? `<span class="nav__phase">${L(lang, 'م' + item.phase, 'P' + item.phase)}</span>` : '';
     const cls = item.key === active ? 'nav__item is-active' : 'nav__item';
@@ -294,13 +295,19 @@ function layout(ctx, opts) {
     const GROUPS = [
       { ar: 'المذاكرة', en: 'Study', keys: ['home', 'library', 'lectures', 'files', 'notebook', 'schedule', 'mindmaps', 'audio'] },
       { ar: 'أدواتي', en: 'Tools', keys: ['nexora', 'game', 'studywithme', 'exams', 'qbank', 'mistakes', 'cards', 'interactive', 'dictionary', 'calculator', 'study', 'favorites'] },
+      { ar: 'بوتاتنا', en: 'Our bots', keys: ['telegram-bots'] },
       { ar: 'حسابي', en: 'Account', keys: ['stats', 'settings', 'inquiries', 'community'] },
     ];
     const byKey = {};
-    for (const item of NAV) byKey[item.key] = item;
+    for (const item of NAV) {
+      if (item.key === 'telegram-bots' && !config.telegramBotsEnabled) continue;
+      byKey[item.key] = item;
+    }
     const active = opts.active || '';
     const nav = GROUPS.map((g) => {
-      const links = g.keys.map((k) => byKey[k]).filter(Boolean).map((i) => `
+      const visibleItems = g.keys.map((k) => byKey[k]).filter(Boolean);
+      if (!visibleItems.length) return '';
+      const links = visibleItems.map((i) => `
         <a class="gz-nav__link${active === i.key ? ' is-active' : ''}" href="${i.href}">${icon(i.icon)}<span>${esc(L(lang, i.ar, i.en))}</span></a>`).join('');
       return `<div class="gz-nav__group">${esc(L(lang, g.ar, g.en))}</div>${links}`;
     }).join('');
