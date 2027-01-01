@@ -1,10 +1,16 @@
 'use strict';
 const { esc, L, icon, layout, pageHead } = require('../views');
 
-/* ── لعبة الأسئلة: ١٠ أسئلة، ٢٠ ثانية للسؤال، نقاط حسب الصعوبة والسرعة ── */
+/* ── «ذاكر والعب»: جولات أسئلة + تحدي ٦٠ ثانية + تحدي الأخطاء،
+      وXP ومستويات وشارات ولوحة صدارة (كله محفوظ على السيرفر). ── */
 function gamePage(ctx, data) {
   const { lang } = ctx;
   const subjects = Array.isArray(data.subjects) ? data.subjects : [];
+  const prof = data.profile || {};
+  const prog = prof.progress || { level: 1, pct: 0, into: 0, span: 250 };
+  const earned = new Set((prof.badges || []).map((b) => b.key));
+  const allBadges = prof.allBadges || [];
+
   const cards = subjects.map((s) => `
     <button class="gz-card gz-subject bz-gm-subject" type="button" data-slug="${esc(s.slug)}" style="--s-tint:${esc(s.color)}33; --s-ink:${esc(s.color)}">
       <div class="gz-subject__top">
@@ -14,13 +20,45 @@ function gamePage(ctx, data) {
       <div><h4>${esc(L(lang, s.name_ar, s.name_en || s.name_ar))}</h4></div>
     </button>`).join('');
 
-  const body = `
-  ${pageHead(ctx, L(lang, 'ذاكر والعب', 'Study & play'), L(lang, '١٠ أسئلة · ٢٠ ثانية للسؤال · نقاط وستريك — أسئلة من بنك أسئلة المنصة.', '10 questions · 20 seconds each · points and streak — from the platform question bank.'))}
+  const badgeGrid = allBadges.map((b) => `
+    <div class="bz-badge ${earned.has(b.key) ? 'is-on' : ''}" data-key="${esc(b.key)}" title="${esc(L(lang, b.hint_ar, b.hint_en || b.hint_ar))}">
+      <span class="bz-badge__emoji">${b.emoji}</span>
+      <b>${esc(L(lang, b.ar, b.en))}</b>
+      <small>${esc(L(lang, b.hint_ar, b.hint_en || b.hint_ar))}</small>
+    </div>`).join('');
 
-  <section class="bz-gm" id="bzGame" data-questions-api="/api/game/questions">
+  const body = `
+  ${pageHead(ctx, L(lang, 'ذاكر والعب', 'Study & play'), L(lang, 'جولات سريعة من بنك أسئلة المنصة: جولة عادية، تحدي ٦٠ ثانية، وتحدي أخطائك — ونقاط ومستويات وشارات ولوحة صدارة.', 'Quick rounds from the platform question bank: normal round, 60-second blitz, and your-mistakes challenge — with XP, levels, badges and a leaderboard.'))}
+
+  <div class="bz-gm-top">
+    <section class="gz-card bz-gm-level">
+      <div class="bz-gm-level__row">
+        <span class="bz-gm-level__badge">${prog.level}</span>
+        <div>
+          <b>${L(lang, 'مستواك', 'Your level')}</b>
+          <small>${Number(prof.xp) || 0} XP · ${L(lang, 'ترتيبك', 'rank')} #${Number(prof.rank) || '—'}</small>
+        </div>
+      </div>
+      <div class="gz-bar"><i style="width:${prog.pct}%"></i></div>
+      <small class="tiny">${L(lang, `فاضل ${Math.max(0, (prog.span || 0) - (prog.into || 0))} XP للمستوى ${prog.level + 1}`, `${Math.max(0, (prog.span || 0) - (prog.into || 0))} XP to level ${prog.level + 1}`)}</small>
+    </section>
+    <section class="gz-card bz-gm-mini">
+      <div><b>${Number(prof.games) || 0}</b><span>${L(lang, 'جولة', 'rounds')}</span></div>
+      <div><b>${Number(prof.correct) || 0}</b><span>${L(lang, 'إجابة صح', 'correct')}</span></div>
+      <div><b>${Number(prof.bestStreak) || 0}</b><span>${L(lang, 'أطول ستريك', 'best streak')}</span></div>
+      <div><b>${(prof.badges || []).length}</b><span>${L(lang, 'شارة', 'badges')}</span></div>
+    </section>
+  </div>
+
+  <section class="bz-gm" id="bzGame" data-questions-api="/api/game/questions" data-result-api="/api/game/result" data-profile-api="/api/game/profile" data-board-api="/api/game/leaderboard">
     <div class="bz-gm__stage" id="bzGmStage">
       <div class="bz-gm__setup" id="bzGmSetup">
-        <h2>${L(lang, 'اختار المادة وابدأ', 'Pick a subject and start')}</h2>
+        <div class="bz-gm__modes">
+          <button class="gz-btn gz-btn--primary bz-gm-mode" type="button" data-mode="normal">${icon('play')}${L(lang, 'جولة عادية', 'Normal round')}<small>${L(lang, '١٠ أسئلة · ٢٠ ثانية للسؤال', '10 questions · 20s each')}</small></button>
+          <button class="gz-btn gz-btn--ghost bz-gm-mode" type="button" data-mode="blitz">${icon('clock')}${L(lang, 'تحدي ٦٠ ثانية', '60-second blitz')}<small>${L(lang, 'أكبر عدد صح في دقيقة', 'as many as you can in a minute')}</small></button>
+          <button class="gz-btn gz-btn--ghost bz-gm-mode" type="button" data-mode="mistakes" ${(prof.mistakes || 0) ? '' : 'disabled'}>${icon('flag')}${L(lang, 'تحدي الأخطاء', 'Mistake challenge')}<small>${(prof.mistakes || 0) ? L(lang, `${prof.mistakes} سؤال غلطت فيهم`, `${prof.mistakes} questions you got wrong`) : L(lang, 'لسه مفيش أخطاء', 'no mistakes yet')}</small></button>
+        </div>
+        <h2>${L(lang, 'اختار المادة', 'Pick a subject')}</h2>
         <div class="gz-subjects">
           ${cards}
           <button class="gz-card gz-subject bz-gm-subject" type="button" data-slug="all" style="--s-tint:rgba(0,212,255,.3); --s-ink:#9BE9FF">
@@ -51,6 +89,8 @@ function gamePage(ctx, data) {
           <div><b id="bzGmResCorrect">0</b><span>${L(lang, 'صح', 'correct')}</span></div>
           <div><b id="bzGmResStreak">0</b><span>${L(lang, 'أطول ستريك', 'best streak')}</span></div>
         </div>
+        <p class="bz-gm__xp" id="bzGmResXp"></p>
+        <div class="bz-gm__newbadges" id="bzGmNewBadges"></div>
         <div class="bz-gm__actions">
           <button class="gz-btn gz-btn--primary" type="button" id="bzGmAgain">${L(lang, 'العب تاني', 'Play again')}</button>
           <button class="gz-btn gz-btn--ghost" type="button" id="bzGmOther">${L(lang, 'مادة تانية', 'Another subject')}</button>
@@ -58,6 +98,18 @@ function gamePage(ctx, data) {
       </div>
     </div>
   </section>
+
+  <section class="gz-card bz-gm-section">
+    <div class="gz-head"><h2>${L(lang, 'الشارات', 'Badges')}</h2><span class="tiny">${(prof.badges || []).length} / ${allBadges.length}</span></div>
+    <div class="bz-badges" id="bzGmBadges">${badgeGrid}</div>
+  </section>
+
+  <section class="gz-card bz-gm-section">
+    <div class="gz-head"><h2>${L(lang, 'لوحة الصدارة', 'Leaderboard')}</h2><a href="/game">${L(lang, 'تحديث', 'Refresh')}</a></div>
+    <div class="table-wrap"><table class="table"><thead><tr><th>#</th><th>${L(lang, 'الطالب', 'Student')}</th><th>XP</th><th>${L(lang, 'المستوى', 'Level')}</th><th>${L(lang, 'جولات', 'Rounds')}</th></tr></thead>
+      <tbody id="bzGmBoard"><tr><td colspan="5"><p class="empty-inline">${L(lang, 'بيتحمّل…', 'Loading…')}</p></td></tr></tbody></table></div>
+  </section>
+
   <script src="/static/js/game.js?v=${require('../config').config.assetVersion}" defer></script>`;
   return layout(ctx, { title: L(lang, 'ذاكر والعب', 'Study & play'), active: 'game', body });
 }
