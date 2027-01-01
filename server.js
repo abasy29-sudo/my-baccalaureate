@@ -22,6 +22,7 @@ const hallPages = require('./src/pages/hall');
 const nbPages = require('./src/pages/notebook');
 const qPages = require('./src/pages/questions');
 const gamePages = require('./src/pages/game');
+const studyPages = require('./src/pages/study');
 const examPages = require('./src/pages/exams');
 const cardPages = require('./src/pages/cards');
 const schPages = require('./src/pages/schedule');
@@ -1702,6 +1703,75 @@ post('/exam/mistakes', (ctx) => {
   });
   A.audit(ctx.user, 'exam.mistakes', `${correct}/${rows.length}`);
   H.html(ctx.res, 200, qPages.mistakesExamResultPage(ctx, { correct, wrong, total: rows.length }));
+});
+
+/* ── ذاكر معايا: جلسات تركيز + حضور بسيط ─────────────────────────── */
+try {
+  db.exec(`CREATE TABLE IF NOT EXISTS study_sessions (
+    id INTEGER PRIMARY KEY AUTOINCREMENT,
+    user_id INTEGER NOT NULL,
+    minutes INTEGER NOT NULL,
+    started_at TEXT NOT NULL,
+    ended_at TEXT NOT NULL
+  )`);
+} catch (e) { console.error('study table', e && e.message); }
+
+const STUDY_NOW = new Map(); /* userId -> { name, startedAt, lastPing } */
+
+function studyStats(userId) {
+  const day = (t) => new Date(t).toISOString().slice(0, 10);
+  const today = new Date().toISOString().slice(0, 10);
+  let todayCount = 0, weekMinutes = 0, streak = 0;
+  try {
+    todayCount = db.prepare('SELECT COUNT(*) AS c FROM study_sessions WHERE user_id = ? AND substr(started_at, 1, 10) = ?').get(userId, today).c;
+    const weekAgo = new Date(Date.now() - 6 * 86400000).toISOString().slice(0, 10);
+    weekMinutes = db.prepare('SELECT COALESCE(SUM(minutes), 0) AS m FROM study_sessions WHERE user_id = ? AND substr(started_at, 1, 10) >= ?').get(userId, weekAgo).m;
+    const days = new Set(db.prepare('SELECT DISTINCT substr(started_at, 1, 10) AS d FROM study_sessions WHERE user_id = ? ORDER BY d DESC LIMIT 90').all(userId).map((r) => r.d));
+    for (let i = 0; i < 90; i += 1) {
+      const key = new Date(Date.now() - i * 86400000).toISOString().slice(0, 10);
+      if (days.has(key)) streak += 1;
+      else if (i === 0) continue; /* النهاردة لسه ما بدأش — مش بنكسر السلسلة */
+      else break;
+    }
+  } catch (e) { /* first run */ }
+  return { today: todayCount, weekHours: Math.round((Number(weekMinutes) / 60) * 10) / 10, streak };
+}
+
+get('/study', (ctx) => {
+  if (!needUser(ctx)) return;
+  H.html(ctx.res, 200, studyPages.studyPage(ctx, studyStats(ctx.user.id)));
+});
+
+post('/api/study/start', (ctx) => {
+  if (!needUser(ctx)) return;
+  const minutes = Math.max(5, Math.min(120, Number((ctx.body && ctx.body.minutes) || 25)));
+  STUDY_NOW.set(ctx.user.id, { name: ctx.user.name, startedAt: Date.now(), lastPing: Date.now(), minutes });
+  return H.json(ctx.res, 200, { ok: true, minutes });
+});
+
+post('/api/study/finish', (ctx) => {
+  if (!needUser(ctx)) return;
+  const minutes = Math.max(1, Math.min(240, Math.round(Number((ctx.body && ctx.body.minutes) || 1))));
+  const ended = now();
+  const startedAt = new Date(Date.now() - minutes * 60000).toISOString();
+  try { db.prepare('INSERT INTO study_sessions(user_id, minutes, started_at, ended_at) VALUES(?,?,?,?)').run(ctx.user.id, minutes, startedAt, ended); } catch (e) { /* ignore */ }
+  STUDY_NOW.delete(ctx.user.id);
+  A.audit(ctx.user, 'study.session', `${minutes} min`);
+  return H.json(ctx.res, 200, studyStats(ctx.user.id));
+});
+
+get('/api/study/presence', (ctx) => {
+  if (!needUser(ctx)) return;
+  const me = STUDY_NOW.get(ctx.user.id);
+  if (me) me.lastPing = Date.now();
+  const cut = Date.now() - 3 * 60000;
+  const people = [];
+  for (const [id, v] of STUDY_NOW) {
+    if (v.lastPing < cut) { STUDY_NOW.delete(id); continue; }
+    people.push({ name: v.name, minutes: Math.max(1, Math.round((Date.now() - v.startedAt) / 60000)) });
+  }
+  people.sort((a, b) => b.minutes - a.minutes);
+  return H.json(ctx.res, 200, { people: people.slice(0, 12), active: Boolean(me) });
 });
 
 /* ── لعبة الأسئلة ─────────────────────────────────────────────────── */
