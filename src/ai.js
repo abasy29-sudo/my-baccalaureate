@@ -200,6 +200,133 @@ function setChosenOpenrouterModel(model) {
   } catch (e) { return false; }
 }
 
+/* ── Cloudflare Workers AI + SambaNova: مزودين OpenAI-compatible ──────
+   نفس شكل الرسائل والرد، والمفاتيح بتتقرأ من متغيرات البيئة أو من جدول
+   settings (زي OpenRouter)، وبتتعرض آخر ٤ حروف بس. */
+function settingGet(key) {
+  try {
+    const row = db.prepare('SELECT value FROM settings WHERE key = ?').get(key);
+    return row && row.value ? String(row.value).trim() : '';
+  } catch (e) { return ''; }
+}
+function settingSet(key, value) {
+  const v = String(value || '').trim();
+  if (!v) return false;
+  try {
+    db.prepare("INSERT INTO settings(key, value) VALUES(?, ?) ON CONFLICT(key) DO UPDATE SET value = excluded.value").run(key, v);
+    return true;
+  } catch (e) { return false; }
+}
+function maskKey(k) {
+  const v = String(k || '');
+  return v ? '••••' + v.slice(-4) : '';
+}
+
+/* Cloudflare Workers AI */
+const cfAccount = () => String(process.env.CLOUDFLARE_ACCOUNT_ID || settingGet('ai_cf_account') || '').trim();
+const cfToken = () => String(process.env.CLOUDFLARE_API_TOKEN || settingGet('ai_cf_token') || '').trim();
+const cfModel = () => String(process.env.CLOUDFLARE_MODEL || settingGet('ai_cf_model') || '@cf/meta/llama-3.1-8b-instruct').trim();
+function cfConfigured() { return Boolean(cfAccount() && cfToken()); }
+function saveCloudflare({ account, token, model } = {}) {
+  let ok = false;
+  if (account) ok = settingSet('ai_cf_account', account) || ok;
+  if (token) ok = settingSet('ai_cf_token', token) || ok;
+  if (model) ok = settingSet('ai_cf_model', model) || ok;
+  return ok;
+}
+function cfStatus() {
+  return {
+    provider: 'cloudflare',
+    configured: cfConfigured(),
+    account: cfAccount() ? cfAccount().slice(0, 6) + '…' : '',
+    accountSource: String(process.env.CLOUDFLARE_ACCOUNT_ID || '').trim() ? 'env' : (settingGet('ai_cf_account') ? 'settings' : 'none'),
+    token: maskKey(cfToken()),
+    tokenSource: String(process.env.CLOUDFLARE_API_TOKEN || '').trim() ? 'env' : (settingGet('ai_cf_token') ? 'settings' : 'none'),
+    model: cfModel(),
+  };
+}
+
+/* SambaNova */
+const SAMBA_BASE = (process.env.SAMBANOVA_BASE_URL || 'https://api.sambanova.ai/v1').replace(/\/+$/, '');
+const sambaKey = () => String(process.env.SAMBANOVA_API_KEY || settingGet('ai_samba_key') || '').trim();
+const sambaModel = () => String(process.env.SAMBANOVA_MODEL || settingGet('ai_samba_model') || 'Meta-Llama-3.3-70B-Instruct').trim();
+function sambaConfigured() { return Boolean(sambaKey()); }
+function saveSamba({ token, model } = {}) {
+  let ok = false;
+  if (token) ok = settingSet('ai_samba_key', token) || ok;
+  if (model) ok = settingSet('ai_samba_model', model) || ok;
+  return ok;
+}
+function sambaStatus() {
+  return {
+    provider: 'sambanova',
+    configured: sambaConfigured(),
+    token: maskKey(sambaKey()),
+    tokenSource: String(process.env.SAMBANOVA_API_KEY || '').trim() ? 'env' : (settingGet('ai_samba_key') ? 'settings' : 'none'),
+    model: sambaModel(),
+  };
+}
+
+/* نداء واحد لأي مزود OpenAI-compatible (Cloudflare / SambaNova) */
+async function callCompatible({ base, key, model, provider, system, messages, maxTokens = 900, temperature = 0.6, jsonMode = false }) {
+  if (!key) {
+    const err = new Error('no ' + provider + ' key');
+    err.status = 501; err.provider = provider;
+    throw err;
+  }
+  const res = await fetch(`${base}/chat/completions`, {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json', Authorization: `Bearer ${key}` },
+    body: JSON.stringify({
+      model,
+      messages: [
+        ...(system ? [{ role: 'system', content: String(system) }] : []),
+        ...messages.map((m) => ({ role: m.role === 'assistant' || m.role === 'model' ? 'assistant' : 'user', content: String(m.content || '') })),
+      ],
+      max_tokens: maxTokens,
+      temperature,
+      ...(jsonMode ? { response_format: { type: 'json_object' } } : {}),
+    }),
+  });
+  if (!res.ok) {
+    let msg = provider + ' ' + res.status;
+    try { const j = await res.json(); msg = (j && j.error && (j.error.message || j.error)) || msg; } catch (e) { /* ignore */ }
+    throw Object.assign(new Error(msg), { status: res.status, provider });
+  }
+  const j = await res.json();
+  const text = (j.choices && j.choices[0] && j.choices[0].message && j.choices[0].message.content) || '';
+  if (!text) throw Object.assign(new Error('empty reply'), { status: 502, provider });
+  return { text, model, provider };
+}
+
+async function callCloudflare(opts) {
+  if (!cfConfigured()) {
+    const err = new Error('no cloudflare credentials');
+    err.status = 501; err.provider = 'cloudflare';
+    throw err;
+  }
+  return callCompatible({
+    base: `https://api.cloudflare.com/client/v4/accounts/${encodeURIComponent(cfAccount())}/ai/v1`,
+    key: cfToken(), model: cfModel(), provider: 'cloudflare', ...opts,
+  });
+}
+
+async function callSamba(opts) {
+  return callCompatible({ base: SAMBA_BASE, key: sambaKey(), model: sambaModel(), provider: 'sambanova', ...opts });
+}
+
+/* جدول حالة كل المزودين — بتستخدمه صفحة الإدارة */
+function providersStatus() {
+  return [
+    { provider: 'gemini', configured: Boolean(geminiKeys().length), token: maskKey(geminiKeys()[0] || ''), tokenSource: geminiKeys().length ? 'env' : 'none', model: (models()[0] || '') },
+    { provider: 'groq', configured: Boolean(groqKey()), token: maskKey(groqKey()), tokenSource: groqKey() ? 'env' : 'none', model: GROQ_MODEL },
+    { provider: 'github', configured: Boolean(githubKey()), token: maskKey(githubKey()), tokenSource: githubKey() ? 'env' : 'none', model: GH_MODEL },
+    { provider: 'openrouter', configured: Boolean(openrouterKey()), token: maskedOpenrouterKey(), tokenSource: keySource(), model: chosenOpenrouterModel() || openrouterModels()[0] },
+    cfStatus(),
+    sambaStatus(),
+  ];
+}
+
 /* بيرجع { text, model, provider, switchedFrom } — switchedFrom بيتحط لو الموديل المختار فشل وبدّلنا */
 async function callOpenRouter({ system, messages, maxTokens = 900, temperature = 0.6, jsonMode = false }) {
   const key = openrouterKey();
@@ -550,4 +677,4 @@ async function imagePrompt(arabicText) {
   }
 }
 
-module.exports = { saveOpenrouterKey, maskedOpenrouterKey, keySource, callOpenRouter, openrouterCredits, openrouterModels, openrouterKey, chosenOpenrouterModel, setChosenOpenrouterModel, callGemini, callGroq, GROQ_MODEL, systemPrompt, curriculumContext, history, remember, clearHistory, ask, checkAnswer, models, baseUrl, liveSession, LIVE_MODEL, imagePrompt, isConfigured: () => Boolean(geminiKeys().length || groqKey() || githubKey() || openrouterKey()), geminiKeys, groqKeys, githubKey, callGithub, GH_MODEL, hasGroq: () => Boolean(groqKey()) };
+module.exports = { saveOpenrouterKey, maskedOpenrouterKey, keySource, callOpenRouter, openrouterCredits, openrouterModels, openrouterKey, chosenOpenrouterModel, setChosenOpenrouterModel, callGemini, callGroq, GROQ_MODEL, systemPrompt, curriculumContext, history, remember, clearHistory, ask, checkAnswer, models, baseUrl, liveSession, LIVE_MODEL, imagePrompt, isConfigured: () => Boolean(geminiKeys().length || groqKey() || githubKey() || openrouterKey() || cfConfigured() || sambaConfigured()), geminiKeys, groqKeys, githubKey, callGithub, GH_MODEL, hasGroq: () => Boolean(groqKey()), callCloudflare, callSamba, cfConfigured, sambaConfigured, saveCloudflare, saveSamba, cfStatus, sambaStatus, providersStatus, maskKey };
