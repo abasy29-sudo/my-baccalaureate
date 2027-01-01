@@ -15,7 +15,7 @@ function gamePage(ctx, data) {
     </button>`).join('');
 
   const body = `
-  ${pageHead(ctx, L(lang, 'لعبة الأسئلة', 'Quiz game'), L(lang, '١٠ أسئلة · ٢٠ ثانية للسؤال · نقاط وستريك — أسئلة من بنك أسئلة المنصة.', '10 questions · 20 seconds each · points and streak — from the platform question bank.'))}
+  ${pageHead(ctx, L(lang, 'ذاكر والعب', 'Study & play'), L(lang, '١٠ أسئلة · ٢٠ ثانية للسؤال · نقاط وستريك — أسئلة من بنك أسئلة المنصة.', '10 questions · 20 seconds each · points and streak — from the platform question bank.'))}
 
   <section class="bz-gm" id="bzGame" data-questions-api="/api/game/questions">
     <div class="bz-gm__stage" id="bzGmStage">
@@ -59,7 +59,7 @@ function gamePage(ctx, data) {
     </div>
   </section>
   <script src="/static/js/game.js?v=${require('../config').config.assetVersion}" defer></script>`;
-  return layout(ctx, { title: L(lang, 'لعبة الأسئلة', 'Quiz game'), active: 'game', body });
+  return layout(ctx, { title: L(lang, 'ذاكر والعب', 'Study & play'), active: 'game', body });
 }
 
 module.exports = { gamePage };
