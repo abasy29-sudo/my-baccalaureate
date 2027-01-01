@@ -1,0 +1,807 @@
+{
+ "schema": "mybac-exam/v1",
+ "exam_id": "en-u1-quiz-1",
+ "generated_at": "2027-01-01T02:55:00+02:00",
+ "subject": {
+  "slug": "english",
+  "name_ar": "اللغة الإنجليزية",
+  "name_en": "English"
+ },
+ "teacher": {
+  "name_ar": "Bac Zone 2027",
+  "name_en": "Bac Zone 2027"
+ },
+ "lecture": {
+  "youtube_id": null,
+  "lecture_ids": [],
+  "title_ar": "امتحان Unit 1 — كويز سريع (26 سؤالًا)",
+  "chapter_ar": "Unit 1 — Living Well in a Complex World",
+  "unit_ar": "Unit 1 — Living Well in a Complex World",
+  "lesson_ar": "كويز شامل على الوحدة الأولى",
+  "url": ""
+ },
+ "exam": {
+  "title_ar": "امتحان Unit 1 — كويز سريع (26 سؤالًا)",
+  "difficulty": "medium",
+  "duration_options_minutes": [
+   30,
+   45
+  ],
+  "total_questions": 26,
+  "total_marks": 26,
+  "mcq": {
+   "count": 26,
+   "marks": 26
+  },
+  "essay": {
+   "count": 0,
+   "marks": 0
+  },
+  "scope": "custom",
+  "kind_label_ar": "كويز سريع",
+  "scope_ref_ar": "Unit 1 — Living Well in a Complex World",
+  "sources_ar": [
+   "كويز من إعداد المعلم — إنجليزي، الوحدة الأولى (Living Well in a Complex World)"
+  ],
+  "instructions_ar": "الكويز ٢٦ سؤالًا اختياريًا، كل سؤال بدرجة، والمجموع ٢٦ درجة. المفردات والقواعد من الوحدة الأولى، والتصحيح تلقائي بعد التسليم.",
+  "answer_key_locked": true,
+  "answer_key_note_ar": "الإجابات والتفسيرات في exam.json فقط، ولا تُعرض قبل التسليم النهائي."
+ },
+ "passages": [],
+ "questions": [
+  {
+   "id": "q1",
+   "no": 1,
+   "type": "mcq",
+   "marks": 1,
+   "difficulty": "medium",
+   "skill_ar": "المفردات — السوشيال ميديا والصورة الذاتية",
+   "passage_id": null,
+   "stem_ar": "The tendency to post only the best moments online is called the __________ effect.",
+   "options": [
+    {
+     "key": "أ",
+     "text_ar": "highlight-reel"
+    },
+    {
+     "key": "ب",
+     "text_ar": "social comparison"
+    },
+    {
+     "key": "ج",
+     "text_ar": "evaluative"
+    },
+    {
+     "key": "د",
+     "text_ar": "neutral"
+    }
+   ],
+   "source_ar": "كويز من إعداد المعلم — الوحدة الأولى"
+  },
+  {
+   "id": "q2",
+   "no": 2,
+   "type": "mcq",
+   "marks": 1,
+   "difficulty": "medium",
+   "skill_ar": "المفردات — السوشيال ميديا والصورة الذاتية",
+   "passage_id": null,
+   "stem_ar": "Comparing yourself to others online is known as social __________ .",
+   "options": [
+    {
+     "key": "أ",
+     "text_ar": "image"
+    },
+    {
+     "key": "ب",
+     "text_ar": "comparison"
+    },
+    {
+     "key": "ج",
+     "text_ar": "media"
+    },
+    {
+     "key": "د",
+     "text_ar": "agency"
+    }
+   ],
+   "source_ar": "كويز من إعداد المعلم — الوحدة الأولى"
+  },
+  {
+   "id": "q3",
+   "no": 3,
+   "type": "mcq",
+   "marks": 1,
+   "difficulty": "medium",
+   "skill_ar": "المفردات — لغة الرأي والتحيّز",
+   "passage_id": null,
+   "stem_ar": "Words that show a strong opinion and are not fair or objective are called __________ language.",
+   "options": [
+    {
+     "key": "أ",
+     "text_ar": "neutral"
+    },
+    {
+     "key": "ب",
+     "text_ar": "hedging"
+    },
+    {
+     "key": "ج",
+     "text_ar": "biased"
+    },
+    {
+     "key": "د",
+     "text_ar": "absolute"
+    }
+   ],
+   "source_ar": "كويز من إعداد المعلم — الوحدة الأولى"
+  },
+  {
+   "id": "q4",
+   "no": 4,
+   "type": "mcq",
+   "marks": 1,
+   "difficulty": "medium",
+   "skill_ar": "المفردات — الكلمات المطلقة",
+   "passage_id": null,
+   "stem_ar": "Words like 'always', 'never', and 'every' are examples of __________ words.",
+   "options": [
+    {
+     "key": "أ",
+     "text_ar": "hedging"
+    },
+    {
+     "key": "ب",
+     "text_ar": "neutral"
+    },
+    {
+     "key": "ج",
+     "text_ar": "intensifier"
+    },
+    {
+     "key": "د",
+     "text_ar": "absolute"
+    }
+   ],
+   "source_ar": "كويز من إعداد المعلم — الوحدة الأولى"
+  },
+  {
+   "id": "q5",
+   "no": 5,
+   "type": "mcq",
+   "marks": 1,
+   "difficulty": "medium",
+   "skill_ar": "المفردات — المكثفات",
+   "passage_id": null,
+   "stem_ar": "Words like 'very', 'extremely', and 'significantly' are used as __________ .",
+   "options": [
+    {
+     "key": "أ",
+     "text_ar": "intensifiers"
+    },
+    {
+     "key": "ب",
+     "text_ar": "hedging"
+    },
+    {
+     "key": "ج",
+     "text_ar": "absolute"
+    },
+    {
+     "key": "د",
+     "text_ar": "neutral"
+    }
+   ],
+   "source_ar": "كويز من إعداد المعلم — الوحدة الأولى"
+  },
+  {
+   "id": "q6",
+   "no": 6,
+   "type": "mcq",
+   "marks": 1,
+   "difficulty": "medium",
+   "skill_ar": "المفردات — كلمات التحوّط",
+   "passage_id": null,
+   "stem_ar": "Words that show uncertainty or caution, such as 'may' or 'might', are called __________ words.",
+   "options": [
+    {
+     "key": "أ",
+     "text_ar": "absolute"
+    },
+    {
+     "key": "ب",
+     "text_ar": "hedging"
+    },
+    {
+     "key": "ج",
+     "text_ar": "intensifier"
+    },
+    {
+     "key": "د",
+     "text_ar": "biased"
+    }
+   ],
+   "source_ar": "كويز من إعداد المعلم — الوحدة الأولى"
+  },
+  {
+   "id": "q7",
+   "no": 7,
+   "type": "mcq",
+   "marks": 1,
+   "difficulty": "medium",
+   "skill_ar": "المفردات — السؤال البلاغي",
+   "passage_id": null,
+   "stem_ar": "A question asked to make the reader think, not to get a direct answer, is a/an __________ question.",
+   "options": [
+    {
+     "key": "أ",
+     "text_ar": "evaluative"
+    },
+    {
+     "key": "ب",
+     "text_ar": "absolute"
+    },
+    {
+     "key": "ج",
+     "text_ar": "rhetorical"
+    },
+    {
+     "key": "د",
+     "text_ar": "biased"
+    }
+   ],
+   "source_ar": "كويز من إعداد المعلم — الوحدة الأولى"
+  },
+  {
+   "id": "q8",
+   "no": 8,
+   "type": "mcq",
+   "marks": 1,
+   "difficulty": "medium",
+   "skill_ar": "المفردات — السوشيال ميديا والصورة الذاتية",
+   "passage_id": null,
+   "stem_ar": "Social media platforms have become highly __________ stages where individuals construct reality.",
+   "options": [
+    {
+     "key": "أ",
+     "text_ar": "natural"
+    },
+    {
+     "key": "ب",
+     "text_ar": "neutral"
+    },
+    {
+     "key": "ج",
+     "text_ar": "objective"
+    },
+    {
+     "key": "د",
+     "text_ar": "curated"
+    }
+   ],
+   "source_ar": "كويز من إعداد المعلم — الوحدة الأولى"
+  },
+  {
+   "id": "q9",
+   "no": 9,
+   "type": "mcq",
+   "marks": 1,
+   "difficulty": "hard",
+   "skill_ar": "القواعد — التحوّط في الكتابة",
+   "passage_id": null,
+   "stem_ar": "Choose the grammatically correct sentence that uses appropriate hedging:",
+   "options": [
+    {
+     "key": "أ",
+     "text_ar": "Studies suggest that excessive social media use may affect well-being."
+    },
+    {
+     "key": "ب",
+     "text_ar": "Everyone always knows that social media is completely bad."
+    },
+    {
+     "key": "ج",
+     "text_ar": "Social media destroys teenagers confidence all the time."
+    },
+    {
+     "key": "د",
+     "text_ar": "Nobody never uses social media in a good way."
+    }
+   ],
+   "source_ar": "كويز من إعداد المعلم — الوحدة الأولى"
+  },
+  {
+   "id": "q10",
+   "no": 10,
+   "type": "mcq",
+   "marks": 1,
+   "difficulty": "hard",
+   "skill_ar": "القواعد — الجملة الوصلية",
+   "passage_id": null,
+   "stem_ar": "Choose the grammatically correct sentence using a relative clause:",
+   "options": [
+    {
+     "key": "أ",
+     "text_ar": "The photo, that I posted yesterday, got many likes."
+    },
+    {
+     "key": "ب",
+     "text_ar": "The photo, which I posted yesterday, got many likes."
+    },
+    {
+     "key": "ج",
+     "text_ar": "The photo, who I posted yesterday, got many likes."
+    },
+    {
+     "key": "د",
+     "text_ar": "The photo where I posted yesterday got many likes."
+    }
+   ],
+   "source_ar": "كويز من إعداد المعلم — الوحدة الأولى"
+  },
+  {
+   "id": "q11",
+   "no": 11,
+   "type": "mcq",
+   "marks": 1,
+   "difficulty": "medium",
+   "skill_ar": "القواعد — الحالة الشرطية الثانية",
+   "passage_id": null,
+   "stem_ar": "Choose the grammatically correct sentence:",
+   "options": [
+    {
+     "key": "أ",
+     "text_ar": "If he uses social media less, he would feel better."
+    },
+    {
+     "key": "ب",
+     "text_ar": "If he used social media less, he will feel better."
+    },
+    {
+     "key": "ج",
+     "text_ar": "If he used social media less, he would feel better."
+    },
+    {
+     "key": "د",
+     "text_ar": "If he had used social media less, he feel better."
+    }
+   ],
+   "source_ar": "كويز من إعداد المعلم — الوحدة الأولى"
+  },
+  {
+   "id": "q12",
+   "no": 12,
+   "type": "mcq",
+   "marks": 1,
+   "difficulty": "medium",
+   "skill_ar": "القراءة — الفكرة الرئيسية",
+   "passage_id": null,
+   "stem_ar": "اقرأ الفقرة التالية ثم أجب عن السؤال:\n\"In today's fast-changing world, social media plays a major role in shaping how teenagers think, feel, and see themselves. Psychologists use the term 'highlight-reel effect' to describe the selective posting of perfect moments online. When viewers instinctively treat this 'highlight reel' as an accurate picture of reality, it leads to dangerous social comparison. A recent study found that teenagers who spend more than three hours a day on image-based platforms are twice as likely to report symptoms of low self-esteem. To protect their mental health, teenagers must develop media literacy skills. They need to understand that what they see online is a curated reality, not the complete picture.\"\n\nالسؤال: What is the main idea of the text?",
+   "options": [
+    {
+     "key": "أ",
+     "text_ar": "The benefits of social media"
+    },
+    {
+     "key": "ب",
+     "text_ar": "How to take perfect photos"
+    },
+    {
+     "key": "ج",
+     "text_ar": "The history of social media"
+    },
+    {
+     "key": "د",
+     "text_ar": "How social media affects teenagers' self-image"
+    }
+   ],
+   "source_ar": "كويز من إعداد المعلم — الوحدة الأولى"
+  },
+  {
+   "id": "q13",
+   "no": 13,
+   "type": "mcq",
+   "marks": 1,
+   "difficulty": "medium",
+   "skill_ar": "المفردات — الصحة والرفاهية",
+   "passage_id": null,
+   "stem_ar": "A state of being comfortable, healthy, and happy is called __________ .",
+   "options": [
+    {
+     "key": "أ",
+     "text_ar": "well-being"
+    },
+    {
+     "key": "ب",
+     "text_ar": "sedentary"
+    },
+    {
+     "key": "ج",
+     "text_ar": "mindfulness"
+    },
+    {
+     "key": "د",
+     "text_ar": "resilience"
+    }
+   ],
+   "source_ar": "كويز من إعداد المعلم — الوحدة الأولى"
+  },
+  {
+   "id": "q14",
+   "no": 14,
+   "type": "mcq",
+   "marks": 1,
+   "difficulty": "medium",
+   "skill_ar": "المفردات — الصحة والرفاهية",
+   "passage_id": null,
+   "stem_ar": "A lifestyle that involves little or no physical movement is known as a __________ lifestyle.",
+   "options": [
+    {
+     "key": "أ",
+     "text_ar": "mindful"
+    },
+    {
+     "key": "ب",
+     "text_ar": "sedentary"
+    },
+    {
+     "key": "ج",
+     "text_ar": "healthy"
+    },
+    {
+     "key": "د",
+     "text_ar": "balanced"
+    }
+   ],
+   "source_ar": "كويز من إعداد المعلم — الوحدة الأولى"
+  },
+  {
+   "id": "q15",
+   "no": 15,
+   "type": "mcq",
+   "marks": 1,
+   "difficulty": "medium",
+   "skill_ar": "المفردات — الصحة والرفاهية",
+   "passage_id": null,
+   "stem_ar": "Physical activity triggers the release of __________ , which reduce stress and boost mood.",
+   "options": [
+    {
+     "key": "أ",
+     "text_ar": "calories"
+    },
+    {
+     "key": "ب",
+     "text_ar": "sugar"
+    },
+    {
+     "key": "ج",
+     "text_ar": "endorphins"
+    },
+    {
+     "key": "د",
+     "text_ar": "fats"
+    }
+   ],
+   "source_ar": "كويز من إعداد المعلم — الوحدة الأولى"
+  },
+  {
+   "id": "q16",
+   "no": 16,
+   "type": "mcq",
+   "marks": 1,
+   "difficulty": "hard",
+   "skill_ar": "القواعد — عبارة اسم الفاعل",
+   "passage_id": null,
+   "stem_ar": "Choose the grammatically correct sentence with a participial phrase:",
+   "options": [
+    {
+     "key": "أ",
+     "text_ar": "Exercising regularly, people reduces the risk of disease."
+    },
+    {
+     "key": "ب",
+     "text_ar": "Exercise regularly, people reduce the risk of disease."
+    },
+    {
+     "key": "ج",
+     "text_ar": "Exercised regularly, people reduce the risk of disease."
+    },
+    {
+     "key": "د",
+     "text_ar": "Exercising regularly, people reduce the risk of disease."
+    }
+   ],
+   "source_ar": "كويز من إعداد المعلم — الوحدة الأولى"
+  },
+  {
+   "id": "q17",
+   "no": 17,
+   "type": "mcq",
+   "marks": 1,
+   "difficulty": "hard",
+   "skill_ar": "القواعد — ضمير الوصل ومطابقة الفعل",
+   "passage_id": null,
+   "stem_ar": "Choose the grammatically correct sentence:",
+   "options": [
+    {
+     "key": "أ",
+     "text_ar": "Adolescents who sleep fewer than seven hours are likely to report anxiety."
+    },
+    {
+     "key": "ب",
+     "text_ar": "Adolescents who sleep fewer than seven hours is likely to report anxiety."
+    },
+    {
+     "key": "ج",
+     "text_ar": "Adolescents whom sleep fewer than seven hours are likely to report anxiety."
+    },
+    {
+     "key": "د",
+     "text_ar": "Adolescents which sleep fewer than seven hours are likely to report anxiety."
+    }
+   ],
+   "source_ar": "كويز من إعداد المعلم — الوحدة الأولى"
+  },
+  {
+   "id": "q18",
+   "no": 18,
+   "type": "mcq",
+   "marks": 1,
+   "difficulty": "medium",
+   "skill_ar": "المفردات — الاختيار والحرية",
+   "passage_id": null,
+   "stem_ar": "The power to make choices and take independent action is called __________ .",
+   "options": [
+    {
+     "key": "أ",
+     "text_ar": "nudge"
+    },
+    {
+     "key": "ب",
+     "text_ar": "agency"
+    },
+    {
+     "key": "ج",
+     "text_ar": "barrier"
+    },
+    {
+     "key": "د",
+     "text_ar": "bias"
+    }
+   ],
+   "source_ar": "كويز من إعداد المعلم — الوحدة الأولى"
+  },
+  {
+   "id": "q19",
+   "no": 19,
+   "type": "mcq",
+   "marks": 1,
+   "difficulty": "medium",
+   "skill_ar": "المفردات — الكفاءة الذاتية",
+   "passage_id": null,
+   "stem_ar": "The belief in one's own capacity to succeed at a task is known as self-__________ .",
+   "options": [
+    {
+     "key": "أ",
+     "text_ar": "esteem"
+    },
+    {
+     "key": "ب",
+     "text_ar": "control"
+    },
+    {
+     "key": "ج",
+     "text_ar": "efficacy"
+    },
+    {
+     "key": "د",
+     "text_ar": "agency"
+    }
+   ],
+   "source_ar": "كويز من إعداد المعلم — الوحدة الأولى"
+  },
+  {
+   "id": "q20",
+   "no": 20,
+   "type": "mcq",
+   "marks": 1,
+   "difficulty": "medium",
+   "skill_ar": "المفردات — الحواجز البنيوية",
+   "passage_id": null,
+   "stem_ar": "Obstacles in the environment or system that limit genuine choice are called __________ barriers.",
+   "options": [
+    {
+     "key": "أ",
+     "text_ar": "physical"
+    },
+    {
+     "key": "ب",
+     "text_ar": "mental"
+    },
+    {
+     "key": "ج",
+     "text_ar": "personal"
+    },
+    {
+     "key": "د",
+     "text_ar": "structural"
+    }
+   ],
+   "source_ar": "كويز من إعداد المعلم — الوحدة الأولى"
+  },
+  {
+   "id": "q21",
+   "no": 21,
+   "type": "mcq",
+   "marks": 1,
+   "difficulty": "medium",
+   "skill_ar": "المفردات — الدفعة اللطيفة (nudge)",
+   "passage_id": null,
+   "stem_ar": "A gentle push or environmental tweak towards a certain behavior without restricting freedom is a __________ .",
+   "options": [
+    {
+     "key": "أ",
+     "text_ar": "nudge"
+    },
+    {
+     "key": "ب",
+     "text_ar": "shove"
+    },
+    {
+     "key": "ج",
+     "text_ar": "barrier"
+    },
+    {
+     "key": "د",
+     "text_ar": "locus"
+    }
+   ],
+   "source_ar": "كويز من إعداد المعلم — الوحدة الأولى"
+  },
+  {
+   "id": "q22",
+   "no": 22,
+   "type": "mcq",
+   "marks": 1,
+   "difficulty": "hard",
+   "skill_ar": "القواعد — الحالة الشرطية الثانية",
+   "passage_id": null,
+   "stem_ar": "Choose the grammatically correct sentence using conditional structures:",
+   "options": [
+    {
+     "key": "أ",
+     "text_ar": "If governments banned junk food, people would have eaten better."
+    },
+    {
+     "key": "ب",
+     "text_ar": "If governments banned junk food, people would eat better."
+    },
+    {
+     "key": "ج",
+     "text_ar": "If governments banned junk food, people will eat better."
+    },
+    {
+     "key": "د",
+     "text_ar": "If governments ban junk food, people would eat better."
+    }
+   ],
+   "source_ar": "كويز من إعداد المعلم — الوحدة الأولى"
+  },
+  {
+   "id": "q23",
+   "no": 23,
+   "type": "mcq",
+   "marks": 1,
+   "difficulty": "hard",
+   "skill_ar": "القواعد — Unless",
+   "passage_id": null,
+   "stem_ar": "Choose the grammatically correct sentence using 'Unless':",
+   "options": [
+    {
+     "key": "أ",
+     "text_ar": "Unless she has agency, she can make free choices."
+    },
+    {
+     "key": "ب",
+     "text_ar": "If she doesn't has agency, she cannot make free choices."
+    },
+    {
+     "key": "ج",
+     "text_ar": "Unless she has agency, she cannot make free choices."
+    },
+    {
+     "key": "د",
+     "text_ar": "Unless she have agency, she cannot make free choices."
+    }
+   ],
+   "source_ar": "كويز من إعداد المعلم — الوحدة الأولى"
+  },
+  {
+   "id": "q24",
+   "no": 24,
+   "type": "mcq",
+   "marks": 1,
+   "difficulty": "medium",
+   "skill_ar": "المفردات — الثقافات الجماعية",
+   "passage_id": null,
+   "stem_ar": "Cultures that prioritize group harmony over individual success are called __________ cultures.",
+   "options": [
+    {
+     "key": "أ",
+     "text_ar": "individualistic"
+    },
+    {
+     "key": "ب",
+     "text_ar": "sedentary"
+    },
+    {
+     "key": "ج",
+     "text_ar": "absolute"
+    },
+    {
+     "key": "د",
+     "text_ar": "collectivist"
+    }
+   ],
+   "source_ar": "كويز من إعداد المعلم — الوحدة الأولى"
+  },
+  {
+   "id": "q25",
+   "no": 25,
+   "type": "mcq",
+   "marks": 1,
+   "difficulty": "medium",
+   "skill_ar": "المفردات — التعامل مع المشكلات",
+   "passage_id": null,
+   "stem_ar": "To deal effectively with a difficult situation or problem is to __________ with it.",
+   "options": [
+    {
+     "key": "أ",
+     "text_ar": "cope"
+    },
+    {
+     "key": "ب",
+     "text_ar": "nudge"
+    },
+    {
+     "key": "ج",
+     "text_ar": "bias"
+    },
+    {
+     "key": "د",
+     "text_ar": "hedge"
+    }
+   ],
+   "source_ar": "كويز من إعداد المعلم — الوحدة الأولى"
+  },
+  {
+   "id": "q26",
+   "no": 26,
+   "type": "mcq",
+   "marks": 1,
+   "difficulty": "hard",
+   "skill_ar": "القواعد — I wish",
+   "passage_id": null,
+   "stem_ar": "Choose the grammatically correct sentence expressing a wish about the present:",
+   "options": [
+    {
+     "key": "أ",
+     "text_ar": "I wish I have more time to finish the project."
+    },
+    {
+     "key": "ب",
+     "text_ar": "I wish I had more time to finish the project."
+    },
+    {
+     "key": "ج",
+     "text_ar": "I wish I having more time to finish the project."
+    },
+    {
+     "key": "د",
+     "text_ar": "I wish I will have more time to finish the project."
+    }
+   ],
+   "source_ar": "كويز من إعداد المعلم — الوحدة الأولى"
+  }
+ ]
+}
