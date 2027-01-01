@@ -2,6 +2,18 @@
 /* ── دروس «ذاكر والعب»: كل درس = امتحان جاهز عندنا، وبيتبني منه حوار شرح + جولة ١٥ سؤال. ── */
 
 const SUBJECT_ORDER = ['arabic', 'history', 'physics', 'english'];
+/* اسم الدرس للعرض: بنشيل أي بادئة من نوع «امتحان/اختبار/كويز …» لأن دي أسامي امتحانات مش دروس. */
+function lessonTitle(raw) {
+  let t = String(raw == null ? '' : raw).trim();
+  if (!t) return 'الدرس';
+  const parts = t.split(/\s*[—–]\s*|\s+-\s+/).filter(Boolean);
+  if (parts.length > 1 && /^(امتحان|اختبار|كويز|أسئلة|اسئلة|مراجعة|تدريب|نموذج)/.test(parts[0])) {
+    t = parts.slice(1).join(' — ').trim();
+  }
+  t = t.replace(/^(امتحان شامل|امتحان|اختبار|كويز)\s+/, '').trim();
+  return t || 'الدرس';
+}
+
 const SUBJECT_AR = { arabic: 'اللغة العربية', history: 'التاريخ', physics: 'الفيزياء', english: 'اللغة الإنجليزية' };
 
 function mcqOnly(exam) {
@@ -32,7 +44,7 @@ function build(exams) {
     if (!bySubject.has(slug)) bySubject.set(slug, []);
     bySubject.get(slug).push({
       id: e.slug,
-      title: e.title || 'درس',
+      title: lessonTitle(e.title),
       unit: e.unit || '',
       term: e.term || '',
       teacher: (e.teacher && (e.teacher.name_ar || e.teacher)) || '',
@@ -158,4 +170,4 @@ function questionsFor(exam, n = 15) {
   }));
 }
 
-module.exports = { build, byId, dialogue, questionsFor, SUBJECT_AR };
+module.exports = { lessonTitle, build, byId, dialogue, questionsFor, SUBJECT_AR };
