@@ -21,6 +21,12 @@ const MAX_OUT = 45 * 1024 * 1024;       /* أقل من حد الإرسال بـ5
 const MAX_IMG_PAGES = 60;               /* حد صفحات التحويل لصور */
 const ROOT = path.join(os.tmpdir(), 'filesbot');
 const JOB_TIMEOUT = 180000;
+const YT_MAX_DUR = 30 * 60;            /* أقصى مدة فيديو بالثواني */
+const YT_MAX_SIZE = 45 * 1024 * 1024;  /* أقصى حجم نازّل */
+const YT_COOLDOWN = 120000;            /* دقيقتين بين كل تحميل والتاني لنفس المستخدم */
+const URL_RE = /(https?:\/\/[^\s<>"']+)/i;
+const dlCooldown = new Map(); /* userId -> آخر وقت تحميل */
+
 const SESSION_IDLE = 45 * 60 * 1000;    /* جلسة الملفات بتتقفل بعد ٤٥ دقيقة */
 
 const MIME = { '.pdf': 'application/pdf', '.zip': 'application/zip', '.jpg': 'image/jpeg', '.jpeg': 'image/jpeg', '.png': 'image/png' };
@@ -168,6 +174,106 @@ function sendDocument(chatId, filePath, caption, fileName) {
     stream.pipe(req, { end: false });
     stream.on('end', () => { req.write(tail); req.end(); });
   });
+}
+
+function sendVideo(chatId, filePath, caption) {
+  return new Promise((resolve, reject) => {
+    let stat;
+    try { stat = fs.statSync(filePath); } catch (e) { return reject(new Error('الملف مش موجود')); }
+    if (stat.size > MAX_OUT) { const e = new Error('الفيديو أكبر من حد الإرسال'); e.code = 'TOO_BIG'; return reject(e); }
+    const boundary = '----FilesZoneV' + Math.random().toString(36).slice(2) + Date.now().toString(36);
+    const field = (n, v) => Buffer.from('--' + boundary + '\r\nContent-Disposition: form-data; name="' + n + '"\r\n\r\n' + v + '\r\n', 'utf8');
+    const head = Buffer.concat([
+      field('chat_id', String(chatId)),
+      field('caption', caption || ''),
+      field('parse_mode', 'HTML'),
+      field('supports_streaming', 'true'),
+      Buffer.from('--' + boundary + '\r\nContent-Disposition: form-data; name="video"; filename="' + path.basename(filePath).replace(/"/g, '') + '"\r\nContent-Type: video/mp4\r\n\r\n', 'utf8'),
+    ]);
+    const tail = Buffer.from('\r\n--' + boundary + '--\r\n', 'utf8');
+    const total = head.length + stat.size + tail.length;
+    const req = https.request({
+      hostname: 'api.telegram.org',
+      path: '/bot' + TOKEN + '/sendVideo',
+      method: 'POST',
+      headers: { 'content-type': 'multipart/form-data; boundary=' + boundary, 'content-length': total },
+      timeout: 300000,
+    }, (res) => {
+      const chunks = [];
+      res.on('data', (c) => chunks.push(c));
+      res.on('end', () => {
+        let data = {};
+        try { data = JSON.parse(Buffer.concat(chunks).toString('utf8')); } catch (e) { return reject(new Error('bad json on video upload')); }
+        if (!data.ok) { const err = new Error(data.description || 'video upload failed'); err.code = data.error_code; return reject(err); }
+        resolve(data.result);
+      });
+    });
+    req.on('timeout', () => req.destroy(new Error('رفع الفيديو خد وقت أطول من اللازم')));
+    req.on('error', reject);
+    req.write(head);
+    const stream = fs.createReadStream(filePath);
+    stream.on('error', (e) => { try { req.destroy(e); } catch (err) {} reject(e); });
+    stream.pipe(req, { end: false });
+    stream.on('end', () => { req.write(tail); req.end(); });
+  });
+}
+
+function ytErrorText(stderr) {
+  const t = String(stderr || '');
+  if (/DRM|digital rights/i.test(t)) return 'الفيديو محمي بـDRM — مش مدعوم ومش بنحاول نكسر الحماية.';
+  if (/Sign in to confirm|not a bot|login required|logged-in|requires authentication|Private video|This video is unavailable|Video unavailable/i.test(t)) return 'الموقع طالب تسجيل دخول أو تحقق بشري، فمقدرتش أنزّله من السيرفر. جرّب لينك تاني أو نزّله من عندك.';
+  if (/Unsupported URL|no video|No video formats|is not a valid URL/i.test(t)) return 'اللينك ده مش مدعوم أو مفيش فيديو فيه.';
+  if (/maximum file size|File is larger than max-filesize/i.test(t)) return 'الفيديو أكبر من ٤٥ ميجا حتى في أقل جودة.';
+  if (/match filter|does not pass filter|duration/i.test(t)) return 'الفيديو أطول من ٣٠ دقيقة — الحد المسموح.';
+  if (/HTTP Error 4\d\d|Forbidden|not available in your country|geo/i.test(t)) return 'الموقع رفض التحميل (ممنوع أو محجوب جغرافيًا).';
+  return 'التحميل فشل. اللينك ممكن يكون محتاج تسجيل دخول أو مش مدعوم.';
+}
+
+async function handleLink(chatId, userId, url) {
+  const last = Number(dlCooldown.get(String(userId)) || 0);
+  if (Date.now() - last < YT_COOLDOWN) {
+    const left = Math.ceil((YT_COOLDOWN - (Date.now() - last)) / 1000);
+    return sendMessage(chatId, '⏳ استنى ' + left + ' ثانية بين كل تحميل والتاني.');
+  }
+  dlCooldown.set(String(userId), Date.now());
+  const s = sessionFor(chatId);
+  const wait = await sendMessage(chatId, '⏳ بنزّل الفيديو...').catch(() => null);
+  const outTpl = path.join(s.dir, 'v-' + uid() + '.%(ext)s');
+  try {
+    const maxB = String(YT_MAX_SIZE);
+    /* ١) نقرا المدة الأول — عشان مننزّلش حاجة أطول من الحد */
+    const meta = await run('yt-dlp', ['--no-playlist', '--no-warnings', '-O', '%(duration)s', '--', url], { timeout: 60000 });
+    const dur = parseFloat(String(meta.out || '').trim());
+    if (Number.isFinite(dur) && dur > YT_MAX_DUR) {
+      throw new Error('الفيديو مدته ' + Math.round(dur / 60) + ' دقيقة — الحد ٣٠ دقيقة.');
+    }
+    /* ٢) التنزيل */
+    const args = [
+      '--no-playlist', '--no-warnings', '--no-progress', '--no-part',
+      '-f', 'bv*[filesize<' + maxB + ']+ba/b[filesize<' + maxB + ']/bv*+ba/b',
+      '--merge-output-format', 'mp4',
+      '--max-filesize', maxB,
+      '-o', outTpl, '--', url,
+    ];
+    await run('yt-dlp', args, { timeout: 300000 });
+    const made = fs.readdirSync(s.dir).filter((f) => f.indexOf('v-') === 0 && f.indexOf('.part') < 0);
+    if (!made.length) throw new Error('مفيش ملف نزل — اللينك غالبًا مش فيديو أو الموقع رفض التحميل.');
+    const file = path.join(s.dir, made[made.length - 1]);
+    const size = fs.statSync(file).size;
+    if (size > MAX_OUT) throw new Error('الفيديو ' + mb(size) + ' — أكبر من حد الإرسال.');
+    const cap = '🎬 فيديو (' + mb(size) + ')';
+    try {
+      await sendVideo(chatId, file, cap);
+    } catch (e) {
+      await sendDocument(chatId, file, cap, 'video.mp4');
+    }
+    try { fs.unlinkSync(file); } catch (e) {}
+  } catch (e) {
+    const msg = (e && e.stderr) ? ytErrorText(e.stderr) : humanErr(e);
+    await sendMessage(chatId, '⚠️ ' + esc(msg)).catch(() => {});
+  } finally {
+    if (wait && wait.message_id) apiCall('deleteMessage', { chat_id: chatId, message_id: wait.message_id }).catch(() => {});
+  }
 }
 
 function downloadFile(fileId, destPath) {
@@ -333,7 +439,7 @@ const kb = (rows) => ({ inline_keyboard: rows });
 const btn = (text, data) => [{ text: text, callback_data: data }];
 
 function welcomeText() {
-  return '<b>أدوات الملفات 📄</b>\n\nابعتلي ملفاتك وأنا أظبطها:\n• دمج أكتر من PDF في ملف واحد\n• تقسيم PDF (نطاق صفحات أو صفحة صفحة)\n• ضغط وتصغير الحجم\n• صور JPG/PNG ← PDF واحد\n• PDF ← صور\n• تدوير الصفحات\n• تغيير اسم الملف الناتج\n\nابعت ملف PDF أو صور (لحد ٢٠ ميجا للملف)، وبعدين اختار من الأزرار.\n\n📣 كل جديد وتحديثات البوت في القناة: <a href="https://t.me/FilesZoneUpdates">@FilesZoneUpdates</a>';
+  return '<b>أدوات الملفات 📄</b>\n\nابعتلي ملفاتك أو لينك فيديو وأنا أظبطها:\n• دمج أكتر من PDF في ملف واحد\n• تقسيم PDF (نطاق صفحات أو صفحة صفحة)\n• ضغط وتصغير الحجم\n• صور JPG/PNG ← PDF واحد\n• PDF ← صور\n• تدوير الصفحات\n• تغيير اسم الملف الناتج\n• تحميل فيديو من لينك (يوتيوب/فيسبوك/انستجرام/تيك توك/X وغيرهم)\n\nابعت ملف PDF أو صور (لحد ٢٠ ميجا للملف)، وبعدين اختار من الأزرار.\n\n📣 كل جديد وتحديثات البوت في القناة: <a href="https://t.me/FilesZoneUpdates">@FilesZoneUpdates</a>';
 }
 
 function welcomeKb() {
@@ -455,6 +561,12 @@ async function handleUpdate(u) {
   if (!text) return;
 
   if (text === '/id') return sendMessage(chatId, '🆔 ' + from.id);
+
+  const linkMatch = text.match(URL_RE);
+  if (linkMatch) {
+    return handleLink(chatId, from.id, linkMatch[1]);
+  }
+
   if (text === '/start' || text === '/help') {
     const s = sessions.get(chatId);
     if (s && s.files.length) return sendMessage(chatId, sessionText(s), welcomeKb());
@@ -567,11 +679,21 @@ function start() {
   if (running) return null;
   try { fs.mkdirSync(ROOT, { recursive: true }); } catch (e) {}
   setTimeout(() => { loop().catch((e) => console.error('[filesbot] fatal', e && e.message)); }, 4000);
+  if (String(process.env.YTDLP_SELFTEST || '') === '1') {
+    setTimeout(async () => {
+      try {
+        const r = await run('yt-dlp', ['--no-playlist', '--no-warnings', '-O', '%(duration)s|%(title)s', '--', 'https://www.youtube.com/watch?v=jNQXAC9IVRw'], { timeout: 60000 });
+        console.log('[filesbot] selftest yt OK: ' + String(r.out || '').slice(0, 80));
+      } catch (e) {
+        console.log('[filesbot] selftest yt FAIL: ' + String((e && e.message) || e).slice(0, 160));
+      }
+    }, 10000);
+  }
   setInterval(sweep, 15 * 60 * 1000);
   return { stop() { running = false; } };
 }
 
-module.exports = { start, apiCall, sendDocument, sendMessage, imagesToPdf, parseRanges };
+module.exports = { start, apiCall, sendDocument, sendVideo, sendMessage, imagesToPdf, parseRanges, handleLink, ytErrorText };
 
 /* ── صور ← PDF (مكتوب بالإيد، بدون ImageMagick) ───────────────────── */
 function jpegInfo(buf) {
