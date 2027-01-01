@@ -273,12 +273,12 @@ function questionCard(q, saved, exam, opts) {
       <label class="lx-opt">
         <input type="radio" name="q_${esc(q.id)}" value="${esc(o.key)}"${String(saved) === String(o.key) ? ' checked' : ''}>
         <span class="lx-opt__k">${esc(o.key)}</span>
-        <span class="lx-opt__t">${esc(o.text)}</span>
+        <span class="lx-opt__t" dir="auto">${esc(o.text)}</span>
       </label>`).join('');
-    return `<article class="card lx-q" id="q-${esc(q.id)}">${head}<p class="lx-q__prompt">${esc(q.stem)}</p><div class="lx-opts">${optsHtml}</div></article>`;
+    return `<article class="card lx-q" id="q-${esc(q.id)}">${head}<p class="lx-q__prompt" dir="auto">${esc(q.stem)}</p><div class="lx-opts">${optsHtml}</div></article>`;
   }
   return `<article class="card lx-q lx-q--essay" id="q-${esc(q.id)}">${head}
-    <p class="lx-q__prompt">${esc(q.stem)}</p>
+    <p class="lx-q__prompt" dir="auto">${esc(q.stem)}</p>
     <textarea class="input lx-essay" name="q_${esc(q.id)}" rows="7" placeholder="اكتب إجابتك هنا…">${esc(saved || '')}</textarea>
     <p class="hint">${q.minWords ? `الحد الأدنى ${q.minWords} كلمة · ` : ''}بيتحفظ تلقائيًا. المقالي بيتقارن بالإجابة النموذجية بعد التسليم.</p>
   </article>`;
@@ -377,7 +377,7 @@ function result({ exam, attempt, opts }) {
           <span class="badge badge--muted">${num(d.marks)} درجة</span>
           <span class="badge ${d.adjusted ? 'badge--warn' : 'badge--ok'}">${d.adjusted ? 'درجة معدّلة' : 'مطابقة تلقائية'}</span>
         </div>
-        <p class="lx-q__prompt">${esc(q.stem)}</p>
+        <p class="lx-q__prompt" dir="auto">${esc(q.stem)}</p>
         <div class="lx-essay-grid">
           <div class="lx-essay-col"><h4>إجابتك</h4><p class="lx-answer">${esc(d.answer || '— لم تُجب —')}</p></div>
           <div class="lx-essay-col"><h4>الإجابة النموذجية</h4><p class="lx-answer lx-answer--model">${esc(q.model)}</p></div>
@@ -472,14 +472,14 @@ function keyRow(q, opts) {
         <li class="${o.key === q.answer ? 'is-correct' : ''}">${o.key === q.answer ? checkIcon() : '<span class="lx-dot"></span>'}<span>${esc(o.text)}</span></li>`).join('');
       return `<article class="lx-key">
         <div class="lx-q__head"><span class="lx-q__n">${q.no}</span>${diffBadge(q.difficulty)}<span class="badge badge--muted">اختياري · ${num(q.marks)}</span>${q.skill ? `<span class="badge badge--muted">${esc(q.skill)}</span>` : ''}</div>
-        <p class="lx-q__prompt">${esc(q.stem)}</p>
+        <p class="lx-q__prompt" dir="auto">${esc(q.stem)}</p>
         <ul class="lx-kp lx-kp--choices">${choices}</ul>
         <p class="lx-review__explain">${esc(q.explanation)}</p>
       </article>`;
     }
     return `<article class="lx-key">
       <div class="lx-q__head"><span class="lx-q__n">${q.no}</span>${diffBadge(q.difficulty)}<span class="badge badge--muted">مقالي · ${num(q.marks)}</span>${q.skill ? `<span class="badge badge--muted">${esc(q.skill)}</span>` : ''}</div>
-      <p class="lx-q__prompt">${esc(q.stem)}</p>
+      <p class="lx-q__prompt" dir="auto">${esc(q.stem)}</p>
       <h4>الإجابة النموذجية</h4>
       <p class="lx-answer lx-answer--model">${esc(q.model)}</p>
       <h4 class="lx-kp-title">نقاط توزيع الدرجة</h4>
