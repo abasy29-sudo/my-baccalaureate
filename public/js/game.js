@@ -157,7 +157,7 @@
       if (!j || !j.ok) { if (xpEl) xpEl.textContent = 'مش قادرين نحفظ النتيجة — جرّب تاني.'; return; }
       if (xpEl) xpEl.textContent = '+' + j.gained + ' XP · المستوى ' + j.level + (j.levelUp ? ' — طلعت مستوى جديد! 🎉' : '');
       if (nb && j.newBadges && j.newBadges.length) {
-        nb.innerHTML = j.newBadges.map(function (b) { return '<span class="bz-badge is-on is-new">' + b.emoji + ' <b>' + b.ar + '</b></span>'; }).join('');
+        nb.innerHTML = j.newBadges.map(function (b) { return '<span class="bz-badge is-on is-new"><b>' + b.ar + '</b></span>'; }).join('');
       }
       paintBadges(j.badges || []);
       loadBoard();
