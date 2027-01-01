@@ -1,6 +1,6 @@
 {
  "schema": "mybac-exam-index/v1",
- "updated_at": "2026-12-31T12:19:09+02:00",
+ "updated_at": "2027-01-01T00:35:00+02:00",
  "notes_ar": "خانة مستقلة للنماذج الاسترشادية (models_ar) تُضاف مادة مادة أول ما ينزل نموذج، وكل نموذج يخرج ملزمة بخط اليد. كل سؤال في أي امتحان يحمل source_ar: «كتاب الوزارة» أو «على نمط الكتب الخارجية»، والامتحان يخلط بين المصدرين.",
  "exams": [
   {
@@ -2215,6 +2215,42 @@
     "exam": "arabic/17-unit2-revision-lecture/exam.json",
     "public": "arabic/17-unit2-revision-lecture/exam.public.json",
     "answer_pdf": "arabic/17-unit2-revision-lecture/answer-key.pdf"
+   }
+  },
+  {
+   "exam_id": "hi-quiz-u1-build-state",
+   "scope": "custom",
+   "subject": "history",
+   "youtube_id": null,
+   "lecture_ids": [],
+   "title_ar": "كويز الدرس الأول — بناء الدولة المصرية",
+   "chapter_ar": "الوحدة الأولى",
+   "teacher_ar": "كويز جاهز",
+   "questions": 22,
+   "marks": 22,
+   "passages": 0,
+   "dir": "history/quiz-u1-01-build-state",
+   "files": {
+    "exam": "history/quiz-u1-01-build-state/exam.json",
+    "public": "history/quiz-u1-01-build-state/exam.public.json"
+   }
+  },
+  {
+   "exam_id": "hi-quiz-u1-source-book",
+   "scope": "custom",
+   "subject": "history",
+   "youtube_id": null,
+   "lecture_ids": [],
+   "title_ar": "كويز الدرس الأول — كتاب المصدر",
+   "chapter_ar": "الوحدة الأولى",
+   "teacher_ar": "كويز جاهز",
+   "questions": 20,
+   "marks": 20,
+   "passages": 0,
+   "dir": "history/quiz-u1-01-source-book",
+   "files": {
+    "exam": "history/quiz-u1-01-source-book/exam.json",
+    "public": "history/quiz-u1-01-source-book/exam.public.json"
    }
   }
  ],
