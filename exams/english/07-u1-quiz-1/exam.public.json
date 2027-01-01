@@ -47,7 +47,16 @@
   "answer_key_locked": true,
   "answer_key_note_ar": "الإجابات والتفسيرات في exam.json فقط، ولا تُعرض قبل التسليم النهائي."
  },
- "passages": [],
+ "passages": [
+  {
+   "id": "p1",
+   "order": 1,
+   "title_ar": "نص القراءة — Social media and teenagers",
+   "image": "passages/p1.png",
+   "source_ar": "",
+   "text_ar": ""
+  }
+ ],
  "questions": [
   {
    "id": "q1",
@@ -375,8 +384,8 @@
    "marks": 1,
    "difficulty": "medium",
    "skill_ar": "القراءة — الفكرة الرئيسية",
-   "passage_id": null,
-   "stem_ar": "اقرأ الفقرة التالية ثم أجب عن السؤال:\n\"In today's fast-changing world, social media plays a major role in shaping how teenagers think, feel, and see themselves. Psychologists use the term 'highlight-reel effect' to describe the selective posting of perfect moments online. When viewers instinctively treat this 'highlight reel' as an accurate picture of reality, it leads to dangerous social comparison. A recent study found that teenagers who spend more than three hours a day on image-based platforms are twice as likely to report symptoms of low self-esteem. To protect their mental health, teenagers must develop media literacy skills. They need to understand that what they see online is a curated reality, not the complete picture.\"\n\nالسؤال: What is the main idea of the text?",
+   "passage_id": "p1",
+   "stem_ar": "اقرأ النص الإنجليزي اللي في الكارت اللي فوق، وبعدين اختر الفكرة الرئيسية للنص:",
    "options": [
     {
      "key": "أ",
