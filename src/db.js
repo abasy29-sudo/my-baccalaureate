@@ -640,6 +640,30 @@ db.exec(`CREATE TABLE IF NOT EXISTS activation_codes (
 );`);
 ensureColumn('users', 'member_until', 'TEXT');
 
+/* تقدّم «ذاكر والعب»: XP ومستويات وشارات وأخطاء ولوحة صدارة. */
+db.exec(`CREATE TABLE IF NOT EXISTS game_profiles (
+  user_id INTEGER PRIMARY KEY REFERENCES users(id) ON DELETE CASCADE,
+  xp INTEGER NOT NULL DEFAULT 0,
+  games INTEGER NOT NULL DEFAULT 0,
+  correct INTEGER NOT NULL DEFAULT 0,
+  answered INTEGER NOT NULL DEFAULT 0,
+  best_streak INTEGER NOT NULL DEFAULT 0,
+  updated_at TEXT
+);`);
+db.exec(`CREATE TABLE IF NOT EXISTS game_badges (
+  user_id INTEGER NOT NULL REFERENCES users(id) ON DELETE CASCADE,
+  badge TEXT NOT NULL,
+  earned_at TEXT NOT NULL,
+  PRIMARY KEY (user_id, badge)
+);`);
+db.exec(`CREATE TABLE IF NOT EXISTS game_mistakes (
+  user_id INTEGER NOT NULL REFERENCES users(id) ON DELETE CASCADE,
+  question_id INTEGER NOT NULL,
+  subject TEXT NOT NULL DEFAULT '',
+  created_at TEXT NOT NULL,
+  PRIMARY KEY (user_id, question_id)
+);`);
+
 /* بينشر أي حاجة وقتها جه. بتتنادى عند التشغيل وكل دقيقة من السيرفر.
    مابتلمسش أي حاجة منشورة بالفعل ومابتلمسش أي صف مالوش publish_at. */
 function publishDue() {
