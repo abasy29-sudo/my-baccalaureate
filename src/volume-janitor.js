@@ -13,8 +13,9 @@ const { db, now, getSetting, setSetting } = require('./db');
 const { compressInPlace, MIN_BYTES } = require('./pdf-compress');
 
 const BACKUP_MAX_AGE_MS = 10 * 60 * 1000;
-const PER_TICK = 2;
-const TICK_MS = 10 * 60 * 1000;
+const PER_TICK = 4;
+const FIRST_TICK = 8;
+const TICK_MS = 3 * 60 * 1000;
 
 function removeStaleBackups() {
   let removed = 0;
@@ -69,12 +70,12 @@ function candidates(limit) {
 }
 
 let busy = false;
-async function tick() {
+async function tick(limit) {
   if (busy) return;
   busy = true;
   try {
     removeStaleBackups();
-    const list = candidates(PER_TICK);
+    const list = candidates(limit || PER_TICK);
     let saved = 0;
     for (const item of list) {
       const r = await compressInPlace(item.full);
@@ -96,7 +97,7 @@ async function tick() {
 }
 
 function start() {
-  setTimeout(tick, 20 * 1000);
+  setTimeout(() => { tick(FIRST_TICK); }, 20 * 1000);
   const timer = setInterval(tick, TICK_MS);
   if (timer.unref) timer.unref();
 }
