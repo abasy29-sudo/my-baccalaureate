@@ -35,6 +35,7 @@ const dictPages = require('./src/pages/dictionary');
 const calcPages = require('./src/pages/calculator');
 const contentPages = require('./src/pages/content');
 const nexoraPages = require('./src/pages/nexora');
+const accountPages = require('./src/pages/account');
 const AI = require('./src/ai');
 const IMG = require('./src/images');
 const VOICE = require('./src/voice');
@@ -2753,6 +2754,52 @@ get('/lectures/:id', (ctx) => {
     }
   } catch (e) { /* the exam button is a bonus, never a reason to fail the page */ }
   H.html(ctx.res, 200, lec.lecturePage(ctx, data));
+});
+
+/* ── «بياناتي»: تصدير البيانات وحذف الحساب ───────────────────── */
+get('/account', (ctx) => {
+  if (!needUser(ctx)) return;
+  const data = accountPages.collectUserData(ctx.user);
+  const authRow = db.prepare('SELECT password_hash FROM users WHERE id = ?').get(ctx.user.id) || {};
+  H.html(ctx.res, 200, accountPages.accountPage(ctx, {
+    notice: ctx.query.notice || '',
+    error: ctx.query.error || '',
+    counts: data.counts,
+    hasPassword: Boolean(authRow.password_hash),
+  }));
+});
+
+get('/account/export.json', (ctx) => {
+  if (!needUser(ctx)) return;
+  const data = accountPages.collectUserData(ctx.user);
+  const stamp = new Date().toISOString().slice(0, 10);
+  H.json(ctx.res, 200, data, {
+    'Content-Disposition': `attachment; filename="baczone-my-data-${stamp}.json"`,
+    'Cache-Control': 'no-store',
+  });
+});
+
+post('/account/delete', (ctx) => {
+  if (!needUser(ctx)) return;
+  const b = ctx.body || {};
+  const back = (msg) => H.redirect(ctx.res, '/account?error=' + encodeURIComponent(msg));
+  if (ctx.user.role === 'admin') {
+    return back(ctx.lang === 'en' ? 'Admin accounts cannot be deleted from here.' : 'حساب المشرف مبيتحذفش من هنا.');
+  }
+  if (!b.sure) return back(ctx.lang === 'en' ? 'Tick the box to confirm.' : 'لازم تأكد إنك فاهم إن الحذف نهائي.');
+  const authRow = db.prepare('SELECT password_hash FROM users WHERE id = ?').get(ctx.user.id) || {};
+  if (authRow.password_hash) {
+    if (!A.verifyPassword(String(b.password || ''), authRow.password_hash)) {
+      return back(ctx.lang === 'en' ? 'Wrong password.' : 'كلمة المرور غلط.');
+    }
+  } else if (String(b.confirm || '').trim() !== 'احذف') {
+    return back(ctx.lang === 'en' ? 'Type «احذف» to confirm.' : 'اكتب كلمة «احذف» للتأكيد.');
+  }
+  const removed = accountPages.deleteUserData(ctx.user.id);
+  A.destroySession(ctx.cookies && ctx.cookies.mb_sid);
+  console.log('[account] deleted user ' + ctx.user.id + ' rows: ' + JSON.stringify(removed));
+  const bye = ctx.lang === 'en' ? 'Your account and all its data were deleted.' : 'تم حذف حسابك وكل بياناتك نهائيًا.';
+  H.redirect(ctx.res, '/login?notice=' + encodeURIComponent(bye), { 'Set-Cookie': ['mb_sid=; Path=/; Max-Age=0; SameSite=Lax'] });
 });
 
 get('/settings', (ctx) => {
