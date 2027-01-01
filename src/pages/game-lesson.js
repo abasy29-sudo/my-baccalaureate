@@ -57,7 +57,7 @@ function lessonPage(ctx, data) {
         <button type="button" class="bz-ls__speed" data-speed="1.5">١.٥×</button>
         <button type="button" class="bz-ls__speed" data-speed="2">٢×</button>
       </div>
-      <span class="bz-ls__prog" id="bzLsProg">0 / ${messages.length}</span>
+      <span class="bz-ls__prog" id="bzLsProg">0 ${L(lang, 'من', 'of')} ${messages.length}</span>
     </div>
     <div class="gz-bar bz-ls__bar-line"><i id="bzLsBar" style="width:0%"></i></div>
   </section>
@@ -72,6 +72,8 @@ function lessonPage(ctx, data) {
       <a class="gz-btn gz-btn--ghost" href="/game?subject=${encodeURIComponent(exam.subjectSlug || '')}">${L(lang, 'دروس تانية', 'Other lessons')}</a>
     </div>
   </section>
+
+  <div class="bz-ls__gap" aria-hidden="true"></div>
 
   <script src="/static/js/dialogue.js?v=${require('../config').config.assetVersion}" defer></script>`;
   return layout(ctx, { title: exam.title || L(lang, 'درس', 'Lesson'), active: 'game', body });
