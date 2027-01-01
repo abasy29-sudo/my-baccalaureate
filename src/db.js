@@ -627,6 +627,19 @@ ensureColumn('mistakes', 'type', "TEXT NOT NULL DEFAULT 'mcq'");
 ensureColumn('files', 'publish_at', 'TEXT');
 ensureColumn('lectures', 'publish_at', 'TEXT');
 
+/* أكواد التفعيل: كود بيتولّد من الإدارة، الطالب بيدخله فياخد مدة عضوية. */
+db.exec(`CREATE TABLE IF NOT EXISTS activation_codes (
+  code TEXT PRIMARY KEY,
+  days INTEGER NOT NULL DEFAULT 30,
+  note TEXT NOT NULL DEFAULT '',
+  revoked INTEGER NOT NULL DEFAULT 0,
+  used_by INTEGER REFERENCES users(id) ON DELETE SET NULL,
+  used_at TEXT,
+  created_by INTEGER REFERENCES users(id) ON DELETE SET NULL,
+  created_at TEXT NOT NULL
+);`);
+ensureColumn('users', 'member_until', 'TEXT');
+
 /* بينشر أي حاجة وقتها جه. بتتنادى عند التشغيل وكل دقيقة من السيرفر.
    مابتلمسش أي حاجة منشورة بالفعل ومابتلمسش أي صف مالوش publish_at. */
 function publishDue() {
