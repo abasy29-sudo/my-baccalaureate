@@ -2969,29 +2969,54 @@ post('/api/prefs', (ctx) => {
 
 get('/admin/ai', adminPage((ctx) => {
   const ar = ctx.lang !== 'en';
-  const masked = AI.maskedOpenrouterKey();
-  const src = AI.keySource();
-  const msg = ctx.query.ok ? (ar ? 'المفتاح اتحفظ.' : 'Key saved.') : (ctx.query.err || '');
-  const savedText = masked ? masked + (src === 'env' ? (ar ? ' (من متغيرات البيئة)' : ' (from environment)') : '') : (ar ? 'مفيش مفتاح محفوظ لسه.' : 'No key saved yet.');
+  const rows = AI.providersStatus();
+  const msg = ctx.query.ok ? (ar ? 'اتحفظ.' : 'Saved.') : (ctx.query.err || '');
+  const srcLabel = (src) => src === 'env' ? (ar ? 'متغير بيئة' : 'environment') : src === 'settings' ? (ar ? 'محفوظ في القاعدة' : 'database') : (ar ? 'مش متظبط' : 'not set');
+  const table = rows.map((r) => `<tr>
+      <td><b>${V.esc(r.provider)}</b></td>
+      <td>${r.configured ? V.badge(ar ? 'شغال' : 'ready', 'ok') : V.badge(ar ? 'ناقص' : 'missing', 'warn')}</td>
+      <td dir="ltr">${V.esc(r.token || '—')}</td>
+      <td>${V.esc(srcLabel(r.tokenSource))}</td>
+      <td dir="ltr">${V.esc(r.model || '—')}</td>
+    </tr>`).join('');
   const parts = [];
-  parts.push('<h1 style="font-size:20px;margin:0 0 12px">' + (ar ? 'مفتاح الـAI' : 'AI key') + '</h1>');
-  parts.push('<p class="muted">' + esc(savedText) + '</p>');
-  if (msg) parts.push('<p><b>' + esc(String(msg)) + '</b></p>');
-  parts.push('<form method="post" action="/admin/ai"><input name="key" type="password" autocomplete="off" placeholder="sk-or-v1-...">');
-  parts.push('<button class="btn btn--primary" type="submit">' + (ar ? 'حفظ المفتاح' : 'Save key') + '</button></form>');
-  parts.push('<p class="muted">' + (ar ? 'بيتحفظ في قاعدة البيانات ومش بيظهر تاني.' : 'Stored in the database, never shown again.') + '</p>');
+  parts.push('<h1 style="font-size:20px;margin:0 0 12px">' + (ar ? 'مزودين Bac AI' : 'Bac AI providers') + '</h1>');
+  if (msg) parts.push('<p><b>' + V.esc(String(msg)) + '</b></p>');
+  parts.push('<table class="table"><thead><tr><th>' + (ar ? 'المزود' : 'Provider') + '</th><th>' + (ar ? 'الحالة' : 'Status') + '</th><th>' + (ar ? 'المفتاح' : 'Key') + '</th><th>' + (ar ? 'المصدر' : 'Source') + '</th><th>' + (ar ? 'الموديل' : 'Model') + '</th></tr></thead><tbody>' + table + '</tbody></table>');
+  parts.push('<p class="muted">' + (ar ? 'المفاتيح بتتخزن في قاعدة البيانات ومش بتظهر كاملة تاني — آخر ٤ حروف بس.' : 'Keys are stored in the database and never shown in full again — only the last 4 characters.') + '</p>');
+  parts.push('<hr><h2 style="font-size:16px">' + (ar ? 'OpenRouter' : 'OpenRouter') + '</h2>');
+  parts.push('<form method="post" action="/admin/ai"><input type="hidden" name="provider" value="openrouter"><input name="key" type="password" autocomplete="off" placeholder="sk-or-v1-..."> <input name="model" placeholder="' + V.esc(AI.chosenOpenrouterModel() || '') + '"> <button class="btn btn--primary" type="submit">' + (ar ? 'حفظ' : 'Save') + '</button></form>');
+  parts.push('<hr><h2 style="font-size:16px">' + (ar ? 'Cloudflare Workers AI' : 'Cloudflare Workers AI') + '</h2>');
+  parts.push('<form method="post" action="/admin/ai"><input type="hidden" name="provider" value="cloudflare"><input name="account" placeholder="Account ID" dir="ltr"> <input name="key" type="password" autocomplete="off" placeholder="API token"> <input name="model" placeholder="@cf/meta/llama-3.1-8b-instruct" dir="ltr"> <button class="btn btn--primary" type="submit">' + (ar ? 'حفظ' : 'Save') + '</button></form>');
+  parts.push('<hr><h2 style="font-size:16px">' + (ar ? 'SambaNova' : 'SambaNova') + '</h2>');
+  parts.push('<form method="post" action="/admin/ai"><input type="hidden" name="provider" value="sambanova"><input name="key" type="password" autocomplete="off" placeholder="API key"> <input name="model" placeholder="Meta-Llama-3.3-70B-Instruct" dir="ltr"> <button class="btn btn--primary" type="submit">' + (ar ? 'حفظ' : 'Save') + '</button></form>');
   parts.push('<p><a href="/nexora">' + (ar ? 'المساعد' : 'Assistant') + '</a></p>');
-  return '<!doctype html><html lang="ar" dir="rtl"><head><meta charset="utf-8"><title>AI key</title>'
+  return '<!doctype html><html lang="ar" dir="rtl"><head><meta charset="utf-8"><title>AI providers</title>'
     + '<link rel="stylesheet" href="/static/css/app.css"></head><body class="page-body"><main class="auth-wrap"><section class="card">'
     + parts.join('') + '</section></main></body></html>';
 }));
 
 post('/admin/ai', (ctx) => {
-  if (!ctx.user || !isAdminEmail(ctx.user.email)) return H.redirect(ctx.res, '/login');
-  const key = String(ctx.body && ctx.body.key || '').trim();
+  if (!ctx.user || (ctx.user.role !== 'admin' && !isAdminEmail(ctx.user.email))) return H.redirect(ctx.res, '/login');
+  const b = ctx.body || {};
+  const key = String(b.key || '').trim();
+  const model = String(b.model || '').trim();
+  const provider = String(b.provider || 'openrouter').trim();
   const ar = ctx.lang !== 'en';
-  const ok = key.length >= 20 ? AI.saveOpenrouterKey(key) : false;
-  H.redirect(ctx.res, '/admin/ai?' + (ok ? 'ok=1' : 'err=' + encodeURIComponent(ar ? 'المفتاح قصير جدًا.' : 'Key too short.')));
+  let ok = false;
+  if (provider === 'cloudflare') {
+    const account = String(b.account || '').trim();
+    ok = (key.length >= 20 || !key) && (account.length >= 10 || !account || AI.cfConfigured());
+    if (ok) ok = AI.saveCloudflare({ account, token: key.length >= 20 ? key : '', model });
+  } else if (provider === 'sambanova') {
+    ok = key.length >= 20 || (model && AI.sambaConfigured());
+    if (ok) ok = AI.saveSamba({ token: key.length >= 20 ? key : '', model });
+  } else {
+    ok = key.length >= 20 ? AI.saveOpenrouterKey(key) : false;
+    if (ok && model) AI.setChosenOpenrouterModel(model);
+  }
+  const q = ok ? 'ok=1' : 'err=' + encodeURIComponent(ar ? 'المفتاح قصير جدًا.' : 'Key too short.');
+  H.redirect(ctx.res, '/admin/ai?' + q);
 });
 
 /* ── admin pages & actions ────────────────────────────────────────── */
