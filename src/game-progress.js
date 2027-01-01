@@ -3,16 +3,16 @@
    كل الحساب هنا عشان الصفحة والسيرفر يستخدموا نفس القواعد. */
 
 const BADGES = [
-  { key: 'first', ar: 'أول خطوة', en: 'First step', emoji: '🎮', hint_ar: 'العب أول لعبة' },
-  { key: 'streak5', ar: 'خمسة على التوالي', en: 'Five in a row', emoji: '🔥', hint_ar: '٥ إجابات صح ورا بعض' },
-  { key: 'streak10', ar: 'عشرة على التوالي', en: 'Ten in a row', emoji: '⚡', hint_ar: '١٠ إجابات صح ورا بعض' },
-  { key: 'perfect', ar: 'كامل العدد', en: 'Perfect round', emoji: '💯', hint_ar: 'جولة كاملة من غير ولا غلطة' },
-  { key: 'blitz20', ar: 'سرعة البرق', en: 'Blitz', emoji: '⏱️', hint_ar: '٢٠ إجابة صح في تحدي ٦٠ ثانية' },
-  { key: 'mistakes_clear', ar: 'صفّيت حسابك', en: 'Clean slate', emoji: '🧹', hint_ar: 'خلّص تحدي الأخطاء كله صح' },
-  { key: 'games25', ar: 'مدمن مذاكرة', en: 'Regular', emoji: '🏅', hint_ar: '٢٥ لعبة' },
-  { key: 'correct100', ar: 'مية صح', en: 'Century', emoji: '🎯', hint_ar: '١٠٠ إجابة صح' },
-  { key: 'level5', ar: 'مستوى ٥', en: 'Level 5', emoji: '🥉', hint_ar: 'اوصل للمستوى ٥' },
-  { key: 'level10', ar: 'مستوى ١٠', en: 'Level 10', emoji: '🥇', hint_ar: 'اوصل للمستوى ١٠' },
+  { key: 'first', ar: 'أول خطوة', en: 'First step', icon: 'play', hint_ar: 'العب أول لعبة' },
+  { key: 'streak5', ar: 'خمسة على التوالي', en: 'Five in a row', icon: 'spark', hint_ar: '٥ إجابات صح ورا بعض' },
+  { key: 'streak10', ar: 'عشرة على التوالي', en: 'Ten in a row', icon: 'flag', hint_ar: '١٠ إجابات صح ورا بعض' },
+  { key: 'perfect', ar: 'كامل العدد', en: 'Perfect round', icon: 'check', hint_ar: 'جولة كاملة من غير ولا غلطة' },
+  { key: 'blitz20', ar: 'سرعة البرق', en: 'Blitz', icon: 'chart', hint_ar: '٢٠ إجابة صح في تحدي ٦٠ ثانية' },
+  { key: 'mistakes_clear', ar: 'صفّيت حسابك', en: 'Clean slate', icon: 'edit', hint_ar: 'خلّص تحدي الأخطاء كله صح' },
+  { key: 'games25', ar: 'مدمن مذاكرة', en: 'Regular', icon: 'cards', hint_ar: '٢٥ لعبة' },
+  { key: 'correct100', ar: 'مية صح', en: 'Century', icon: 'bank', hint_ar: '١٠٠ إجابة صح' },
+  { key: 'level5', ar: 'مستوى ٥', en: 'Level 5', icon: 'chart', hint_ar: 'اوصل للمستوى ٥' },
+  { key: 'level10', ar: 'مستوى ١٠', en: 'Level 10', icon: 'shield', hint_ar: 'اوصل للمستوى ١٠' },
 ];
 const BADGE_MAP = Object.fromEntries(BADGES.map((b) => [b.key, b]));
 
