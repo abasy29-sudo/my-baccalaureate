@@ -14,6 +14,7 @@ const { homePage } = require('./src/pages/home');
 const lib = require('./src/pages/library');
 const lec = require('./src/pages/lectures');
 const media = require('./src/pages/media');
+const telegramBotPages = require('./src/pages/telegram-bots');
 const inquiryPages = require('./src/pages/inquiries');
 const favPages = require('./src/pages/favorites');
 const misc = require('./src/pages/misc');
@@ -2812,6 +2813,11 @@ post('/api/hall/leave', (ctx) => {
   if (!ctx.user) return H.json(ctx.res, 401, { error: 'auth' });
   hall.leave(ctx.user.id);
   H.json(ctx.res, 200, { ok: true });
+});
+
+get('/telegram-bots', (ctx) => {
+  if (!needUser(ctx)) return;
+  H.html(ctx.res, 200, telegramBotPages.telegramBotsPage(ctx));
 });
 
 get('/audio', (ctx) => {
