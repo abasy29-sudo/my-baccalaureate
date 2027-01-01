@@ -104,37 +104,72 @@ const ASKS = [
 ];
 const ACKS = ['فهمت، كمّل.', 'آه دلوقتي وضحت.', 'تمام يا مستر، خدني للنقطة اللي بعدها.'];
 
-function autoScript(exam, max = 5) {
+function autoScript(exam, max = 6) {
   const qs = mcqOnly(exam);
-  const title = exam.title || 'الدرس';
+  const title = lessonTitle(exam.title);
   const unit = exam.unit || '';
   const msgs = [];
-  const push = (from, text) => msgs.push({ from, text: String(text || '').trim() });
-  push('teacher', `أهلاً يا أحمد 👋 النهاردة هنشرح «${title}»${unit ? ` من ${unit}` : ''}، خطوة خطوة. أي حاجة تقف قدامك قولّي.`);
-  push('yusuf', `تمام يا مستر، بس أنا حاسس إن الدرس ده كبير… نبدأ من إيه؟`);
-  push('teacher', `بنبدأ من الفكرة الكبيرة: ${unit || title}. الفكرة دي هي اللي كل حاجة بعدها بتتبني عليها، فلو ثبتت في دماغك الباقي يبقى تفاصيل.`);
-  let beats = 0;
+  const push = (from, text, sticker) => {
+    const t = String(text || '').trim();
+    if (!t) return;
+    if (from === 'yusuf' && msgs.length && msgs[msgs.length - 1].from === 'yusuf') return;
+    if (from === 'teacher' && msgs.length && msgs[msgs.length - 1].from === 'teacher' && msgs[msgs.length - 1].text === t) return;
+    msgs.push(sticker ? { from, text: t, sticker } : { from, text: t });
+  };
+  const ASK = [
+    'استنى، إيه الفرق بين الحالتين دول بالظبط؟',
+    'ممكن مثال تاني؟ المثال ده قرّبلي الفكرة.',
+    'ولو الشرط ده ناقص، بيحصل إيه؟',
+    'طيب ليه ده بيحصل؟ عايز أفهم السبب مش أحفظه.',
+    'الأرقام دي بتتحسب إزاي؟',
+    'أرتّبهم في دماغي إزاي بالترتيب؟',
+    'ده معناه إن القاعدة ثابتة في كل الحالات؟'
+  ];
+  let lastAsk = -1;
+  const ask = (idea, i) => {
+    let idx = -1;
+    if (/أما|لكن|بينما|في المقابل/.test(idea)) idx = 0;
+    else if (/مثال|مثل|زي|مثلًا/.test(idea)) idx = 1;
+    else if (/شرط|بشرط|لا بد|لازم/.test(idea)) idx = 2;
+    else if (/سبب|لأن|بسبب|نتيجة/.test(idea)) idx = 3;
+    else if (/أول|ثاني|ثالث|خطوة|مرحلة/.test(idea)) idx = 5;
+    if (idx < 0 || idx === lastAsk) idx = (lastAsk + 1 + (i % 2)) % ASK.length;
+    if (idx === lastAsk) idx = (idx + 1) % ASK.length;
+    lastAsk = idx;
+    return ASK[idx];
+  };
+  const TRANS = ['طيب خدني للنقطة اللي بعدها.', 'تمام، وبعدين؟', 'فهمت دي، وإيه اللي بعدها؟', 'آه دلوقتي وضحت، كمّل.'];
+  push('teacher', `أهلاً يا أحمد 👋 النهاردة درسنا «${title}»${unit ? ` — ${unit}` : ''}. هبدأ بالفكرة الكبيرة، وأي حاجة تقف قدامك قولّي.`);
+  push('yusuf', 'تمام يا مستر، نبدأ من إيه؟');
+
+  const beats = [];
   const seen = new Set();
   for (const q of qs) {
-    if (beats >= max) break;
-    const expl = String(q.explanation || '').trim();
-    if (expl.length < 40) continue;
-    /* بناخد أول جملتين من الشرح كفكرة تعليمية، من غير أي ذكر للسؤال نفسه */
-    const clean = expl.replace(/^(الإجابة|الاختيار)\s*(الصح|الصحيحة)\s*[:：]?\s*/i, '').trim();
-    const key = clean.slice(0, 40);
+    if (beats.length >= max) break;
+    const expl = String(q.explanation || q.explanation_ar || '').trim();
+    if (expl.length < 50) continue;
+    const clean = expl
+      .replace(/^(الإجابة|الاختيار)\s*(الصح|الصحيحة)\s*[:：]?\s*/i, '')
+      .replace(/^(في|من)\s+(هذه|هذا)\s+السؤال[^.]*\.\s*/i, '')
+      .trim();
+    const sentences = clean.split(/(?<=[.!؟])\s+/)
+      .filter((x) => x && x.length > 25)
+      .filter((x) => !/في جملة|الاختيار|الإجابة الصح|كما في|في المثال|هذه الجملة|الجملة الآتية|الخيار|وهذا هو المعنى|وردت هذه المعلومة|ما بعدها في النص/.test(x));
+    if (!sentences.length) continue;
+    const key = sentences[0].slice(0, 30);
     if (seen.has(key)) continue;
     seen.add(key);
-    const sentences = clean.split(/(?<=[.!؟])\s+/)
-      .filter((x) => x && !/في جملة|الاختيار|الإجابة الصح|كما في|في المثال|هذه الجملة|الجملة الآتية/.test(x));
-    const idea = sentences.slice(0, 2).join(' ').slice(0, 260);
-    if (idea.length < 30) continue;
-    push('teacher', `نقطة ${beats + 1}: ${idea}`);
-    push('yusuf', ASKS[beats % ASKS.length]);
-    if (sentences.length > 2) push('teacher', `${sentences.slice(2, 4).join(' ').slice(0, 240)}`);
-    else push('teacher', ACKS[beats % ACKS.length] + ' خلّينا نثبّتها بمثال بسيط قبل ما نكمّل.');
-    beats += 1;
+    beats.push(sentences.slice(0, 2));
   }
-  push('teacher', `كده خلّصنا «${title}». تحت الشات فيه ١٥ سؤال نطبّق عليهم ونشوف إيه اللي ثبت وإيه اللي محتاج مراجعة.`);
+  beats.forEach((sentences, i) => {
+    if (i > 0) push('yusuf', TRANS[i % TRANS.length]);
+    const idea = sentences[0].slice(0, 240);
+    push('teacher', idea, i === 0 ? 'idea' : (i === 2 ? 'clap' : ''));
+    push('yusuf', ask(idea, i));
+    if (sentences[1]) push('teacher', sentences[1].slice(0, 240));
+  });
+  push('yusuf', 'تمام يا مستر، كده الصورة وضحت.');
+  push('teacher', `خلّينا نثبّت بقى: تحت الشات فيه ١٥ سؤال على «${title}» نطبّق عليهم ونشوف إيه اللي ثبت وإيه اللي محتاج مراجعة.`, 'done');
   return msgs;
 }
 
