@@ -783,3 +783,25 @@ body.gz-body .install-chip { right: auto !important; left: 16px !important; inse
 @media (max-width: 560px) { .bz-ls__sticker img { width: 68px; height: 68px; border-radius: 20px; } }
 
 .bz-ls__msg-ava { overflow: hidden; }
+
+/* ── «بياناتي»: تصدير/حذف الحساب ───────────────────────────── */
+.bz-acct__stats { display: flex; flex-wrap: wrap; gap: 8px; margin: 4px 0 14px; }
+.bz-acct__chip { font-size: 12px; padding: 6px 10px; border-radius: 999px; background: rgba(255,255,255,.06); border: 1px solid var(--gz-border); color: var(--gz-text-2); }
+.bz-acct__chip b { color: var(--gz-text); }
+.gz-btn--danger { background: linear-gradient(135deg, #ef4444, #b91c1c); color: #fff; border: 1px solid rgba(255,255,255,.12); }
+.gz-btn--danger:hover { filter: brightness(1.06); }
+.gz-input { width: 100%; max-width: 340px; display: block; padding: 11px 14px; margin: 6px 0 0; border-radius: 14px;
+  border: 1px solid var(--gz-border); background: rgba(255,255,255,.05); color: var(--gz-text); font: inherit; font-size: 14px; outline: none; }
+.gz-input:focus { border-color: rgba(99,102,241,.7); box-shadow: 0 0 0 3px rgba(99,102,241,.18); }
+
+/* ── توحيد شل الأدمن على الشكل الزجاجي ─────────────────────── */
+.admin-tabs { display: flex; flex-wrap: wrap; gap: 8px; margin: 4px 0 16px; padding: 8px;
+  border-radius: 18px; background: rgba(255,255,255,.05); border: 1px solid var(--gz-border); backdrop-filter: blur(14px); }
+.admin-tab { display: inline-flex; align-items: center; gap: 7px; padding: 9px 13px; border-radius: 12px;
+  font-size: 13px; color: var(--gz-text-2); text-decoration: none; border: 1px solid transparent; transition: background .18s, color .18s, border-color .18s; }
+.admin-tab:hover { background: rgba(255,255,255,.07); color: var(--gz-text); }
+.admin-tab.is-active { background: linear-gradient(135deg, rgba(99,102,241,.30), rgba(139,92,246,.26));
+  border-color: rgba(99,102,241,.45); color: #fff; }
+.admin-tab__n { min-width: 18px; height: 18px; padding: 0 5px; border-radius: 999px; background: rgba(255,255,255,.16);
+  font-size: 10.5px; display: inline-grid; place-items: center; }
+.admin-subject { border-radius: 18px; background: rgba(255,255,255,.04); border: 1px solid var(--gz-border); }
