@@ -47,6 +47,8 @@ const hall = require('./src/hall');
 const adminPages = require('./src/admin/pages');
 const adminActions = require('./src/admin/actions');
 const gameProgress = require('./src/game-progress');
+const gameLessons = require('./src/game-lessons');
+const gameLessonPages = require('./src/pages/game-lesson');
 
 /* ── الملفات اللي أصلها في الريبو ─────────────────────────────────────
    الفوليوم 500 ميجا بس، فمش بنحط على الفوليوم نسخة من أي ملف موجود في الريبو.
@@ -1818,14 +1820,43 @@ get('/game', (ctx) => {
     FROM subjects s ORDER BY s.sort, s.id`).all();
   let profile = null;
   try { profile = gameProgress.profile(db, ctx.user.id); } catch (e) { profile = null; }
-  H.html(ctx.res, 200, gamePages.gamePage(ctx, { subjects, profile }));
+  let lessonGroups = [];
+  try { lessonGroups = gameLessons.build(lectureExams.exams()); } catch (e) { console.error('[game] lessons', e && e.message); }
+  const subjectSlug = String((ctx.query && ctx.query.subject) || '');
+  const group = subjectSlug ? lessonGroups.find((g) => g.slug === subjectSlug) || null : null;
+  H.html(ctx.res, 200, gamePages.gamePage(ctx, { subjects, profile, lessonGroups, group, subjectSlug }));
+});
+
+get('/game/lesson/:id', (ctx) => {
+  if (!needUser(ctx)) return;
+  const id = String((ctx.params && ctx.params.id) || '');
+  let exam = null;
+  try { exam = lectureExams.examById(id); } catch (e) { exam = null; }
+  if (!exam) return H.html(ctx.res, 404, gamePages.gamePage(ctx, { subjects: [], profile: null, missing: true }));
+  const messages = gameLessons.dialogue(exam, 7);
+  H.html(ctx.res, 200, gameLessonPages.lessonPage(ctx, {
+    exam: {
+      slug: exam.slug, title: exam.title, unit: exam.unit || '', subject: exam.subject || '',
+      subjectSlug: exam.subjectSlug || '', teacher: (exam.teacher && exam.teacher.name_ar) || '',
+    },
+    messages,
+  }));
 });
 
 get('/api/game/questions', (ctx) => {
   if (!needUser(ctx)) return;
   const slug = String((ctx.query && ctx.query.subject) || 'all');
-  const mode = ['normal', 'blitz', 'mistakes'].includes(String(ctx.query && ctx.query.mode)) ? String(ctx.query.mode) : 'normal';
+  const mode = ['normal', 'blitz', 'mistakes', 'lesson'].includes(String(ctx.query && ctx.query.mode)) ? String(ctx.query.mode) : 'normal';
   const n = Math.max(3, Math.min(60, Number(ctx.query && ctx.query.n) || 10));
+  const examId = String((ctx.query && ctx.query.exam) || '');
+  if (examId) {
+    /* جولة على درس واحد: أسئلته من امتحان الدرس نفسه */
+    let exam = null;
+    try { exam = lectureExams.examById(examId); } catch (e) { exam = null; }
+    if (!exam) return H.json(ctx.res, 200, { questions: [], empty: 'exam' });
+    const qs = gameLessons.questionsFor(exam, n);
+    return H.json(ctx.res, 200, { questions: qs, mode: 'lesson', exam: examId });
+  }
   if (mode === 'mistakes') {
     /* تحدي الأخطاء: أسئلة الطالب اللي غلط فيها قبل كده */
     const ids = db.prepare('SELECT question_id FROM game_mistakes WHERE user_id = ? ORDER BY created_at DESC LIMIT ?').all(ctx.user.id, n).map((r) => r.question_id);
