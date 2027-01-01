@@ -32,9 +32,9 @@
   /* أوقات الرسايل: بتبدأ من وقت قبل دلوقتي وتزيد دقيقة/دقيقتين كل رسالة
      عشان تبان محادثة حقيقية مش كلها نفس الدقيقة. */
   var START = Date.now() - script.length * 95 * 1000;
-  var stamp = 0;
+  var stamp = 0, k = 0;
   function nextTime() {
-    stamp += (stamp % 2 === 0) ? 95 : 130; /* ٩٥ ثانية / ١٣٠ ثانية بالتبادل */
+    stamp += (k++ % 2 === 0) ? 95 : 130; /* ٩٥ ثانية / ١٣٠ ثانية بالتبادل */
     var d = new Date(START + stamp * 1000);
     return String(d.getHours()).padStart(2, '0') + ':' + String(d.getMinutes()).padStart(2, '0');
   }
