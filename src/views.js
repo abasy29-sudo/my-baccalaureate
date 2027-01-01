@@ -244,7 +244,8 @@ function layout(ctx, opts) {
   const { user, lang, theme, settings } = ctx;
   const dir = lang === 'en' ? 'ltr' : 'rtl';
   const title = opts.title ? `${opts.title} · ${settings.site_name}` : `${settings.site_name} — ${L(lang, settings.site_tagline_ar, settings.site_tagline_en)}`;
-  const bodyClass = ['page-body', opts.glass ? 'gz-body' : '', opts.bodyClass || ''].join(' ').trim();
+  const glassOn = opts.glass === true || (opts.glass !== false && !opts.bare && ctx.user && ctx.user.role !== 'admin');
+  const bodyClass = ['page-body', glassOn ? 'gz-body' : '', opts.bodyClass || ''].join(' ').trim();
   const head = `<!doctype html>
 <html lang="${lang}" dir="${dir}" data-theme="${theme}">
 <head>
@@ -267,7 +268,7 @@ function layout(ctx, opts) {
 <meta name="twitter:title" content="${esc(title)}">
 <meta name="twitter:description" content="${esc(settings.site_tagline_ar)}">
 <meta name="twitter:image" content="${config.publicUrl}/static/img/icon-512.png">
-<link rel="stylesheet" href="/static/css/app.css?v=${config.assetVersion}">${opts.glass ? `<link rel="stylesheet" href="/static/css/glass.css?v=${config.assetVersion}">` : ''}
+<link rel="stylesheet" href="/static/css/app.css?v=${config.assetVersion}">${(opts.glass === true || (opts.glass !== false && !opts.bare && ctx.user && ctx.user.role !== 'admin')) ? `<link rel="stylesheet" href="/static/css/glass.css?v=${config.assetVersion}">` : ''}
 <script>try{var t=localStorage.getItem('mb-theme');if(t)document.documentElement.dataset.theme=t;}catch(e){}</script>
 <script src="https://telegram.org/js/telegram-web-app.js" defer></script>
 <script>document.addEventListener('DOMContentLoaded',function(){try{var tg=window.Telegram&&window.Telegram.WebApp;if(!tg||!tg.initData||tg.platform==='unknown')return;if(tg.ready)tg.ready();if(tg.expand)tg.expand();document.documentElement.classList.add('tg-mini');}catch(e){}});</script>
@@ -285,7 +286,8 @@ function layout(ctx, opts) {
 
 
   /* ── Glass shell (Bac Zone 2027 redesign) — used by pages that opt in ── */
-  if (opts.glass) {
+  const useGlass = opts.glass === true || (opts.glass !== false && !opts.bare && ctx.user && ctx.user.role !== 'admin');
+  if (useGlass) {
     const GROUPS = [
       { ar: 'المذاكرة', en: 'Study', keys: ['home', 'library', 'lectures', 'files', 'notebook', 'schedule', 'mindmaps', 'audio'] },
       { ar: 'أدواتي', en: 'Tools', keys: ['nexora', 'exams', 'qbank', 'mistakes', 'cards', 'interactive', 'dictionary', 'calculator', 'study', 'favorites'] },
@@ -334,6 +336,13 @@ ${top}
 <main class="gz-page" id="page">${opts.body}</main>
 </div>
 </div>
+<nav class="gz-bottom gz-glass" aria-label="${L(lang, 'التنقل', 'Navigation')}">
+  <a href="/" class="${active === 'home' ? 'is-active' : ''}">${icon('home')}<span>${L(lang, 'الرئيسية', 'Home')}</span></a>
+  <a href="/library" class="${active === 'library' ? 'is-active' : ''}">${icon('library')}<span>${L(lang, 'مكتبتي', 'Library')}</span></a>
+  <a href="/lectures" class="${active === 'lectures' ? 'is-active' : ''}">${icon('play')}<span>${L(lang, 'محاضرات', 'Lectures')}</span></a>
+  <a href="/stats" class="${active === 'stats' ? 'is-active' : ''}">${icon('chart')}<span>${L(lang, 'إحصائيات', 'Stats')}</span></a>
+  <a href="/settings" class="${active === 'settings' ? 'is-active' : ''}">${icon('gear')}<span>${L(lang, 'حسابي', 'Account')}</span></a>
+</nav>
 <script src="/static/js/app.js?v=${config.assetVersion}" defer></script>
 <script src="/static/js/countdown.js?v=${config.assetVersion}" defer></script>
 <script src="/static/js/notify.js?v=${config.assetVersion}" defer></script>
