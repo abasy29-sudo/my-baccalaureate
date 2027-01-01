@@ -29,8 +29,13 @@
   };
   var i = 0, playing = false, speed = 1, timer = null;
 
-  function now() {
-    var d = new Date();
+  /* أوقات الرسايل: بتبدأ من وقت قبل دلوقتي وتزيد دقيقة/دقيقتين كل رسالة
+     عشان تبان محادثة حقيقية مش كلها نفس الدقيقة. */
+  var START = Date.now() - script.length * 95 * 1000;
+  var stamp = 0;
+  function nextTime() {
+    stamp += (stamp % 2 === 0) ? 95 : 130; /* ٩٥ ثانية / ١٣٠ ثانية بالتبادل */
+    var d = new Date(START + stamp * 1000);
     return String(d.getHours()).padStart(2, '0') + ':' + String(d.getMinutes()).padStart(2, '0');
   }
   function esc(s) {
@@ -53,7 +58,7 @@
       '<div class="bz-ls__bubble">' +
         '<b class="bz-ls__who">' + esc(who.name) + ' <small>' + esc(who.role) + '</small></b>' +
         '<p>' + esc(m.text) + '</p>' +
-        '<span class="bz-ls__meta">' + now() + ((m.from === 'yusuf' || m.from === 'kareem') ? ' <i class="bz-ls__tick">✓✓</i>' : '') + '</span>' +
+        '<span class="bz-ls__meta">' + nextTime() + ((m.from === 'yusuf' || m.from === 'kareem') ? ' <i class="bz-ls__tick">✓✓</i>' : '') + '</span>' +
       '</div>';
     stream.appendChild(row);
     requestAnimationFrame(function () {
@@ -120,7 +125,7 @@
       Array.prototype.forEach.call(document.querySelectorAll('.bz-ls__speed'), function (x) { x.classList.toggle('is-on', x === b); });
     });
   });
-  if (notif) setTimeout(function () { notif.classList.add('is-gone'); }, 6000);
+  if (notif) setTimeout(function () { notif.classList.add('is-gone'); }, 9000);
 
   paintProgress();
   setTimeout(play, 600);
