@@ -3107,6 +3107,71 @@ function dirSize(dir) {
   return total;
 }
 
+
+/* ── أكواد التفعيل ─────────────────────────────────────────────────── */
+get('/admin/codes', adminPage((ctx) => adminPages.codesPage(ctx, {
+  codes: db.prepare(`SELECT c.*, u.name AS used_name, u.email AS used_email FROM activation_codes c LEFT JOIN users u ON u.id = c.used_by ORDER BY c.created_at DESC LIMIT 300`).all(),
+  stats: {
+    total: db.prepare('SELECT COUNT(*) AS c FROM activation_codes').get().c,
+    used: db.prepare('SELECT COUNT(*) AS c FROM activation_codes WHERE used_by IS NOT NULL').get().c,
+    revoked: db.prepare('SELECT COUNT(*) AS c FROM activation_codes WHERE revoked = 1').get().c,
+  },
+})));
+
+post('/admin/codes', adminPage((ctx) => {
+  const b = ctx.body || {};
+  if (b.action === 'code.create') {
+    const count = Math.max(1, Math.min(200, Number(b.count) || 10));
+    const days = Math.max(1, Math.min(730, Number(b.days) || 30));
+    const note = String(b.note || '').trim().slice(0, 80);
+    const alphabet = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789';
+    const insert = db.prepare('INSERT OR IGNORE INTO activation_codes(code, days, note, created_by, created_at) VALUES(?,?,?,?,?)');
+    let made = 0;
+    for (let i = 0; i < count; i++) {
+      let code = '';
+      for (let round = 0; round < 5 && !code; round++) {
+        const chunk = () => Array.from(crypto.randomBytes(4)).map((x) => alphabet[x % alphabet.length]).join('');
+        const candidate = `BZ-${chunk()}-${chunk()}`;
+        if (!db.prepare('SELECT 1 FROM activation_codes WHERE code = ?').get(candidate)) code = candidate;
+      }
+      if (!code) continue;
+      insert.run(code, days, note, ctx.user.id, now());
+      made += 1;
+    }
+    return H.redirect(ctx.res, `/admin/codes?made=${made}`);
+  }
+  if (b.action === 'code.revoke') {
+    db.prepare('UPDATE activation_codes SET revoked = 1 WHERE code = ? AND used_by IS NULL').run(String(b.code || ''));
+    return H.redirect(ctx.res, '/admin/codes?revoked=1');
+  }
+  return H.redirect(ctx.res, '/admin/codes');
+}));
+
+get('/redeem', (ctx) => {
+  if (!needUser(ctx)) return;
+  H.html(ctx.res, 200, adminPages.redeemPage(ctx, {
+    error: ctx.query.error || '',
+    notice: ctx.query.notice || '',
+    memberUntil: ctx.user.member_until || '',
+  }));
+});
+
+post('/redeem', (ctx) => {
+  if (!needUser(ctx)) return;
+  const code = String((ctx.body || {}).code || '').trim().toUpperCase().slice(0, 40);
+  const row = db.prepare('SELECT * FROM activation_codes WHERE code = ?').get(code);
+  const fail = (msg) => H.redirect(ctx.res, '/redeem?error=' + encodeURIComponent(msg));
+  if (!row) return fail(ctx.lang === 'en' ? 'Code not found.' : 'الكود مش موجود.');
+  if (row.revoked) return fail(ctx.lang === 'en' ? 'This code was revoked.' : 'الكود ده متلغي.');
+  if (row.used_by) return fail(ctx.lang === 'en' ? 'This code was already used.' : 'الكود ده اتستخدم قبل كده.');
+  const base = Math.max(Date.now(), Date.parse(ctx.user.member_until || '') || 0);
+  const until = new Date(base + Number(row.days || 30) * 86400000).toISOString();
+  db.prepare('UPDATE activation_codes SET used_by = ?, used_at = ? WHERE code = ?').run(ctx.user.id, now(), code);
+  db.prepare('UPDATE users SET member_until = ? WHERE id = ?').run(until, ctx.user.id);
+  try { db.prepare('INSERT INTO notifications(user_id, title, body, url, created_at) VALUES(?,?,?,?,?)').run(ctx.user.id, ctx.lang === 'en' ? 'Code activated' : 'اتفعّل الكود', ctx.lang === 'en' ? `Membership until ${until.slice(0, 10)}` : `العضوية لحد ${until.slice(0, 10)}`, '/redeem', now()); } catch (e) {}
+  return H.redirect(ctx.res, '/redeem?notice=' + encodeURIComponent('1'));
+});
+
 get('/admin/backup', adminPage((ctx) => {
   const dbFile = path.join(config.dataDir, 'app.db');
   const count = (t) => { try { return db.prepare(`SELECT COUNT(*) AS c FROM ${t}`).get().c; } catch (e) { return 0; } };
