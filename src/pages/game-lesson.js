@@ -21,7 +21,7 @@ function lessonPage(ctx, data) {
   exam.title = lessonTitle(exam.title);
   const messages = data.messages || [];
   const script = JSON.stringify(messages).replace(/</g, '\\u003c');
-  const minutes = Math.max(1, Math.round(messages.length * 0.35));
+  const minutes = Math.max(1, Math.round((messages.length * 3.3) / 60));
   const TEACHERS = {
     arabic: { ar: 'محمد صلاح', en: 'Mohamed Salah', img: '/static/img/teachers/arabic.jpg' },
     physics: { ar: 'عبد المعبود', en: 'Abdel Maaboud', img: '/static/img/teachers/physics.jpg' },
