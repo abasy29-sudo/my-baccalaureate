@@ -39,6 +39,7 @@ function homePage(ctx, data) {
   const quick = [
     { href: '/nexora', icon: 'spark', ar: 'Bac AI', en: 'Bac AI' },
     { href: '/audio', icon: 'audio', ar: 'المكتبة الصوتية', en: 'Audio library' },
+    { href: '/telegram-bots', icon: 'spark', ar: 'بوتاتنا على تليجرام', en: 'Our Telegram bots' },
     { href: '/notebook', icon: 'pen', ar: 'الدفتر', en: 'Notebook' },
     { href: '/interactive', icon: 'spark', ar: 'مراجعات تفاعلية', en: 'Interactive reviews' },
     { href: '/lecture-exams', icon: 'exam', ar: 'امتحانات المحاضرات', en: 'Lecture exams' },
