@@ -96,7 +96,20 @@ async function tick(limit) {
   }
 }
 
+/* لوج بسيط بكل اللي اتضغط لحد دلوقتي (الاسم والحجم) عشان نقدر نتابع من غير
+   ما ندخل على الداتابيز. مش بيعمل أي حاجة غير القراءة. */
+function logCompressedSummary() {
+  try {
+    const ids = Array.from(compressedIds());
+    if (!ids.length) return;
+    const rows = db.prepare(`SELECT id, title_ar, original_name, size FROM files WHERE id IN (${ids.map(() => '?').join(',')}) ORDER BY id`).all(...ids.map(Number));
+    const list = rows.map((r) => `${r.id}:${String(r.title_ar || r.original_name || '').slice(0, 40)}(${Math.round(Number(r.size || 0) / 1048576 * 10) / 10}MB)`).join(' | ');
+    console.log(`[space] compressed ${rows.length} file(s): ${list}`.slice(0, 1800));
+  } catch (e) { /* logging only */ }
+}
+
 function start() {
+  setTimeout(logCompressedSummary, 12 * 1000);
   setTimeout(() => { tick(FIRST_TICK); }, 20 * 1000);
   const timer = setInterval(tick, TICK_MS);
   if (timer.unref) timer.unref();
