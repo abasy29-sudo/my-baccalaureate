@@ -54,7 +54,7 @@ function recordGame(db, userId, payload) {
   const answered = Math.max(correct, Math.min(500, Math.floor(Number(p.answered) || correct)));
   const bestStreak = Math.max(0, Math.min(500, Math.floor(Number(p.bestStreak) || 0)));
   const score = Math.max(0, Math.min(100000, Math.floor(Number(p.score) || 0)));
-  const mode = ['normal', 'blitz', 'mistakes'].includes(String(p.mode)) ? String(p.mode) : 'normal';
+  const mode = ['normal', 'blitz', 'mistakes', 'lesson'].includes(String(p.mode)) ? String(p.mode) : 'normal';
   const now = new Date().toISOString();
 
   const before = ensureProfile(db, userId);
