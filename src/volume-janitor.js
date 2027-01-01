@@ -76,6 +76,7 @@ async function tick(limit) {
   try {
     removeStaleBackups();
     const list = candidates(limit || PER_TICK);
+    console.log(`[space] queue: ${list.length} file(s) to compress`);
     let saved = 0;
     for (const item of list) {
       const r = await compressInPlace(item.full);
@@ -137,12 +138,50 @@ function scanDuplicates() {
   console.log(`[space] duplicate scan: ${groups.length} group(s), wasted ${Math.round(wasted / 1048576)} MB :: ${parts.join(' || ')}`.slice(0, 1800));
 }
 
+
+/* جرد الفوليوم: بيمشي على مجلد المرفوعات ويقارن اللي على الديسك باللي مسجّل في
+   الداتابيز. اللي على الديسك ومش مسجّل = ملفات يتيمة (بقايا رفع فاشل أو نسخة
+   قديمة). قراءة بس — مفيش مسح. */
+function scanOrphans() {
+  const referenced = new Set();
+  try {
+    db.prepare('SELECT stored_path FROM files').all().forEach((r) => {
+      if (r.stored_path) referenced.add(path.basename(String(r.stored_path)));
+    });
+  } catch (e) { return; }
+  let totalBytes = 0;
+  let orphanBytes = 0;
+  const orphans = [];
+  const walk = (dir) => {
+    let entries = [];
+    try { entries = fs.readdirSync(dir, { withFileTypes: true }); } catch (e) { return; }
+    for (const e of entries) {
+      const full = path.join(dir, e.name);
+      if (e.isDirectory()) { walk(full); continue; }
+      let st = null;
+      try { st = fs.statSync(full); } catch (err) { continue; }
+      totalBytes += st.size;
+      if (!referenced.has(e.name)) {
+        orphanBytes += st.size;
+        orphans.push({ name: path.relative(config.dataDir, full), size: st.size });
+      }
+    }
+  };
+  walk(config.uploadsDir);
+  orphans.sort((a, b) => b.size - a.size);
+  console.log(`[space] volume files: ${Math.round(totalBytes / 1048576)} MB total, ${Math.round(orphanBytes / 1048576)} MB orphaned (${orphans.length} file(s))`);
+  if (orphans.length) {
+    console.log('[space] biggest orphans: ' + orphans.slice(0, 10).map((o) => `${o.name}(${Math.round(o.size / 1048576 * 10) / 10}MB)`).join(' | ').slice(0, 900));
+  }
+}
+
 function start() {
   setTimeout(logCompressedSummary, 12 * 1000);
   setTimeout(scanDuplicates, 45 * 1000);
+  setTimeout(scanOrphans, 60 * 1000);
   setTimeout(() => { tick(FIRST_TICK); }, 20 * 1000);
   const timer = setInterval(tick, TICK_MS);
   if (timer.unref) timer.unref();
 }
 
-module.exports = { start, tick, removeStaleBackups, compressedIds, scanDuplicates };
+module.exports = { start, tick, removeStaleBackups, compressedIds, scanDuplicates, scanOrphans };
