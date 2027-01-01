@@ -25,6 +25,36 @@ const SESSION_IDLE = 45 * 60 * 1000;    /* جلسة الملفات بتتقفل 
 
 const MIME = { '.pdf': 'application/pdf', '.zip': 'application/zip', '.jpg': 'image/jpeg', '.jpeg': 'image/jpeg', '.png': 'image/png' };
 
+/* ── شرط الاشتراك في قناة التحديثات ──────────────────────────────── */
+const CHANNEL = '@FilesZoneUpdates';
+const CHANNEL_URL = 'https://t.me/FilesZoneUpdates';
+const subCache = new Map(); /* userId -> { ok, at } */
+
+async function isSubscribed(userId) {
+  const key = String(userId);
+  const c = subCache.get(key);
+  if (c && Date.now() - c.at < 10 * 60 * 1000) return c.ok;
+  try {
+    const r = await apiCall('getChatMember', { chat_id: CHANNEL, user_id: userId }, 15000);
+    const st = String((r && r.status) || '');
+    const ok = ['creator', 'administrator', 'member'].indexOf(st) >= 0;
+    subCache.set(key, { ok: ok, at: Date.now() });
+    return ok;
+  } catch (e) {
+    /* لو الفحص نفسه فشل منقفلش البوت في وش الناس */
+    console.log('[filesbot] subcheck err: ' + ((e && e.message) || e));
+    return true;
+  }
+}
+
+function gateText() {
+  return '<b>قناة تحديثات بوت Files Zone 📣</b>\n\nقناة تحديثات بوت Files Zone: كل جديد في البوت من أدوات وميزات، أول بأول.\n\nاشترك الأول وبعدين دوس «تحققت ✅».';
+}
+
+function gateKb() {
+  return kb([[{ text: '📣 اشترك في القناة', url: CHANNEL_URL }], [btn('✅ تحققت', 'CHK')]]);
+}
+
 /* ── أدوات صغيرة ──────────────────────────────────────────────────── */
 const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
 const esc = (s) => String(s == null ? '' : s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
@@ -406,6 +436,11 @@ async function handleUpdate(u) {
   if (!chatId || from.is_bot) return;
 
   const text = String(m.text || '').trim();
+
+  if (!(await isSubscribed(from.id))) {
+    return sendMessage(chatId, gateText(), gateKb());
+  }
+
   console.log('[filesbot] update chat=' + chatId + ' ' + (m.document ? 'doc:' + String(m.document.file_name || '').slice(0, 30) : m.photo ? 'photo' : 'text:' + text.slice(0, 20)));
 
   if (m.document) {
@@ -450,6 +485,17 @@ async function handleCallback(q) {
   if (!chatId) return;
   console.log('[filesbot] callback chat=' + chatId + ' data=' + data.slice(0, 20));
   apiCall('answerCallbackQuery', { callback_query_id: q.id }).catch(() => {});
+
+  if (data === 'CHK') {
+    subCache.delete(String(from.id));
+    if (await isSubscribed(from.id)) {
+      return sendMessage(chatId, welcomeText(), welcomeKb());
+    }
+    return sendMessage(chatId, 'لسه مش مشترك في القناة 🙏\nاشترك وبعدين دوس «تحققت ✅».', gateKb());
+  }
+  if (!(await isSubscribed(from.id))) {
+    return sendMessage(chatId, gateText(), gateKb());
+  }
 
   const s = sessionFor(chatId);
   switch (data) {
