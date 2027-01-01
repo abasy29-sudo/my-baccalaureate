@@ -58,7 +58,7 @@ function gateText() {
 }
 
 function gateKb() {
-  return kb([[{ text: '📣 اشترك في القناة', url: CHANNEL_URL }], [btn('✅ تحققت', 'CHK')]]);
+  return kb([[{ text: '📣 اشترك في القناة', url: CHANNEL_URL }], btn('✅ تحققت', 'CHK')]);
 }
 
 /* ── أدوات صغيرة ──────────────────────────────────────────────────── */
@@ -124,9 +124,23 @@ function apiCall(method, payload, timeoutMs) {
   });
 }
 
+/* تظبيط شكل الكيبورد: تيليجرام بيرفض أي صف مش object */
+function fixMarkup(markup) {
+  if (!markup || !Array.isArray(markup.inline_keyboard)) return markup;
+  const rows = [];
+  for (const row of markup.inline_keyboard) {
+    const list = Array.isArray(row) ? row : [row];
+    const flat = [];
+    for (const b of list) { if (Array.isArray(b)) flat.push.apply(flat, b); else flat.push(b); }
+    const ok = flat.filter((b) => b && typeof b === 'object' && !Array.isArray(b));
+    if (ok.length) rows.push(ok);
+  }
+  return { inline_keyboard: rows };
+}
+
 function sendMessage(chatId, text, markup, extra) {
   const p = Object.assign({ chat_id: chatId, text: text, parse_mode: 'HTML', disable_web_page_preview: true }, extra || {});
-  if (markup) p.reply_markup = markup;
+  if (markup) p.reply_markup = fixMarkup(markup);
   return apiCall('sendMessage', p, 30000);
 }
 
@@ -707,7 +721,7 @@ function start() {
   return { stop() { running = false; } };
 }
 
-module.exports = { start, apiCall, sendDocument, sendVideo, sendMessage, imagesToPdf, parseRanges, handleLink, ytErrorText };
+module.exports = { start, apiCall, sendDocument, sendVideo, sendMessage, imagesToPdf, parseRanges, handleLink, ytErrorText, fixMarkup };
 
 /* ── صور ← PDF (مكتوب بالإيد، بدون ImageMagick) ───────────────────── */
 function jpegInfo(buf) {
