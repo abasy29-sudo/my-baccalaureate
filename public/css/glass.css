@@ -534,3 +534,11 @@ body.gz-body .install-chip { right: auto !important; left: 16px !important; inse
   .gz-side { padding: 12px 10px; gap: 6px; }
   .gz-brand { padding: 2px 6px 10px; }
 }
+
+/* ── حاوية محتوى الصفحة في الشل الزجاجي ───────────────────────────── */
+.gz-page { display: flex; flex-direction: column; gap: 13px; min-width: 0; padding-bottom: 10px; }
+.gz-page > .section { margin: 0; }
+.gz-page .card { background: var(--gz-glass); border: 1px solid var(--gz-border); border-radius: var(--gz-r); backdrop-filter: blur(var(--gz-blur)); -webkit-backdrop-filter: blur(var(--gz-blur)); box-shadow: var(--gz-shadow), var(--gz-inner); }
+.gz-page .card__head h3 { font-size: 15px; }
+.gz-page h1, .gz-page h2, .gz-page h3 { color: var(--gz-text); }
+@media (max-width: 760px) { .gz-page { padding-bottom: 84px; } }
