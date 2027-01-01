@@ -36,6 +36,7 @@ function adminNav(ctx, active) {
     { k: 'settings', href: '/admin/settings', ar: 'إعدادات الموقع', en: 'Site settings', ic: 'gear' },
     { k: 'audit', href: '/admin/audit', ar: 'سجل العمليات', en: 'Audit log', ic: 'eye' },
     { k: 'backup', href: '/admin/backup', ar: 'النسخ الاحتياطي', en: 'Backup', ic: 'folder' },
+    { k: 'codes', href: '/admin/codes', ar: 'أكواد التفعيل', en: 'Activation codes', ic: 'star' },
   ];
   return `<div class="admin-tabs">${items.map((i) => `<a class="admin-tab ${active === i.k ? 'is-active' : ''}" href="${i.href}">${icon(i.ic)}<span>${L(lang, i.ar, i.en)}</span>${i.count ? `<b class="admin-tab__n">${i.count}</b>` : ''}</a>`).join('')}</div>`;
 }
@@ -45,6 +46,82 @@ function adminShell(ctx, active, body) {
   return `${pageHead(ctx, L(lang, 'لوحة المشرف', 'Admin panel'), L(lang, 'التحكم في المكتبة والملفات والمحاضرات والطلاب. الصلاحية متحقق منها على السيرفر لكل صفحة.', 'Manage the library, files, lectures and students. Permission is checked on the server for every page.'))}
   ${adminNav(ctx, active)}
   ${body}`;
+}
+
+/* ── أكواد التفعيل ─────────────────────────────────────────────────── */
+function codesPage(ctx, data) {
+  const { lang } = ctx;
+  const made = Number(ctx.query && ctx.query.made) || 0;
+  const rows = data.codes.map((c) => {
+    const state = c.revoked ? badge(L(lang, 'ملغي', 'Revoked'), 'warn')
+      : c.used_by ? badge(L(lang, 'مستخدم', 'Used'), 'muted')
+        : badge(L(lang, 'متاح', 'Unused'), 'ok');
+    return `<tr>
+      <td><code dir="ltr" style="font-size:13px">${esc(c.code)}</code>${c.note ? `<small class="tiny"> · ${esc(c.note)}</small>` : ''}</td>
+      <td>${Number(c.days||0)} ${L(lang, 'يوم', 'days')}</td>
+      <td>${state}</td>
+      <td>${c.used_by ? `${esc(c.used_name || '')}<small class="tiny"> · ${esc(c.used_at ? String(c.used_at).slice(0, 10) : '')}</small>` : '—'}</td>
+      <td>${fmtDate(c.created_at, lang)}</td>
+      <td class="t-actions">${!c.used_by && !c.revoked ? `<form method="post" action="/admin/codes" class="inline-form"><input type="hidden" name="action" value="code.revoke"><input type="hidden" name="code" value="${esc(c.code)}"><button class="iconbtn iconbtn--danger" title="${L(lang, 'إلغاء', 'Revoke')}">${icon('trash')}</button></form>` : ''}</td>
+    </tr>`;
+  }).join('');
+  const body = adminShell(ctx, 'codes', `
+  ${made ? `<div class="alert alert--ok">${L(lang, `اتولّد ${made} كود.`, `${made} code(s) generated.`)}</div>` : ''}
+  <div class="grid grid--2">
+    <section class="card">
+      <div class="card__head"><h3>${L(lang, 'توليد أكواد', 'Generate codes')}</h3></div>
+      <form method="post" action="/admin/codes" class="form form--grid">
+        <input type="hidden" name="action" value="code.create">
+        <label class="field"><span>${L(lang, 'عدد الأكواد', 'How many')}</span><input class="input" type="number" name="count" min="1" max="200" value="10" dir="ltr"></label>
+        <label class="field"><span>${L(lang, 'مدة العضوية (أيام)', 'Membership days')}</span><input class="input" type="number" name="days" min="1" max="730" value="30" dir="ltr"></label>
+        <label class="field field--wide"><span>${L(lang, 'ملاحظة (اختياري)', 'Note (optional)')}</span><input class="input" name="note" maxlength="80" placeholder="${L(lang, 'مثال: دفعة أكتوبر', 'e.g. October batch')}"></label>
+        <div class="field field--wide"><button class="btn btn--primary">${icon('plus')}${L(lang, 'ولّد', 'Generate')}</button></div>
+      </form>
+      <p class="hint">${L(lang, 'الكود بيتستخدم مرة واحدة بس، وبيتفتح من صفحة /redeem. الكود المتفعّل بيضيف المدة على عضوية الطالب الحالية.', 'A code works once and is redeemed at /redeem. Redeeming adds the days on top of the student’s current membership.')}</p>
+    </section>
+    <section class="card">
+      <div class="card__head"><h3>${L(lang, 'الحالة', 'Status')}</h3></div>
+      <p class="muted">${L(lang, 'إجمالي', 'Total')}: <b>${Number(data.stats.total||0)}</b> · ${L(lang, 'مستخدم', 'Used')}: <b>${Number(data.stats.used||0)}</b> · ${L(lang, 'ملغي', 'Revoked')}: <b>${Number(data.stats.revoked||0)}</b></p>
+      <p class="hint">${L(lang, 'المنصة مجانية — الأكواد بتفتح عضوية مسجّلة بس ومابتقفلش أي حاجة عن أي طالب.', 'The platform stays free: codes only record a membership date, they never lock anything away from a student.')}</p>
+    </section>
+  </div>
+  <section class="card">
+    <div class="card__head"><h3>${L(lang, 'الأكواد', 'Codes')}</h3><span class="tiny">${data.codes.length}</span></div>
+    <div class="table-wrap">
+      <table class="table">
+        <thead><tr><th>${L(lang, 'الكود', 'Code')}</th><th>${L(lang, 'المدة', 'Days')}</th><th>${L(lang, 'الحالة', 'Status')}</th><th>${L(lang, 'استخدمه', 'Used by')}</th><th>${L(lang, 'اتولّد', 'Created')}</th><th></th></tr></thead>
+        <tbody>${rows || `<tr><td colspan="6"><p class="empty-inline">${L(lang, 'مفيش أكواد لسه.', 'No codes yet.')}</p></td></tr>`}</tbody>
+      </table>
+    </div>
+  </section>`);
+  return layout(ctx, { title: L(lang, 'أكواد التفعيل', 'Activation codes'), active: 'admin', body });
+}
+
+function redeemPage(ctx, data) {
+  const { lang } = ctx;
+  const until = data.memberUntil ? String(data.memberUntil).slice(0, 10) : '';
+  const body = `
+  <div class="page-head"><div>
+    <h1 class="page-title">${L(lang, 'كود التفعيل', 'Activation code')}</h1>
+    <p class="page-sub">${L(lang, 'لو معاك كود من المنصة، اكتبه هنا وهيتضاف لعضويتك.', 'If you have a code from the platform, enter it here and it is added to your membership.')}</p>
+  </div></div>
+  ${data.error ? `<div class="alert alert--warn">${esc(data.error)}</div>` : ''}
+  ${data.notice ? `<div class="alert alert--ok">${L(lang, 'تم التفعيل ✓', 'Activated ✓')}</div>` : ''}
+  <div class="grid grid--2">
+    <section class="card">
+      <div class="card__head"><h3>${L(lang, 'اكتب الكود', 'Enter your code')}</h3></div>
+      <form method="post" action="/redeem" class="form">
+        <label class="field"><span>${L(lang, 'الكود', 'Code')}</span><input class="input" name="code" dir="ltr" placeholder="BZ-XXXX-XXXX" maxlength="40" required></label>
+        <div><button class="btn btn--primary">${L(lang, 'فعّل', 'Activate')}</button></div>
+      </form>
+    </section>
+    <section class="card">
+      <div class="card__head"><h3>${L(lang, 'عضويتك', 'Your membership')}</h3></div>
+      <p class="muted">${until ? `${L(lang, 'مفعّلة لحد', 'Active until')} <b>${esc(until)}</b>` : L(lang, 'لسه مفيش كود متفعل على حسابك.', 'No code activated on your account yet.')}</p>
+      <p class="hint">${L(lang, 'كل محتوى المنصة مفتوح للجميع مجانًا — الكود بيسجّل مدة العضوية بس.', 'All content stays open to everyone for free — a code only records a membership date.')}</p>
+    </section>
+  </div>`;
+  return layout(ctx, { title: L(lang, 'كود التفعيل', 'Activation code'), active: 'settings', body });
 }
 
 /* ── overview ─────────────────────────────────────────────────────── */
@@ -801,4 +878,4 @@ function backupPage(ctx, info) {
 }
 
 module.exports = {
-  adminShell, adminNav, dashboard, libraryPage, filesPage, lecturesPage, inquiriesPage, studentsPage, studentPage, teachersPage, audioPage, communityPage, settingsPage, auditPage, mindmapsPage, motivationsPage, backupPage };
+  adminShell, adminNav, dashboard, libraryPage, filesPage, lecturesPage, inquiriesPage, studentsPage, studentPage, teachersPage, audioPage, communityPage, settingsPage, auditPage, mindmapsPage, motivationsPage, backupPage, codesPage, redeemPage };
