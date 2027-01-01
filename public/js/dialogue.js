@@ -44,7 +44,7 @@
     });
   }
   function paintProgress() {
-    if (progEl) progEl.textContent = i + ' / ' + script.length;
+    if (progEl) progEl.textContent = i + ' من ' + script.length;
     if (barEl) barEl.style.width = Math.round((i / script.length) * 100) + '%';
   }
   function addMessage(m) {
@@ -63,8 +63,7 @@
     stream.appendChild(row);
     requestAnimationFrame(function () {
       row.classList.add('is-in');
-      stream.scrollTop = stream.scrollHeight;
-      window.scrollTo({ top: Math.max(0, row.offsetTop - 200), behavior: 'smooth' });
+      stream.scrollTo({ top: stream.scrollHeight, behavior: 'smooth' });
     });
   }
   function step() {
@@ -128,5 +127,9 @@
   if (notif) setTimeout(function () { notif.classList.add('is-gone'); }, 9000);
 
   paintProgress();
-  setTimeout(play, 600);
+  setTimeout(function () {
+    var card = document.getElementById('bzLesson');
+    if (card && card.getBoundingClientRect().top < 0) card.scrollIntoView({ behavior: 'smooth', block: 'start' });
+    play();
+  }, 600);
 })();
