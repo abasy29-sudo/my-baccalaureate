@@ -126,13 +126,109 @@ function generalForm(ctx, data) {
   </section>`;
 }
 
+
+/* ── Bac AI chat: المحادثة بقت هنا بدل استفسار واحد ────────────────── */
+function bacaiChat(ctx, data) {
+  const { lang } = ctx;
+  const chat = Array.isArray(data.chat) ? data.chat : [];
+  const left = Number.isFinite(data.chatLeft) ? data.chatLeft : 20;
+  const limit = data.chatLimit || 20;
+  const bubble = (m) => `<div class="bz-msg bz-msg--${m.role === 'user' ? 'me' : 'ai'}">
+      <div class="bz-msg__body">${esc(String(m.content || '')).replace(/\n/g, '<br>')}</div>
+    </div>`;
+  const log = chat.length
+    ? chat.map(bubble).join('')
+    : `<div class="bz-chat__empty">${icon('spark')}<p>${L(lang, 'اسأل Bac AI أي حاجة في المنهج: شرح، مسألة، تلخيص، أو فلاش كارد.', 'Ask Bac AI anything in the syllabus: an explanation, a problem, a summary, flashcards.')}</p></div>`;
+  return `<section class="gz-card bz-chat" id="bacaiChat" data-left="${left}" data-limit="${limit}">
+    <div class="bz-chat__head">
+      <span class="bz-chat__ava">${icon('spark')}</span>
+      <div>
+        <strong>Bac AI</strong>
+        <small>${L(lang, 'مساعدك في المنهج — عامية مصرية وبسيطة', 'Your syllabus helper — plain Egyptian Arabic')}</small>
+      </div>
+      <span class="bz-chat__left" id="bacaiLeft">${L(lang, `فاضل ${left} من ${limit} رسالة النهاردة`, `${left} of ${limit} messages left today`)}</span>
+    </div>
+    <div class="bz-chat__log" id="bacaiLog">${log}</div>
+    <form class="bz-chat__composer" id="bacaiForm">
+      <textarea id="bacaiInput" class="bz-chat__input" rows="1" maxlength="1200" placeholder="${L(lang, 'اكتب سؤالك… مثلاً: مش فاهم قانون هوك', 'Type your question… e.g. I do not get Hooke law')}"></textarea>
+      <button class="gz-btn gz-btn--primary bz-chat__send" type="submit" id="bacaiSend">${L(lang, 'ابعت', 'Send')}</button>
+    </form>
+    <p class="bz-chat__hint">${L(lang, '٢٠ رسالة في اليوم. لو خلصوا، ابعت شكوى للمشرف تحت وهيرد عليك بنفسه.', '20 messages a day. When they run out, send a complaint below and the admin replies himself.')}</p>
+  </section>
+  <script>
+  (function () {
+    var box = document.getElementById('bacaiChat');
+    if (!box) return;
+    var log = document.getElementById('bacaiLog');
+    var form = document.getElementById('bacaiForm');
+    var input = document.getElementById('bacaiInput');
+    var send = document.getElementById('bacaiSend');
+    var leftEl = document.getElementById('bacaiLeft');
+    var limit = Number(box.getAttribute('data-limit')) || 20;
+    var left = Number(box.getAttribute('data-left'));
+    var busy = false;
+    function add(role, text) {
+      var empty = log.querySelector('.bz-chat__empty');
+      if (empty) empty.remove();
+      var d = document.createElement('div');
+      d.className = 'bz-msg bz-msg--' + (role === 'user' ? 'me' : 'ai');
+      var b = document.createElement('div');
+      b.className = 'bz-msg__body';
+      b.textContent = text;
+      d.appendChild(b);
+      log.appendChild(d);
+      log.scrollTop = log.scrollHeight;
+      return d;
+    }
+    function paintLeft() {
+      if (!leftEl) return;
+      leftEl.textContent = 'فاضل ' + left + ' من ' + limit + ' رسالة النهاردة';
+      if (left <= 0) { input.disabled = true; send.disabled = true; }
+    }
+    paintLeft();
+    log.scrollTop = log.scrollHeight;
+    if (input) {
+      input.addEventListener('keydown', function (e) {
+        if (e.key === 'Enter' && !e.shiftKey) { e.preventDefault(); form.requestSubmit(); }
+      });
+    }
+    form.addEventListener('submit', function (e) {
+      e.preventDefault();
+      var text = (input.value || '').trim();
+      if (!text || busy || left <= 0) return;
+      busy = true; send.disabled = true; input.value = '';
+      add('user', text);
+      var thinking = add('assistant', 'بفكر…');
+      fetch('/api/bacai/chat', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ message: text })
+      }).then(function (r) { return r.json().then(function (j) { return { ok: r.ok, j: j }; }); })
+        .then(function (res) {
+          var body = thinking.querySelector('.bz-msg__body');
+          if (res.ok && res.j.reply) { body.textContent = res.j.reply; }
+          else { body.textContent = (res.j && res.j.message) || 'مش قادر أرد دلوقتي — جرّب تاني.'; }
+          if (typeof res.j.remaining === 'number') { left = res.j.remaining; }
+          else if (res.j.error === 'limit') { left = 0; }
+          else { left = Math.max(0, left - 1); }
+          paintLeft();
+        })
+        .catch(function () { thinking.querySelector('.bz-msg__body').textContent = 'الشبكة وقعت — جرّب تاني.'; })
+        .then(function () { busy = false; send.disabled = left <= 0; log.scrollTop = log.scrollHeight; });
+    });
+  })();
+  </script>`;
+}
+
 function inquiriesPage(ctx, data) {
   const { lang } = ctx;
   const list = data.items.length
     ? data.items.map((q) => inquiryItem(ctx, q)).join('')
     : `<div class="card"><div class="empty">${icon('chat')}<p>${L(lang, 'مفيش استفسارات لسه.', 'No inquiries yet.')}</p><small>${L(lang, 'أي استفسار تكتبه تحت أي محاضرة هيظهر هنا مع رد المشرف.', 'Anything you write under a lecture shows up here with the admin reply.')}</small></div></div>`;
   const body = `
-  ${pageHead(ctx, L(lang, 'استفساراتي', 'My inquiries'), L(lang, 'كل اللي بعتّه وردود المشرف عليه.', 'Everything you sent and the admin replies.'))}
+  ${pageHead(ctx, L(lang, 'استفساراتي', 'My inquiries'), L(lang, 'اتكلم مع Bac AI الأول — ولو محتاج المشرف، ابعت شكوى تحت.', 'Talk to Bac AI first — and if you need the admin, send a complaint below.'))}
+  ${bacaiChat(ctx, data)}
+  <div class="gz-head" style="margin-top:6px"><h2>${L(lang, 'شكوى أو استفسار للمشرف', 'Complaint or question for the admin')}</h2></div>
   ${generalForm(ctx, data)}
   <div class="grid grid--1">${list}</div>`;
   return layout(ctx, { title: L(lang, 'استفساراتي', 'My inquiries'), active: 'inquiries', body });
