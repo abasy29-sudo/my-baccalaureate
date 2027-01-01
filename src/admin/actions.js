@@ -18,6 +18,19 @@ const FILE_MIME_OK = [
 ];
 const VIDEO_MIME_OK = ['video/mp4', 'video/webm', 'video/quicktime', 'video/x-matroska'];
 
+/* جدولة النشر: الفورم بيبعت وقت القاهرة (UTC+2)، والتخزين UTC ISO. */
+function scheduleIso(value) {
+  const raw = String(value || '').trim();
+  if (!raw) return null;
+  if (!/^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}$/.test(raw)) return null;
+  const d = new Date(raw + ':00+02:00');
+  return isFinite(d.getTime()) ? d.toISOString() : null;
+}
+function publishedFlag(body, at) {
+  if (at && Date.parse(at) > Date.now()) return 0; // لسه مجدول — هينشر لوحده
+  return body && body.published ? 1 : 0;
+}
+
 function fail(ctx, ar, en) {
   const err = new Error(ar);
   err.userMessage = ctx.lang === 'en' ? en : ar;
@@ -220,8 +233,9 @@ async function handle(ctx, area, body, files) {
         if (!lesson) fail(ctx, 'اختار درس صحيح', 'Choose a valid lesson');
         const term = db.prepare('SELECT * FROM terms WHERE id = ?').get(lesson.term_id);
         const fileTerm = (term && Number(term.sort) === 1) ? 'term2' : 'term1';
-        const insert = db.prepare(`INSERT INTO files(lesson_id, subject_id, title_ar, title_en, kind, stored_path, original_name, mime, size, published, allow_download, term, uploaded_by, created_at)
-          VALUES(?,?,?,?,?,?,?,?,?,?,?,?,?,?)`);
+        const pubAt = scheduleIso(body.publish_at);
+        const insert = db.prepare(`INSERT INTO files(lesson_id, subject_id, title_ar, title_en, kind, stored_path, original_name, mime, size, published, allow_download, term, uploaded_by, created_at, publish_at)
+          VALUES(?,?,?,?,?,?,?,?,?,?,?,?,?,?,?)`);
         const inserted = [];
         const skipped = [];
         for (const upload of uploads) {
@@ -235,7 +249,7 @@ async function handle(ctx, area, body, files) {
             String(body.title_en || '').trim(),
             String(body.kind || 'explanation'),
             stored.rel, safeFileName(upload.filename), upload.mime, stored.size,
-            body.published ? 1 : 0, body.allow_download ? 1 : 0, fileTerm, actor.id, now());
+            publishedFlag(body, pubAt), body.allow_download ? 1 : 0, fileTerm, actor.id, now(), pubAt);
           inserted.push(Number(res.lastInsertRowid));
           A.audit(actor, 'file.upload', `${title} (${(stored.size / 1048576).toFixed(1)} MB)`);
         }
@@ -246,9 +260,20 @@ async function handle(ctx, area, body, files) {
       case 'file.update': {
         const row = db.prepare('SELECT * FROM files WHERE id = ?').get(id);
         if (!row) fail(ctx, 'الملف مش موجود', 'File not found');
-        db.prepare('UPDATE files SET published = ?, allow_download = ? WHERE id = ?')
-          .run(body.published ? 1 : 0, body.allow_download ? 1 : 0, id);
-        A.audit(actor, 'file.update', `#${id} published=${body.published ? 1 : 0}`);
+        const hasSchedule = Object.prototype.hasOwnProperty.call(body, 'publish_at');
+        const pubAt = hasSchedule ? scheduleIso(body.publish_at) : null;
+        const nextPublished = hasSchedule ? publishedFlag(body, pubAt) : (body.published ? 1 : 0);
+        const nextDownload = Object.prototype.hasOwnProperty.call(body, 'allow_download')
+          ? (body.allow_download ? 1 : 0)
+          : (row.allow_download ? 1 : 0);
+        if (hasSchedule) {
+          db.prepare('UPDATE files SET published = ?, allow_download = ?, publish_at = ? WHERE id = ?')
+            .run(nextPublished, nextDownload, pubAt, id);
+        } else {
+          db.prepare('UPDATE files SET published = ?, allow_download = ? WHERE id = ?')
+            .run(nextPublished, nextDownload, id);
+        }
+        A.audit(actor, 'file.update', `#${id} published=${nextPublished}${pubAt ? ' scheduled=' + pubAt : ''}`);
         return { redirect: '/admin/files' };
       }
       case 'file.rename': {
@@ -319,20 +344,28 @@ async function handle(ctx, area, body, files) {
         }
         const sort = Math.max(0, Number(body.sort) || 0);
         const finalTerm = chapterTerm || lectureTerm;
-        const res = db.prepare(`INSERT INTO lectures(teacher_id, subject_id, chapter_id, lesson_id, title, description, youtube_id, video_path, duration_sec, sort, published, term, created_by, created_at)
-          VALUES(?,?,?,?,?,?,?,?,?,?,?,?,?,?)`).run(
+        const lecPubAt = scheduleIso(body.publish_at);
+        const res = db.prepare(`INSERT INTO lectures(teacher_id, subject_id, chapter_id, lesson_id, title, description, youtube_id, video_path, duration_sec, sort, published, term, created_by, created_at, publish_at)
+          VALUES(?,?,?,?,?,?,?,?,?,?,?,?,?,?,?)`).run(
           body.teacher_id ? Number(body.teacher_id) : null,
           subjectId,
           chapterId,
           body.lesson_id ? Number(body.lesson_id) : null,
           title, String(body.description || '').trim(),
-          yt, null, duration, sort, body.published ? 1 : 0, finalTerm, actor.id, now());
+          yt, null, duration, sort, publishedFlag(body, lecPubAt), finalTerm, actor.id, now(), lecPubAt);
         A.audit(actor, 'lecture.create', title);
         return { redirect: `/admin/lectures?created=${Number(res.lastInsertRowid)}` };
       }
       case 'lecture.publish': {
-        db.prepare('UPDATE lectures SET published = ? WHERE id = ?').run(body.published ? 1 : 0, id);
-        A.audit(actor, 'lecture.publish', `#${id}`);
+        if (Object.prototype.hasOwnProperty.call(body, 'publish_at')) {
+          const pubAt = scheduleIso(body.publish_at);
+          db.prepare('UPDATE lectures SET published = ?, publish_at = ? WHERE id = ?')
+            .run(publishedFlag(body, pubAt), pubAt, id);
+          A.audit(actor, 'lecture.publish', `#${id} scheduled=${pubAt || 'none'}`);
+        } else {
+          db.prepare('UPDATE lectures SET published = ? WHERE id = ?').run(body.published ? 1 : 0, id);
+          A.audit(actor, 'lecture.publish', `#${id}`);
+        }
         return { redirect: '/admin/lectures' };
       }
       case 'lecture.attach': {

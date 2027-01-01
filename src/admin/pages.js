@@ -4,6 +4,19 @@ const inquiryPages = require('../pages/inquiries');
 const { config } = require('../config');
 const { esc, L, icon, layout, pageHead, badge, fmtDate, fmtRelative, fmtSize, fmtDuration, kindLabel, subjectName, FILE_KINDS } = require('../views');
 
+/* جدولة النشر: تخزين UTC، والعرض بإدخال وقت القاهرة (UTC+2). */
+function cairoInput(iso) {
+  const t = Date.parse(iso || '');
+  if (!isFinite(t)) return '';
+  return new Date(t + 2 * 3600 * 1000).toISOString().slice(0, 16);
+}
+function scheduleBadge(iso, lang) {
+  const t = Date.parse(iso || '');
+  if (!isFinite(t) || t <= Date.now()) return '';
+  const label = new Date(t + 2 * 3600 * 1000).toISOString().replace('T', ' ').slice(0, 16);
+  return badge(`${L(lang, 'مجدول', 'Scheduled')} ${label}`, 'muted');
+}
+
 function adminNav(ctx, active) {
   const { lang } = ctx;
   const items = [
@@ -183,6 +196,14 @@ function filesPage(ctx, data) {
           <label class="switch"><input type="checkbox" name="published" value="1" ${f.published ? 'checked' : ''} onchange="this.form.submit()"><span></span>${L(lang, 'منشور', 'Published')}</label>
           <label class="switch"><input type="checkbox" name="allow_download" value="1" ${f.allow_download ? 'checked' : ''} onchange="this.form.submit()"><span></span>${L(lang, 'تحميل', 'Download')}</label>
         </form>
+        <form method="post" action="/admin/files" class="inline-form">
+          <input type="hidden" name="action" value="file.update"><input type="hidden" name="id" value="${f.id}">
+          <input type="hidden" name="published" value="${f.published ? 1 : 0}">
+          <input type="hidden" name="allow_download" value="${f.allow_download ? 1 : 0}">
+          <input class="input input--sm" type="datetime-local" name="publish_at" value="${cairoInput(f.publish_at)}" dir="ltr" aria-label="publish_at">
+          <button class="btn btn--sm btn--ghost" title="${L(lang, 'جدولة النشر', 'Schedule publishing')}">${icon('clock')}</button>
+        </form>
+        ${scheduleBadge(f.publish_at, lang)}
       </td>
       <td class="t-actions">
         <a class="iconbtn" href="/library/f/${f.id}" title="${L(lang, 'عرض', 'View')}">${icon('eye')}</a>
@@ -217,10 +238,12 @@ function filesPage(ctx, data) {
       <label class="field field--wide"><span>${L(lang, 'عنوان بالإنجليزي (اختياري)', 'Title in English (optional)')}</span><input class="input" name="title_en" maxlength="160"></label>
       <label class="field field--wide"><span>${L(lang, 'الملفات (تقدر تختار أكتر من ملف)', 'Files (you can pick more than one)')}</span><input class="input input--file" type="file" name="file" multiple required></label>
       <p class="hint field--wide">${L(lang, 'لو رفعت أكتر من ملف مرة واحدة: العنوان اللي فوق بيتحط لأول ملف بس، والباقي بياخد اسم الملف نفسه كعنوان. تقدر تعدّل أي عنوان بعد الرفع.', 'Uploading several files at once: the title above is used for the first file only; the rest take their own file name as the title. You can edit any title after upload.')}</p>
+      <label class="field"><span>${L(lang, 'جدولة النشر (بتوقيت القاهرة)', 'Schedule publishing (Cairo time)')}</span><input class="input" type="datetime-local" name="publish_at" dir="ltr"></label>
       <div class="field field--wide check-row">
         <label class="switch"><input type="checkbox" name="published" value="1" checked><span></span>${L(lang, 'انشر فوراً', 'Publish now')}</label>
         <label class="switch"><input type="checkbox" name="allow_download" value="1" checked><span></span>${L(lang, 'اسمح بالتحميل', 'Allow download')}</label>
       </div>
+      <p class="hint field--wide">${L(lang, 'لو حطيت وقت جدولة في المستقبل، الملف هيتحفظ من غير نشر وينزل لوحده في وقته.', 'If you set a future time, the file is saved unpublished and goes live by itself at that time.')}</p>
       <div class="field field--wide"><button class="btn btn--primary">${icon('upload')}${L(lang, 'رفع', 'Upload')}</button></div>
     </form>
   </section>
@@ -250,6 +273,13 @@ function lecturesPage(ctx, data) {
           <input type="hidden" name="action" value="lecture.publish"><input type="hidden" name="id" value="${l.id}">
           <label class="switch"><input type="checkbox" name="published" value="1" ${l.published ? 'checked' : ''} onchange="this.form.submit()"><span></span>${L(lang, 'منشورة', 'Published')}</label>
         </form>
+        <form method="post" action="/admin/lectures" class="inline-form">
+          <input type="hidden" name="action" value="lecture.publish"><input type="hidden" name="id" value="${l.id}">
+          <input type="hidden" name="published" value="${l.published ? 1 : 0}">
+          <input class="input input--sm" type="datetime-local" name="publish_at" value="${cairoInput(l.publish_at)}" dir="ltr" aria-label="publish_at">
+          <button class="btn btn--sm btn--ghost" title="${L(lang, 'جدولة النشر', 'Schedule publishing')}">${icon('clock')}</button>
+        </form>
+        ${scheduleBadge(l.publish_at, lang)}
       </td>
       <td class="t-actions">
         <a class="iconbtn" href="/lectures/${l.id}" title="${L(lang, 'عرض', 'View')}">${icon('eye')}</a>
@@ -281,7 +311,9 @@ function lecturesPage(ctx, data) {
       <label class="field"><span>${L(lang, 'الترتيب داخل الفصل', 'Order inside the chapter')}</span><input class="input" type="number" name="sort" min="0" step="1" value="0" dir="ltr"></label>
       <label class="field field--wide"><span>${L(lang, 'الدرس في المكتبة (اختياري)', 'Library lesson (optional)')}</span><select class="input" name="lesson_id"><option value="">—</option>${lessons}</select></label>
       <label class="field field--wide"><span>${L(lang, 'الوصف', 'Description')}</span><textarea class="input input--area" name="description" rows="3"></textarea></label>
+      <label class="field"><span>${L(lang, 'جدولة النشر (بتوقيت القاهرة)', 'Schedule publishing (Cairo time)')}</span><input class="input" type="datetime-local" name="publish_at" dir="ltr"></label>
       <div class="field field--wide check-row"><label class="switch"><input type="checkbox" name="published" value="1" checked><span></span>${L(lang, 'انشر فوراً', 'Publish now')}</label></div>
+      <p class="hint field--wide">${L(lang, 'لو حددت وقت في المستقبل، المحاضرة بتتحفظ مستخبية وتظهر لوحدها في وقتها.', 'A future time keeps the lecture hidden and publishes it automatically at that moment.')}</p>
       <div class="field field--wide"><button class="btn btn--primary">${icon('plus')}${L(lang, 'إضافة المحاضرة', 'Add lecture')}</button></div>
     </form>
     <p class="hint">${L(lang, 'المحاضرات بتتشغّل بـ embed من يوتيوب على قناة المدرس — مفيش تنزيل ولا رفع فيديو على السيرفر. لو كتبت اسم فصل جديد بيتضاف تحت المادة والترم اللي مختارهم.', 'Lectures are embedded from YouTube on the teacher’s channel — no video is downloaded or uploaded to the server. A new chapter name is created under the subject and term you picked.')}</p>
