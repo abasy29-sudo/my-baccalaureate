@@ -8,9 +8,16 @@ function lessonPage(ctx, data) {
   const messages = data.messages || [];
   const script = JSON.stringify(messages).replace(/</g, '\\u003c');
   const minutes = Math.max(1, Math.round(messages.length * 0.35));
-  const TEACHER_AR = { arabic: 'أستاذ العربي', history: 'أستاذ التاريخ', physics: 'أستاذ الفيزياء', english: 'أستاذ الإنجليزي' };
-  const TEACHER_EN = { arabic: 'Arabic teacher', history: 'History teacher', physics: 'Physics teacher', english: 'English teacher' };
-  const teacherName = L(lang, TEACHER_AR[exam.subjectSlug] || 'أستاذ المادة', TEACHER_EN[exam.subjectSlug] || 'Subject teacher');
+  const TEACHERS = {
+    arabic: { ar: 'محمد صلاح', en: 'Mohamed Salah', img: '/static/img/teachers/arabic.jpg' },
+    physics: { ar: 'عبد المعبود', en: 'Abdel Maaboud', img: '/static/img/teachers/physics.jpg' },
+    english: { ar: 'محمود رضوان انجلشاوي', en: 'Mahmoud Radwan', img: '/static/img/teachers/english.jpg' },
+    history: { ar: 'أحمد عادل', en: 'Ahmed Adel', img: '/static/img/teachers/history.jpg' },
+  };
+  const T = TEACHERS[exam.subjectSlug] || { ar: 'أستاذ المادة', en: 'Subject teacher', img: '' };
+  const teacherName = L(lang, T.ar, T.en);
+  const studentName = L(lang, 'أحمد', 'Ahmed');
+  const teacherImg = T.img;
   const body = `
   <div class="bz-ls__crumb"><a href="/game">${icon('back')}${L(lang, 'ذاكر والعب', 'Study & play')}</a>
     <span>·</span><a href="/game?subject=${encodeURIComponent(exam.subjectSlug || '')}">${esc(exam.subject || '')}</a>
@@ -25,12 +32,12 @@ function lessonPage(ctx, data) {
     <span class="bz-ls__notif-time">${L(lang, 'الآن', 'now')}</span>
   </section>
 
-  <section class="gz-card bz-ls" id="bzLesson" data-script="${esc(script)}" data-exam="${esc(exam.slug || '')}" data-teacher="${esc(teacherName)}" data-asker="${L(lang, 'يوسف', 'Youssef')}">
+  <section class="gz-card bz-ls" id="bzLesson" data-script="${esc(script)}" data-exam="${esc(exam.slug || '')}" data-teacher="${esc(teacherName)}" data-asker="${esc(studentName)}" data-timg="${esc(teacherImg)}">
     <header class="bz-ls__head">
       <span class="bz-ls__ava">${icon('chat')}</span>
       <div>
         <b>${esc(exam.title || '')}</b>
-        <small>${esc(exam.subject || '')}${exam.unit ? ' · ' + esc(exam.unit) : ''} · ${esc(L(lang, 'يوسف', 'Youssef'))} و${esc(teacherName)}</small>
+        <small>${esc(exam.subject || '')}${exam.unit ? ' · ' + esc(exam.unit) : ''} · ${esc(studentName)} و${esc(teacherName)}</small>
       </div>
       <span class="bz-ls__ticks">${icon('check')}${icon('check')}</span>
     </header>
@@ -38,6 +45,7 @@ function lessonPage(ctx, data) {
     <div class="bz-ls__stream" id="bzLsStream" aria-live="polite"></div>
 
     <div class="bz-ls__typing" id="bzLsTyping" hidden><span></span><span></span><span></span></div>
+    <p class="bz-ls__disclaimer">${L(lang, 'الشرح من إعداد منصة Bac Zone 2027 — مش اقتباس من كلام المدرس.', 'Explainer written by Bac Zone 2027 — not a quote from the teacher.')}</p>
 
     <div class="bz-ls__bar">
       <button class="gz-btn gz-btn--primary gz-btn--sm" type="button" id="bzLsPlay">${icon('play')}<span>${L(lang, 'تشغيل', 'Play')}</span></button>
