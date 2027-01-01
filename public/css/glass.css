@@ -608,3 +608,44 @@ body.gz-body .install-chip { right: auto !important; left: 16px !important; inse
 .bz-gm__stats b { display: block; font-family: var(--gz-font-en); font-size: 26px; color: var(--gz-accent); }
 .bz-gm__stats span { font-size: 11.5px; color: var(--gz-text-2); }
 .bz-gm__actions { display: flex; gap: 10px; justify-content: center; flex-wrap: wrap; }
+
+/* ── ذاكر معايا ──────────────────────────────────────────────────────── */
+.bz-st { display: grid; grid-template-columns: minmax(0, 1.1fr) minmax(0, .9fr); gap: 18px; padding: 20px; }
+@media (max-width: 900px) { .bz-st { grid-template-columns: 1fr; } }
+.bz-st__timer-wrap { display: flex; flex-direction: column; align-items: center; gap: 14px; }
+.bz-st__ring {
+  --p: 100%;
+  width: 210px; height: 210px; border-radius: 50%;
+  background: conic-gradient(from 180deg, var(--gz-accent) 0 var(--p), rgba(255,255,255,.08) var(--p) 100%);
+  display: grid; place-items: center; position: relative;
+  box-shadow: 0 0 46px -14px rgba(0,212,255,.6);
+}
+.bz-st__ring::after { content: ""; position: absolute; inset: 12px; border-radius: 50%; background: rgba(9,15,32,.94); border: 1px solid var(--gz-border); }
+[data-theme="light"] .bz-st__ring::after { background: #fff; }
+.bz-st__ring b { position: relative; z-index: 1; font-family: var(--gz-font-en); font-size: 40px; letter-spacing: -1px; }
+.bz-st__ring span { position: absolute; bottom: 52px; z-index: 1; font-size: 11.5px; color: var(--gz-text-2); }
+.bz-st__presets { display: flex; gap: 8px; align-items: center; flex-wrap: wrap; justify-content: center; }
+.bz-st__preset { height: 34px; padding: 0 14px; font-size: 12.5px; }
+.bz-st__preset.is-active { border-color: rgba(56,123,255,.7); color: var(--gz-accent); }
+.bz-st__custom { width: 74px; height: 34px; border-radius: 12px; border: 1px solid var(--gz-border); background: rgba(255,255,255,.05); color: var(--gz-text); font: inherit; font-size: 12.5px; padding: 0 8px; text-align: center; }
+.bz-st__actions { display: flex; gap: 10px; flex-wrap: wrap; justify-content: center; }
+.bz-st__hint { margin: 0; font-size: 11.5px; color: var(--gz-text-2); text-align: center; }
+.bz-st__side { display: flex; flex-direction: column; gap: 14px; }
+.bz-st__stats { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 10px; }
+.bz-st__stat { padding: 12px; border-radius: 14px; background: rgba(255,255,255,.045); border: 1px solid var(--gz-border); text-align: center; }
+.bz-st__stat b { display: block; font-family: var(--gz-font-en); font-size: 20px; color: var(--gz-accent); }
+.bz-st__stat span { font-size: 10.5px; color: var(--gz-text-2); }
+.bz-st__stat--streak b { color: #ffb35c; }
+.bz-st__now h3 { margin: 0 0 8px; font-size: 13.5px; }
+.bz-st__people { display: flex; flex-direction: column; gap: 6px; max-height: 180px; overflow-y: auto; }
+.bz-st__person { display: flex; justify-content: space-between; gap: 10px; padding: 8px 11px; border-radius: 11px; background: rgba(255,255,255,.04); font-size: 12.5px; }
+.bz-st__person small { color: var(--gz-accent); font-size: 11px; }
+.bz-st__empty { font-size: 12px; color: var(--gz-text-2); }
+
+/* ── كروت الدعاء (قبل/بعد المذاكرة) ─────────────────────────────────── */
+.bz-dua-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 12px; }
+@media (max-width: 1000px) { .bz-dua-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+@media (max-width: 720px) { .bz-dua-grid { grid-template-columns: 1fr; } }
+.bz-dua { padding: 18px 20px; border: 1px solid rgba(246,192,3,.28); background: linear-gradient(160deg, rgba(246,192,3,.10), rgba(56,123,255,.06) 60%, rgba(255,255,255,.02)); }
+.bz-dua__tag { display: inline-block; font-size: 11px; font-weight: 700; color: var(--gold, #f6c003); background: rgba(246,192,3,.14); border: 1px solid rgba(246,192,3,.3); padding: 3px 10px; border-radius: 999px; margin-bottom: 10px; }
+.bz-dua p { margin: 0; font-size: 14.5px; line-height: 2; color: var(--gz-text); }
