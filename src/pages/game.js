@@ -22,7 +22,7 @@ function gamePage(ctx, data) {
 
   const badgeGrid = allBadges.map((b) => `
     <div class="bz-badge ${earned.has(b.key) ? 'is-on' : ''}" data-key="${esc(b.key)}" title="${esc(L(lang, b.hint_ar, b.hint_en || b.hint_ar))}">
-      <span class="bz-badge__emoji">${b.emoji}</span>
+      <span class="bz-badge__ic">${icon(b.icon || 'spark')}</span>
       <b>${esc(L(lang, b.ar, b.en))}</b>
       <small>${esc(L(lang, b.hint_ar, b.hint_en || b.hint_ar))}</small>
     </div>`).join('');
