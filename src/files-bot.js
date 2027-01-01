@@ -681,11 +681,25 @@ function start() {
   setTimeout(() => { loop().catch((e) => console.error('[filesbot] fatal', e && e.message)); }, 4000);
   if (String(process.env.YTDLP_SELFTEST || '') === '1') {
     setTimeout(async () => {
+      const url = 'https://www.youtube.com/watch?v=jNQXAC9IVRw';
       try {
-        const r = await run('yt-dlp', ['--no-playlist', '--no-warnings', '-O', '%(duration)s|%(title)s', '--', 'https://www.youtube.com/watch?v=jNQXAC9IVRw'], { timeout: 60000 });
-        console.log('[filesbot] selftest yt OK: ' + String(r.out || '').slice(0, 80));
+        const r = await run('yt-dlp', ['--no-playlist', '--no-warnings', '-O', '%(duration)s|%(title)s', '--', url], { timeout: 60000 });
+        console.log('[filesbot] selftest meta OK: ' + String(r.out || '').slice(0, 80));
       } catch (e) {
-        console.log('[filesbot] selftest yt FAIL: ' + String((e && e.message) || e).slice(0, 160));
+        console.log('[filesbot] selftest meta FAIL: ' + String((e && e.message) || e).slice(0, 160));
+      }
+      try {
+        const out = path.join(os.tmpdir(), 'selftest-' + Date.now() + '.%(ext)s');
+        const maxB = String(YT_MAX_SIZE);
+        await run('yt-dlp', ['--no-playlist', '--no-warnings', '--no-progress', '--no-part',
+          '-f', 'bv*[filesize<' + maxB + ']+ba/b[filesize<' + maxB + ']/bv*+ba/b',
+          '--merge-output-format', 'mp4', '--max-filesize', maxB, '-o', out, '--', url], { timeout: 180000 });
+        const made = fs.readdirSync(os.tmpdir()).filter((f) => f.indexOf('selftest-') === 0);
+        const sizes = made.map((f) => f + ':' + fs.statSync(path.join(os.tmpdir(), f)).size);
+        console.log('[filesbot] selftest download OK: ' + sizes.join(', ').slice(0, 160));
+        for (const f of made) { try { fs.unlinkSync(path.join(os.tmpdir(), f)); } catch (e) {} }
+      } catch (e) {
+        console.log('[filesbot] selftest download FAIL: ' + String((e && e.message) || e).slice(0, 200));
       }
     }, 10000);
   }
