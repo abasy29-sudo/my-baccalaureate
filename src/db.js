@@ -623,6 +623,24 @@ ensureColumn('inquiries', 'contact', 'TEXT');
 ensureColumn('users', 'recovery_hash', 'TEXT');
 ensureColumn('users', 'recovery_at', 'TEXT');
 ensureColumn('mistakes', 'type', "TEXT NOT NULL DEFAULT 'mcq'");
+/* جدولة النشر: المحاضرات والملفات ممكن تتحفظ وتنشر لوحدها في وقت محدد. */
+ensureColumn('files', 'publish_at', 'TEXT');
+ensureColumn('lectures', 'publish_at', 'TEXT');
+
+/* بينشر أي حاجة وقتها جه. بتتنادى عند التشغيل وكل دقيقة من السيرفر.
+   مابتلمسش أي حاجة منشورة بالفعل ومابتلمسش أي صف مالوش publish_at. */
+function publishDue() {
+  const t = now();
+  const out = { lectures: 0, files: 0 };
+  try {
+    out.lectures = db.prepare("UPDATE lectures SET published = 1 WHERE published = 0 AND publish_at IS NOT NULL AND publish_at <> '' AND publish_at <= ?").run(t).changes;
+  } catch (e) { console.error('[schedule] lectures:', e && e.message); }
+  try {
+    out.files = db.prepare("UPDATE files SET published = 1 WHERE published = 0 AND publish_at IS NOT NULL AND publish_at <> '' AND publish_at <= ?").run(t).changes;
+  } catch (e) { console.error('[schedule] files:', e && e.message); }
+  if (out.lectures || out.files) console.log('[schedule] published: lectures +' + out.lectures + ', files +' + out.files);
+  return out;
+}
 ensureColumn('lectures', 'term', "TEXT NOT NULL DEFAULT 'term1'");
 ensureColumn('lectures', 'chapter_id', 'INTEGER');
 ensureColumn('lectures', 'sort', 'INTEGER NOT NULL DEFAULT 0');
@@ -2219,7 +2237,7 @@ function syncViewerTestFile() {
 }
 syncViewerTestFile();
 
-module.exports = { db, now, getSetting, setSetting, ensureOwnerAdmin };
+module.exports = { db, now, getSetting, setSetting, ensureOwnerAdmin, publishDue };
 
 /* The first motivational cards ship with the project, so the section is never empty. */
 function seedMotivations() {
