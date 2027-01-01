@@ -934,6 +934,7 @@ function seedLectures() {
   ensureTerm2BookletUnit();
   ensureFreshLectures();
   ensureBatchLectures();
+  ensureTeacherExpansion();
   dropCheckAccounts();
   dropCheckAttempts();
   dropEmptyUploadLesson();
@@ -1516,6 +1517,210 @@ function ensureBatchLectures() {
   });
   setSetting('batch_lectures_v1', '1');
   console.log('[batch] lectures: +' + added + ', skipped ' + skipped + ', teachers +' + newTeachers + ', units +' + newUnits);
+}
+
+
+/* ── توسيع المدرسين (دفعة ٢): مدرسين جداد لكل المواد الأربعة ─────────
+   كل فيديو متأكد إنه لتانية بكالوريا 2027 من عنوانه. idempotent على youtube_id. */
+function ensureTeacherExpansion() {
+  if (getSetting('teachers_expansion_v1') === '1') return;
+  const sec = (h) => { const p = String(h || '').split(':').map(Number); return p.length === 3 ? p[0] * 3600 + p[1] * 60 + p[2] : p.length === 2 ? p[0] * 60 + p[1] : 0; };
+  const T = [
+    /* ── فيزياء ── */
+    { subject: 'physics', teacher: 'علي مصطفى', groups: [
+      { unit: 'الفصل الأول', items: [
+        ['الدرس الأول: السرعة النسبية | فيزياء تانية بكالوريا 2027', 'vgfsON25Ors', '1:44:00'],
+        ['حركة المقذوفات بزاوية — المحاضرة الثالثة | فيزياء تانية بكالوريا 2027', 'gs20vdbWZ7c', '1:50:09'],
+        ['اتزان القوى — المحاضرة الخامسة | فيزياء تانية بكالوريا 2027', 'vS-5hi7YaA0', '1:34:38'],
+      ] },
+      { unit: 'الفصل الثاني', items: [
+        ['انكسار الضوء والانعكاس الكلي الداخلي — المحاضرة التاسعة | فيزياء تانية بكالوريا 2027', 'wga1zFk8-zE', '1:23:51'],
+        ['تداخل موجات الصوت — المحاضرة السابعة من الفصل الثاني | فيزياء تانية بكالوريا 2027', '0wi8kbV_1jo', '1:14:00'],
+      ] },
+    ] },
+    { subject: 'physics', teacher: 'عمرو سامي', groups: [
+      { unit: 'الفصل الأول', items: [
+        ['حركة المقذوفات بزاوية — المحاضرة الثالثة | فيزياء تانية بكالوريا 2027', 'WIMdSNCUI4o', '54:04'],
+        ['الكفاءة والقدرة — المحاضرة السادسة | فيزياء تانية بكالوريا 2027', 'FUhTGkn_4eI', '32:47'],
+        ['كمية التحرك والدفع — المحاضرة السابعة | فيزياء تانية بكالوريا 2027', '0Pf7gqaHSAA', '27:36'],
+      ] },
+      { unit: 'الفصل الثاني', items: [
+        ['البندول الزنبركي — المحاضرة الثانية من الفصل الثاني | فيزياء تانية بكالوريا 2027', 'RC9Q7D8_F50', '27:13'],
+        ['الحركة الدائرية والقوة المركزية — المحاضرة العاشرة | فيزياء تانية بكالوريا 2027', 'Ektk6WximWI', '35:16'],
+        ['الحركة الدائرية الأفقية والرأسية — المحاضرة الحادية عشر | فيزياء تانية بكالوريا 2027', 'x_0-qvptjFs', '53:04'],
+      ] },
+    ] },
+
+    /* ── عربي ── */
+    { subject: 'arabic', teacher: 'بنسهّلهالك — محمد أبو العيون', groups: [
+      { unit: 'البلاغة', items: [
+        ['الأسلوب الخبري والإنشائي — شرح البلاغة الدرس الأول | تانية بكالوريا 2027', 'OlIc2Vdnxng', '19:21'],
+      ] },
+      { unit: 'النحو', items: [
+        ['مراجعة منهج النحو كامل | تانية بكالوريا 2027', 'NlSm6AC4LXA', '1:31:51'],
+        ['الهمزات: همزة القطع وألف الوصل والمتوسطة والمتطرفة — النطق والإملاء | تانية بكالوريا 2027', 'qUEfT6I9SEw', '45:18'],
+      ] },
+      { unit: 'المراجعات', items: [
+        ['مراجعة منهج التعبير الكتابي كامل | تانية بكالوريا 2027', 'dtPVIEzP_gc', '58:50'],
+        ['كتابة فقرة حجاجية — التعبير | تانية بكالوريا 2027', 'wcQ-7O55d7o', '11:05'],
+        ['مراجعة توقعات شهر نوفمبر لغة عربية | تانية بكالوريا 2027', 'K9p_tuF1_qo', '1:07:12'],
+      ] },
+    ] },
+    { subject: 'arabic', teacher: 'أحمد عيد', groups: [
+      { unit: 'النحو', items: [
+        ['شرح درس البدل | تانية بكالوريا 2027', 'sl4mum75wiw', '17:46'],
+        ['شرح همزة القطع وألف الوصل — إملاء | تانية بكالوريا 2027', 'EEPTT1BkCbY', '18:30'],
+      ] },
+      { unit: 'النصوص', items: [
+        ['شرح نص أثر الكلمة وحفظ اللسان | تانية بكالوريا 2027', 'Rpx7sntpg2E', '15:56'],
+        ['شرح أنواع الخطاب في النص المعلوماتي | تانية بكالوريا 2027', 'SvaCDCVck7g', '21:02'],
+        ['شرح الدرس الأول: العلم بين القانون والضمير | تانية بكالوريا 2027', '5agMX43mEns', '27:22'],
+      ] },
+      { unit: 'روائع الأدب', items: [
+        ['شرح القصة الأولى: حكايات الغريب — روائع الأدب العربي | تانية بكالوريا 2027', 'fHplQskYyKg', '29:59'],
+      ] },
+    ] },
+    { subject: 'arabic', teacher: 'محمد ماهر', groups: [
+      { unit: 'النصوص', items: [
+        ['شرح درس عبقرية عمر | تانية بكالوريا 2027', 'AIrz5AsTa6c', '45:18'],
+        ['حل تدريبات «وا إسلاماه» — كتاب الامتحان | تانية بكالوريا 2027', 'PpLBm1MEG2g', '17:41'],
+      ] },
+      { unit: 'روائع الأدب', items: [
+        ['شرح رواية الأرض | تانية بكالوريا 2027', 'L7i0dD6Jfkg', '37:05'],
+        ['شرح رواية حكايات الغريب | تانية بكالوريا 2027', 'eodWCnmlNNQ', '1:42:47'],
+        ['شرح رواية عودة الروح | تانية بكالوريا 2027', 'l7d_6V4pFac', '1:01:53'],
+      ] },
+    ] },
+
+    /* ── إنجليزي ── */
+    { subject: 'english', teacher: 'عبدالله الشافعي', groups: [
+      { unit: 'Unit 1', items: [
+        ['شرح Unit 1 كاملة من الصفر (كلمات وجرامر وحل أهم الأسئلة) | إنجليزي تانية بكالوريا 2027', 'K-zSNEyTrjE', '1:33:56'],
+        ['شرح الروابط Who - Whom - Which - That | إنجليزي تانية بكالوريا 2027', 'QlEOm1vBGhY', '37:59'],
+        ['شرح قاعدة If وبدايلها | إنجليزي تانية بكالوريا 2027', '5kzd7s12hlg', '31:31'],
+      ] },
+      { unit: 'Unit 2', items: [
+        ['حل أهم 100 سؤال جرامر Unit 2 (Verbs + to / ing) | إنجليزي تانية بكالوريا 2027', 'VMkZViwmC2k', '23:15'],
+        ['مراجعة شهر نوفمبر — Unit 2 كاملة شرح وحل | إنجليزي تانية بكالوريا 2027', 'tGVCHNqINXk', '53:03'],
+      ] },
+      { unit: 'حل التقييمات', items: [
+        ['حل أهم 100 سؤال جرامر Unit 1 | إنجليزي تانية بكالوريا 2027', '54D-iCAsfJ8', '30:43'],
+      ] },
+    ] },
+    { subject: 'english', teacher: 'محمد كمال — Mr Balance', groups: [
+      { unit: 'Unit 1', items: [
+        ['شرح Unit 1 — Relative Clauses | إنجليزي تانية بكالوريا 2027', 'XYmc75QfR6g', '2:30:36'],
+        ['شرح Unit 1 Lesson 3 | إنجليزي تانية بكالوريا 2027', 'YimZ270ZJBk', '1:21:05'],
+        ['شرح Unit 1 Part 2 — participles | إنجليزي تانية بكالوريا 2027', 'Y_nmaTdrG3E', '2:07:00'],
+      ] },
+      { unit: 'المراجعات', items: [
+        ['مراجعة Unit 1 كاملة في ساعتين | إنجليزي تانية بكالوريا 2027', 'CvReD-rqt14', '2:06:06'],
+      ] },
+      { unit: 'قصة The Lost World', items: [
+        ['شرح قصة The Lost World — Chapter 1,2,3 | إنجليزي تانية بكالوريا 2027', 'FMCxVrEY_5s', '1:19:01'],
+        ['ملخص ومراجعة Chapter 1,2,3 — The Lost World | إنجليزي تانية بكالوريا 2027', 'h6AwC_m39g4', '17:51'],
+      ] },
+    ] },
+    { subject: 'english', teacher: 'شيماء فرغلي', groups: [
+      { unit: 'Unit 2', items: [
+        ['شرح Unit 2 Lesson 1 — Reading & Vocabulary | إنجليزي تانية بكالوريا 2027', 'BZz9SLwEDE0', '2:18:17'],
+      ] },
+      { unit: 'قصة The Lost World', items: [
+        ['قصة The Lost World — إزاي تضمن أسئلة القصة | إنجليزي تانية بكالوريا 2027', 'hkG5MQsY_Gs', '1:00:41'],
+      ] },
+    ] },
+
+    /* ── تاريخ ── */
+    { subject: 'history', teacher: 'محمد سعد — الباشا', groups: [
+      { unit: 'الوحدة الأولى', items: [
+        ['التحولات الكبرى في مصر العصر الوسيط — الدرس الثالث | تاريخ تانية بكالوريا 2027', '52C8j_AI_2A', '2:01:44'],
+      ] },
+      { unit: 'الوحدة التانية', items: [
+        ['سياسات الاحتلال بمصر في العصر الحديث — الدرس الأول وحدة 2 | تاريخ تانية بكالوريا 2027', 'ivup2-eq-DU', '1:17:45'],
+      ] },
+      { unit: 'الوحدة التالتة', items: [
+        ['حركات التحرر ضد الاحتلال الفرنسي والإيطالي — الدرس الأول وحدة 3 ج1 | تاريخ تانية بكالوريا 2027', 'o5eKeJ1pO1k', '1:15:44'],
+        ['حركات التحرر ضد الاحتلال الفرنسي والإيطالي — ج2 | تاريخ تانية بكالوريا 2027', 'CvuVNTBY6Rs', '1:07:21'],
+        ['حركات التحرر ضد الاحتلال البريطاني والإسباني — الدرس الثاني وحدة 3 | تاريخ تانية بكالوريا 2027', 'gCbqcAl1jRg', '1:41:02'],
+      ] },
+    ] },
+    { subject: 'history', teacher: 'محمد السعيد — كاتب التاريخ', groups: [
+      { unit: 'الوحدة الأولى', items: [
+        ['شرح الدرس الأول: بناء الدولة المصرية | تاريخ تانية بكالوريا 2027', 'rind09jD_BM', '47:53'],
+      ] },
+      { unit: 'الوحدة التالتة', items: [
+        ['مرتكزات الدور المصري إقليميًا ودوليًا — الدرس الثالث وحدة 3 | تاريخ تانية بكالوريا 2027', 'FMBaGQzu41g', '45:36'],
+      ] },
+      { unit: 'المراجعات', items: [
+        ['مراجعة الوحدة الأولى كاملة في 10 دقايق | تاريخ تانية بكالوريا 2027', 'oYmkcUgDsk4', '10:39'],
+        ['مراجعة الوحدة الثانية كاملة في 10 دقايق | تاريخ تانية بكالوريا 2027', '-eTAs_sY_gE', '9:25'],
+        ['مراجعة الوحدة الثالثة كاملة في 10 دقايق | تاريخ تانية بكالوريا 2027', 'RSHEbh9qHSk', '9:14'],
+      ] },
+      { unit: 'حل التقييمات', items: [
+        ['مراجعة الوحدة الأولى وحل بنك أسئلة كتاب الامتحان | تاريخ تانية بكالوريا 2027', 'MhWI8LDxarY', '2:08:41'],
+      ] },
+    ] },
+    { subject: 'history', teacher: 'مروان حسن', groups: [
+      { unit: 'الوحدة الأولى', items: [
+        ['المحاضرة الأولى في التاريخ — الصف الثاني الثانوي بكالوريا 2027', 'Q1O1ujnZiJY', '50:06'],
+      ] },
+      { unit: 'المراجعات', items: [
+        ['مراجعة وشرح الوحدة الأولى | تاريخ تانية بكالوريا 2027', 'hwN89ieaD_s', '2:30:15'],
+        ['مراجعة الوحدة الأولى والثانية بالكامل (تلت المنهج) | تاريخ تانية بكالوريا 2027', 'lr0pxKCGusc', '2:17:11'],
+      ] },
+      { unit: 'حل التقييمات', items: [
+        ['حل أسئلة درس مرتكزات الدور المصري إقليميًا ودوليًا | تاريخ تانية بكالوريا 2027', 'DV7BJKKv9rg', '31:31'],
+      ] },
+    ] },
+    { subject: 'history', teacher: 'مارينا عاطف', groups: [
+      { unit: 'الوحدة الأولى', items: [
+        ['الدرس الأول: بناء الدولة المصرية | تاريخ تانية بكالوريا 2027', '9zPtc1SWQFU', '1:28:50'],
+        ['مراجعة الدرس الثاني من الوحدة الأولى | تاريخ تانية بكالوريا 2027', 'xVtKGmNIGYo', '58:51'],
+        ['مراجعة الدرس الثالث: التحولات الكبرى لمصر في العصور الوسطى | تاريخ تانية بكالوريا 2027', 'eEVx6VaImEw', '29:02'],
+      ] },
+      { unit: 'المراجعات', items: [
+        ['مراجعة شاملة على الدرس الأول — أهم الأسئلة | تاريخ تانية بكالوريا 2027', '5E8A-42DiNo', '49:30'],
+      ] },
+      { unit: 'حل التقييمات', items: [
+        ['حل تدريبات التحولات الكبرى في مصر في العصر الحديث | تاريخ تانية بكالوريا 2027', 'WzRraYRDuMo', '1:07:18'],
+      ] },
+    ] },
+  ];
+
+  let added = 0, skipped = 0, newTeachers = 0, newUnits = 0;
+  T.forEach((spec) => {
+    const subject = db.prepare('SELECT * FROM subjects WHERE slug = ?').get(spec.subject);
+    if (!subject) return;
+    const term = db.prepare('SELECT id FROM terms WHERE subject_id = ? ORDER BY sort, id').get(subject.id);
+    if (!term) return;
+    let teacher = db.prepare('SELECT id FROM teachers WHERE TRIM(name) = ? LIMIT 1').get(spec.teacher);
+    if (!teacher) {
+      const r = db.prepare('INSERT INTO teachers(name, subject_id, channel_url, site_url, grade, term, tier, created_at) VALUES(?,?,?,?,?,?,?,?)')
+        .run(spec.teacher, subject.id, '', '', '2 Bac', 'term1', '', now());
+      teacher = { id: Number(r.lastInsertRowid) };
+      newTeachers += 1;
+    }
+    spec.groups.forEach((g) => {
+      let unit = db.prepare('SELECT id FROM units WHERE term_id = ? AND TRIM(name_ar) = ? LIMIT 1').get(term.id, g.unit);
+      if (!unit) {
+        const sortRow = db.prepare('SELECT COALESCE(MAX(sort), -1) + 1 AS n FROM units WHERE term_id = ?').get(term.id);
+        const r = db.prepare('INSERT INTO units(term_id, name_ar, name_en, sort) VALUES(?,?,?,?)').run(term.id, g.unit, g.unit, sortRow.n);
+        unit = { id: Number(r.lastInsertRowid) };
+        newUnits += 1;
+      }
+      g.items.forEach(([title, yt, len]) => {
+        if (!yt) return;
+        if (db.prepare('SELECT id FROM lectures WHERE youtube_id = ? LIMIT 1').get(yt)) { skipped += 1; return; }
+        const sortRow = db.prepare('SELECT COALESCE(MAX(sort), 0) + 1 AS n FROM lectures WHERE chapter_id = ?').get(unit.id);
+        db.prepare(`INSERT INTO lectures(teacher_id, subject_id, chapter_id, title, description, youtube_id, external_url, duration_sec, sort, published, term, created_at)
+          VALUES(?,?,?,?,?,?,?,?,?,?,?,?)`)
+          .run(teacher.id, subject.id, unit.id, title, '', yt, null, sec(len), sortRow.n, 1, 'term1', now());
+        added += 1;
+      });
+    });
+  });
+  setSetting('teachers_expansion_v1', '1');
+  console.log('[expand] teachers: +' + newTeachers + ', lectures: +' + added + ', skipped ' + skipped + ', units +' + newUnits);
 }
 
 /* تنضيف مساحة آمن: كاش صور صفحات الـPDF (بيتعاد توليده) وفيديوهات مش مربوطة بمحاضرة. */
