@@ -16,13 +16,10 @@ const zlib = require('zlib');
 const { spawn } = require('child_process');
 
 const TOKEN = String(process.env.FILES_BOT_TOKEN || '').trim();
-const OWNER_ENV = String(process.env.FILES_BOT_OWNER_ID || '').trim();
 const MAX_IN = 20 * 1024 * 1024;        /* حد تيليجرام للاستقبال */
 const MAX_OUT = 45 * 1024 * 1024;       /* أقل من حد الإرسال بـ50 ميجا */
 const MAX_IMG_PAGES = 60;               /* حد صفحات التحويل لصور */
 const ROOT = path.join(os.tmpdir(), 'filesbot');
-const DATA = path.join(__dirname, '..', 'data', 'files-bot');
-const OWNER_FILE = path.join(DATA, 'owner.json');
 const JOB_TIMEOUT = 180000;
 const SESSION_IDLE = 45 * 60 * 1000;    /* جلسة الملفات بتتقفل بعد ٤٥ دقيقة */
 
@@ -185,17 +182,6 @@ function sweep() {
       try { if (now - fs.statSync(p).mtimeMs > 2 * 3600 * 1000) fs.rmSync(p, { recursive: true, force: true }); } catch (e) {}
     }
   } catch (e) {}
-}
-
-/* ── المالك: أول واحد بيفتح البوت، أو FILES_BOT_OWNER_ID ─────────── */
-function readOwner() {
-  if (OWNER_ENV) return OWNER_ENV;
-  try { return String(JSON.parse(fs.readFileSync(OWNER_FILE, 'utf8')).id || ''); } catch (e) { return ''; }
-}
-function claimOwner(userId) {
-  if (OWNER_ENV) return OWNER_ENV;
-  try { fs.mkdirSync(DATA, { recursive: true }); fs.writeFileSync(OWNER_FILE, JSON.stringify({ id: String(userId), at: new Date().toISOString() })); } catch (e) { console.error('[filesbot] owner', e && e.message); }
-  return String(userId);
 }
 
 /* ── عمليات الملفات ──────────────────────────────────────────────── */
@@ -417,17 +403,7 @@ async function handleUpdate(u) {
   const from = m.from || {};
   if (!chatId || from.is_bot) return;
 
-  const owner = readOwner();
   const text = String(m.text || '').trim();
-  if (!owner) {
-    claimOwner(from.id);
-    await sendMessage(chatId, 'أهلاً 👋\nالبوت ده اتعمل لأحمد — واتقفل على أول حساب يفتحه.\n\n' + welcomeText(), welcomeKb());
-    return;
-  }
-  if (String(from.id) !== String(owner)) {
-    if (text === '/id') return sendMessage(chatId, '🆔 ' + from.id);
-    return sendMessage(chatId, 'البوت ده خاص ومش متاح للاستخدام العام.\n🆔 ' + from.id);
-  }
 
   if (m.document) {
     const d = m.document;
@@ -469,10 +445,7 @@ async function handleCallback(q) {
   const from = q.from || {};
   const data = String(q.data || '');
   if (!chatId) return;
-  const owner = readOwner();
-  const ok = owner && String(from.id) === String(owner);
-  apiCall('answerCallbackQuery', { callback_query_id: q.id, text: ok ? '' : 'البوت خاص' }).catch(() => {});
-  if (!ok) return;
+  apiCall('answerCallbackQuery', { callback_query_id: q.id }).catch(() => {});
 
   const s = sessionFor(chatId);
   switch (data) {
