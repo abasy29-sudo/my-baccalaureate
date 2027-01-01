@@ -121,7 +121,7 @@ const NAV = [
   { key: 'podcast', href: '/podcast', ar: 'بودكاست عقلية', en: 'Aqleya Podcast', icon: 'audio' },
   { key: 'quran', href: '/quran', ar: 'تلاوات', en: 'Recitations', icon: 'audio' },
   { key: 'study', href: '/hall', ar: 'ركن المذاكرة', en: 'Study Room', icon: 'room' },
-  { key: 'nexora', href: '/nexora', ar: 'Nexora AI', en: 'Nexora AI', icon: 'spark' },
+  { key: 'nexora', href: '/nexora', ar: 'Bac AI', en: 'Bac AI', icon: 'spark' },
   { key: 'notebook', href: '/notebook', ar: 'كشكول الملاحظات', en: 'Notebook', icon: 'pen' },
   { key: 'mindmaps', href: '/mindmaps', ar: 'خرائط ذهنية', en: 'Mind Maps', icon: 'map' },
   { key: 'interactive', href: '/interactive', ar: 'مراجعات تفاعلية', en: 'Interactive reviews', icon: 'spark' },
@@ -247,7 +247,7 @@ function layout(ctx, opts) {
   const dir = lang === 'en' ? 'ltr' : 'rtl';
   const title = opts.title ? `${opts.title} · ${settings.site_name}` : `${settings.site_name} — ${L(lang, settings.site_tagline_ar, settings.site_tagline_en)}`;
   const glassOn = opts.glass === true || (opts.glass !== false && !opts.bare && ctx.user && ctx.user.role !== 'admin');
-  const bodyClass = ['page-body', glassOn ? 'gz-body' : '', opts.bodyClass || ''].join(' ').trim();
+  const bodyClass = ['page-body', (glassOn || opts.bare) ? 'gz-body' : '', opts.bodyClass || ''].join(' ').trim();
   const head = `<!doctype html>
 <html lang="${lang}" dir="${dir}" data-theme="${theme}">
 <head>
@@ -270,7 +270,7 @@ function layout(ctx, opts) {
 <meta name="twitter:title" content="${esc(title)}">
 <meta name="twitter:description" content="${esc(settings.site_tagline_ar)}">
 <meta name="twitter:image" content="${config.publicUrl}/static/img/icon-512.png">
-<link rel="stylesheet" href="/static/css/app.css?v=${config.assetVersion}">${(opts.glass === true || (opts.glass !== false && !opts.bare && ctx.user && ctx.user.role !== 'admin')) ? `<link rel="stylesheet" href="/static/css/glass.css?v=${config.assetVersion}">` : ''}
+<link rel="stylesheet" href="/static/css/app.css?v=${config.assetVersion}"><link rel="stylesheet" href="/static/css/glass.css?v=${config.assetVersion}">
 <script>try{var t=localStorage.getItem('mb-theme');if(t)document.documentElement.dataset.theme=t;}catch(e){}</script>
 <script src="https://telegram.org/js/telegram-web-app.js" defer></script>
 <script>document.addEventListener('DOMContentLoaded',function(){try{var tg=window.Telegram&&window.Telegram.WebApp;if(!tg||!tg.initData||tg.platform==='unknown')return;if(tg.ready)tg.ready();if(tg.expand)tg.expand();document.documentElement.classList.add('tg-mini');}catch(e){}});</script>
@@ -409,7 +409,7 @@ ${opts.scripts || ''}
     ${topbar}
     <main class="page" id="page">${motivationInline(ctx, opts)}${opts.body}</main>
     <footer class="foot">
-      <span>${esc(settings.site_name)} · ${L(lang, 'المرحلة الأولى', 'Phase 1')}</span>
+      <span>${esc(settings.site_name)} · ${L(lang, 'اتعلم • راجع • حقق هدفك', 'Learn • Revise • Reach your goal')}</span>
       <span class="foot__dot">·</span>
       <a href="/status">${L(lang, 'حالة الموقع والخدمات', 'Site & service status')}</a>
     </footer>
