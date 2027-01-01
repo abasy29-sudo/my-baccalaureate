@@ -2,6 +2,17 @@
 /* ── دروس «ذاكر والعب»: كل درس = امتحان جاهز عندنا، وبيتبني منه حوار شرح + جولة ١٥ سؤال. ── */
 
 const SUBJECT_ORDER = ['arabic', 'history', 'physics', 'english'];
+
+/* ستيكرات المحادثة: إيموجي كبير بشكل ستيكر على كارت بهوية المنصة */
+const STICKERS = {
+  clap: '/static/img/stickers/clap.svg',
+  idea: '/static/img/stickers/idea.svg',
+  ok: '/static/img/stickers/ok.svg',
+  think: '/static/img/stickers/think.svg',
+  wrong: '/static/img/stickers/wrong.svg',
+  done: '/static/img/stickers/done.svg'
+};
+
 /* اسم الدرس للعرض: بنشيل أي بادئة من نوع «امتحان/اختبار/كويز …» لأن دي أسامي امتحانات مش دروس. */
 function lessonTitle(raw) {
   let t = String(raw == null ? '' : raw).trim();
@@ -76,7 +87,8 @@ try { WRITTEN = require('./game-lessons-scripts.json'); } catch (e) { WRITTEN = 
 function writtenScript(exam) {
   const s = WRITTEN && WRITTEN[exam.slug];
   if (!Array.isArray(s) || s.length < 6) return null;
-  return s.map((m) => ({ from: m.from === 'yusuf' ? 'yusuf' : 'teacher', text: String(m.text || '').trim() })).filter((m) => m.text);
+  return s.map((m) => ({ from: m.from === 'yusuf' ? 'yusuf' : 'teacher', text: String(m.text || '').trim(),
+    sticker: (m.sticker && STICKERS[m.sticker]) ? m.sticker : '' })).filter((m) => m.text);
 }
 
 /* شرح تدريجي مبني على شروح الدرس (مش نصوص أسئلة): الأستاذ يشرح فكرة،
@@ -170,4 +182,4 @@ function questionsFor(exam, n = 15) {
   }));
 }
 
-module.exports = { lessonTitle, build, byId, dialogue, questionsFor, SUBJECT_AR };
+module.exports = { lessonTitle, STICKERS, build, byId, dialogue, questionsFor, SUBJECT_AR };
