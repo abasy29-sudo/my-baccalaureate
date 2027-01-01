@@ -142,6 +142,7 @@ const NAV = [
   { key: 'community', href: '/community', ar: 'مجتمع البكالوريا', en: 'Community', icon: 'chat' },
   { key: 'stats', href: '/stats', ar: 'الإحصائيات', en: 'Statistics', icon: 'chart' },
   { key: 'settings', href: '/settings', ar: 'الإعدادات', en: 'Settings', icon: 'gear' },
+  { key: 'account', href: '/account', ar: 'بياناتي', en: 'My data', icon: 'lock' },
 ];
 
 /* ── exam countdown ───────────────────────────────────────────────── */
@@ -289,12 +290,13 @@ function layout(ctx, opts) {
 
   /* ── Glass shell (Bac Zone 2027 redesign) — used by pages that opt in ── */
   const previewStudent = ctx.previewAs === 'student';
-  const useGlass = opts.glass === true || (opts.glass !== false && !opts.bare && ctx.user && (previewStudent || ctx.user.role !== 'admin'));
+  /* الشل الزجاجي لكل الصفحات المسجّلة — بما فيها الأدمن (كان مستثنى قبل كده) */
+  const useGlass = opts.glass === true || (opts.glass !== false && !opts.bare && Boolean(ctx.user));
   if (useGlass) {
     const GROUPS = [
       { ar: 'المذاكرة', en: 'Study', keys: ['home', 'library', 'lectures', 'files', 'notebook', 'schedule', 'mindmaps', 'audio'] },
       { ar: 'أدواتي', en: 'Tools', keys: ['nexora', 'game', 'studywithme', 'exams', 'qbank', 'mistakes', 'cards', 'interactive', 'dictionary', 'calculator', 'study', 'favorites'] },
-      { ar: 'حسابي', en: 'Account', keys: ['stats', 'settings', 'inquiries', 'community'] },
+      { ar: 'حسابي', en: 'Account', keys: ['stats', 'settings', 'account', 'inquiries', 'community'] },
     ];
     const byKey = {};
     for (const item of NAV) byKey[item.key] = item;
