@@ -46,6 +46,7 @@ const G = require('./src/grading');
 const hall = require('./src/hall');
 const adminPages = require('./src/admin/pages');
 const adminActions = require('./src/admin/actions');
+const gameProgress = require('./src/game-progress');
 
 /* ── الملفات اللي أصلها في الريبو ─────────────────────────────────────
    الفوليوم 500 ميجا بس، فمش بنحط على الفوليوم نسخة من أي ملف موجود في الريبو.
@@ -1793,13 +1794,36 @@ get('/game', (ctx) => {
   if (!needUser(ctx)) return;
   const subjects = db.prepare(`SELECT s.*, (SELECT COUNT(*) FROM questions q WHERE q.subject_id = s.id AND q.hidden = 0 AND q.type = 'mcq') AS count
     FROM subjects s ORDER BY s.sort, s.id`).all();
-  H.html(ctx.res, 200, gamePages.gamePage(ctx, { subjects }));
+  let profile = null;
+  try { profile = gameProgress.profile(db, ctx.user.id); } catch (e) { profile = null; }
+  H.html(ctx.res, 200, gamePages.gamePage(ctx, { subjects, profile }));
 });
 
 get('/api/game/questions', (ctx) => {
   if (!needUser(ctx)) return;
   const slug = String((ctx.query && ctx.query.subject) || 'all');
-  const n = Math.max(3, Math.min(20, Number(ctx.query && ctx.query.n) || 10));
+  const mode = ['normal', 'blitz', 'mistakes'].includes(String(ctx.query && ctx.query.mode)) ? String(ctx.query.mode) : 'normal';
+  const n = Math.max(3, Math.min(60, Number(ctx.query && ctx.query.n) || 10));
+  if (mode === 'mistakes') {
+    /* تحدي الأخطاء: أسئلة الطالب اللي غلط فيها قبل كده */
+    const ids = db.prepare('SELECT question_id FROM game_mistakes WHERE user_id = ? ORDER BY created_at DESC LIMIT ?').all(ctx.user.id, n).map((r) => r.question_id);
+    if (!ids.length) return H.json(ctx.res, 200, { questions: [], mode, empty: 'mistakes' });
+    const rows = db.prepare(`SELECT q.*, s.slug AS subject_slug, s.name_ar AS subject_ar, s.name_en AS subject_en
+      FROM questions q LEFT JOIN subjects s ON s.id = q.subject_id
+      WHERE q.hidden = 0 AND q.type = 'mcq' AND q.id IN (${ids.map(() => '?').join(',')})`).all(...ids);
+    const shaped = [];
+    for (const q of rows) {
+      let opts = [];
+      try { const o = JSON.parse(q.options || '[]'); opts = Array.isArray(o) ? o.map((x) => String(x).trim()).filter(Boolean) : []; } catch (e) { opts = []; }
+      if (opts.length < 2) continue;
+      const ans = String(q.answer || '').trim();
+      let ai = opts.findIndex((o) => o === ans);
+      if (ai < 0) ai = opts.findIndex((o) => o.toLowerCase() === ans.toLowerCase());
+      if (ai < 0) continue;
+      shaped.push({ id: q.id, prompt: q.prompt, options: opts, answerIndex: ai, explanation: q.explanation || '', difficulty: q.difficulty || 'medium', subject: q.subject_ar || '' });
+    }
+    return H.json(ctx.res, 200, { questions: shaped.slice(0, n), mode });
+  }
   let rows = [];
   try {
     const sql = `SELECT q.*, s.slug AS subject_slug, s.name_ar AS subject_ar, s.name_en AS subject_en
@@ -2429,6 +2453,35 @@ post('/api/assistant/delete-test-user', (ctx) => {
 });
 
 /* read-only feed for the assistant: newest inquiries, guarded by INQUIRY_FEED_TOKEN */
+get('/api/game/profile', (ctx) => {
+  if (!needUser(ctx)) return;
+  try {
+    return H.json(ctx.res, 200, gameProgress.profile(db, ctx.user.id));
+  } catch (e) {
+    return H.json(ctx.res, 200, { xp: 0, games: 0, correct: 0, answered: 0, bestStreak: 0, mistakes: 0, rank: 0, progress: { level: 1, pct: 0, into: 0, span: 250, next: 250 }, badges: [], allBadges: gameProgress.BADGES });
+  }
+});
+
+post('/api/game/result', (ctx) => {
+  if (!needUser(ctx)) return;
+  try {
+    const out = gameProgress.recordGame(db, ctx.user.id, ctx.body || {});
+    return H.json(ctx.res, 200, out);
+  } catch (e) {
+    console.error('[game] result', e && e.message);
+    return H.json(ctx.res, 200, { ok: false });
+  }
+});
+
+get('/api/game/leaderboard', (ctx) => {
+  if (!needUser(ctx)) return;
+  try {
+    return H.json(ctx.res, 200, { rows: gameProgress.leaderboard(db, ctx.user.id, Number(ctx.query && ctx.query.limit) || 20) });
+  } catch (e) {
+    return H.json(ctx.res, 200, { rows: [] });
+  }
+});
+
 get('/api/inquiries/feed', (ctx) => {
   const token = String(process.env.INQUIRY_FEED_TOKEN || '');
   if (!token || String(ctx.query.token || '') !== token) return H.send(ctx.res, 404, 'not found');
