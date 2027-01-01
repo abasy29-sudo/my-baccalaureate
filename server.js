@@ -5,7 +5,7 @@ const path = require('path');
 const crypto = require('crypto');
 
 const { config, isAdminEmail } = require('./src/config');
-const { db, now, getSetting, setSetting } = require('./src/db');
+const { db, now, getSetting, setSetting, publishDue } = require('./src/db');
 const A = require('./src/auth');
 const H = require('./src/http');
 const V = require('./src/views');
@@ -3747,6 +3747,8 @@ function freeRepoCopies() {
 
 server.listen(config.port, () => {
   notifier.start();
+  /* جدولة النشر: بنفحص كل دقيقة لو فيه محاضرة أو ملف وقته جه. */
+  try { publishDue(); setInterval(publishDue, 60000); } catch (e) { console.error('[schedule]', e && e.message); }
   setTimeout(() => {
     try {
       const rep = freeRepoCopies();
