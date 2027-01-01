@@ -21,6 +21,7 @@ const audioPages = require('./src/pages/audio');
 const hallPages = require('./src/pages/hall');
 const nbPages = require('./src/pages/notebook');
 const qPages = require('./src/pages/questions');
+const gamePages = require('./src/pages/game');
 const examPages = require('./src/pages/exams');
 const cardPages = require('./src/pages/cards');
 const schPages = require('./src/pages/schedule');
@@ -1701,6 +1702,50 @@ post('/exam/mistakes', (ctx) => {
   });
   A.audit(ctx.user, 'exam.mistakes', `${correct}/${rows.length}`);
   H.html(ctx.res, 200, qPages.mistakesExamResultPage(ctx, { correct, wrong, total: rows.length }));
+});
+
+/* ── لعبة الأسئلة ─────────────────────────────────────────────────── */
+get('/game', (ctx) => {
+  if (!needUser(ctx)) return;
+  const subjects = db.prepare(`SELECT s.*, (SELECT COUNT(*) FROM questions q WHERE q.subject_id = s.id AND q.hidden = 0 AND q.type = 'mcq') AS count
+    FROM subjects s ORDER BY s.sort, s.id`).all();
+  H.html(ctx.res, 200, gamePages.gamePage(ctx, { subjects }));
+});
+
+get('/api/game/questions', (ctx) => {
+  if (!needUser(ctx)) return;
+  const slug = String((ctx.query && ctx.query.subject) || 'all');
+  const n = Math.max(3, Math.min(20, Number(ctx.query && ctx.query.n) || 10));
+  let rows = [];
+  try {
+    const sql = `SELECT q.*, s.slug AS subject_slug, s.name_ar AS subject_ar, s.name_en AS subject_en
+      FROM questions q LEFT JOIN subjects s ON s.id = q.subject_id
+      WHERE q.hidden = 0 AND q.type = 'mcq' AND LENGTH(TRIM(q.options)) > 3
+      ${slug !== 'all' ? 'AND s.slug = ?' : ''}
+      ORDER BY RANDOM() LIMIT ?`;
+    rows = slug !== 'all' ? db.prepare(sql).all(slug, n * 4) : db.prepare(sql).all(n * 4);
+  } catch (e) { rows = []; }
+  const out = [];
+  for (const q of rows) {
+    let opts = [];
+    try { const o = JSON.parse(q.options || '[]'); opts = Array.isArray(o) ? o.map((x) => String(x).trim()).filter(Boolean) : []; } catch (e) { opts = []; }
+    if (opts.length < 2) continue;
+    const ans = String(q.answer || '').trim();
+    let answerIndex = opts.findIndex((o) => o === ans);
+    if (answerIndex < 0) answerIndex = opts.findIndex((o) => o.toLowerCase() === ans.toLowerCase());
+    if (answerIndex < 0) continue;
+    out.push({
+      id: q.id,
+      prompt: q.prompt,
+      options: opts,
+      answerIndex,
+      explanation: q.explanation || '',
+      difficulty: q.difficulty || 'medium',
+      subject: q.subject_ar || '',
+    });
+    if (out.length >= n) break;
+  }
+  return H.json(ctx.res, 200, { questions: out, subject: slug });
 });
 
 get('/admin/questions', adminPage((ctx) => qPages.adminQuestionsPage(ctx, {
