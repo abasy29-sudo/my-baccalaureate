@@ -14,7 +14,7 @@ const { compressInPlace, MIN_BYTES } = require('./pdf-compress');
 
 const BACKUP_MAX_AGE_MS = 10 * 60 * 1000;
 const PER_TICK = 4;
-const FIRST_TICK = 8;
+const FIRST_TICK = 500; /* أول تشغيل بياخد كل اللي مستحق مرة واحدة */
 const TICK_MS = 3 * 60 * 1000;
 
 function removeStaleBackups() {
@@ -108,11 +108,41 @@ function logCompressedSummary() {
   } catch (e) { /* logging only */ }
 }
 
+
+/* فحص التكرار: بيحسب بصمة كل ملف على الفوليوم ويجمّع اللي نفس البايتات.
+   قراءة بس — مفيش أي مسح. */
+function scanDuplicates() {
+  const crypto = require('crypto');
+  let rows = [];
+  try { rows = db.prepare('SELECT id, stored_path, original_name, title_ar FROM files').all(); } catch (e) { return; }
+  const byHash = new Map();
+  for (const row of rows) {
+    const full = path.join(config.dataDir, String(row.stored_path || ''));
+    let st = null;
+    try { st = fs.statSync(full); } catch (e) { continue; }
+    if (!st.isFile() || st.size < 512 * 1024) continue;
+    let h = '';
+    try { h = crypto.createHash('sha256').update(fs.readFileSync(full)).digest('hex'); } catch (e) { continue; }
+    if (!byHash.has(h)) byHash.set(h, []);
+    byHash.get(h).push({ id: row.id, name: String(row.original_name || row.title_ar || '').slice(0, 40), size: st.size });
+  }
+  const groups = [];
+  for (const list of byHash.values()) if (list.length > 1) groups.push(list);
+  if (!groups.length) { console.log('[space] duplicate scan: none'); return; }
+  let wasted = 0;
+  const parts = groups.map((g) => {
+    wasted += g[0].size * (g.length - 1);
+    return g.map((x) => `${x.id}:${x.name}(${Math.round(x.size / 1048576 * 10) / 10}MB)`).join(' = ');
+  });
+  console.log(`[space] duplicate scan: ${groups.length} group(s), wasted ${Math.round(wasted / 1048576)} MB :: ${parts.join(' || ')}`.slice(0, 1800));
+}
+
 function start() {
   setTimeout(logCompressedSummary, 12 * 1000);
+  setTimeout(scanDuplicates, 45 * 1000);
   setTimeout(() => { tick(FIRST_TICK); }, 20 * 1000);
   const timer = setInterval(tick, TICK_MS);
   if (timer.unref) timer.unref();
 }
 
-module.exports = { start, tick, removeStaleBackups, compressedIds };
+module.exports = { start, tick, removeStaleBackups, compressedIds, scanDuplicates };
