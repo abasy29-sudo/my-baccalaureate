@@ -32,7 +32,7 @@ module.exports = [
  },
  {
   "href": "/nexora",
-  "label": "Nexora AI",
+  "label": "Bac AI",
   "svg": "<svg class=\"ic \" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.7\" stroke-linecap=\"round\" stroke-linejoin=\"round\" aria-hidden=\"true\"><path d=\"m12 3 1.9 5.1L19 10l-5.1 1.9L12 17l-1.9-5.1L5 10l5.1-1.9z\"></path><path d=\"M18.5 15.5 19.4 18l2.5.9-2.5.9-.9 2.5-.9-2.5-2.5-.9 2.5-.9z\"></path></svg>"
  },
  {
