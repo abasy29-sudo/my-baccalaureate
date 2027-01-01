@@ -2,7 +2,9 @@
 const fs = require('fs');
 const path = require('path');
 const crypto = require('crypto');
+const os = require('os');
 const { config } = require('../config');
+const { gsCompress, pdfPages, MIN_BYTES: PDF_MIN_BYTES, KEEP_RATIO: PDF_KEEP_RATIO } = require('../pdf-compress');
 const { db, now, getSetting, setSetting } = require('../db');
 const A = require('../auth');
 const { safeFileName } = require('../http');
@@ -59,12 +61,40 @@ function spaceMessage(ctx, needBytes, free) {
   };
 }
 
-function storeUpload(file, subdir, ext, ctx) {
+/* ضغط الـPDF قبل ما يتكتب على الفوليوم: الملف بيتكتب مؤقتًا على ديسك
+   الحاوية (مش الفوليوم)، ghostscript بيضغطه، وبعدين بس بنكتب الناتج على
+   الفوليوم. ولو الضغط فشل أو مش بيوفّر، بنكتب الأصل زي ما هو. */
+async function shrinkPdf(data, ext) {
+  if (ext !== '.pdf' || data.length < PDF_MIN_BYTES) return data;
+  const base = path.join(os.tmpdir(), 'up-' + Date.now().toString(36) + '-' + crypto.randomBytes(4).toString('hex'));
+  const src = base + '.pdf';
+  const out = base + '-out.pdf';
+  try {
+    fs.writeFileSync(src, data);
+    const pagesBefore = await pdfPages(src);
+    const r = await gsCompress(src, out);
+    if (r.err) return data;
+    let size = 0;
+    try { size = fs.statSync(out).size; } catch (e) { return data; }
+    if (!size || size > data.length * PDF_KEEP_RATIO) return data;
+    const pagesAfter = await pdfPages(out);
+    if (pagesBefore !== null && pagesAfter !== null && pagesBefore !== pagesAfter) return data;
+    return fs.readFileSync(out);
+  } catch (e) {
+    return data;
+  } finally {
+    try { fs.unlinkSync(src); } catch (e) { /* already gone */ }
+    try { fs.unlinkSync(out); } catch (e) { /* already gone */ }
+  }
+}
+
+async function storeUpload(file, subdir, ext, ctx) {
   const dir = path.join(config.uploadsDir, subdir);
   fs.mkdirSync(dir, { recursive: true });
+  const payload = await shrinkPdf(file.data, ext);
   const free = freeBytes(dir);
-  if (free !== null && free - file.data.length < SPACE_RESERVE) {
-    const msg = spaceMessage(ctx, file.data.length, free);
+  if (free !== null && free - payload.length < SPACE_RESERVE) {
+    const msg = spaceMessage(ctx, payload.length, free);
     if (ctx) fail(ctx, msg.ar, msg.en);
     const err = new Error(msg.ar);
     err.userMessage = msg.ar;
@@ -72,10 +102,10 @@ function storeUpload(file, subdir, ext, ctx) {
   }
   const name = `${Date.now().toString(36)}-${crypto.randomBytes(6).toString('hex')}${ext}`;
   try {
-    fs.writeFileSync(path.join(dir, name), file.data);
+    fs.writeFileSync(path.join(dir, name), payload);
   } catch (e) {
     if (e && e.code === 'ENOSPC') {
-      const msg = spaceMessage(ctx, file.data.length, free === null ? 0 : free);
+      const msg = spaceMessage(ctx, payload.length, free === null ? 0 : free);
       if (ctx) fail(ctx, msg.ar, msg.en);
       const err = new Error(msg.ar);
       err.userMessage = msg.ar;
@@ -83,7 +113,7 @@ function storeUpload(file, subdir, ext, ctx) {
     }
     throw e;
   }
-  return { rel: path.join('uploads', subdir, name), size: file.data.length };
+  return { rel: path.join('uploads', subdir, name), size: payload.length };
 }
 
 function extFor(file) {
@@ -281,7 +311,7 @@ async function handle(ctx, area, body, files) {
         const skipped = [];
         for (const upload of uploads) {
           if (!FILE_MIME_OK.includes(upload.mime) && !upload.mime.startsWith('image/')) { skipped.push(upload.filename); continue; }
-          const stored = storeUpload(upload, 'files', extFor(upload), ctx);
+          const stored = await storeUpload(upload, 'files', extFor(upload), ctx);
           const baseName = String(upload.filename || '').replace(/\.[^.]+$/, '').trim();
           const title = (inserted.length === 0 && String(body.title_ar || '').trim()) || baseName || upload.filename;
           const res = insert.run(
@@ -443,7 +473,7 @@ async function handle(ctx, area, body, files) {
         const file = (files || []).find((f) => f.field === 'file');
         if (!file || !file.data || !file.data.length) fail(ctx, 'ارفع صورة', 'Upload a picture');
         if (!String(file.mime || '').startsWith('image/')) fail(ctx, 'الملف لازم يكون صورة', 'The file must be an image');
-        const stored = storeUpload(file, 'motivations', extFor(file), ctx);
+        const stored = await storeUpload(file, 'motivations', extFor(file), ctx);
         const place = ['home', 'library', 'hall', 'schedule', 'cards', 'notebook'].includes(String(body.placement)) ? String(body.placement) : 'home';
         db.prepare('INSERT INTO motivations(image_path, caption_ar, caption_en, hidden, sort, placement, created_by, created_at) VALUES(?,?,?,0,?,?,?,?)')
           .run(stored.rel, String(body.caption_ar || '').trim().slice(0, 160), String(body.caption_en || '').trim().slice(0, 160),
@@ -485,7 +515,7 @@ async function handle(ctx, area, body, files) {
         if (!file || !file.data || !file.data.length) fail(ctx, 'ارفع صورة أو PDF للخريطة', 'Upload an image or a PDF');
         const isPdf = file.mime === 'application/pdf' || /\.pdf$/i.test(file.filename || '');
         if (!isPdf && !String(file.mime || '').startsWith('image/')) fail(ctx, 'الملف لازم يكون صورة أو PDF', 'The file must be an image or a PDF');
-        const stored = storeUpload(file, 'mindmaps', extFor(file), ctx);
+        const stored = await storeUpload(file, 'mindmaps', extFor(file), ctx);
         db.prepare('INSERT INTO mindmaps(title_ar, title_en, subject_id, term, lesson, image_path, kind, sort, created_by, created_at) VALUES(?,?,?,?,?,?,?,?,?,?)')
           .run(title, String(body.title_en || '').trim(), body.subject_id ? Number(body.subject_id) : null,
             body.term === 'term2' ? 'term2' : 'term1', String(body.lesson || '').trim(), stored.rel,
@@ -524,7 +554,7 @@ async function handle(ctx, area, body, files) {
         const photo = (files || []).find((f) => f.field === 'photo');
         let photoPath = null;
         if (photo && photo.data && photo.data.length && photo.mime.startsWith('image/')) {
-          photoPath = storeUpload(photo, 'images', extFor(photo), ctx).rel;
+          photoPath = (await storeUpload(photo, 'images', extFor(photo), ctx)).rel;
         }
         db.prepare('INSERT INTO teachers(name, subject_id, channel_url, image_path, grade, term, created_at) VALUES(?,?,?,?,?,?,?)')
           .run(name, body.subject_id ? Number(body.subject_id) : null, String(body.channel_url || '').trim(), photoPath,
