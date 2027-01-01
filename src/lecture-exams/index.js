@@ -118,6 +118,19 @@ function redirect(res, location) {
   res.end();
 }
 
+function seededShuffle(list, seedHex) {
+  const out = (list || []).slice();
+  let s = 0;
+  const seed = String(seedHex || '');
+  for (let i = 0; i < seed.length; i++) s = (s * 31 + seed.charCodeAt(i)) >>> 0;
+  const rnd = () => { s = (s * 1664525 + 1013904223) >>> 0; return s / 4294967296; };
+  for (let i = out.length - 1; i > 0; i--) {
+    const j = Math.floor(rnd() * (i + 1));
+    const t = out[i]; out[i] = out[j]; out[j] = t;
+  }
+  return out;
+}
+
 function createLectureExams(options = {}) {
   const opts = { ...DEFAULTS, ...options };
   const base = opts.basePath.replace(/\/+$/, '');
@@ -322,6 +335,16 @@ function createLectureExams(options = {}) {
       });
     }
 
+    // --- طابور تصحيح المقالي (أدمن) ---------------------------------------
+    if (method === 'GET' && pathname === '/review') {
+      const admin = typeof opts.isAdmin === 'function' && !!opts.isAdmin(req);
+      if (!admin) return sendHtml(res, 403, render.errorPage({ title: 'مش مسموح', message: 'الصفحة دي للإدارة.', opts: { ...opts, basePath: base } }));
+      const pending = store.all()
+        .filter((a) => a.submittedAt && a.result && (a.result.essayDetail || []).length && !(a.essayMarks && Object.keys(a.essayMarks).length))
+        .sort((a, b) => String(b.submittedAt).localeCompare(String(a.submittedAt)));
+      return sendHtml(res, 200, render.reviewQueue({ items: pending, exams, opts: { ...opts, basePath: base } }));
+    }
+
     // --- hub ---------------------------------------------------------------
     if (method === 'GET' && (pathname === '/' || pathname === '')) {
       const attempts = store.byUser(uid).concat(store.byUser(userKey)).filter((a, i, arr) => arr.findIndex((b) => b.id === a.id) === i);
@@ -374,6 +397,14 @@ function createLectureExams(options = {}) {
         essayMarks: {},
         result: null,
       };
+      const seed = crypto.randomBytes(8).toString('hex');
+      attempt.seed = seed;
+      attempt.order = seededShuffle(exam.questions.map((q) => q.id), seed);
+      attempt.optOrder = {};
+      for (const q of exam.questions) {
+        if (q.type === 'mcq' && Array.isArray(q.options)) attempt.optOrder[q.id] = seededShuffle(q.options.map((o) => o.key), seed + q.id);
+      }
+      attempt.variant = ['أ', 'ب', 'ج', 'د'][parseInt(seed.slice(0, 2), 16) % 3];
       store.put(attempt);
       return redirect(res, `${base}/a/${attempt.id}`);
     }
@@ -444,6 +475,50 @@ function createLectureExams(options = {}) {
       return redirect(res, `${base}/a/${attempt.id}/result`);
     }
 
+    // --- retry the questions that were wrong ------------------------------
+    m = pathname.match(/^\/a\/([^/]+)\/retry$/);
+    if (m && method === 'POST') {
+      const prev = store.get(m[1]);
+      const page = { ...opts, basePath: base };
+      if (!prev) return sendHtml(res, 404, render.errorPage({ title: 'محاولة مش موجودة', message: 'المحاولة دي مش موجودة.', opts: page }));
+      if (!owns(prev)) return sendHtml(res, 403, render.errorPage({ title: 'مش محاولتك', message: 'المحاولة دي مش بتاعة الحساب اللي فاتح الصفحة.', opts: page }));
+      const exam = examBySlug(prev.examId);
+      if (!exam) return sendHtml(res, 404, render.errorPage({ title: 'امتحان مش موجود', message: 'بنك الامتحان ده مش موجود.', opts: page }));
+      if (!prev.submittedAt) return redirect(res, `${base}/a/${prev.id}`);
+      const wrong = ((prev.result && prev.result.mcqDetail) || []).filter((d) => !d.correct).map((d) => d.id);
+      if (!wrong.length) return redirect(res, `${base}/a/${prev.id}/result`);
+      const minutes = Math.max(5, Math.min(Number(prev.minutes) || 20, Math.ceil(wrong.length * 1.5)));
+      const seed = crypto.randomBytes(8).toString('hex');
+      const attempt = {
+        id: 'a_' + crypto.randomBytes(9).toString('hex'),
+        examId: exam.slug,
+        uid,
+        owner: userKey,
+        minutes,
+        startedAt: new Date(now()).toISOString(),
+        endsAt: new Date(now() + minutes * 60000).toISOString(),
+        submittedAt: null,
+        autoSubmitted: false,
+        answers: {},
+        essayMarks: {},
+        result: null,
+        mode: 'retry',
+        parentAttempt: prev.id,
+        subset: wrong,
+        seed,
+        order: seededShuffle(wrong, seed),
+        optOrder: {},
+      };
+      for (const q of exam.questions) {
+        if (attempt.subset.includes(q.id) && q.type === 'mcq' && Array.isArray(q.options)) {
+          attempt.optOrder[q.id] = seededShuffle(q.options.map((o) => o.key), seed + q.id);
+        }
+      }
+      attempt.variant = ['أ', 'ب', 'ج', 'د'][parseInt(seed.slice(0, 2), 16) % 3];
+      store.put(attempt);
+      return redirect(res, `${base}/a/${attempt.id}`);
+    }
+
     // --- delete an attempt (owner, or an admin) ----------------------------
     m = pathname.match(/^\/a\/([^/]+)\/delete$/);
     if (m && method === 'POST') {
@@ -464,12 +539,13 @@ function createLectureExams(options = {}) {
     if (m && method === 'GET') {
       const attempt = store.get(m[1]);
       const page = { ...opts, basePath: base };
+      const adminView = typeof opts.isAdmin === 'function' && !!opts.isAdmin(req);
       if (!attempt) return sendHtml(res, 404, render.errorPage({ title: 'محاولة مش موجودة', message: 'المحاولة دي مش موجودة.', opts: page }));
-      if (!owns(attempt)) return sendHtml(res, 403, render.errorPage({ title: 'مش محاولتك', message: 'المحاولة دي مش بتاعة الحساب اللي فاتح الصفحة.', opts: page }));
+      if (!owns(attempt) && !adminView) return sendHtml(res, 403, render.errorPage({ title: 'مش محاولتك', message: 'المحاولة دي مش بتاعة الحساب اللي فاتح الصفحة.', opts: page }));
       const exam = examBySlug(attempt.examId);
       if (!exam) return sendHtml(res, 404, render.errorPage({ title: 'امتحان مش موجود', message: 'بنك الامتحان ده مش موجود.', opts: page }));
       if (!attempt.submittedAt) return redirect(res, `${base}/a/${attempt.id}`);
-      return sendHtml(res, 200, render.result({ exam, attempt, opts: page }));
+      return sendHtml(res, 200, render.result({ exam, attempt, opts: { ...page, reviewer: adminView && !owns(attempt) } }));
     }
 
     // --- essay mark adjust -------------------------------------------------
@@ -477,7 +553,8 @@ function createLectureExams(options = {}) {
     if (m && method === 'POST') {
       const attempt = store.get(m[1]);
       const page = { ...opts, basePath: base };
-      if (!attempt || !owns(attempt)) return sendHtml(res, 403, render.errorPage({ title: 'مش محاولتك', message: 'المحاولة دي مش بتاعة الحساب اللي فاتح الصفحة.', opts: page }));
+      const adminEssay = typeof opts.isAdmin === 'function' && !!opts.isAdmin(req);
+      if (!attempt || (!owns(attempt) && !adminEssay)) return sendHtml(res, 403, render.errorPage({ title: 'مش محاولتك', message: 'المحاولة دي مش بتاعة الحساب اللي فاتح الصفحة.', opts: page }));
       const exam = examBySlug(attempt.examId);
       if (!exam) return sendHtml(res, 404, render.errorPage({ title: 'امتحان مش موجود', message: 'بنك الامتحان ده مش موجود.', opts: page }));
       if (!attempt.submittedAt) return redirect(res, `${base}/a/${attempt.id}`);

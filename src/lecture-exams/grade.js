@@ -74,8 +74,13 @@ function round2(n) {
 
 function gradeAttempt(exam, attempt) {
   const answers = attempt.answers || {};
-  const mcqQuestions = exam.questions.filter((q) => q.type === 'mcq');
-  const essayQuestions = exam.questions.filter((q) => q.type === 'essay');
+  // A retry attempt grades only the questions it carries (attempt.subset).
+  const subset = Array.isArray(attempt.subset) && attempt.subset.length ? attempt.subset : null;
+  const pool = subset ? exam.questions.filter((q) => subset.includes(q.id)) : exam.questions;
+  const mcqQuestions = pool.filter((q) => q.type === 'mcq');
+  const essayQuestions = pool.filter((q) => q.type === 'essay');
+  const mcqMax = mcqQuestions.reduce((sum, q) => sum + Number(q.marks || 0), 0);
+  const essayMax = essayQuestions.reduce((sum, q) => sum + Number(q.marks || 0), 0);
 
   let mcqScore = 0;
   const mcqDetail = mcqQuestions.map((q) => {
@@ -106,10 +111,11 @@ function gradeAttempt(exam, attempt) {
   const essayScore = essayDetail.reduce((sum, e) => sum + Number(e.mark || 0), 0);
 
   return {
-    mcq: { correct: mcqDetail.filter((d) => d.correct).length, total: mcqQuestions.length, marks: exam.marks.mcq, score: round2(mcqScore) },
-    essay: { marks: exam.marks.essay, score: round2(essayScore), count: essayQuestions.length },
+    mcq: { correct: mcqDetail.filter((d) => d.correct).length, total: mcqQuestions.length, marks: mcqMax, score: round2(mcqScore) },
+    essay: { marks: essayMax, score: round2(essayScore), count: essayQuestions.length },
     total: round2(mcqScore + essayScore),
-    max: exam.totalMarks || (exam.marks.mcq + exam.marks.essay),
+    max: subset ? round2(mcqMax + essayMax) : (exam.totalMarks || (exam.marks.mcq + exam.marks.essay)),
+    retry: !!subset,
     mcqDetail,
     essayDetail,
     gradedAt: new Date().toISOString(),

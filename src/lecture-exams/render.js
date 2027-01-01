@@ -262,14 +262,14 @@ function passageBlock(exam, opts, compact = false) {
 function questionCard(q, saved, exam, opts) {
   const head = `
     <div class="lx-q__head">
-      <span class="lx-q__n">${q.no}</span>
+      <span class="lx-q__n">${q.dispNo || q.no}</span>
       ${diffBadge(q.difficulty)}
       ${q.skill ? `<span class="badge badge--muted">${esc(q.skill)}</span>` : ''}
       ${q.type === 'essay' ? `<span class="badge badge--muted">${num(q.marks)} درجة</span>` : ''}
       ${q.passageId ? `<a class="lx-ref" href="#passage-${esc(q.passageId)}">المقطع ${esc(q.passageId.replace(/^p/, ''))}</a>` : ''}
     </div>`;
   if (q.type === 'mcq') {
-    const optsHtml = q.options.map((o) => `
+    const optsHtml = (q.dispOptions || q.options).map((o) => `
       <label class="lx-opt">
         <input type="radio" name="q_${esc(q.id)}" value="${esc(o.key)}"${String(saved) === String(o.key) ? ' checked' : ''}>
         <span class="lx-opt__k">${esc(o.key)}</span>
@@ -285,7 +285,24 @@ function questionCard(q, saved, exam, opts) {
 }
 
 function paper({ exam, attempt, opts, remaining }) {
-  const publicQs = exam.publicQuestions;
+  const subset = Array.isArray(attempt.subset) && attempt.subset.length ? attempt.subset : null;
+  let publicQs = exam.publicQuestions;
+  if (subset) publicQs = publicQs.filter((q) => subset.includes(q.id));
+  // Shuffled paper: the attempt carries the question order and each question's option order,
+  // so two students never see the same order and a reload keeps the same one.
+  const order = Array.isArray(attempt.order) && attempt.order.length ? attempt.order : null;
+  if (order) {
+    const byId = new Map(publicQs.map((q) => [q.id, q]));
+    const ordered = order.map((id) => byId.get(id)).filter(Boolean);
+    for (const q of publicQs) if (!ordered.includes(q)) ordered.push(q);
+    publicQs = ordered;
+  }
+  const optOrder = attempt.optOrder || {};
+  publicQs = publicQs.map((q, i) => {
+    const keys = optOrder[q.id];
+    const dispOptions = Array.isArray(keys) && q.options ? keys.map((k) => q.options.find((o) => o.key === k)).filter(Boolean) : null;
+    return { ...q, dispNo: i + 1, dispOptions };
+  });
   const mcq = publicQs.filter((q) => q.type === 'mcq');
   const essay = publicQs.filter((q) => q.type === 'essay');
   const saved = attempt.answers || {};
@@ -315,7 +332,9 @@ function paper({ exam, attempt, opts, remaining }) {
     <div class="lx-bar__main">
       ${kindBadge(exam.kind)}
       <strong>${esc(exam.title)}</strong>
-      <span class="tiny lx-progress" id="lx-progress">أجبت ٠ من ${exam.questions.length}</span>
+      ${attempt.variant ? `<span class="badge badge--muted">نموذج ${esc(attempt.variant)}</span>` : ''}
+      ${subset ? `<span class="badge badge--warn">تصحيح الغلط · ${subset.length} سؤال</span>` : ''}
+      <span class="tiny lx-progress" id="lx-progress">أجبت ٠ من ${publicQs.length}</span>
     </div>
     <div class="lx-bar__side">
       <span class="exam-timer" id="lx-timer" data-ends-at="${attempt.endsAt}" data-server-remaining="${Math.round(remaining)}">${durationLabel(remaining)}</span>
@@ -326,12 +345,12 @@ function paper({ exam, attempt, opts, remaining }) {
     ${orphanHtml}
     <div class="lx-section">
       <h2 class="lx-section__title">القسم الأول — اختياري</h2>
-      <p class="tiny">${mcq.length} سؤال · ${num(exam.marks.mcq, 0)} درجة · بيتصحح تلقائيًا</p>
+      <p class="tiny">${mcq.length} سؤال · ${num(mcq.reduce((sum, q) => sum + Number(q.marks || 0), 0), 0)} درجة · بيتصحح تلقائيًا</p>
     </div>
     ${mcqHtml}
     <div class="lx-section">
       <h2 class="lx-section__title">القسم الثاني — مقالي</h2>
-      <p class="tiny">${essay.length} أسئلة · ${num(exam.marks.essay, 0)} درجة · بيتقارن بالإجابة النموذجية</p>
+      <p class="tiny">${essay.length} أسئلة · ${num(essay.reduce((sum, q) => sum + Number(q.marks || 0), 0), 0)} درجة · بيتقارن بالإجابة النموذجية</p>
     </div>
     ${essayHtml}
     <div class="lx-submit-row">
@@ -347,6 +366,10 @@ function paper({ exam, attempt, opts, remaining }) {
 function result({ exam, attempt, opts }) {
   const r = attempt.result || { mcq: {}, essay: {}, total: 0, max: exam.totalMarks, mcqDetail: [], essayDetail: [] };
   const byId = new Map(exam.questions.map((q) => [q.id, q]));
+  const posOf = (id) => {
+    const i = Array.isArray(attempt.order) ? attempt.order.indexOf(id) : -1;
+    return i >= 0 ? i + 1 : null;
+  };
   const mcqRows = r.mcqDetail.map((d) => {
     const q = byId.get(d.id);
     const picked = d.picked ? (q.options.find((o) => o.key === d.picked) || {}).text || d.picked : '—';
@@ -354,7 +377,7 @@ function result({ exam, attempt, opts }) {
     return `
       <div class="lx-review ${d.correct ? 'is-ok' : 'is-bad'}">
         <div class="lx-review__head">
-          <span class="lx-q__n">${d.no}</span>
+          <span class="lx-q__n">${posOf(d.id) || d.no}</span>
           <span class="badge ${d.correct ? 'badge--ok' : 'badge--warn'}">${d.correct ? `صح · ${num(d.marks)}` : 'غلط'}</span>
           ${q.skill ? `<span class="badge badge--muted">${esc(q.skill)}</span>` : ''}
         </div>
@@ -372,7 +395,7 @@ function result({ exam, attempt, opts }) {
     return `
       <article class="card lx-essay-review">
         <div class="lx-q__head">
-          <span class="lx-q__n">${d.no}</span>
+          <span class="lx-q__n">${posOf(d.id) || d.no}</span>
           ${diffBadge(q.difficulty)}
           <span class="badge badge--muted">${num(d.marks)} درجة</span>
           <span class="badge ${d.adjusted ? 'badge--warn' : 'badge--ok'}">${d.adjusted ? 'درجة معدّلة' : 'مطابقة تلقائية'}</span>
@@ -395,11 +418,12 @@ function result({ exam, attempt, opts }) {
       </article>`;
   }).join('');
 
+  const wrongCount = r.mcqDetail.filter((d) => !d.correct).length;
   const content = `
   <div class="page-head">
     <div>
       <h1 class="page-title">نتيجة الامتحان</h1>
-      <p class="page-sub">${esc(exam.title)} · ${minutesLabel(attempt.minutes)}${attempt.autoSubmitted ? ' · <b>اتسلّم تلقائيًا لانتهاء الوقت</b>' : ''}</p>
+      <p class="page-sub">${esc(exam.title)} · ${minutesLabel(attempt.minutes)}${attempt.variant ? ` · نموذج ${esc(attempt.variant)}` : ''}${r.retry ? ' · محاولة تصحيح الغلط' : ''}${attempt.autoSubmitted ? ' · <b>اتسلّم تلقائيًا لانتهاء الوقت</b>' : ''}</p>
     </div>
     <div class="lx-start">
       <a class="btn btn--ghost btn--sm" href="${opts.basePath}">كل الامتحانات</a>
@@ -422,6 +446,7 @@ function result({ exam, attempt, opts }) {
         <a class="btn btn--primary btn--sm" href="${opts.basePath}/a/${attempt.id}/answers">افتح ملف الإجابات</a>
         ${exam.answerKeyPdf ? `<a class="btn btn--ghost btn--sm" href="${opts.basePath}/a/${attempt.id}/answer-key.pdf" target="_blank" rel="noopener">PDF</a>` : ''}
         <a class="btn btn--ghost btn--sm" href="${opts.basePath}/e/${encodeURIComponent(exam.slug)}">امتحان تاني</a>
+        ${wrongCount ? `<form method="post" action="${opts.basePath}/a/${attempt.id}/retry" style="display:inline"><button class="btn btn--primary btn--sm" type="submit">حل الأسئلة اللي غلطت فيها (${wrongCount})</button></form>` : ''}
       </div>
       <p class="hint">تصحيح المقالي مقترح من مطابقة نقاط الدرجة — راجعه وعدّل الدرجة لو محتاج.</p>
     </section>
@@ -574,6 +599,34 @@ function modelPage({ model, opts }) {
 }
 
 /* -------------------------------------------------------------- error ---- */
+/* ------------------------------------------------------ review queue ---- */
+function reviewQueue({ items, exams, opts }) {
+  const rows = items.map((a) => {
+    const exam = exams.get ? exams.get(a.examId) : null;
+    const title = exam ? exam.title : a.examId;
+    const essays = ((a.result && a.result.essayDetail) || []).length;
+    const who = a.owner || a.uid || '';
+    return `<div class="lx-review">
+      <div class="lx-review__head">
+        <span class="badge badge--warn">${essays} مقالي مستني تصحيح</span>
+        <strong>${esc(title)}</strong>
+      </div>
+      <p class="lx-review__line"><span class="tiny">صاحب المحاولة:</span> <b>${esc(String(who).replace(/^u:/, ''))}</b> · <span class="tiny">${esc(dateLabel(a.submittedAt))}</span> · <span class="tiny">درجة مقترحة ${num((a.result && a.result.total) || 0)} / ${num((a.result && a.result.max) || 0, 0)}</span></p>
+      <div class="lx-start"><a class="btn btn--primary btn--sm" href="${opts.basePath}/a/${a.id}/result">افتح وراجع</a></div>
+    </div>`;
+  }).join('');
+  const content = `
+  <div class="page-head">
+    <div>
+      <h1 class="page-title">تصحيح المقالي</h1>
+      <p class="page-sub">المحاولات اللي فيها أسئلة مقالية لسه من غير درجة مثبتة</p>
+    </div>
+    <div class="lx-start"><a class="btn btn--ghost btn--sm" href="${opts.basePath}">كل الامتحانات</a></div>
+  </div>
+  ${items.length ? rows : '<section class="card"><p class="hint">مفيش حاجة مستنية تصحيح دلوقتي.</p></section>'}`;
+  return shell({ title: 'تصحيح المقالي', content, opts });
+}
+
 function errorPage({ title, message, opts }) {
   const content = `
   <div class="page-head"><div><h1 class="page-title">${esc(title)}</h1></div></div>
@@ -585,4 +638,4 @@ function errorPage({ title, message, opts }) {
   return shell({ title, content, opts });
 }
 
-module.exports = { hub, landing, paper, result, answers, locked, errorPage, modelsHub, modelPage, num, minutesLabel, dateLabel, durationLabel, KIND_LABEL };
+module.exports = { hub, landing, paper, result, answers, locked, errorPage, modelsHub, modelPage, reviewQueue, num, minutesLabel, dateLabel, durationLabel, KIND_LABEL };
