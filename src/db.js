@@ -994,6 +994,7 @@ function seedLectures() {
   ensureMohamedElsaeed();
   ensureTeacherChannels();
   ensureNewTeachers();
+  ensureTeacherChannels2();
   dropCheckAccounts();
   dropCheckAttempts();
   dropEmptyUploadLesson();
@@ -3458,6 +3459,150 @@ function ensureNewTeachers() {
   });
   setSetting('new_teachers_v1', '1');
   console.log('[newteachers] teachers +' + newTeachers + ', lectures +' + added + ', skipped ' + skipped + ', units +' + newUnits);
+}
+
+
+/* دفعة تانية: فيديوهات تانية بكالوريا اللي كانت مكتوبة «تانيه/تانيه ثانوي» (idempotent، بدون حذف). */
+const TEACHER_CHANNEL_DATA_V2 = [
+{
+"teacher": "مارينا عاطف",
+"subject": "history",
+"items": [
+[
+"الوحدة الأولى",
+"مراجعه تاريخ تانيه بكالوريا 2027 | مراجعه الوحده الاولي تاريخ تانيه بكالوريا",
+"_DoL0sVg2dg",
+"1:14:06"
+]
+]
+},
+{
+"teacher": "مهاب سلامة",
+"subject": "history",
+"items": [
+[
+"المراجعات",
+"أفضل مراجعة تاريخ تانيه بكالوريا شرح التاريخ في ساعتين ✅👌 هتفرم المنهج 🔥",
+"8QbnjqbJyLU",
+"2:16:29"
+],
+[
+"الوحدة الأولى",
+"شرح بناء الدوله المصريه تانيه ثانوي بكالوريا 🔥✅ افضل شرح في مصر 📌🚨",
+"0lVGXARqxfs",
+"1:01:50"
+]
+]
+},
+{
+"teacher": "أشرف حسام",
+"subject": "physics",
+"items": [
+[
+"الفصل الأول",
+"فيزياء تانيه بكالوريا 2027 | شرح الدرس السابع فيزياء تانيه بكالوريا | كميه التحرك والدفع",
+"j83v_FC2y6Y",
+"42:58"
+],
+[
+"الفصل الأول",
+"مراجعه فيزياء تانيه بكالوريا 2027 | مراجعه الوحده الاولي فيزياء تانيه بكالوريا 2027",
+"89CEkm1tG6w",
+"2:31:30"
+]
+]
+},
+{
+"teacher": "محمود مجدي",
+"subject": "physics",
+"items": [
+[
+"المراجعات",
+"اقوي ملخص للانكسار الموجات والانعكاس الكلي | study with 7oda | تانيه بكالوريا | دفعه ٢٠٢٧ | فيزياء ",
+"nxarc2Tzg-Q",
+"34:31"
+]
+]
+},
+{
+"teacher": "وائل عبد المولى",
+"subject": "physics",
+"items": [
+[
+"المراجعات",
+"اقوي مراجعة علي الوحدة الأولي فيزياء تانيه بكالوريا2027|هتقفل افكار الوحدة الأولي بالكامل🔥|عبدالمولي",
+"dru9WhPL6RA",
+"5:18:25"
+]
+]
+},
+{
+"teacher": "محمود عبد العزيز",
+"subject": "english",
+"items": [
+[
+"Unit 1",
+"مراجعه انجليزي تانيه بكالوريا 2027 | مراجعه unit 1 و 2 و 3 كلمات + جرامر + قطعة فهم + J.R.E 🔥",
+"8V04sDAlavY",
+"1:16:35"
+],
+[
+"حل التقييمات",
+"تانيه بكالوريا ✅ |حل وشرح التقيم الاسبوعي الاول 🚨| الدرس الأول |  المايستروا مستر محمود عبد العزيز ",
+"JDHWlPqhwFA",
+"17:40"
+],
+[
+"دروس متنوعة",
+"تانيه بكالوريا -🔥 مستحيل تغلط في حالات If بعد الفيديو ده! | كل الـ Conditionals والبدائل في درس واحد",
+"uR261Gy6R3o",
+"36:02"
+]
+]
+},
+{
+"teacher": "محمود عبدالله",
+"subject": "english",
+"items": [
+[
+"Unit 5",
+"فرم Unit 5 انجليزي تانيه بكالوريا بالكامل | اخر يونت في المنهج | يونت 5 تانيه بكالوريا 2027",
+"RSvgmI3Exjs",
+"59:16"
+]
+]
+}
+];
+
+function ensureTeacherChannels2() {
+  if (getSetting('teacher_channels_v2') === '1') return;
+  const sec = (h) => { const p = String(h || '').split(':').map(Number); return p.length === 3 ? p[0] * 3600 + p[1] * 60 + p[2] : p.length === 2 ? p[0] * 60 + p[1] : 0; };
+  let added = 0, skipped = 0, newUnits = 0;
+  TEACHER_CHANNEL_DATA_V2.forEach((t) => {
+    const subject = db.prepare('SELECT * FROM subjects WHERE slug = ?').get(t.subject);
+    if (!subject) return;
+    const term = db.prepare('SELECT id FROM terms WHERE subject_id = ? ORDER BY sort, id').get(subject.id);
+    if (!term) return;
+    const teacher = db.prepare('SELECT id FROM teachers WHERE TRIM(name) = ? LIMIT 1').get(t.teacher);
+    if (!teacher) return;
+    t.items.forEach(([unitName, title, yt, len]) => {
+      if (!yt) return;
+      if (db.prepare('SELECT id FROM lectures WHERE youtube_id = ? LIMIT 1').get(yt)) { skipped += 1; return; }
+      let unit = db.prepare('SELECT id FROM units WHERE term_id = ? AND TRIM(name_ar) = ? LIMIT 1').get(term.id, unitName);
+      if (!unit) {
+        const sortRow = db.prepare('SELECT COALESCE(MAX(sort), -1) + 1 AS n FROM units WHERE term_id = ?').get(term.id);
+        const r = db.prepare('INSERT INTO units(term_id, name_ar, name_en, sort) VALUES(?,?,?,?)').run(term.id, unitName, unitName, sortRow.n);
+        unit = { id: Number(r.lastInsertRowid) }; newUnits += 1;
+      }
+      const sortRow = db.prepare('SELECT COALESCE(MAX(sort), 0) + 1 AS n FROM lectures WHERE chapter_id = ?').get(unit.id);
+      db.prepare(`INSERT INTO lectures(teacher_id, subject_id, chapter_id, title, description, youtube_id, external_url, duration_sec, sort, published, term, created_at)
+        VALUES(?,?,?,?,?,?,?,?,?,?,?,?)`)
+        .run(teacher.id, subject.id, unit.id, title, '', yt, null, sec(len), sortRow.n, 1, 'term1', now());
+      added += 1;
+    });
+  });
+  setSetting('teacher_channels_v2', '1');
+  console.log('[channels2] lectures: +' + added + ', skipped ' + skipped + ', units +' + newUnits);
 }
 
 /* تنضيف مساحة آمن: كاش صور صفحات الـPDF (بيتعاد توليده) وفيديوهات مش مربوطة بمحاضرة. */
