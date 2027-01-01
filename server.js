@@ -177,10 +177,20 @@ function homeData(user) {
     WHERE f.published = 1 ORDER BY f.created_at DESC LIMIT 5`).all()
     .map((f) => ({ ...f, subject_name: user.lang === 'en' ? f.subject_en : f.subject_ar }));
 
+  /* نفس الفيديو ممكن يكون متسجل أكتر من مرة (سيدات متكررة) — بنعرضه مرة واحدة.
+     مفيش حذف: التجميع على youtube_id وبنسيب الصف الأول بس. */
+  /* نفس عنوان الدرس بيتكرر عبر مدرسين مختلفين (كل واحد بشرحه) — في «أحدث الإضافات»
+     بنعرض الدرس مرة واحدة بأحدث نسخة، ومعاها اسم المدرس عشان يبان مين صاحبها.
+     مفيش حذف لأي محاضرة: ده عرض للرئيسية بس. */
   const newLectures = db.prepare(`
-    SELECT le.id, le.title, le.duration_sec, le.created_at, s.name_ar AS subject_ar, s.name_en AS subject_en
-    FROM lectures le LEFT JOIN subjects s ON s.id = le.subject_id
-    WHERE le.published = 1 ORDER BY le.created_at DESC LIMIT 5`).all()
+    SELECT le.id, le.title, le.duration_sec, le.created_at, t.name AS teacher_name,
+           s.name_ar AS subject_ar, s.name_en AS subject_en
+    FROM lectures le
+    LEFT JOIN subjects s ON s.id = le.subject_id
+    LEFT JOIN teachers t ON t.id = le.teacher_id
+    WHERE le.published = 1
+    GROUP BY TRIM(le.title)
+    ORDER BY le.created_at DESC, le.id DESC LIMIT 5`).all()
     .map((l) => ({ ...l, subject_name: user.lang === 'en' ? l.subject_en : l.subject_ar }));
 
   const notifications = db.prepare(`
