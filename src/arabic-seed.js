@@ -206,6 +206,15 @@ const TEACHERS = [
    ] },
   ],
  },
+ {
+  name: 'دروس عربية',
+  channel_url: 'https://www.youtube.com/@droosarabia',
+  chapters: [
+   { name: 'النحو', term: 'term1', items: [
+    ['شرح الإملاء كاملة — تانية بكالوريا (فيديو واحد + أسئلة)', '', 'Sa7XfYUQ_Yw'],
+   ] },
+  ],
+ },
 ];
 
 module.exports = { SUBJECT_SLUG, TEACHERS, sec };
