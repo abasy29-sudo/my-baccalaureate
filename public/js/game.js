@@ -35,7 +35,7 @@
     if (bestEl) bestEl.textContent = v ? 'أعلى نتيجة عندك في ' + modeLabel(mode) + ': ' + v + ' نقطة' : '';
   }
   function modeLabel(m) {
-    return m === 'blitz' ? 'تحدي ٦٠ ثانية' : m === 'mistakes' ? 'تحدي الأخطاء' : 'الجولة العادية';
+    return m === 'blitz' ? 'تحدي ٦٠ ثانية' : m === 'mistakes' ? 'تحدي الأخطاء' : m === 'lesson' ? 'جولة الدرس' : 'الجولة العادية';
   }
 
   function beep(freq, dur, type) {
@@ -195,16 +195,24 @@
     });
   }
 
+  var lessonExam = '';
+  try {
+    var qp = new URLSearchParams(window.location.search);
+    lessonExam = qp.get('lesson') || '';
+  } catch (e) { lessonExam = ''; }
+
   function start(withSlug, withMode) {
     slug = withSlug || 'all';
     mode = withMode || 'normal';
+    if (lessonExam) mode = 'lesson';
     setup.hidden = true; result.hidden = true; play.hidden = false;
     promptEl.textContent = 'بنجهز الأسئلة…';
     optionsEl.innerHTML = '';
     mistakes = []; cleared = []; answered = 0; correct = 0; score = 0; streak = 0; best = 0; idx = 0;
     scoreEl.textContent = '0'; streakEl.textContent = '🔥 0';
     var cfg = MODES[mode];
-    fetch(root.getAttribute('data-questions-api') + '?subject=' + encodeURIComponent(slug) + '&n=' + cfg.count + '&mode=' + mode, { headers: { Accept: 'application/json' } })
+    var api = root.getAttribute('data-questions-api') + '?subject=' + encodeURIComponent(slug) + '&n=' + (mode === 'lesson' ? 15 : cfg.count) + '&mode=' + mode + (lessonExam ? '&exam=' + encodeURIComponent(lessonExam) : '');
+    fetch(api, { headers: { Accept: 'application/json' } })
       .then(function (r) { return r.json(); })
       .then(function (j) {
         questions = (j && j.questions) || [];
@@ -249,4 +257,9 @@
   if (other) other.addEventListener('click', function () { result.hidden = true; setup.hidden = false; showBest(); });
   showBest();
   loadBoard();
+  if (lessonExam) {
+    var setupEl = document.getElementById('bzGmSetup');
+    if (setupEl) setupEl.hidden = true;
+    start('all', 'lesson');
+  }
 })();
