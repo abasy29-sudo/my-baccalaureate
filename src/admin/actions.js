@@ -41,7 +41,7 @@ function fail(ctx, ar, en) {
 
 /* المساحة الفاضية على الفوليوم. الفوليوم ٥٠٠ ميجا بس، فبنرفض الرفع قبل ما
    نكتب بدل ما الفورم يرجع فاضي من غير أي رسالة. */
-const SPACE_RESERVE = 20 * 1024 * 1024;
+const SPACE_RESERVE = 8 * 1024 * 1024;
 
 function freeBytes(dir) {
   try {
