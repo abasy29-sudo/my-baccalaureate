@@ -1542,6 +1542,14 @@ async function runSearch(chatId, query) {
   if (r.sources.length) msg += '\n📚 المصادر: ' + r.sources.join(' · ');
   await apiCall('sendMessage', { chat_id: chatId, text: msg.slice(0, 4000), disable_web_page_preview: true });
 
+  /* فيديو يوتيوب: رسالة لوحدها عشان يوتيوب يطلع بـpreview */
+  const vid = r.results.find((x) => x.kind === 'video' && /youtu/.test(x.url));
+  if (vid) {
+    try {
+      await apiCall('sendMessage', { chat_id: chatId, text: '🎬 ' + vid.title + '\n' + vid.url }, 20000);
+    } catch (e) { console.error('[search] video', e && e.message); }
+  }
+
   const imgs = (r.images || []).filter((i) => IMG_OK(i.url)).slice(0, 3);
   for (const im of imgs) {
     try {
