@@ -126,7 +126,7 @@ const NAV = [
   { key: 'mindmaps', href: '/mindmaps', ar: 'خرائط ذهنية', en: 'Mind Maps', icon: 'map' },
   { key: 'interactive', href: '/interactive', ar: 'مراجعات تفاعلية', en: 'Interactive reviews', icon: 'spark' },
   { key: 'qbank', href: '/questions', ar: 'بنك الأسئلة', en: 'Question Bank', icon: 'bank' },
-  { key: 'game', href: '/game', ar: 'لعبة الأسئلة', en: 'Quiz game', icon: 'spark' },
+  { key: 'game', href: '/game', ar: 'ذاكر والعب', en: 'Study & play', icon: 'spark' },
   { key: 'exams', href: '/exams', ar: 'الامتحانات', en: 'Exams', icon: 'exam' },
   { key: 'lecture-exams', href: '/lecture-exams', ar: 'امتحانات المحاضرات', en: 'Lecture exams', icon: 'exam' },
   { key: 'models', href: '/lecture-exams/models', ar: 'النماذج الاسترشادية', en: 'Model papers', icon: 'book' },
