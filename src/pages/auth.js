@@ -4,21 +4,22 @@ const { esc, L, icon, layout, pageHead } = require('../views');
 
 function authShell(ctx, inner, opts = {}) {
   const { lang, settings } = ctx;
-  return `<div class="auth">
-  <section class="auth__brand">
-    <div class="auth__logo"><img src="${esc(settings.site_logo || '/static/img/baczone-logo.png')}" alt="${esc(settings.site_name)}" width="96" height="96"></div>
+  const foot = `${L(lang, 'اتعلم • راجع • حقق هدفك', 'Learn • Revise • Reach your goal')} · Created by <b>Ahmed</b>`;
+  return `<div class="gz-auth">
+  <section class="gz-card gz-auth__brand">
+    <div class="gz-auth__logo"><img src="${esc(settings.site_logo || '/static/img/baczone-logo.png')}" alt="${esc(settings.site_name)}" width="92" height="92"></div>
     <h1>${esc(settings.site_name)}</h1>
-    <p class="auth__tagline">${L(lang, settings.site_tagline_ar, settings.site_tagline_en)}</p>
-    <ul class="auth__points">
+    <p class="gz-auth__tag">${esc(L(lang, settings.site_tagline_ar, settings.site_tagline_en))}</p>
+    <ul class="gz-auth__points">
       <li>${icon('check')}<span>${L(lang, 'مكتبة كاملة: مادة ← ترم ← وحدة ← درس ← ملفات', 'A full library: subject → term → unit → lesson → files')}</span></li>
       <li>${icon('check')}<span>${L(lang, 'محاضرات تفتح جوه الموقع وتحفظ لك آخر نقطة', 'Lectures that play in the site and remember where you stopped')}</span></li>
-      <li>${icon('check')}<span>${L(lang, 'وضع ليلي ونهاري، عربي وإنجليزي، على الموبايل والكمبيوتر', 'Light and dark, Arabic and English, phone and desktop')}</span></li>
+      <li>${icon('check')}<span>${L(lang, 'امتحانات، مراجعات، وBac AI في نفس المكان', 'Exams, revision and Bac AI in the same place')}</span></li>
     </ul>
-    <p class="auth__phase">${L(lang, 'المرحلة الأولى', 'Phase 1')}</p>
+    <p class="gz-auth__foot">${foot}</p>
   </section>
-  <section class="auth__card">
+  <section class="gz-card gz-auth__card">
     ${opts.title ? `<h2>${esc(opts.title)}</h2>` : ''}
-    ${opts.subtitle ? `<p class="auth__sub">${esc(opts.subtitle)}</p>` : ''}
+    ${opts.subtitle ? `<p class="gz-auth__sub">${esc(opts.subtitle)}</p>` : ''}
     ${inner}
   </section>
 </div>`;
