@@ -991,6 +991,7 @@ function seedLectures() {
   ensureBatchLectures();
   ensureTeacherExpansion();
   ensureEhabAnwar();
+  ensureMohamedElsaeed();
   dropCheckAccounts();
   dropCheckAttempts();
   dropEmptyUploadLesson();
@@ -1836,6 +1837,81 @@ function ensureEhabAnwar() {
   });
   setSetting('ehab_anwar_v1', '1');
   console.log('[ehab] lectures: +' + added + ', skipped ' + skipped + ', units +' + newUnits);
+}
+
+
+/* محمد السعيد — كاتب التاريخ: تكميل باقي محاضراته من قناته الرسمية (idempotent، مفيش حذف). */
+function ensureMohamedElsaeed() {
+  if (getSetting('msaeed_ka2eb_v1') === '1') return;
+  const subject = db.prepare("SELECT * FROM subjects WHERE slug = 'history'").get();
+  if (!subject) return;
+  const term = db.prepare('SELECT id FROM terms WHERE subject_id = ? ORDER BY sort, id').get(subject.id);
+  if (!term) return;
+  let teacher = db.prepare("SELECT id FROM teachers WHERE TRIM(name) = 'محمد السعيد — كاتب التاريخ' LIMIT 1").get()
+    || db.prepare("SELECT id FROM teachers WHERE name LIKE '%محمد السعيد%' LIMIT 1").get();
+  if (!teacher) {
+    const r = db.prepare('INSERT INTO teachers(name, subject_id, channel_url, site_url, grade, term, tier, created_at) VALUES(?,?,?,?,?,?,?,?)')
+      .run('محمد السعيد — كاتب التاريخ', subject.id, 'https://www.youtube.com/@MohamedElsaeed-2026', '', '2 Bac', 'term1', '', now());
+    teacher = { id: Number(r.lastInsertRowid) };
+  }
+  db.prepare("UPDATE teachers SET channel_url = 'https://www.youtube.com/@MohamedElsaeed-2026', name = 'محمد السعيد — كاتب التاريخ' WHERE id = ?").run(teacher.id);
+
+  const sec = (h) => { const p = String(h || '').split(':').map(Number); return p.length === 3 ? p[0] * 3600 + p[1] * 60 + p[2] : p.length === 2 ? p[0] * 60 + p[1] : 0; };
+  const GROUPS = [
+    { unit: 'الوحدة الأولى', items: [
+    ] },
+    { unit: 'الوحدة التانية', items: [
+      ['شرح الدرس الأول | الوحدة الثانية | سياسات الاحتلال بمصر في العصر الحديث| تاريخ تانية بكالوريا', 'IJiMzMQRUqU', '1:10:14'],
+      ['شرح الدرس الثاني | الوحدة الثانية |  تاريخ تانية بكالوريا 2027 | صمود الشعب المصري ومقاومة الاحتلال', '6m2ixpRLsnw', '1:13:38'],
+      ['ثورة 23 يوليو 1952والتحولات الكبرى في مصر | الدرس الثالث - الوحدة الثانية| تاريخ وطني تانية بكالوريا', '4ec5CUiDAFQ', '1:12:41'],
+      ['الهوية الوطنية في مواجهة الاستعمار الجديد | الدرس الرابع الوحدة الثانية | تاريخ تانية بكالوريا 2027', '2QFZwcDPWek', '48:05'],
+    ] },
+    { unit: 'الوحدة التالتة', items: [
+      ['حركات التحرر ضد الاحتلال الفرنسي والإيطالي | الدرس الأول الوحدة الثالثة | تاريخ تانية بكالوريا 2027', '8wMWElsmVqU', '1:05:20'],
+      ['حركات التحرر ضد الاحتلال البريطاني والإسباني | الدرس الثاني الوحدة الثالثة|تاريخ تانية بكالوريا 2027', 'ckw3YIDH7fY', '1:12:18'],
+      ['دور مصر في دعم حركات التحرر الوطني | الدرس الرابع الوحدة الثالثة | تاريخ تانية بكالوريا 2027', 'jCJaW6jq9-c', '43:05'],
+    ] },
+    { unit: 'المراجعات', items: [
+      ['مراجعة الوحدة الثانية كاملة في فيديو واحد | الشرح + حل بنك الأسئلة | تاريخ تانية بكالوريا 2027', 'daNOM6Q5yPM', '5:17:00'],
+      ['مراجعة الوحدة الثالثة كاملة | الشرح + حل بنك أسئلة كتاب الامتحان | تاريخ تانية بكالوريا 2027', 'sMCvO30yyL4', '3:40:28'],
+      ['مراجعة الترم الأول كله في 10 دقائق | تاريخ تانية بكالوريا 2027 | مراجعة ليلة الامتحان', 'Yw4Vbkw-zkQ', '12:39'],
+      ['كل الدول في الترم الأول في فيديو واحد | تاريخ تانية بكالوريا 2027 | مراجعة ليلة الامتحان', 'GFa2bGhwkS0', '7:27'],
+      ['كل مصطلحات الترم الأول في 7 دقائق | تاريخ تانية بكالوريا 2027 | مراجعة ليلة الامتحان', '9kTv9aka4QI', '7:07'],
+      ['كل شخصيات الترم الأول في فيديو واحد | تاريخ تانية بكالوريا 2027 | مراجعة ليلة الامتحان', 'B3qlBcXi8no', '11:24'],
+      ['كل تواريخ الترم الأول في فيديو واحد | تاريخ تانية بكالوريا 2027 | مراجعة ليلة الامتحان', 'VTPieM0vn5Y', '24:30'],
+    ] },
+    { unit: 'حل التقييمات', items: [
+      ['حل أسئلة كتاب الامتحان | الدرس الأول الوحدة الثانية | تاريخ تانية بكالوريا 2027|سياسات الاحتلال بمصر', 'AfbDUSr58NE', '1:26:18'],
+      ['حل أسئلة كتاب الامتحان الدرس الثاني | الوحدة الثانية | تاريخ تانية بكالوريا 2027', 'uv5ehbMUTRc', '1:25:04'],
+      ['حل أسئلة ثورة 23 يوليو 1952 والتحولات الكبرى في مصر | كتاب الامتحان تاريخ تانية بكالوريا 2027', '3XFsSJeiNsg', '1:21:19'],
+      ['حل أسئلة الهوية الوطنية في مواجهة الاستعمار الجديد | كتاب الامتحان تاريخ تانية بكالوريا 2027', 'jNVxtbX5Fus', '58:51'],
+      ['حل أسئلة كتاب الامتحان | حركات التحرر ضد الاحتلال الفرنسي والإيطالي | تاريخ تانية بكالوريا 2027', 'QNyXSRL4iFs', '1:24:04'],
+      ['حل أسئلة درس حركات التحرر ضد الاحتلال البريطاني والأسباني | كتاب الامتحان تاريخ تانية بكالوريا 2027', 'FEZtfpAD9kI', '1:05:00'],
+      ['حل أسئلة درس مرتكزات الدور المصري إقليميا ودوليا | كتاب الامتحان تاريخ تانية بكالوريا 2027', 'sZ1KjLedUW0', '1:08:17'],
+      ['حل أسئلة درس دور مصر في دعم حركات التحرر الوطني | كتاب الامتحان تاريخ تانية بكالوريا 2027', 'VdtcKpNNdro', '1:32:40'],
+      ['حل بنك أسئلة كتاب الامتحان على الوحدة الثانية كاملة | تاريخ تانية بكالوريا 2027', '00GWXKd5-gA', '1:57:09'],
+      ['حل أسئلة كتاب الامتحان الدرس الرابع | تاريخ تانية بكالوريا 2027 |التحولات الكبرى في مصر العصر الحديث', 'rI1ULMfmlw4', '1:55:17'],
+    ] },
+  ];
+  let added = 0, skipped = 0, newUnits = 0;
+  GROUPS.forEach((g) => {
+    let unit = db.prepare('SELECT id FROM units WHERE term_id = ? AND TRIM(name_ar) = ? LIMIT 1').get(term.id, g.unit);
+    if (!unit) {
+      const sortRow = db.prepare('SELECT COALESCE(MAX(sort), -1) + 1 AS n FROM units WHERE term_id = ?').get(term.id);
+      const r = db.prepare('INSERT INTO units(term_id, name_ar, name_en, sort) VALUES(?,?,?,?)').run(term.id, g.unit, g.unit, sortRow.n);
+      unit = { id: Number(r.lastInsertRowid) }; newUnits += 1;
+    }
+    g.items.forEach(([title, yt, len]) => {
+      if (db.prepare('SELECT id FROM lectures WHERE youtube_id = ? LIMIT 1').get(yt)) { skipped += 1; return; }
+      const sortRow = db.prepare('SELECT COALESCE(MAX(sort), 0) + 1 AS n FROM lectures WHERE chapter_id = ?').get(unit.id);
+      db.prepare(`INSERT INTO lectures(teacher_id, subject_id, chapter_id, title, description, youtube_id, external_url, duration_sec, sort, published, term, created_at)
+        VALUES(?,?,?,?,?,?,?,?,?,?,?,?)`)
+        .run(teacher.id, subject.id, unit.id, title, '', yt, null, sec(len), sortRow.n, 1, 'term1', now());
+      added += 1;
+    });
+  });
+  setSetting('msaeed_ka2eb_v1', '1');
+  console.log('[msaeed] lectures: +' + added + ', skipped ' + skipped + ', units +' + newUnits);
 }
 
 /* تنضيف مساحة آمن: كاش صور صفحات الـPDF (بيتعاد توليده) وفيديوهات مش مربوطة بمحاضرة. */
