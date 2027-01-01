@@ -1,0 +1,1045 @@
+{
+ "schema": "mybac-exam/v1",
+ "exam_id": "en-u1-model-a",
+ "generated_at": "2027-01-01",
+ "subject": {
+  "slug": "english",
+  "name_ar": "اللغة الإنجليزية",
+  "name_en": "English"
+ },
+ "teacher": {
+  "name_ar": "نماذج Exams on Units — الصف الثاني الثانوي",
+  "name_en": "Exams on Units models"
+ },
+ "lecture": {
+  "youtube_id": null,
+  "lecture_ids": [],
+  "title_ar": "الوحدة الأولى — Living Well in a Complex World",
+  "chapter_ar": "Unit 1 — Living Well in a Complex World",
+  "unit_ar": "Unit 1 — Living Well in a Complex World",
+  "lesson_ar": "نموذج امتحان (Model A) على الوحدة كلها",
+  "url": ""
+ },
+ "exam": {
+  "title_ar": "امتحان Unit 1 — Model A (Bac Zone 2027)",
+  "kind_label_ar": "نموذج امتحان على الوحدة الأولى",
+  "scope": "custom",
+  "scope_ref_ar": "الوحدة الأولى — الترم الأول",
+  "unit_ar": "Unit 1 — Living Well in a Complex World",
+  "term_ar": "First Term",
+  "difficulty": "medium_hard",
+  "duration_options_minutes": [
+   120,
+   180
+  ],
+  "total_questions": 50,
+  "total_marks": 100,
+  "mcq": {
+   "count": 24,
+   "marks": 48
+  },
+  "essay": {
+   "count": 26,
+   "marks": 52
+  },
+  "sources_ar": [
+   "نموذج «Exam Based on Concept (1) MODEL (A)» — Exams on Units، الصف الثاني الثانوي، الترم الأول (٧ صفحات)",
+   "أُعيد بناء النموذج بأسلوب منصة Bac Zone 2027: نفس الأسئلة والنصوص، مع تصحيح تلقائي للاختياري وإجابة نموذجية للمقالي"
+  ],
+  "instructions_ar": "امتحان الوحدة الأولى (First Term) — ٥٠ سؤالًا: ٢٤ اختياريًا (٤٨ درجة) و٢٦ مقاليًا (٥٢ درجة)، الدرجة الكلية ١٠٠. النصوص معروضة فوق أسئلتها، والاختياري بيتصحح تلقائيًا، والمقالي بيتقارن بالإجابة النموذجية بعد التسليم. مفتاح الحل مقفول لحد ما تسلّم."
+ },
+ "passages": [
+  {
+   "id": "p1",
+   "order": 1,
+   "title_ar": "النص — Reading (Section 3)",
+   "source_ar": "Exams on Units — Unit 1 Model A",
+   "image": "passages/p1.jpg",
+   "text_ar": "Modern life moves faster than ever. Technology saves us valuable time, yet we fill that spare time with more tasks, screens, and pressure. How we choose to live—our daily habits, our diet, and our sleep patterns—shapes not only our physical health, but also our identity and sense of self.\n\nHealth experts regularly recommend that teenagers participate in at least 60 minutes of moderate-to-hard physical activity daily. Activities such as cycling to school, swimming, or even a brisk walk all count towards the daily target. What makes exercise particularly potent is its direct effect on the brain: physical exertion triggers the release of endorphins, chemicals that diminish feelings of stress and anxiety while lifting self-confidence. Moreover, teenagers who exercise regularly tend to sleep more deeply and show higher levels of concentration during study hours. Despite these well-documented advantages, a landmark study led by the World Health Organization (WHO) discovered that more than 80% of adolescents worldwide fail to meet the recommended physical activity levels, predominantly due to sedentary screen-based habits.\n\nNutrition, sleep, and mindfulness complete the foundation of well-being. Nutritionists advise consuming whole grains, lean proteins, and healthy fats while limiting processed foods and high-caffeine beverages. Sleep is equally indispensable; teenagers require eight to ten hours nightly to foster brain development, emotional balance, and cellular recovery. Finally, studies reveal that just ten minutes of daily mindfulness or sitting quietly without digital gadgets produces measurable reductions in stress hormones over four to six weeks, while authentic face-to-face interaction builds lasting emotional resilience."
+  },
+  {
+   "id": "p2",
+   "order": 2,
+   "title_ar": "Personal Profile — Huda's Lifestyle Transformation",
+   "source_ar": "Exams on Units — Unit 1 Model A",
+   "image": "passages/p2.jpg",
+   "text_ar": "My name is Huda, and I am in Grade 11. Six months ago, I was caught in a cycle of constant fatigue: surviving on caffeinated sodas, snacking on ultra-processed chips, and staring at social feeds until 2:00 AM. My exam marks declined and I suffered frequent bouts of anxiety.\n\nEverything shifted when our biology teacher introduced us to the concept of mindful consumption. I replaced processed foods with wholesome snacks, set a strict digital blackout one hour before bed, and committed to a 45-minute daily brisk walk in our local botanical garden. Within a month, my mental clarity returned and my grades rose significantly."
+  },
+  {
+   "id": "p3",
+   "order": 3,
+   "title_ar": "Information box — Sleep",
+   "source_ar": "Exams on Units — Unit 1 Model A",
+   "image": "passages/p3.jpg",
+   "text_ar": "Adolescents require eight to ten hours of sleep per night to maintain emotional equilibrium and cognitive recovery. Medical research demonstrates that sleeping under seven hours per night is strongly linked with heightened depressive symptoms and diminished memory consolidation."
+  },
+  {
+   "id": "p4",
+   "order": 4,
+   "title_ar": "Text — Find the word or phrase (Section 9)",
+   "source_ar": "Exams on Units — Unit 1 Model A",
+   "image": "passages/p4.jpg",
+   "text_ar": "Achieving holistic wellness requires mindful living. Instead of living a physically inactive life, teenagers should engage in everyday exercise. We must also curb our consumption of industrially altered food filled with additives. Scientific trials provide quantifiable and evident proof that ten minutes of meditation lowers tension. Health specialists repeatedly note that the value of rest is grossly undervalued by students. Finally, cultivating strong bonds builds psychological endurance and toughness, while eating under the guidance of a dietary specialist guarantees vitality."
+  },
+  {
+   "id": "p5",
+   "order": 5,
+   "title_ar": "Text — Complete with the appropriate structure (Section 8)",
+   "source_ar": "Exams on Units — Unit 1 Model A",
+   "image": "passages/p5.jpg",
+   "text_ar": "Transforming daily health begins with simple decisions. Every afternoon, while (1) ………………… (walk) back from school, Karim takes the longer route through the park. By (2) ………………… (limit) his consumption of sugary soda drinks, he experiences steady energy throughout the afternoon. Having (3) ………………… (commit) to thirty minutes of daily physical exercise, he found his mood elevated noticeably. Guidelines (4) ………………… (publish) by health organizations urge teenagers to prioritize sleep. Having (5) ………………… (switch) off his digital devices one hour before bed, Karim now sleeps deeply every night."
+  }
+ ],
+ "questions": [
+  {
+   "id": "q1",
+   "no": 1,
+   "type": "mcq",
+   "marks": 2,
+   "difficulty": "medium",
+   "skill_ar": "المفردات — Nutrition & Health",
+   "passage_id": null,
+   "stem_ar": "A nutritionist strongly advises adolescents to avoid excessive consumption of ……… foods that are packed with refined sugars and unhealthy fats.",
+   "options": [
+    {
+     "key": "أ",
+     "text_ar": "natural"
+    },
+    {
+     "key": "ب",
+     "text_ar": "processed"
+    },
+    {
+     "key": "ج",
+     "text_ar": "organic"
+    },
+    {
+     "key": "د",
+     "text_ar": "raw"
+    }
+   ]
+  },
+  {
+   "id": "q2",
+   "no": 2,
+   "type": "mcq",
+   "marks": 2,
+   "difficulty": "medium",
+   "skill_ar": "المفردات — Lifestyle",
+   "passage_id": null,
+   "stem_ar": "Spending hours passively browsing smartphones without any physical movement promotes a ……… lifestyle that damages cardiac health.",
+   "options": [
+    {
+     "key": "أ",
+     "text_ar": "sedentary"
+    },
+    {
+     "key": "ب",
+     "text_ar": "dynamic"
+    },
+    {
+     "key": "ج",
+     "text_ar": "competitive"
+    },
+    {
+     "key": "د",
+     "text_ar": "flexible"
+    }
+   ]
+  },
+  {
+   "id": "q3",
+   "no": 3,
+   "type": "mcq",
+   "marks": 2,
+   "difficulty": "medium",
+   "skill_ar": "المفردات — Mindfulness",
+   "passage_id": null,
+   "stem_ar": "Clinical trials confirmed that daily meditation leads to ……… reductions in stress hormones over four to six weeks.",
+   "options": [
+    {
+     "key": "أ",
+     "text_ar": "impossible"
+    },
+    {
+     "key": "ب",
+     "text_ar": "immeasurable"
+    },
+    {
+     "key": "ج",
+     "text_ar": "measurable"
+    },
+    {
+     "key": "د",
+     "text_ar": "fictional"
+    }
+   ]
+  },
+  {
+   "id": "q4",
+   "no": 4,
+   "type": "mcq",
+   "marks": 2,
+   "difficulty": "medium",
+   "skill_ar": "المفردات — Exercise & the Brain",
+   "passage_id": null,
+   "stem_ar": "Regular physical exercise triggers the biological release of ……… in the brain, which elevate positive mood and ease anxiety.",
+   "options": [
+    {
+     "key": "أ",
+     "text_ar": "toxins"
+    },
+    {
+     "key": "ب",
+     "text_ar": "endorphins"
+    },
+    {
+     "key": "ج",
+     "text_ar": "stimulants"
+    },
+    {
+     "key": "د",
+     "text_ar": "calories"
+    }
+   ]
+  },
+  {
+   "id": "q5",
+   "no": 5,
+   "type": "mcq",
+   "marks": 2,
+   "difficulty": "medium",
+   "skill_ar": "المفردات — Emotional Health",
+   "passage_id": null,
+   "stem_ar": "Spending quality face-to-face time with relatives builds psychological ……… needed to overcome difficult academic setbacks.",
+   "options": [
+    {
+     "key": "أ",
+     "text_ar": "isolation"
+    },
+    {
+     "key": "ب",
+     "text_ar": "resilience"
+    },
+    {
+     "key": "ج",
+     "text_ar": "fatigue"
+    },
+    {
+     "key": "د",
+     "text_ar": "weakness"
+    }
+   ]
+  },
+  {
+   "id": "q6",
+   "no": 6,
+   "type": "mcq",
+   "marks": 2,
+   "difficulty": "hard",
+   "skill_ar": "المفردات — Sleep",
+   "passage_id": null,
+   "stem_ar": "The vital significance of eight to ten hours of sleep for teenage brain recovery is often seriously ………, leading to chronic fatigue.",
+   "options": [
+    {
+     "key": "أ",
+     "text_ar": "overestimated"
+    },
+    {
+     "key": "ب",
+     "text_ar": "celebrated"
+    },
+    {
+     "key": "ج",
+     "text_ar": "underestimated"
+    },
+    {
+     "key": "د",
+     "text_ar": "recommended"
+    }
+   ]
+  },
+  {
+   "id": "q7",
+   "no": 7,
+   "type": "mcq",
+   "marks": 2,
+   "difficulty": "medium",
+   "skill_ar": "القواعد — Non-finite clauses",
+   "passage_id": null,
+   "stem_ar": "……… deliberate attention to the present moment without judging your feelings is the cornerstone of mindfulness.",
+   "options": [
+    {
+     "key": "أ",
+     "text_ar": "Paying"
+    },
+    {
+     "key": "ب",
+     "text_ar": "Paid"
+    },
+    {
+     "key": "ج",
+     "text_ar": "Having paid"
+    },
+    {
+     "key": "د",
+     "text_ar": "Pay"
+    }
+   ]
+  },
+  {
+   "id": "q8",
+   "no": 8,
+   "type": "mcq",
+   "marks": 2,
+   "difficulty": "medium",
+   "skill_ar": "القواعد — Participle clauses",
+   "passage_id": null,
+   "stem_ar": "……… down the hallway between revision sessions, Omar managed to clear his mental fatigue.",
+   "options": [
+    {
+     "key": "أ",
+     "text_ar": "Walked"
+    },
+    {
+     "key": "ب",
+     "text_ar": "Walking"
+    },
+    {
+     "key": "ج",
+     "text_ar": "Having been walked"
+    },
+    {
+     "key": "د",
+     "text_ar": "Being walked"
+    }
+   ]
+  },
+  {
+   "id": "q9",
+   "no": 9,
+   "type": "mcq",
+   "marks": 2,
+   "difficulty": "hard",
+   "skill_ar": "القواعد — Past participle clauses",
+   "passage_id": null,
+   "stem_ar": "……… by reputable nutritionists, the dietary guidelines recommend eliminating sugary carbonated beverages.",
+   "options": [
+    {
+     "key": "أ",
+     "text_ar": "Designing"
+    },
+    {
+     "key": "ب",
+     "text_ar": "Designed"
+    },
+    {
+     "key": "ج",
+     "text_ar": "Having designed"
+    },
+    {
+     "key": "د",
+     "text_ar": "To design"
+    }
+   ]
+  },
+  {
+   "id": "q10",
+   "no": 10,
+   "type": "mcq",
+   "marks": 2,
+   "difficulty": "medium",
+   "skill_ar": "القواعد — Preposition + gerund",
+   "passage_id": null,
+   "stem_ar": "By ……… a brisk 30-minute walk every afternoon, you directly contribute towards reaching your daily fitness target.",
+   "options": [
+    {
+     "key": "أ",
+     "text_ar": "adopt"
+    },
+    {
+     "key": "ب",
+     "text_ar": "adopting"
+    },
+    {
+     "key": "ج",
+     "text_ar": "adopted"
+    },
+    {
+     "key": "د",
+     "text_ar": "adopts"
+    }
+   ]
+  },
+  {
+   "id": "q11",
+   "no": 11,
+   "type": "mcq",
+   "marks": 2,
+   "difficulty": "medium",
+   "skill_ar": "الكتابة التحليلية — Evidence",
+   "passage_id": null,
+   "stem_ar": "In an analytical paragraph, the sentence \"According to the journal Sleep Medicine, adolescents who sleep under seven hours suffer heightened anxiety\" functions as:",
+   "options": [
+    {
+     "key": "أ",
+     "text_ar": "a topic claim"
+    },
+    {
+     "key": "ب",
+     "text_ar": "concrete evidence"
+    },
+    {
+     "key": "ج",
+     "text_ar": "a concluding reinforcement"
+    },
+    {
+     "key": "د",
+     "text_ar": "a rhetorical hook"
+    }
+   ]
+  },
+  {
+   "id": "q12",
+   "no": 12,
+   "type": "mcq",
+   "marks": 2,
+   "difficulty": "medium",
+   "skill_ar": "الكتابة التحليلية — Linking evidence",
+   "passage_id": null,
+   "stem_ar": "Which of the following phrases is most suitable for explaining how evidence supports a claim in an analytical paragraph?",
+   "options": [
+    {
+     "key": "أ",
+     "text_ar": "\"In my personal view, …\""
+    },
+    {
+     "key": "ب",
+     "text_ar": "\"This clearly demonstrates that …\""
+    },
+    {
+     "key": "ج",
+     "text_ar": "\"The main reason is that …\""
+    },
+    {
+     "key": "د",
+     "text_ar": "\"To begin with, …\""
+    }
+   ]
+  },
+  {
+   "id": "q13",
+   "no": 13,
+   "type": "mcq",
+   "marks": 2,
+   "difficulty": "medium",
+   "skill_ar": "الكتابة التحليلية — Topic sentence",
+   "passage_id": null,
+   "stem_ar": "Which opening statement constitutes a strong, objective Topic Sentence / Claim for an analytical essay?",
+   "options": [
+    {
+     "key": "أ",
+     "text_ar": "Physical activity plays a more influential role than diet alone in improving adolescent psychological well-being."
+    },
+    {
+     "key": "ب",
+     "text_ar": "Everyone knows that nobody ever exercises anymore because modern gadgets are totally terrible."
+    },
+    {
+     "key": "ج",
+     "text_ar": "I went to the gym yesterday and drank a protein shake with my best friend."
+    },
+    {
+     "key": "د",
+     "text_ar": "Isn't it wonderful that we have gyms everywhere around our neighborhoods?"
+    }
+   ]
+  },
+  {
+   "id": "q14",
+   "no": 14,
+   "type": "mcq",
+   "marks": 2,
+   "difficulty": "hard",
+   "skill_ar": "الكتابة التحليلية — Concluding phrase",
+   "passage_id": null,
+   "stem_ar": "In an analytical paragraph, the phrase \"Therefore, physical activity plays a vital role in…\" is used for:",
+   "options": [
+    {
+     "key": "أ",
+     "text_ar": "stating an initial reason"
+    },
+    {
+     "key": "ب",
+     "text_ar": "restating and reinforcing the central idea"
+    },
+    {
+     "key": "ج",
+     "text_ar": "quoting direct research statistics"
+    },
+    {
+     "key": "د",
+     "text_ar": "asking a rhetorical reflection"
+    }
+   ]
+  },
+  {
+   "id": "q15",
+   "no": 15,
+   "type": "mcq",
+   "marks": 2,
+   "difficulty": "hard",
+   "skill_ar": "المفردات — Mindful consumption",
+   "passage_id": null,
+   "stem_ar": "\"Mindful consumption involves evaluating not only the nutrients we ingest, but also the digital information we absorb daily.\" This means we should:",
+   "options": [
+    {
+     "key": "أ",
+     "text_ar": "delete all electronic media entirely"
+    },
+    {
+     "key": "ب",
+     "text_ar": "be consciously selective about both food and screen media"
+    },
+    {
+     "key": "ج",
+     "text_ar": "eat processed food while reading articles"
+    },
+    {
+     "key": "د",
+     "text_ar": "replace real human friendships with digital contacts"
+    }
+   ]
+  },
+  {
+   "id": "q16",
+   "no": 16,
+   "type": "mcq",
+   "marks": 2,
+   "difficulty": "medium",
+   "skill_ar": "القواعد — Dangling modifiers",
+   "passage_id": null,
+   "stem_ar": "Only one sentence in this group is grammatically correct. Choose the correct answer:",
+   "options": [
+    {
+     "key": "أ",
+     "text_ar": "Walking through the school park, the fresh air relieved the student's headache."
+    },
+    {
+     "key": "ب",
+     "text_ar": "Walking through the school park, the student felt his headache gradually disappear."
+    },
+    {
+     "key": "ج",
+     "text_ar": "Walked through the school park, the student felt his headache gradually disappear."
+    },
+    {
+     "key": "د",
+     "text_ar": "Having walking through the school park, the student felt his headache gradually disappear."
+    }
+   ]
+  },
+  {
+   "id": "q17",
+   "no": 17,
+   "type": "mcq",
+   "marks": 2,
+   "difficulty": "medium",
+   "skill_ar": "القواعد — Past participle clauses",
+   "passage_id": null,
+   "stem_ar": "Only one sentence in this group is grammatically correct. Choose the correct answer:",
+   "options": [
+    {
+     "key": "أ",
+     "text_ar": "Exhausted by continuous screen gaming, Tariq fell asleep immediately at his desk."
+    },
+    {
+     "key": "ب",
+     "text_ar": "Exhausting by continuous screen gaming, Tariq fell asleep immediately at his desk."
+    },
+    {
+     "key": "ج",
+     "text_ar": "Tariq exhausted by continuous screen gaming he fell asleep immediately at his desk."
+    },
+    {
+     "key": "د",
+     "text_ar": "Having exhausting by continuous screen gaming, Tariq fell asleep immediately at his desk."
+    }
+   ]
+  },
+  {
+   "id": "q18",
+   "no": 18,
+   "type": "mcq",
+   "marks": 2,
+   "difficulty": "medium",
+   "skill_ar": "القواعد — Perfect participle",
+   "passage_id": null,
+   "stem_ar": "Only one sentence in this group is grammatically correct. Choose the correct answer:",
+   "options": [
+    {
+     "key": "أ",
+     "text_ar": "After finished his evening workout, Youssef prepared a nutrient-rich smoothie."
+    },
+    {
+     "key": "ب",
+     "text_ar": "Having finished his evening workout, Youssef prepared a nutrient-rich smoothie."
+    },
+    {
+     "key": "ج",
+     "text_ar": "Having finish his evening workout, Youssef prepared a nutrient-rich smoothie."
+    },
+    {
+     "key": "د",
+     "text_ar": "On finished his evening workout, Youssef prepared a nutrient-rich smoothie."
+    }
+   ]
+  },
+  {
+   "id": "q19",
+   "no": 19,
+   "type": "mcq",
+   "marks": 2,
+   "difficulty": "hard",
+   "skill_ar": "القواعد — Dangling modifiers",
+   "passage_id": null,
+   "stem_ar": "Only one sentence in this group is grammatically correct. Choose the correct answer:",
+   "options": [
+    {
+     "key": "أ",
+     "text_ar": "Advised by an expert nutritionist, Farida replaced refined sugar with fresh fruit."
+    },
+    {
+     "key": "ب",
+     "text_ar": "Advising by an expert nutritionist, Farida replaced refined sugar with fresh fruit."
+    },
+    {
+     "key": "ج",
+     "text_ar": "Advised by an expert nutritionist, refined sugar was replaced by Farida."
+    },
+    {
+     "key": "د",
+     "text_ar": "Having advised by an expert nutritionist, refined sugar was eliminated."
+    }
+   ]
+  },
+  {
+   "id": "q20",
+   "no": 20,
+   "type": "mcq",
+   "marks": 2,
+   "difficulty": "medium",
+   "skill_ar": "القراءة — الفكرة والتفاصيل",
+   "passage_id": "p1",
+   "stem_ar": "According to the passage, regular physical activity improves teenagers' mental state primarily because it:",
+   "options": [
+    {
+     "key": "أ",
+     "text_ar": "prolongs sedentary screen time"
+    },
+    {
+     "key": "ب",
+     "text_ar": "triggers brain chemicals that lessen anxiety"
+    },
+    {
+     "key": "ج",
+     "text_ar": "eliminates the necessity for a balanced diet"
+    },
+    {
+     "key": "د",
+     "text_ar": "replaces all school learning obligations"
+    }
+   ]
+  },
+  {
+   "id": "q21",
+   "no": 21,
+   "type": "mcq",
+   "marks": 2,
+   "difficulty": "hard",
+   "skill_ar": "القراءة — معنى التعبير",
+   "passage_id": "p1",
+   "stem_ar": "In the phrase \"all count towards the daily target\", the expression means:",
+   "options": [
+    {
+     "key": "أ",
+     "text_ar": "calculate the monetary expense of exercise"
+    },
+    {
+     "key": "ب",
+     "text_ar": "contribute meaningfully to reaching the goal"
+    },
+    {
+     "key": "ج",
+     "text_ar": "replace nutritious food intake"
+    },
+    {
+     "key": "د",
+     "text_ar": "track errors made during workout routines"
+    }
+   ]
+  },
+  {
+   "id": "q22",
+   "no": 22,
+   "type": "mcq",
+   "marks": 2,
+   "difficulty": "medium",
+   "skill_ar": "القراءة — السبب والنتيجة",
+   "passage_id": "p1",
+   "stem_ar": "What is the primary factor identified by the WHO for why 80% of teenagers fail to meet daily activity recommendations?",
+   "options": [
+    {
+     "key": "أ",
+     "text_ar": "Lack of public bicycle lanes"
+    },
+    {
+     "key": "ب",
+     "text_ar": "Sedentary screen-based habits"
+    },
+    {
+     "key": "ج",
+     "text_ar": "Strict nutritional prohibitions"
+    },
+    {
+     "key": "د",
+     "text_ar": "Over-involvement in competitive leagues"
+    }
+   ]
+  },
+  {
+   "id": "q23",
+   "no": 23,
+   "type": "mcq",
+   "marks": 2,
+   "difficulty": "medium",
+   "skill_ar": "القراءة — العنوان الأنسب",
+   "passage_id": "p1",
+   "stem_ar": "Which title best encapsulates the main idea of the passage?",
+   "options": [
+    {
+     "key": "أ",
+     "text_ar": "The Dangers of Modern Transportation"
+    },
+    {
+     "key": "ب",
+     "text_ar": "Building Well-Being Through Everyday Lifestyle Choices"
+    },
+    {
+     "key": "ج",
+     "text_ar": "Why Competitive Athletics Harm Students"
+    },
+    {
+     "key": "د",
+     "text_ar": "A Clinical Guide to Pediatric Surgery"
+    }
+   ]
+  },
+  {
+   "id": "q24",
+   "no": 24,
+   "type": "essay",
+   "marks": 3,
+   "difficulty": "hard",
+   "skill_ar": "القراءة — استخراج دليل من النص",
+   "passage_id": "p1",
+   "min_words": 20,
+   "stem_ar": "Find two specific details showing that obtaining sufficient nocturnal sleep provides benefits extending beyond simple physical rest."
+  },
+  {
+   "id": "q25",
+   "no": 25,
+   "type": "essay",
+   "marks": 2,
+   "difficulty": "medium",
+   "skill_ar": "القراءة — استنتاج",
+   "passage_id": "p1",
+   "min_words": 15,
+   "stem_ar": "How does mindfulness practice directly influence stress hormone levels according to clinical observations mentioned?"
+  },
+  {
+   "id": "q26",
+   "no": 26,
+   "type": "essay",
+   "marks": 2,
+   "difficulty": "hard",
+   "skill_ar": "القراءة — المقارنة والاستنتاج",
+   "passage_id": "p1",
+   "min_words": 15,
+   "stem_ar": "Why does interacting face-to-face with peers yield superior emotional resilience compared to socializing through screen platforms?"
+  },
+  {
+   "id": "q27",
+   "no": 27,
+   "type": "essay",
+   "marks": 3,
+   "difficulty": "hard",
+   "skill_ar": "الكتابة — إعلان قصير",
+   "passage_id": "p1",
+   "min_words": 25,
+   "stem_ar": "Write a concise public announcement (25-35 words) motivating secondary students to substitute 30 minutes of screen browsing with moderate daily exercise."
+  },
+  {
+   "id": "q28",
+   "no": 28,
+   "type": "essay",
+   "marks": 2,
+   "difficulty": "medium",
+   "skill_ar": "البروفايل الشخصي — تحليل العادات",
+   "passage_id": "p2",
+   "min_words": 25,
+   "stem_ar": "Identify two negative habits Huda eliminated, and explain how their removal enhanced her academic functioning."
+  },
+  {
+   "id": "q29",
+   "no": 29,
+   "type": "essay",
+   "marks": 2,
+   "difficulty": "hard",
+   "skill_ar": "البروفايل الشخصي — الاستنتاج",
+   "passage_id": "p2",
+   "min_words": 20,
+   "stem_ar": "What can you infer about the connection between healthy dietary choices and cognitive endurance during exam periods?"
+  },
+  {
+   "id": "q30",
+   "no": 30,
+   "type": "mcq",
+   "marks": 2,
+   "difficulty": "medium",
+   "skill_ar": "الحكم على معلومة — True/False",
+   "passage_id": "p3",
+   "stem_ar": "Statement: \"Getting five hours of sleep each night is entirely sufficient for adolescents as long as they consume energetic caffeinated beverages.\" Decide whether the statement is True (T) or False (F).",
+   "options": [
+    {
+     "key": "أ",
+     "text_ar": "True (T)"
+    },
+    {
+     "key": "ب",
+     "text_ar": "False (F)"
+    }
+   ]
+  },
+  {
+   "id": "q31",
+   "no": 31,
+   "type": "essay",
+   "marks": 2,
+   "difficulty": "medium",
+   "skill_ar": "الحكم على معلومة — التبرير",
+   "passage_id": "p3",
+   "min_words": 20,
+   "stem_ar": "Justify your answer to the True/False statement in two or three sentences, using the information box."
+  },
+  {
+   "id": "q32",
+   "no": 32,
+   "type": "essay",
+   "marks": 2,
+   "difficulty": "hard",
+   "skill_ar": "القصة — The Lost World — تحليل الشخصية",
+   "passage_id": null,
+   "min_words": 25,
+   "stem_ar": "Analyse the role Tarp Henry plays in helping Malone gain access to Professor Challenger."
+  },
+  {
+   "id": "q33",
+   "no": 33,
+   "type": "essay",
+   "marks": 2,
+   "difficulty": "hard",
+   "skill_ar": "القصة — The Lost World — تقييم الدافع",
+   "passage_id": null,
+   "min_words": 25,
+   "stem_ar": "Evaluate Malone's desire for adventure at this stage. Does it show maturity? Explain."
+  },
+  {
+   "id": "q34",
+   "no": 34,
+   "type": "essay",
+   "marks": 2,
+   "difficulty": "hard",
+   "skill_ar": "القصة — The Lost World — تحليل رأي",
+   "passage_id": null,
+   "min_words": 25,
+   "stem_ar": "Is Gladys's definition of courage convincing? Why?"
+  },
+  {
+   "id": "q35",
+   "no": 35,
+   "type": "essay",
+   "marks": 4,
+   "difficulty": "hard",
+   "skill_ar": "القصة — سؤال JRE",
+   "passage_id": null,
+   "min_words": 40,
+   "stem_ar": "JRE: Is Gladys a positive influence on Malone at the beginning of the story? Justify your answer with clear reason and evidence from the novel."
+  },
+  {
+   "id": "q36",
+   "no": 36,
+   "type": "essay",
+   "marks": 1,
+   "difficulty": "medium",
+   "skill_ar": "اشتقاق الكلمات — Word form",
+   "passage_id": null,
+   "min_words": 1,
+   "stem_ar": "Complete using the correct form of the word in brackets: Consulting a qualified ……… (nutrition) helped Malak establish a wholesome, well-balanced meal plan."
+  },
+  {
+   "id": "q37",
+   "no": 37,
+   "type": "essay",
+   "marks": 1,
+   "difficulty": "hard",
+   "skill_ar": "اشتقاق الكلمات — Word form",
+   "passage_id": null,
+   "min_words": 1,
+   "stem_ar": "Complete using the correct form of the word in brackets: Medical professionals caution that physical ……… (sedentary) dramatically elevates vulnerability to chronic diseases."
+  },
+  {
+   "id": "q38",
+   "no": 38,
+   "type": "essay",
+   "marks": 1,
+   "difficulty": "medium",
+   "skill_ar": "اشتقاق الكلمات — Word form",
+   "passage_id": null,
+   "min_words": 1,
+   "stem_ar": "Complete using the correct form of the word in brackets: The overall impact of quality restorative sleep on teenage emotional health is often seriously ……… (underestimate)."
+  },
+  {
+   "id": "q39",
+   "no": 39,
+   "type": "essay",
+   "marks": 1,
+   "difficulty": "medium",
+   "skill_ar": "القواعد — Verb form in context (1)",
+   "passage_id": "p5",
+   "min_words": 1,
+   "stem_ar": "Complete blank (1) with the appropriate structure: while (1) ……… (walk) back from school, Karim takes the longer route through the park."
+  },
+  {
+   "id": "q40",
+   "no": 40,
+   "type": "essay",
+   "marks": 1,
+   "difficulty": "medium",
+   "skill_ar": "القواعد — Verb form in context (2)",
+   "passage_id": "p5",
+   "min_words": 1,
+   "stem_ar": "Complete blank (2) with the appropriate structure: By (2) ……… (limit) his consumption of sugary soda drinks, he experiences steady energy throughout the afternoon."
+  },
+  {
+   "id": "q41",
+   "no": 41,
+   "type": "essay",
+   "marks": 1,
+   "difficulty": "hard",
+   "skill_ar": "القواعد — Verb form in context (3)",
+   "passage_id": "p5",
+   "min_words": 1,
+   "stem_ar": "Complete blank (3) with the appropriate structure: Having (3) ……… (commit) to thirty minutes of daily physical exercise, he found his mood elevated noticeably."
+  },
+  {
+   "id": "q42",
+   "no": 42,
+   "type": "essay",
+   "marks": 1,
+   "difficulty": "hard",
+   "skill_ar": "القواعد — Verb form in context (4)",
+   "passage_id": "p5",
+   "min_words": 1,
+   "stem_ar": "Complete blank (4) with the appropriate structure: Guidelines (4) ……… (publish) by health organizations urge teenagers to prioritize sleep."
+  },
+  {
+   "id": "q43",
+   "no": 43,
+   "type": "essay",
+   "marks": 1,
+   "difficulty": "hard",
+   "skill_ar": "القواعد — Verb form in context (5)",
+   "passage_id": "p5",
+   "min_words": 1,
+   "stem_ar": "Complete blank (5) with the appropriate structure: Having (5) ……… (switch) off his digital devices one hour before bed, Karim now sleeps deeply every night."
+  },
+  {
+   "id": "q44",
+   "no": 44,
+   "type": "essay",
+   "marks": 1,
+   "difficulty": "medium",
+   "skill_ar": "المفردات — استبدال المعنى (1)",
+   "passage_id": "p4",
+   "min_words": 1,
+   "stem_ar": "Find the word or phrase in the text that could meaningfully replace: 1. sedentary (lifestyle)"
+  },
+  {
+   "id": "q45",
+   "no": 45,
+   "type": "essay",
+   "marks": 1,
+   "difficulty": "medium",
+   "skill_ar": "المفردات — استبدال المعنى (2)",
+   "passage_id": "p4",
+   "min_words": 1,
+   "stem_ar": "Find the word or phrase in the text that could meaningfully replace: 2. processed food"
+  },
+  {
+   "id": "q46",
+   "no": 46,
+   "type": "essay",
+   "marks": 1,
+   "difficulty": "medium",
+   "skill_ar": "المفردات — استبدال المعنى (3)",
+   "passage_id": "p4",
+   "min_words": 1,
+   "stem_ar": "Find the word or phrase in the text that could meaningfully replace: 3. measurable"
+  },
+  {
+   "id": "q47",
+   "no": 47,
+   "type": "essay",
+   "marks": 1,
+   "difficulty": "hard",
+   "skill_ar": "المفردات — استبدال المعنى (4)",
+   "passage_id": "p4",
+   "min_words": 1,
+   "stem_ar": "Find the word or phrase in the text that could meaningfully replace: 4. underestimated"
+  },
+  {
+   "id": "q48",
+   "no": 48,
+   "type": "essay",
+   "marks": 1,
+   "difficulty": "hard",
+   "skill_ar": "المفردات — استبدال المعنى (5)",
+   "passage_id": "p4",
+   "min_words": 1,
+   "stem_ar": "Find the word or phrase in the text that could meaningfully replace: 5. emotional resilience"
+  },
+  {
+   "id": "q49",
+   "no": 49,
+   "type": "essay",
+   "marks": 1,
+   "difficulty": "medium",
+   "skill_ar": "المفردات — استبدال المعنى (6)",
+   "passage_id": "p4",
+   "min_words": 1,
+   "stem_ar": "Find the word or phrase in the text that could meaningfully replace: 6. nutritionist"
+  },
+  {
+   "id": "q50",
+   "no": 50,
+   "type": "essay",
+   "marks": 12,
+   "difficulty": "hard",
+   "skill_ar": "الكتابة — فقرة تحليلية",
+   "passage_id": null,
+   "min_words": 150,
+   "stem_ar": "Write an analytical paragraph of about 150-180 words on the following topic: \"Physical activity is more influential than diet in improving teenagers' overall well-being.\""
+  }
+ ]
+}
