@@ -42,6 +42,7 @@ function homePage(ctx, data) {
     { href: '/notebook', icon: 'pen', ar: 'الدفتر', en: 'Notebook' },
     { href: '/interactive', icon: 'spark', ar: 'مراجعات تفاعلية', en: 'Interactive reviews' },
     { href: '/lecture-exams', icon: 'exam', ar: 'امتحانات المحاضرات', en: 'Lecture exams' },
+    { href: '/game', icon: 'spark', ar: 'لعبة الأسئلة', en: 'Quiz game' },
     { href: '/files', icon: 'pdf', ar: 'الملفات', en: 'Files' },
   ];
   const chips = (data.subjects || []).slice(0, 3).map((s, i) => {
