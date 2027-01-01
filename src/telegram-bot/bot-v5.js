@@ -1583,6 +1583,10 @@ function start() {
     const total = terms.reduce((a, t) => a + Number(t.files || 0), 0);
     console.log('[tg] content: ' + total + ' PDF file(s); terms: ' + terms.map((t) => t.name + '(' + t.files + ')').join(', '));
     try {
+      const newest = db.prepare("SELECT f.id AS id, f.title_ar AS title, f.created_at AS created, s.name_ar AS subject FROM files f LEFT JOIN subjects s ON s.id = f.subject_id WHERE f.published = 1 AND f.mime LIKE 'application/pdf%' ORDER BY f.created_at DESC, f.id DESC LIMIT 3").all();
+      newest.forEach((f) => console.log('[tg] newest: #' + f.id + ' ' + f.title + ' | ' + (f.subject || '-') + ' | ' + f.created));
+    } catch (e) { console.error('[tg] newest', e && e.message); }
+    try {
       const uTotal = db.prepare('SELECT COUNT(*) AS n FROM tg_users').get().n;
       const uWeek = db.prepare('SELECT COUNT(*) AS n FROM tg_users WHERE started_at >= ?').get(new Date(Date.now() - 7 * 86400000).toISOString()).n;
       console.log('[tg] users: ' + uTotal + ' total, ' + uWeek + ' in last 7d');
