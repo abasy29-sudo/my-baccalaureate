@@ -649,3 +649,19 @@ body.gz-body .install-chip { right: auto !important; left: 16px !important; inse
 .bz-dua { padding: 18px 20px; border: 1px solid rgba(246,192,3,.28); background: linear-gradient(160deg, rgba(246,192,3,.10), rgba(56,123,255,.06) 60%, rgba(255,255,255,.02)); }
 .bz-dua__tag { display: inline-block; font-size: 11px; font-weight: 700; color: var(--gold, #f6c003); background: rgba(246,192,3,.14); border: 1px solid rgba(246,192,3,.3); padding: 3px 10px; border-radius: 999px; margin-bottom: 10px; }
 .bz-dua p { margin: 0; font-size: 14.5px; line-height: 2; color: var(--gz-text); }
+
+
+/* ── Telegram bots ─────────────────────────────────────────────────── */
+.gz-tg-intro { padding: 22px 24px; margin-bottom: 16px; }
+.gz-tg-intro h1 { margin: 8px 0 5px; font-size: clamp(22px, 3vw, 30px); letter-spacing: -.4px; }
+.gz-tg-intro p { margin: 0; color: var(--gz-text-2); font-size: 13px; }
+.gz-tg-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 16px; }
+.gz-tg-bot { overflow: hidden; display: flex; flex-direction: column; min-width: 0; }
+.gz-tg-bot__art { display: block; width: 100%; aspect-ratio: 16 / 9; object-fit: cover; border-bottom: 1px solid rgba(255,255,255,.12); }
+.gz-tg-bot__body { padding: 18px 20px 20px; display: flex; flex-direction: column; flex: 1; align-items: flex-start; }
+.gz-tg-bot__eyebrow { color: var(--gz-accent); font-size: 11px; font-weight: 700; letter-spacing: .04em; }
+.gz-tg-bot h2 { margin: 6px 0 1px; font-size: 19px; }
+.gz-tg-bot__handle { margin: 0 0 10px; color: var(--gz-text-2); font-size: 12px; }
+.gz-tg-bot__desc { margin: 0 0 18px; color: var(--gz-text-2); font-size: 13px; line-height: 1.8; }
+.gz-tg-bot__button { margin-top: auto; text-decoration: none; gap: 9px; }
+@media (max-width: 760px) { .gz-tg-grid { grid-template-columns: 1fr; gap: 13px; } .gz-tg-intro { padding: 19px; } }
