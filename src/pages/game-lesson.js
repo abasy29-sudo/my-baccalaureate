@@ -1,10 +1,24 @@
 'use strict';
 const { esc, L, icon, layout, pageHead } = require('../views');
 
+/* اسم الدرس للعرض: بنشيل أي بادئة من نوع «امتحان/اختبار/كويز …» لأن دي أسامي امتحانات مش دروس. */
+function lessonTitle(raw) {
+  let t = String(raw == null ? '' : raw).trim();
+  if (!t) return 'الدرس';
+  const parts = t.split(/\s*[—–]\s*|\s+-\s+/).filter(Boolean);
+  if (parts.length > 1 && /^(امتحان|اختبار|كويز|أسئلة|اسئلة|مراجعة|تدريب|نموذج)/.test(parts[0])) {
+    t = parts.slice(1).join(' — ').trim();
+  }
+  t = t.replace(/^(امتحان شامل|امتحان|اختبار|كويز)\s+/, '').trim();
+  return t || 'الدرس';
+}
+
+
 /* صفحة الدرس: شات شرح بين شخصيتين، وبعدها جولة ١٥ سؤال على نفس الدرس. */
 function lessonPage(ctx, data) {
   const { lang } = ctx;
-  const exam = data.exam || {};
+  const exam = Object.assign({}, data.exam || {});
+  exam.title = lessonTitle(exam.title);
   const messages = data.messages || [];
   const script = JSON.stringify(messages).replace(/</g, '\\u003c');
   const minutes = Math.max(1, Math.round(messages.length * 0.35));
