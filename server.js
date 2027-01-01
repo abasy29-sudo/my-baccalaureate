@@ -148,6 +148,9 @@ function homeData(user) {
   const lecturesDone = db.prepare('SELECT COUNT(*) AS c FROM lecture_progress WHERE user_id = ? AND completed = 1').get(user.id).c;
   const filesCount = db.prepare('SELECT COUNT(*) AS c FROM files WHERE published = 1').get().c;
   const lessonsCount = db.prepare('SELECT COUNT(*) AS c FROM lessons').get().c;
+  /* «امتحانات متاحة» = عدد الامتحانات الجاهزة في محرك الامتحانات (نفس رقم /lecture-exams/api/exams) */
+  let examsCount = 0;
+  try { examsCount = typeof lectureExams !== 'undefined' && lectureExams.exams ? lectureExams.exams().length : 0; } catch (e) { examsCount = 0; }
   const watched = db.prepare('SELECT COALESCE(SUM(position_sec),0) AS s FROM lecture_progress WHERE user_id = ?').get(user.id).s;
 
   const lastLecture = db.prepare(`
@@ -199,7 +202,7 @@ function homeData(user) {
   return {
     subjects,
     stats: {
-      lecturesTotal, lecturesDone, files: filesCount, lessons: lessonsCount,
+      lecturesTotal, lecturesDone, files: filesCount, lessons: lessonsCount, exams: examsCount,
       hours: (Number(watched) / 3600).toFixed(1),
       watchLabel: (() => {
         const mins = Math.round(Number(watched) / 60);
