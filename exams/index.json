@@ -1,6 +1,6 @@
 {
  "schema": "mybac-exam-index/v1",
- "updated_at": "2027-01-01T00:35:00+02:00",
+ "updated_at": "2027-01-01T02:50:00+02:00",
  "notes_ar": "خانة مستقلة للنماذج الاسترشادية (models_ar) تُضاف مادة مادة أول ما ينزل نموذج، وكل نموذج يخرج ملزمة بخط اليد. كل سؤال في أي امتحان يحمل source_ar: «كتاب الوزارة» أو «على نمط الكتب الخارجية»، والامتحان يخلط بين المصدرين.",
  "exams": [
   {
@@ -2008,6 +2008,25 @@
     "exam": "english/06-u5-unit/exam.json",
     "public": "english/06-u5-unit/exam.public.json",
     "answer_pdf": "english/06-u5-unit/answer-key.pdf"
+   }
+  },
+  {
+   "exam_id": "en-u1-model-a",
+   "scope": "custom",
+   "subject": "english",
+   "youtube_id": null,
+   "lecture_ids": [],
+   "title_ar": "امتحان Unit 1 — Model A (Bac Zone 2027)",
+   "chapter_ar": "Unit 1 — Living Well in a Complex World",
+   "teacher_ar": "نماذج Exams on Units — الصف الثاني الثانوي",
+   "questions": 50,
+   "marks": 100,
+   "passages": 5,
+   "dir": "english/04-u1-model-a",
+   "files": {
+    "exam": "english/04-u1-model-a/exam.json",
+    "public": "english/04-u1-model-a/exam.public.json",
+    "answer_pdf": "english/04-u1-model-a/answer-key.pdf"
    }
   },
   {
