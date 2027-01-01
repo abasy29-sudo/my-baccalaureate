@@ -29,8 +29,10 @@ function studyPage(ctx, data) {
     <div class="bz-st__side">
       <div class="bz-st__stats">
         ${stat(d.today || 0, L(lang, 'جلسات النهاردة', 'sessions today'), 'bz-st__stat--today')}
-        ${stat((d.streak || 0) + ' 🔥', L(lang, 'سلسلة أيام', 'day streak'), 'bz-st__stat--streak')}
+        ${stat((d.todayMinutes || 0) + ' د', L(lang, 'دقايق النهاردة', 'minutes today'), 'bz-st__stat--todaym')}
+        ${stat(d.streak || 0, L(lang, 'سلسلة أيام', 'day streak'), 'bz-st__stat--streak')}
         ${stat(d.weekHours || 0, L(lang, 'ساعات الأسبوع', 'hours this week'), 'bz-st__stat--week')}
+        ${stat(d.totalHours || 0, L(lang, 'إجمالي الساعات', 'total hours'), 'bz-st__stat--total')}
       </div>
       <div class="bz-st__now">
         <h3>${L(lang, 'اللي بذاكر دلوقتي', 'Studying right now')}</h3>
@@ -50,6 +52,29 @@ function studyPage(ctx, data) {
     <section class="gz-card bz-dua">
       <span class="bz-dua__tag">${L(lang, 'لتسهيل الحفظ', 'To make memorising easier')}</span>
       <p>اللهم افتح لي أبواب حكمتك، وامنن عليّ بالحفظ والفهم. سبحانك لا علم لنا إلا ما علمتنا، إنك أنت العليم الحكيم. ربّ اشرح لي صدري ويسّر لي أمري، واحلل عقدة من لساني يفقه قولي.</p>
+    </section>
+  </div>
+  <div class="bz-st__grid2">
+    <section class="gz-card bz-st__week">
+      <div class="gz-head"><h2>${L(lang, 'آخر ٧ أيام', 'Last 7 days')}</h2><span class="tiny">${L(lang, 'بالدقايق', 'in minutes')}</span></div>
+      <div class="bz-st__bars">
+        ${(d.week || []).map((w) => {
+          const max = Math.max(30, ...(d.week || []).map((x) => x.minutes || 0));
+          const h = Math.round(((w.minutes || 0) / max) * 100);
+          return `<div class="bz-st__bar" title="${w.minutes} ${L(lang, 'دقيقة', 'min')}">
+            <span class="bz-st__bar-fill" style="height:${Math.max(4, h)}%"></span>
+            <small>${esc(L(lang, w.ar, w.en))}</small>
+            <b>${w.minutes || 0}</b>
+          </div>`;
+        }).join('')}
+      </div>
+    </section>
+    <section class="gz-card bz-st__recent">
+      <div class="gz-head"><h2>${L(lang, 'آخر الجلسات', 'Recent sessions')}</h2></div>
+      <div class="gz-tasks" id="bzStRecent">
+        ${(d.recent || []).length ? (d.recent || []).map((r) => `<div class="gz-task"><span class="gz-check" style="border:0;background:rgba(255,255,255,.08);color:var(--gz-accent)">${icon('clock')}</span><span class="gz-task__title">${r.minutes} ${L(lang, 'دقيقة مذاكرة', 'min studied')}</span><span class="gz-task__tag">${esc(String(r.ended_at || '').slice(0, 16).replace('T', ' '))}</span></div>`).join('')
+          : `<p class="gz-meta">${L(lang, 'لسه مفيش جلسات محفوظة.', 'No saved sessions yet.')}</p>`}
+      </div>
     </section>
   </div>
   <script src="/static/js/study.js?v=${require('../config').config.assetVersion}" defer></script>`;
