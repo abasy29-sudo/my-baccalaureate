@@ -1,6 +1,7 @@
 'use strict';
 const { esc, L, n, icon, layout, pageHead, progressBar, badge, subjectName, fmtDuration, fmtDate, fmtRelative, kindLabel, kindIcon, countdownCard } = require('../views');
 const { motivationCard } = require('./motivations');
+const { config } = require('../config');
 
 function gzBar(pct) {
   const v = Math.max(0, Math.min(100, Math.round(Number(pct) || 0)));
@@ -62,6 +63,7 @@ function homePage(ctx, data) {
     { href: '/study', icon: 'clock', ar: 'ذاكر معايا', en: 'Study with me' },
     { href: '/files', icon: 'pdf', ar: 'الملفات', en: 'Files' },
   ];
+  if (config.telegramBotsEnabled) quick.splice(2, 0, { href: '/telegram-bots', icon: 'spark', ar: 'بوتاتنا على تليجرام', en: 'Our Telegram bots' });
   const chips = (data.subjects || []).slice(0, 3).map((s, i) => {
     const pos = ['a', 'b', 'c'][i];
     return `<span class="gz-chip-float gz-chip-float--${pos}" style="font-size:10px;padding:6px 10px">${esc(subjectName(s, lang))}</span>`;
