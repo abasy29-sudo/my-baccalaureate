@@ -12,6 +12,7 @@ const path = require('path');
 const https = require('https');
 const { db } = require('../db');
 const { config } = require('../config');
+const searchLib = require('./search');
 
 const TOKEN = String(process.env.TELEGRAM_BOT_TOKEN || '').trim();
 const MAX_UPLOAD = 49 * 1024 * 1024; /* تليجرام بيقبل 50 ميجا من البوت */
@@ -1342,6 +1343,8 @@ async function onMessage(msg) {
     return show(chatId, null, welcomeScreen(), true);
   }
   if (/^\/updates(@\w+)?$/i.test(text)) return show(chatId, null, updatesScreen(7), true);
+  const sm = text.match(/^\/(?:search|بحث)(?:@\w+)?\s*([\s\S]*)$/i) || text.match(/^ابحث\s*[:\-]?\s*([\s\S]+)$/);
+  if (sm) return runSearch(chatId, sm[1]);
   if (/^\/stats(@\w+)?$/i.test(text)) {
     const st = await memberStatus(chatId, false);
     if (!isAdminChat(chatId) && !(st === 'creator' || st === 'administrator')) return;
@@ -1493,6 +1496,64 @@ async function onCallback(cq) {
   if (kind === 'F') return deliverFile(chatId, Number(args[0]));
 }
 
+/* ── البحث في الإنترنت ────────────────────────────────────────────── */
+const searchHits = new Map();
+const SEARCH_LIMIT = 6;
+const SEARCH_WINDOW = 10 * 60 * 1000;
+
+function searchRateOk(chatId) {
+  const key = Number(chatId);
+  const now = Date.now();
+  const arr = (searchHits.get(key) || []).filter((t) => now - t < SEARCH_WINDOW);
+  if (arr.length >= SEARCH_LIMIT) { searchHits.set(key, arr); return false; }
+  arr.push(now);
+  searchHits.set(key, arr);
+  return true;
+}
+
+const IMG_OK = (u) => /\.(jpe?g|png|webp)(\?|$)/i.test(String(u || ''));
+
+async function runSearch(chatId, query) {
+  const q = String(query || '').trim();
+  if (!q) {
+    return apiCall('sendMessage', { chat_id: chatId, text: 'اكتب اللي عايز تبحث عنه بعد الأمر، مثال:\n/search الحركة التوافقية البسيطة' });
+  }
+  if (!searchRateOk(chatId)) {
+    return apiCall('sendMessage', { chat_id: chatId, text: '⏳ بحثت كتير في وقت قصير. استنى شوية وجرّب تاني.' });
+  }
+  await apiCall('sendMessage', { chat_id: chatId, text: '🔎 ببحث عن: ' + q });
+  let r;
+  try { r = await searchLib.search(q); } catch (e) {
+    console.error('[search] failed', e && e.message);
+    return apiCall('sendMessage', { chat_id: chatId, text: 'حصلت مشكلة في البحث، جرّب تاني.' });
+  }
+  console.log('[search] q="' + q + '" results=' + r.results.length + ' images=' + r.images.length + ' sources=' + r.sources.join('|'));
+  if (r.blocked) {
+    return apiCall('sendMessage', { chat_id: chatId, text: 'البحث ده مش مسموح. جرّب صياغة تانية.' });
+  }
+  if (!r.results.length) {
+    return apiCall('sendMessage', { chat_id: chatId, text: 'مفيش نتائج واضحة لـ«' + q + '». جرّب كلمات تانية.' });
+  }
+  const label = (k) => (k === 'video' ? '🎬 فيديو' : k === 'doc' ? '📄 ملف' : '🌐');
+  let msg = '🔎 نتائج «' + q + '»\n';
+  r.results.forEach((x, i) => {
+    msg += '\n' + (i + 1) + '. ' + label(x.kind) + ' ' + x.title + '\n' + x.url + '\n' + (x.snippet ? x.snippet + '\n' : '');
+  });
+  if (r.sources.length) msg += '\n📚 المصادر: ' + r.sources.join(' · ');
+  await apiCall('sendMessage', { chat_id: chatId, text: msg.slice(0, 4000), disable_web_page_preview: true });
+
+  const imgs = (r.images || []).filter((i) => IMG_OK(i.url)).slice(0, 3);
+  for (const im of imgs) {
+    try {
+      await apiCall('sendPhoto', {
+        chat_id: chatId, photo: im.url,
+        caption: (im.title || q).slice(0, 900) + '\n' + (im.link || ''),
+      }, 25000);
+    } catch (e) { console.error('[search] photo', e && e.message); }
+  }
+  return true;
+}
+
 async function handleUpdate(update) {
   if (update.message) {
     const chatId = update.message.chat && update.message.chat.id;
@@ -1531,6 +1592,7 @@ async function loop() {
         { command: 'dua', description: 'أدعية الدراسة 🤲' },
         { command: 'audio', description: 'المكتبة الصوتية' },
         { command: 'updates', description: 'الجديد في المنصة' },
+        { command: 'search', description: 'بحث في الإنترنت 🔎' },
         { command: 'site', description: 'موقع المنصة' },
         { command: 'help', description: 'مساعدة' },
       ],
