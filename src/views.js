@@ -288,7 +288,8 @@ function layout(ctx, opts) {
 
 
   /* ── Glass shell (Bac Zone 2027 redesign) — used by pages that opt in ── */
-  const useGlass = opts.glass === true || (opts.glass !== false && !opts.bare && ctx.user && ctx.user.role !== 'admin');
+  const previewStudent = ctx.previewAs === 'student';
+  const useGlass = opts.glass === true || (opts.glass !== false && !opts.bare && ctx.user && (previewStudent || ctx.user.role !== 'admin'));
   if (useGlass) {
     const GROUPS = [
       { ar: 'المذاكرة', en: 'Study', keys: ['home', 'library', 'lectures', 'files', 'notebook', 'schedule', 'mindmaps', 'audio'] },
@@ -330,7 +331,15 @@ function layout(ctx, opts) {
   </a>
 </header>`;
 
+    const previewBar = previewStudent
+      ? `<div style="position:sticky;top:0;z-index:60;display:flex;gap:10px;align-items:center;justify-content:center;flex-wrap:wrap;padding:8px 14px;background:linear-gradient(90deg,#387BFF,#885BFF);color:#fff;font-size:12.5px">
+    ${icon('eye')}<b>${L(lang, 'معاينة كطالب', 'Previewing as a student')}</b>
+    <span style="opacity:.9">${L(lang, 'الصفحات شكلها زي ما الطالب بيشوفها — صلاحياتك كمشرف زي ما هي.', 'Pages look exactly as a student sees them — your admin permissions are unchanged.')}</span>
+    <a href="/admin/preview-student?off=1" style="background:rgba(255,255,255,.18);border-radius:999px;padding:4px 12px;color:#fff;text-decoration:none">${L(lang, 'رجوع للإدارة', 'Back to admin')}</a>
+  </div>`
+      : '';
     return `${head}
+${previewBar}
 <div class="gz-shell">
 ${side}
 <div class="gz-main">
