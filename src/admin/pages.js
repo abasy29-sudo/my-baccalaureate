@@ -44,6 +44,7 @@ function adminNav(ctx, active) {
 function adminShell(ctx, active, body) {
   const { lang } = ctx;
   return `${pageHead(ctx, L(lang, 'لوحة المشرف', 'Admin panel'), L(lang, 'التحكم في المكتبة والملفات والمحاضرات والطلاب. الصلاحية متحقق منها على السيرفر لكل صفحة.', 'Manage the library, files, lectures and students. Permission is checked on the server for every page.'))}
+  <p style="margin:-6px 0 12px"><a class="btn btn--ghost btn--sm" href="/admin/preview-student">${icon('eye')}${L(lang, 'معاينة المنصة كطالب', 'Preview the site as a student')}</a></p>
   ${adminNav(ctx, active)}
   ${body}`;
 }
