@@ -317,8 +317,9 @@ function buildContext(req, res, url, params, query) {
   const settings = settingsObj();
   const lang = (user && user.lang) || (cookies.mb_lang === 'en' ? 'en' : 'ar');
   const theme = (user && user.theme) || (cookies.mb_theme === 'light' ? 'light' : 'dark');
+  const previewAs = user && user.role === 'admin' && cookies.bz_view === 'student' ? 'student' : '';
   return {
-    req, res, url, params, query, user, cookies, settings, lang, theme,
+    req, res, url, params, query, user, cookies, settings, lang, theme, previewAs,
     unread: user ? unreadCount(user.id) : 0,
     body: {}, files: [],
   };
@@ -3107,6 +3108,16 @@ function dirSize(dir) {
   return total;
 }
 
+
+/* ── معاينة كطالب (للمشرف بس): بتغيّر الشكل، مش الصلاحيات ───────────── */
+get('/admin/preview-student', (ctx) => {
+  if (!needAdmin(ctx)) return;
+  const off = String(ctx.query.off || '') === '1';
+  ctx.res.setHeader('set-cookie', off
+    ? 'bz_view=; Path=/; Max-Age=0; HttpOnly; SameSite=Lax'
+    : 'bz_view=student; Path=/; Max-Age=86400; HttpOnly; SameSite=Lax');
+  return H.redirect(ctx.res, off ? '/admin' : '/');
+});
 
 /* ── أكواد التفعيل ─────────────────────────────────────────────────── */
 get('/admin/codes', adminPage((ctx) => adminPages.codesPage(ctx, {
