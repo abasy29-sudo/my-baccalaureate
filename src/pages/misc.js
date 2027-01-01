@@ -5,7 +5,7 @@ const { esc, L, icon, layout, pageHead, badge, avatar, fmtRelative, fmtDate, kin
 const SOON = {
   audio: { phase: 2, ar: 'المكتبة الصوتية', en: 'Audio library', descAr: 'قرآن كريم بمجموعة قراء، أناشيد، وأصوات تركيز (مطر، أمواج، نار، ضوضاء بيضاء) بمشغل واحد مع مؤقت إيقاف.', descEn: 'Quran with several reciters, nasheeds, and focus sounds (rain, waves, fire, white noise) in one player with a sleep timer.' },
   study: { phase: 4, ar: 'ركن المذاكرة', en: 'Study room', descAr: 'قاعة مشتركة حقيقية بالوقت الحقيقي: كل طالب بياخد مكتب، والعداد شغال، مع بومودورو وغرف خاصة للأصدقاء.', descEn: 'A real shared room in real time: each student takes a desk, the timer runs, with Pomodoro and private friend rooms.' },
-  nexora: { phase: 3, ar: 'Nexora AI', en: 'Nexora AI', descAr: 'مساعد بيشرح ويلخص ويجاوب من ملفاتك المرفوعة، مع ذكر المصدر والصفحة. محتاج مفتاح خدمة ذكاء اصطناعي.', descEn: 'An assistant that explains, summarises and answers from your uploaded files, citing source and page. Needs an AI service key.' },
+  nexora: { phase: 3, ar: 'Bac AI', en: 'Bac AI', descAr: 'مساعد بيشرح ويلخص ويجاوب من ملفاتك المرفوعة، مع ذكر المصدر والصفحة. محتاج مفتاح خدمة ذكاء اصطناعي.', descEn: 'An assistant that explains, summarises and answers from your uploaded files, citing source and page. Needs an AI service key.' },
   notebook: { phase: 2, ar: 'كشكول الملاحظات', en: 'Notebook', descAr: 'كشكول بقلم وتظليل وأشكال وورق مسطر، سبورة بيضاء، وتصدير PDF.', descEn: 'A notebook with pen, highlighter, shapes, ruled paper, a whiteboard, and PDF export.' },
   qbank: { phase: 3, ar: 'بنك الأسئلة', en: 'Question bank', descAr: 'أسئلة اختيار من متعدد وصح/خطأ وأكمل ومقالي، مرتبة بالمادة والدرس ومستوى الصعوبة.', descEn: 'MCQ, true/false, fill-in and essay questions by subject, lesson and difficulty.' },
   exams: { phase: 3, ar: 'الامتحانات', en: 'Exams', descAr: 'امتحانات بمؤقت وتصحيح تلقائي ومراجعة إجابات، وامتحان من أخطائك السابقة.', descEn: 'Timed exams with auto-marking, answer review, and exams built from your own mistakes.' },
@@ -213,7 +213,7 @@ function statusPage(ctx, info) {
   const phases = [
     { n: 1, ar: 'الهوية، الرئيسية، الحسابات، لوحة المشرف، المكتبة، رفع الملفات، مشغل المحاضرات', en: 'Identity, home, accounts, admin panel, library, uploads, lecture player', done: true },
     { n: 2, ar: 'المكتبة الصوتية، كشكول الملاحظات، الأناشيد — كلها شغالة', en: 'Audio library, notebook, anthems — all live', done: true },
-    { n: 3, ar: 'بنك الأسئلة، الامتحانات، أخطائي، بطاقات المراجعة، وNexora AI — كلهم شغالين', en: 'Question bank, exams, mistakes, flashcards, and Nexora AI — all live', done: true },
+    { n: 3, ar: 'بنك الأسئلة، الامتحانات، أخطائي، بطاقات المراجعة، وBac AI — كلهم شغالين', en: 'Question bank, exams, mistakes, flashcards, and Bac AI — all live', done: true },
     { n: 4, ar: 'جدول المذاكرة والإحصائيات والإنجازات — شغالة', en: 'Study schedule, statistics and badges — live', done: true },
     { n: 5, ar: 'المجتمع — شغال. الناقص: المسابقات وتقسيم المحاضرات وقارئ PDF', en: 'Community — live. Still missing: competitions, lecture segmentation, PDF reader', done: false },
   ];
@@ -232,7 +232,7 @@ function statusPage(ctx, info) {
           <tr><td>${L(lang, 'عدد المفاتيح', 'Keys configured')}</td><td>${Number(info.aiKeys) || 0}</td></tr>
           ${row(L(lang, 'GitHub Models', 'GitHub Models'), info.githubKey, L(lang, 'متصل', 'set'), L(lang, 'مش مضبوط', 'not set'))}
           ${row(L(lang, 'Groq', 'Groq'), info.groqKey, L(lang, 'متصل', 'set'), L(lang, 'مش مضبوط', 'not set'))}
-          ${row(L(lang, 'Nexora AI', 'Nexora AI'), info.ai, L(lang, 'شغال', 'live'), L(lang, 'محتاج مفتاح', 'needs a key'))}
+          ${row(L(lang, 'Bac AI', 'Bac AI'), info.ai, L(lang, 'شغال', 'live'), L(lang, 'محتاج مفتاح', 'needs a key'))}
         </tbody>
       </table>
       <p class="hint">${L(lang, 'الدخول بالبريد وكلمة المرور شغال دايماً كبديل محلي للدخول بجوجل.', 'Email and password sign-in always works as a local alternative to Google.')}</p>
