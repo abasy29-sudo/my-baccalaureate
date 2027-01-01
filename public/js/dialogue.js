@@ -27,6 +27,9 @@
     salma: { name: teacherName, role: 'شرح', initial: 'أ', img: teacherImg },
     kareem: { name: askerName, role: 'طالب', initial: 'أ', img: '/static/img/teachers/student.jpg' }
   };
+  var STICKERS = { clap: '/static/img/stickers/clap.svg', idea: '/static/img/stickers/idea.svg',
+    ok: '/static/img/stickers/ok.svg', think: '/static/img/stickers/think.svg',
+    wrong: '/static/img/stickers/wrong.svg', done: '/static/img/stickers/done.svg' };
   var i = 0, playing = false, speed = 1, timer = null;
 
   /* أوقات الرسايل: بتبدأ من وقت قبل دلوقتي وتزيد دقيقة/دقيقتين كل رسالة
@@ -61,6 +64,14 @@
         '<span class="bz-ls__meta">' + nextTime() + ((m.from === 'yusuf' || m.from === 'kareem') ? ' <i class="bz-ls__tick">✓✓</i>' : '') + '</span>' +
       '</div>';
     stream.appendChild(row);
+    if (m.sticker && STICKERS[m.sticker]) {
+      var st = document.createElement('div');
+      st.className = 'bz-ls__sticker bz-ls__sticker--' + ((m.from === 'yusuf' || m.from === 'kareem') ? 'me' : 'them');
+      st.innerHTML = '<span><img src="' + STICKERS[m.sticker] + '" alt=""></span>';
+      stream.appendChild(st);
+      requestAnimationFrame(function () { st.classList.add('is-in'); });
+      setTimeout(function () { stream.scrollTo({ top: stream.scrollHeight, behavior: 'smooth' }); }, 220);
+    }
     requestAnimationFrame(function () {
       row.classList.add('is-in');
       stream.scrollTo({ top: stream.scrollHeight, behavior: 'smooth' });
@@ -69,14 +80,14 @@
   function step() {
     if (i >= script.length) return finish();
     if (typing) typing.hidden = false;
-    var delay = ((script[i].from === 'yusuf' || script[i].from === 'kareem') ? 700 : 1100) / speed;
+    var delay = ((script[i].from === 'yusuf' || script[i].from === 'kareem') ? 1400 : 2100) / speed;
     setTimeout(function () {
       if (typing) typing.hidden = true;
       addMessage(script[i]);
       i += 1;
       paintProgress();
       if (i >= script.length) return finish();
-      if (playing) timer = setTimeout(step, (900 / speed));
+      if (playing) timer = setTimeout(step, (1500 / speed));
     }, delay);
   }
   function finish() {
