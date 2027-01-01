@@ -168,6 +168,33 @@ function scanOrphans() {
     }
   };
   walk(config.uploadsDir);
+  /* جرد كل الفوليوم: كل مجلد/ملف على المستوى الأول بحجمه */
+  try {
+    const top = fs.readdirSync(config.dataDir, { withFileTypes: true });
+    const parts = [];
+    for (const e of top) {
+      const full = path.join(config.dataDir, e.name);
+      let bytes = 0;
+      if (e.isDirectory()) {
+        const stack = [full];
+        while (stack.length) {
+          const d = stack.pop();
+          let list = [];
+          try { list = fs.readdirSync(d, { withFileTypes: true }); } catch (err) { continue; }
+          for (const f of list) {
+            const fp = path.join(d, f.name);
+            if (f.isDirectory()) { stack.push(fp); continue; }
+            try { bytes += fs.statSync(fp).size; } catch (err) { /* skip */ }
+          }
+        }
+      } else {
+        try { bytes = fs.statSync(full).size; } catch (err) { bytes = 0; }
+      }
+      parts.push({ name: e.name, mb: Math.round(bytes / 1048576 * 10) / 10 });
+    }
+    parts.sort((a, b) => b.mb - a.mb);
+    console.log('[space] data dir: ' + parts.map((x) => `${x.name}=${x.mb}MB`).join(' | ').slice(0, 700));
+  } catch (e) { /* skip */ }
   orphans.sort((a, b) => b.size - a.size);
   console.log(`[space] volume files: ${Math.round(totalBytes / 1048576)} MB total, ${Math.round(orphanBytes / 1048576)} MB orphaned (${orphans.length} file(s))`);
   if (orphans.length) {
