@@ -1660,6 +1660,13 @@ function start() {
   /* صفحات شرح الدروس: بتتولّد في الخلفية وتتحفظ في public/explain */
   try { require('../explain-pages').start(SITE); } catch (e) { console.error('[tg] explain', e && e.message); }
   setTimeout(() => { maybeBroadcast(); }, 60000);
+  /* فحص ذاتي لمزوّدي البحث بعد التشغيل (سطر لوج بس، مش بيبعت حاجة) */
+  setTimeout(() => {
+    searchLib.search('الحركة التوافقية البسيطة').then((r) => {
+      console.log('[search-selftest] results=' + r.results.length + ' images=' + r.images.length + ' sources=' + (r.sources || []).join('|'));
+      if (r.results && r.results[0]) console.log('[search-selftest] first=' + String(r.results[0].title).slice(0, 60));
+    }).catch((e) => console.error('[search-selftest] fail', e && e.message));
+  }, 25000);
   setInterval(() => { maybeBroadcast(); }, 6 * 3600 * 1000);
   return { stop() { running = false; } };
 }
