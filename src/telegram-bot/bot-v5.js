@@ -1653,7 +1653,7 @@ function start() {
     const total = terms.reduce((a, t) => a + Number(t.files || 0), 0);
     console.log('[tg] content: ' + total + ' PDF file(s); terms: ' + terms.map((t) => t.name + '(' + t.files + ')').join(', '));
     try {
-      const newest = db.prepare("SELECT f.id AS id, f.title_ar AS title, f.created_at AS created, s.name_ar AS subject FROM files f LEFT JOIN subjects s ON s.id = f.subject_id WHERE f.published = 1 AND f.mime LIKE 'application/pdf%' ORDER BY f.created_at DESC, f.id DESC LIMIT 3").all();
+      const newest = db.prepare("SELECT f.id AS id, f.title_ar AS title, f.created_at AS created, s.name_ar AS subject FROM files f LEFT JOIN subjects s ON s.id = f.subject_id WHERE f.published = 1 AND f.mime LIKE 'application/pdf%' AND f.created_at >= ? ORDER BY f.created_at DESC, f.id DESC LIMIT 12").all(new Date(Date.now() - 24 * 3600 * 1000).toISOString());
       newest.forEach((f) => console.log('[tg] newest: #' + f.id + ' ' + f.title + ' | ' + (f.subject || '-') + ' | ' + f.created));
     } catch (e) { console.error('[tg] newest', e && e.message); }
     try {
