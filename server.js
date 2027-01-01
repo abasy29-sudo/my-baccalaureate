@@ -2203,10 +2203,10 @@ function trimPageCache(keepId) {
       total += bytes;
       return { name: d.name, full, bytes, mtime: fs.statSync(full).mtimeMs };
     });
-    if (total < 40 * 1024 * 1024) return;
+    if (total < 15 * 1024 * 1024) return;
     sizes.sort((a, b) => a.mtime - b.mtime);
     for (const item of sizes) {
-      if (total < 25 * 1024 * 1024) break;
+      if (total < 10 * 1024 * 1024) break;
       if (item.name === String(keepId)) continue;
       try { fs.rmSync(item.full, { recursive: true, force: true }); total -= item.bytes; } catch (e) {}
     }
@@ -4030,6 +4030,9 @@ server.listen(config.port, () => {
   }, 4000);
   /* متابعة قنوات المدرسين مرة كل ١٢ ساعة: أي فيديو جديد عن تانية بكالوريا
      ينزل لوحده على صفحة المحاضرات تحت مدرسه. أي خطأ بيتكتب في اللوج ومش بيوقف الموقع. */
+  /* عامل النظافة: يمسح نسخ الاحتياطي القديمة ويضغط ملفات الـPDF الكبيرة على
+     الفوليوم (٥٠٠ ميجا بس) في الخلفية، من غير ما يوقف الموقع. */
+  try { require('./src/volume-janitor').start(); } catch (e) { console.error('[space] janitor off:', e && e.message); }
   try {
     const teachersWatch = require('./src/teachers-watch');
     const runWatch = () => teachersWatch.run().catch((e) => console.error('[teachers-watch]', e && e.message));
