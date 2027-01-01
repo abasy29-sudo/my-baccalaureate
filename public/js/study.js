@@ -61,10 +61,35 @@
           var t = document.querySelector('.bz-st__stat--today b'); if (t) t.textContent = j.today;
         }
         if (j && typeof j.streak === 'number') {
-          var s = document.querySelector('.bz-st__stat--streak b'); if (s) s.textContent = j.streak + ' 🔥';
+          var s = document.querySelector('.bz-st__stat--streak b'); if (s) s.textContent = j.streak;
         }
         if (j && typeof j.weekHours === 'number') {
           var w = document.querySelector('.bz-st__stat--week b'); if (w) w.textContent = j.weekHours;
+        }
+        if (j && typeof j.todayMinutes === 'number') {
+          var tm = document.querySelector('.bz-st__stat--todaym b'); if (tm) tm.textContent = j.todayMinutes + ' د';
+        }
+        if (j && typeof j.totalHours === 'number') {
+          var th = document.querySelector('.bz-st__stat--total b'); if (th) th.textContent = j.totalHours;
+        }
+        /* الرسم الأسبوعي وآخر الجلسات بيتحدّثوا من نفس رد السيرفر */
+        if (j && Array.isArray(j.week)) {
+          var max = Math.max.apply(null, j.week.map(function (x) { return x.minutes || 0; }).concat([30]));
+          var bars = document.querySelectorAll('.bz-st__bar');
+          Array.prototype.forEach.call(bars, function (el, i) {
+            var w2 = j.week[i]; if (!w2) return;
+            var fill = el.querySelector('.bz-st__bar-fill');
+            if (fill) fill.style.height = Math.max(4, Math.round(((w2.minutes || 0) / max) * 100)) + '%';
+            var b2 = el.querySelector('b'); if (b2) b2.textContent = w2.minutes || 0;
+          });
+        }
+        if (j && Array.isArray(j.recent)) {
+          var host = document.getElementById('bzStRecent');
+          if (host) {
+            host.innerHTML = j.recent.length ? j.recent.map(function (r) {
+              return '<div class="gz-task"><span class="gz-check" style="border:0;background:rgba(255,255,255,.08)">⏱</span><span class="gz-task__title">' + r.minutes + ' دقيقة مذاكرة</span><span class="gz-task__tag">' + String(r.ended_at || '').slice(0, 16).replace('T', ' ') + '</span></div>';
+            }).join('') : '<p class="gz-meta">لسه مفيش جلسات محفوظة.</p>';
+          }
         }
       }).catch(function () {});
     startBtn.hidden = false; pauseBtn.hidden = true; stopBtn.hidden = true;
