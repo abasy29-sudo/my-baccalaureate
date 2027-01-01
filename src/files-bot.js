@@ -404,6 +404,7 @@ async function handleUpdate(u) {
   if (!chatId || from.is_bot) return;
 
   const text = String(m.text || '').trim();
+  console.log('[filesbot] update chat=' + chatId + ' ' + (m.document ? 'doc:' + String(m.document.file_name || '').slice(0, 30) : m.photo ? 'photo' : 'text:' + text.slice(0, 20)));
 
   if (m.document) {
     const d = m.document;
@@ -445,6 +446,7 @@ async function handleCallback(q) {
   const from = q.from || {};
   const data = String(q.data || '');
   if (!chatId) return;
+  console.log('[filesbot] callback chat=' + chatId + ' data=' + data.slice(0, 20));
   apiCall('answerCallbackQuery', { callback_query_id: q.id }).catch(() => {});
 
   const s = sessionFor(chatId);
