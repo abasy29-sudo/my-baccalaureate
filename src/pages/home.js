@@ -86,9 +86,9 @@ function homePage(ctx, data) {
         <div class="gz-stat__value">${data.stats.files}</div>
       </article>
       <article class="gz-card gz-card--lift gz-stat">
-        <div class="gz-stat__top"><span class="gz-stat__label">${L(lang, 'دروس متاحة', 'Lessons')}</span>
-          <span class="gz-stat__icon">${icon('library')}</span></div>
-        <div class="gz-stat__value">${data.stats.lessons}</div>
+        <div class="gz-stat__top"><span class="gz-stat__label">${L(lang, 'امتحانات متاحة', 'Exams')}</span>
+          <span class="gz-stat__icon">${icon('exam')}</span></div>
+        <div class="gz-stat__value">${data.stats.exams || 0}</div>
       </article>
     </section>
 
