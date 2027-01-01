@@ -402,8 +402,11 @@ post('/login', async (ctx) => {
   if (user.blocked) {
     return H.html(ctx.res, 403, authPages.loginPage(ctx, { error: ctx.lang === 'en' ? 'This account is blocked.' : 'الحساب ده محظور.' }));
   }
-  const role = isAdminEmail(user.email) ? 'admin' : 'student';
+  /* مبننزّلش حساب أدمن موجود لطالب لمجرد إن ADMIN_EMAIL مش متظبط */
+  const role = (isAdminEmail(user.email) || user.role === 'admin') ? 'admin' : 'student';
   db.prepare('UPDATE users SET role = ?, last_seen_at = ? WHERE id = ?').run(role, now(), user.id);
+  /* صاحب الموقع يبقى أدمن بمجرد إن حسابه موجود — حتى لو ADMIN_EMAIL مش متظبط */
+  try { require('./src/db').ensureOwnerAdmin(); } catch (e) { /* ignore */ }
   const { token, expires } = A.createSession(user.id, ctx.req.headers['user-agent']);
   H.redirect(ctx.res, next, { 'Set-Cookie': A.sessionCookie(token, expires) });
 });
@@ -3021,6 +3024,7 @@ get('/status', (ctx) => {
   if (!needUser(ctx)) return;
   H.html(ctx.res, 200, misc.statusPage(ctx, {
     adminConfigured: isAdminEmail(config.adminEmail) || (config.adminEmail.includes('@') && !/[^\x00-\x7f]/.test(config.adminEmail)),
+    adminAccount: (db.prepare("SELECT email FROM users WHERE role = 'admin' ORDER BY id LIMIT 1").get() || {}).email || '',
     google: config.googleEnabled,
     ai: AI.isConfigured(),
     githubKey: Boolean(AI.githubKey()),
@@ -3204,6 +3208,7 @@ get('/admin', adminPage((ctx) => {
   const audit = db.prepare('SELECT * FROM audit_log ORDER BY id DESC LIMIT 8').all();
   return adminPages.dashboard(ctx, stats, audit, {
     adminConfigured: isAdminEmail(config.adminEmail) || (config.adminEmail.includes('@') && !/[^\x00-\x7f]/.test(config.adminEmail)),
+    adminAccount: (db.prepare("SELECT email FROM users WHERE role = 'admin' ORDER BY id LIMIT 1").get() || {}).email || '',
     google: config.googleEnabled, ai: config.aiEnabled,
   });
 }));
