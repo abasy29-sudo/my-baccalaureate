@@ -23,7 +23,13 @@ function gzSubjectCards(ctx, subjects) {
     <a class="gz-card gz-subject" href="/library/s/${esc(s.slug)}" style="--s-tint:${esc(s.color)}33; --s-ink:${esc(s.color)}">
       <div class="gz-subject__top">
         <span class="gz-subject__icon">${icon(s.icon)}</span>
-        <small>${lang === 'en' ? `${n(lang, s.lessons, '', 'lesson')}` : `${s.lessons} درس`}</small>
+        <small>${(() => {
+          const lec = Number(s.lectures) || 0;
+          const fil = Number(s.files) || 0;
+          if (lec > 0) return lang === 'en' ? `${lec} lecture${lec === 1 ? '' : 's'}` : `${lec} محاضرة`;
+          if (fil > 0) return lang === 'en' ? `${fil} file${fil === 1 ? '' : 's'}` : `${fil} ملف`;
+          return lang === 'en' ? 'Coming soon' : 'قريبًا';
+        })()}</small>
       </div>
       <div>
         <h4>${esc(subjectName(s, lang))}</h4>
@@ -147,7 +153,7 @@ function homePage(ctx, data) {
     <section class="gz-card gz-card__pad">
       <div class="gz-head"><h2>${L(lang, 'أحدث المحاضرات', 'Latest lectures')}</h2><a href="/lectures">${L(lang, 'الكل', 'All')}</a></div>
       <div class="gz-tasks">
-        ${data.newLectures.length ? data.newLectures.map((l) => gzRow(ctx, `/lectures/${l.id}`, 'play', l.title, esc(l.subject_name || ''), `<span class="tiny">${fmtRelative(l.created_at, lang)}</span>`)).join('')
+        ${data.newLectures.length ? data.newLectures.map((l) => gzRow(ctx, `/lectures/${l.id}`, 'play', l.title, esc([l.subject_name, l.teacher_name].filter(Boolean).join(' · ')), `<span class="tiny">${fmtRelative(l.created_at, lang)}</span>`)).join('')
           : `<p class="gz-meta">${L(lang, 'لسه مفيش محاضرات منشورة.', 'No published lectures yet.')}</p>`}
       </div>
     </section>
