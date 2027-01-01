@@ -308,6 +308,7 @@ function welcomeText() {
 
 function welcomeKb() {
   return kb([
+    btn('🚀 يلا بينا', 'GO'),
     btn('🔗 دمج PDF', 'M'),
     btn('✂️ تقسيم PDF', 'S'),
     btn('🗜 ضغط PDF', 'C'),
@@ -347,7 +348,7 @@ function enqueue(fn) {
 function job(chatId, label, work) {
   return enqueue(async () => {
     const s = sessions.get(chatId);
-    if (!s || !s.files.length) { return sendMessage(chatId, 'ابعت الملف الأول 🙂', welcomeKb()); }
+    if (!s || !s.files.length) { return sendMessage(chatId, 'ضيف الملف اللي عايز تشتغل عليه 📎', kb([btn('🚀 يلا بينا', 'GO')])); }
     const wait = await sendMessage(chatId, '⏳ ' + label + '...').catch(() => null);
     try {
       const res = await work(s);
@@ -451,6 +452,7 @@ async function handleCallback(q) {
 
   const s = sessionFor(chatId);
   switch (data) {
+    case 'GO': return sendMessage(chatId, s.files.length ? sessionText(s) : 'ضيف الملف اللي عايز تشتغل عليه 📎', welcomeKb());
     case 'M': return job(chatId, 'بدمج الملفات', doMerge);
     case 'S': return sendMessage(chatId, 'عايز تقسيم إزاي؟', kb([btn('📑 نطاق صفحات', 'S:R'), btn('📄 صفحة صفحة (zip)', 'S:E'), btn('⬅️ رجوع', 'B')]));
     case 'S:R': s.mode = 'range'; return sendMessage(chatId, 'اكتب الصفحات اللي عايزها. مثال: <code>1-5</code> أو <code>1-5,8,10-12</code>');
