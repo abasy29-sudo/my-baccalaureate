@@ -1,6 +1,6 @@
 {
  "schema": "mybac-exam-index/v1",
- "updated_at": "2027-01-01T02:50:00+02:00",
+ "updated_at": "2027-01-01T03:00:00+02:00",
  "notes_ar": "خانة مستقلة للنماذج الاسترشادية (models_ar) تُضاف مادة مادة أول ما ينزل نموذج، وكل نموذج يخرج ملزمة بخط اليد. كل سؤال في أي امتحان يحمل source_ar: «كتاب الوزارة» أو «على نمط الكتب الخارجية»، والامتحان يخلط بين المصدرين.",
  "exams": [
   {
@@ -2027,6 +2027,24 @@
     "exam": "english/04-u1-model-a/exam.json",
     "public": "english/04-u1-model-a/exam.public.json",
     "answer_pdf": "english/04-u1-model-a/answer-key.pdf"
+   }
+  },
+  {
+   "exam_id": "en-u1-quiz-1",
+   "scope": "custom",
+   "subject": "english",
+   "youtube_id": null,
+   "lecture_ids": [],
+   "title_ar": "امتحان Unit 1 — كويز سريع (26 سؤالًا)",
+   "chapter_ar": "Unit 1 — Living Well in a Complex World",
+   "teacher_ar": "Bac Zone 2027",
+   "questions": 26,
+   "marks": 26,
+   "passages": 0,
+   "dir": "english/07-u1-quiz-1",
+   "files": {
+    "exam": "english/07-u1-quiz-1/exam.json",
+    "public": "english/07-u1-quiz-1/exam.public.json"
    }
   },
   {
