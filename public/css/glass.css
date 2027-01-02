@@ -805,3 +805,10 @@ body.gz-body .install-chip { right: auto !important; left: 16px !important; inse
 .admin-tab__n { min-width: 18px; height: 18px; padding: 0 5px; border-radius: 999px; background: rgba(255,255,255,.16);
   font-size: 10.5px; display: inline-grid; place-items: center; }
 .admin-subject { border-radius: 18px; background: rgba(255,255,255,.04); border: 1px solid var(--gz-border); }
+
+/* ── أوفلاين: شريط ثابت تحت، مبني على نفس ألوان الشل ── */
+.bz-offline{position:fixed;inset-inline:12px;bottom:12px;z-index:80;padding:10px 14px;border-radius:14px;
+  background:linear-gradient(90deg,rgba(255,138,0,.92),rgba(255,90,90,.92));color:#1a1206;font-size:13px;
+  box-shadow:0 12px 30px rgba(0,0,0,.35);text-align:center}
+.bz-offline b{font-weight:800}
+@media (min-width:900px){.bz-offline{inset-inline:auto;right:24px;left:auto;max-width:420px;bottom:24px}}
