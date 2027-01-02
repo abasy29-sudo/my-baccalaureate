@@ -23,17 +23,29 @@ function pdfPages(fullPath) {
   });
 }
 
-function gsCompress(src, dest, timeoutMs) {
+function gsCompress(src, dest, opts) {
+  const options = typeof opts === 'number' ? { timeoutMs: opts } : (opts || {});
+  const q = Number(options.jpegQuality) || 0;
+  const dpi = Number(options.resolution) || 0;
+  const args = [
+    '-sDEVICE=pdfwrite',
+    '-dCompatibilityLevel=1.5',
+    '-dPDFSETTINGS=/ebook',
+    '-dDetectDuplicateImages=true',
+    '-dNOPAUSE', '-dBATCH', '-dQUIET',
+  ];
+  /* جودة الصور: q75 مع ١٥٠ dpi — الصور تفضل مقروءة والنص واضح */
+  if (q) {
+    args.push('-dAutoFilterColorImages=false', '-dColorImageFilter=/DCTEncode', '-dJPEGQ=' + q);
+    args.push('-dAutoFilterGrayImages=false', '-dGrayImageFilter=/DCTEncode');
+  }
+  if (dpi) {
+    args.push('-dDownsampleColorImages=true', '-dColorImageDownsampleType=/Bicubic', '-dColorImageResolution=' + dpi);
+    args.push('-dDownsampleGrayImages=true', '-dGrayImageDownsampleType=/Bicubic', '-dGrayImageResolution=' + dpi);
+  }
+  args.push('-sOutputFile=' + dest, src);
+  const timeoutMs = options.timeoutMs;
   return new Promise((resolve) => {
-    const args = [
-      '-sDEVICE=pdfwrite',
-      '-dCompatibilityLevel=1.5',
-      '-dPDFSETTINGS=/ebook',
-      '-dDetectDuplicateImages=true',
-      '-dNOPAUSE', '-dBATCH', '-dQUIET',
-      '-sOutputFile=' + dest,
-      src,
-    ];
     execFile(process.env.GS_PATH || 'gs', args, { timeout: timeoutMs || TIMEOUT_MS, maxBuffer: 1024 * 1024 }, (err, stdout, stderr) => {
       resolve({ err, stderr: String(stderr || '') });
     });
@@ -48,7 +60,7 @@ async function compressInPlace(fullPath, opts) {
   if (before < (options.minBytes || MIN_BYTES)) return { changed: false, reason: 'small', before };
   const tmp = path.join(path.dirname(fullPath), '.gz-' + path.basename(fullPath) + '-' + Date.now().toString(36));
   const pagesBefore = await pdfPages(fullPath);
-  const r = await gsCompress(fullPath, tmp, options.timeoutMs);
+  const r = await gsCompress(fullPath, tmp, { timeoutMs: options.timeoutMs, jpegQuality: options.jpegQuality, resolution: options.resolution });
   let after = 0;
   try { after = fs.statSync(tmp).size; } catch (e) { after = 0; }
   const pagesAfter = after ? await pdfPages(tmp) : null;
