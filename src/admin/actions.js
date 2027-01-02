@@ -64,17 +64,25 @@ function dirBytes(dir) {
 
 /* المتاح = الأصغر بين (سعة الفوليوم − المستخدم) و(اللي statfs شايفه لو كان
    على نفس السعة). كده مبنرفضش رفع لملف بيدخل فعلاً، وبنحسب الاحتياطي في الرسالة. */
+/* سعة الفوليوم الحقيقية: statfs على مجلد البيانات هو اللي بيقول السعة الفعلية
+   (الفوليوم بيطلع ٤٣٣ ميجا مش ٥٠٠). لو فشل، بنرجع للسعة المعروفة. */
+function volumeCapacity(dir) {
+  try {
+    const st = fs.statfsSync(dir || config.dataDir);
+    const total = Number(st.blocks) * Number(st.bsize);
+    if (total > 0) return total;
+  } catch (e) { /* fall through */ }
+  return VOLUME_CAPACITY;
+}
+
 function freeBytes(dir) {
-  let capFree = null;
-  try { capFree = VOLUME_CAPACITY - dirBytes(config.dataDir); } catch (e) { capFree = null; }
   let stFree = null;
   try {
     const st = fs.statfsSync(dir);
-    const total = Number(st.blocks) * Number(st.bsize);
-    const avail = Number(st.bavail) * Number(st.bsize);
-    /* لو statfs شايف ديسك أكبر بكتير من الفوليوم، ده ديسك الحاوية — مش بنعتمد عليه */
-    if (total <= VOLUME_CAPACITY * 1.5) stFree = avail;
+    stFree = Number(st.bavail) * Number(st.bsize);
   } catch (e) { stFree = null; }
+  let capFree = null;
+  try { capFree = volumeCapacity(dir) - dirBytes(config.dataDir); } catch (e) { capFree = null; }
   if (capFree === null) return stFree;
   if (stFree === null) return capFree;
   return Math.min(capFree, stFree);
@@ -85,7 +93,7 @@ function spaceMessage(ctx, needBytes, free) {
   const need = mb(needBytes);
   const left = Math.max(0, mb(free));
   const reserve = mb(SPACE_RESERVE);
-  const cap = mb(VOLUME_CAPACITY);
+  const cap = mb(volumeCapacity());
   return {
     ar: `المساحة على السيرفر مش كفاية: الملف محتاج ${need} ميجا + ${reserve} ميجا احتياطي أمان، والفاضي ${left} ميجا من ${cap} ميجا. امسح كام ملف قديم من صفحة الملفات وحاول تاني.`,
     en: `Not enough server space: this file needs ${need} MB plus ${reserve} MB safety reserve, and ${left} MB of ${cap} MB is free. Delete some old files from the files page and try again.`,
