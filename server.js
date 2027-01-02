@@ -4116,6 +4116,45 @@ server.listen(config.port, () => {
       try { setSetting('repo_copies_cleanup', JSON.stringify({ at: now(), deleted: rep.deleted, bytes: rep.bytes })); } catch (e) {}
     } catch (e) { console.error('[space]', e && e.message); }
   }, 4000);
+  /* تقرير مساحة من جوه السيرفر: سعة الفوليوم الحقيقية + حجم كل مجلد جواه.
+     بيتطبع في اللوج كل ما الموقع يقوم، عشان نعرف مين واكل المساحة. */
+  setTimeout(() => {
+    try {
+      const mb = (n) => Math.round(Number(n) / 1048576 * 10) / 10;
+      const st = fs.statfsSync(config.dataDir);
+      const total = Number(st.blocks) * Number(st.bsize);
+      const avail = Number(st.bavail) * Number(st.bsize);
+      const free = Number(st.bfree) * Number(st.bsize);
+      const sizeOf = (dir) => {
+        let t = 0;
+        const walk = (d, depth) => {
+          if (depth > 6) return;
+          let ents = [];
+          try { ents = fs.readdirSync(d, { withFileTypes: true }); } catch (e) { return; }
+          ents.forEach((e) => {
+            const full = path.join(d, e.name);
+            if (e.isDirectory()) walk(full, depth + 1);
+            else { try { t += fs.statSync(full).size; } catch (err) {} }
+          });
+        };
+        walk(dir, 0);
+        return t;
+      };
+      let parts = [];
+      let ents = [];
+      try { ents = fs.readdirSync(config.dataDir, { withFileTypes: true }); } catch (e) {}
+      let sum = 0;
+      ents.forEach((e) => {
+        const full = path.join(config.dataDir, e.name);
+        let b = 0;
+        try { b = e.isDirectory() ? sizeOf(full) : fs.statSync(full).size; } catch (err) { return; }
+        sum += b;
+        parts.push(e.name + '=' + mb(b) + 'MB');
+      });
+      parts.sort((a, b) => parseFloat(b.split('=')[1]) - parseFloat(a.split('=')[1]));
+      console.log('[space] volume total=' + mb(total) + 'MB avail=' + mb(avail) + 'MB free=' + mb(free) + 'MB | dataDir=' + mb(sum) + 'MB | ' + parts.slice(0, 12).join(' '));
+    } catch (e) { console.error('[space] report', e && e.message); }
+  }, 3000);
   /* مهمة صيانة مرة واحدة: ضغط أكبر ملفات الـPDF على الفوليوم في مكانها (q75، ١٥٠ dpi).
      مفيش حذف: الضغط على نسخة مؤقتة والأصل بيفضل لو الناتج مش أصغر أو عدد الصفحات اتغير. */
   setTimeout(() => {
