@@ -1227,6 +1227,9 @@ get('/nexora', async (ctx) => {
     credits: nxCredits,
     keyMasked: AI.maskedOpenrouterKey(),
     keyFromEnv: AI.keySource() === 'env',
+    chatLeft: BACAI_CHAT.remaining(ctx.user.id),
+    chatLimit: BACAI_CHAT.LIMIT,
+    providers: AI.providersStatus().map((r) => ({ name: r.provider, ready: Boolean(r.configured), model: r.model || '' })),
   }));
 });
 
