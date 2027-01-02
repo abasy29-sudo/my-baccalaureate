@@ -1,22 +1,42 @@
 /* Service worker: offline shell + Web Push notifications.
    No audio file is attached anywhere — the phone's own notification sound and vibration
    are all that play, so nothing musical ever fires. */
-var VERSION = 'mb-v4';
+var VERSION = 'mb-v5';
+/* الشل الكامل: كل حاجة الصفحة محتاجاها عشان تفتح أوفلاين بنفس الشكل */
 var SHELL = [
   '/',
   '/static/css/app.css',
+  '/static/css/glass.css',
   '/static/js/app.js',
   '/static/js/fileoverlay.js',
+  '/static/js/countdown.js',
+  '/static/js/notify.js',
+  '/static/js/today.js',
+  '/static/js/bp-player.js',
   '/static/img/icon-192.png',
   '/static/img/icon-512.png',
+  '/static/img/baczone-logo.png',
   '/manifest.webmanifest'
 ];
+/* صفحات بتتخزن بعد أول زيارة، فبتفتح أوفلاين زي ما الطالب شافها آخر مرة */
+var KEEP_PAGES = 40;
 var OFFLINE = '<!doctype html><html lang="ar" dir="rtl"><head><meta charset="utf-8">'
   + '<meta name="viewport" content="width=device-width,initial-scale=1"><title>مفيش نت</title></head>'
   + '<body style="margin:0;min-height:100vh;display:grid;place-items:center;background:#05070f;color:#e8eef7;font-family:system-ui,Tahoma,sans-serif">'
   + '<div style="text-align:center;padding:24px"><h1 style="font-size:22px">مفيش نت دلوقتي</h1>'
   + '<p style="color:#8b98a9">الصفحة دي مش متخزّنة على الجهاز. جرّب تفتحها تاني لما النت يرجع.</p>'
   + '<a href="/" style="color:#3b82f6">الرئيسية</a></div></body></html>';
+
+/* كل صفحة بتتخزن بتاخد مكان، فبنمسح الأقدم لما العدد يزيد — الكاش مش هيكبر بلا نهاية */
+function trimPages(cache) {
+  return cache.keys().then(function (reqs) {
+    var pages = reqs.filter(function (r) {
+      try { var u = new URL(r.url); return u.origin === self.location.origin && !/^\/static\//.test(u.pathname) && u.pathname !== '/'; } catch (e) { return false; }
+    });
+    if (pages.length <= KEEP_PAGES) return null;
+    return Promise.all(pages.slice(0, pages.length - KEEP_PAGES).map(function (r) { return cache.delete(r); }));
+  }).catch(function () { return null; });
+}
 
 self.addEventListener('install', function (event) {
   event.waitUntil(
@@ -50,7 +70,9 @@ self.addEventListener('fetch', function (event) {
     event.respondWith(
       fetch(req).then(function (res) {
         var copy = res.clone();
-        caches.open(VERSION).then(function (c) { c.put(req, copy); }).catch(function () {});
+        caches.open(VERSION).then(function (c) {
+          return c.put(req, copy).then(function () { return trimPages(c); });
+        }).catch(function () {});
         return res;
       }).catch(function () {
         return caches.match(req).then(function (hit) {
