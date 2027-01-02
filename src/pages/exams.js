@@ -8,7 +8,7 @@ const SOURCES = [
   { id: 'weak', ar: 'من نقاط ضعفي', en: 'My weak points' },
 ];
 
-function examsPage(ctx, { attempts, subjects, lessons, counts }) {
+function examsPage(ctx, { attempts, subjects, lessons, counts, redoCount }) {
   const { lang } = ctx;
   const rows = attempts.map((a) => `<a class="list__item" href="/exam/${a.id}/result">
     <span class="list__ic">${icon('exam')}</span>
@@ -18,11 +18,41 @@ function examsPage(ctx, { attempts, subjects, lessons, counts }) {
   </a>`).join('');
   const subjectOpts = subjects.map((s) => `<option value="${s.id}">${esc(lang === 'en' ? s.name_en : s.name_ar)}</option>`).join('');
   const lessonOpts = lessons.map((l) => `<option value="${l.id}">${esc(lang === 'en' ? (l.name_en || l.name_ar) : l.name_ar)}</option>`).join('');
+  const quick = `
+  <section class="card">
+    <div class="card__head"><h3>${L(lang, 'ابدأ بسرعة', 'Quick start')}</h3></div>
+    <div class="grid grid--3">
+      <form method="post" action="/exams/quick">
+        <input type="hidden" name="mode" value="random">
+        <button class="btn btn--primary" type="submit" style="width:100%">${icon('spark')}${L(lang, 'امتحان عشوائي', 'Random exam')}</button>
+        <p class="hint">${L(lang, '١٠ أسئلة من كل المواد — ١٥ دقيقة', '10 questions from all subjects — 15 minutes')}</p>
+      </form>
+      <form method="post" action="/exams/quick">
+        <input type="hidden" name="mode" value="redo">
+        <button class="btn btn--ghost" type="submit" style="width:100%" ${redoCount ? '' : 'disabled'}>${icon('exam')}${L(lang, 'إعادة الغلط', 'Retry my mistakes')}</button>
+        <p class="hint">${redoCount
+          ? L(lang, `${redoCount} سؤال غلطت فيهم في آخر امتحان`, `${redoCount} wrong answer(s) in your last exam`)
+          : L(lang, 'لسه مفيش امتحان خلصته', 'No finished exam yet')}</p>
+      </form>
+      <form method="post" action="/exams/quick">
+        <input type="hidden" name="mode" value="model">
+        <button class="btn btn--ghost" type="submit" style="width:100%">${icon('play')}${L(lang, 'نموذج شامل', 'Full model exam')}</button>
+        <p class="hint">${L(lang, '٢٠ سؤال من كل المواد — ٣٠ دقيقة', '20 questions from all subjects — 30 minutes')}</p>
+      </form>
+    </div>
+    <div style="display:flex;flex-wrap:wrap;gap:8px;margin-top:12px">
+      ${subjects.map((s) => `<form method="post" action="/exams/quick" style="margin:0">
+        <input type="hidden" name="mode" value="model"><input type="hidden" name="subject_id" value="${s.id}">
+        <button class="btn btn--ghost btn--sm" type="submit">${L(lang, 'نموذج', 'Model')} · ${esc(lang === 'en' ? (s.name_en || s.name_ar) : s.name_ar)}</button>
+      </form>`).join('')}
+    </div>
+  </section>`;
   const body = `
   ${pageHead(ctx, L(lang, 'الامتحانات', 'Exams'), L(lang, 'امتحانات مؤقتة من بنك الأسئلة: اختيار وصح/غلط وأكمل بيتصححوا لوحدهم، والمقالي بيتقيّم على معايير بكلمات مفتاحية.', 'Timed exams from the question bank: choice, true/false and fill are marked automatically; essays are scored on keyword criteria.'))}
+  ${quick}
   <div class="grid grid--2 grid--wide">
     <section class="card">
-      <div class="card__head"><h3>${L(lang, 'امتحان جديد', 'New exam')}</h3></div>
+      <div class="card__head"><h3>${L(lang, 'امتحان مخصص', 'Custom exam')}</h3></div>
       <form method="post" action="/exams/start" class="form form--grid">
         <label class="field"><span>${L(lang, 'المصدر', 'Source')}</span>
           <select class="input" name="source">${SOURCES.map((s) => `<option value="${s.id}">${esc(L(lang, s.ar, s.en))}</option>`).join('')}</select></label>
