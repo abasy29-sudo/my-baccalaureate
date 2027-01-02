@@ -30,10 +30,53 @@ const PAGES = [
     body: 'صيغة منتهى الجموع (مفاعل/مفاعيل) ممنوعة لوحدها. علم + سبب تاني (وزن الفعل، زيادة الألف والنون، عجمة، تأنيث). صفة + سبب (أفعل، فعلان). ولو دخلت أل أو بقى مضاف بيرجع يتجر بالكسرة بس بيفضل من غير تنوين.',
   },
   {
-    subject: 'arabic', slug: 'asmaa-khamsa', group_name: 'النحو', sort: 5, title: 'الأسماء الخمسة',
+    subject: 'arabic', slug: 'asmaa-khamsa', group_name: 'النحو', sort: 5, title: 'الأسماء الخمسة — الدرس كامل',
     intro: '',
-    trick: 'ترفع بالواو وتنصب بالألف وتجر بالياء، بشرط الإضافة والإفراد والتكبير.',
-    body: 'أب، أخ، حم، فو، ذو. لو شرط اتكسر ترجع للحركات العادية. فو بشرط تكون بمعنى الفم ومفيهاش ميم، وذو بمعنى صاحب.',
+    trick: 'تُرفع بالواو، وتُنصب بالألف، وتُجر بالياء.',
+    body: '',
+    sections: [
+      { h: '١) إيه هي؟', lines: ['أب — أخ — حم — فو — ذو'] },
+      { h: '٢) إعرابها', lines: [
+        'جاء أخوك (فاعل مرفوع بالواو)',
+        'رأيت أخاك (مفعول به منصوب بالألف)',
+        'سلمت على أخيك (اسم مجرور بالياء)',
+      ] },
+      { h: '٣) الشروط الخمسة — لازم تتحقق كلها', lines: [
+        'أ) مضافة لغير ياء المتكلم',
+        'جاء أبوك ✔ (مضافة للكاف)',
+        'جاء أبي ✘ (مضافة لياء المتكلم، فاعل مرفوع بضمة مقدرة)',
+        'ب) مفردة (لا مثنى ولا جمع)',
+        'حضر أخوك ✔',
+        'حضر أخواك ✘ (مثنى، مرفوع بالألف)',
+        'حضر إخوتك ✘ (جمع، مرفوع بالضمة)',
+        'ج) ذو تكون بمعنى صاحب',
+        'جاء ذو علمٍ ✔ (فاعل مرفوع بالواو)',
+        'د) فو تكون خالية من الميم',
+        'نظّف فوك ✔ (فاعل مرفوع بالواو)',
+        'نظّف فمك ✘ (فاعل مرفوع بالضمة)',
+        'هـ) مكبرة غير مصغرة',
+        'جاء أبوك ✔',
+        'جاء أُبيّ ✘ (مصغرة، مرفوع بضمة مقدرة)',
+      ] },
+      { h: '٤) إزاي تعرف إن اللي قدامك أسماء خمسة؟', lines: [
+        'اسأل ٣ أسئلة بالترتيب: الكلمة واحدة من الخمسة؟ ← مضافة لغير ياء المتكلم؟ ← مفردة ومكبرة؟',
+        'ولو الحاجة «فو» أو «ذو»: اتأكد من الميم في «فو»، ومن معنى صاحب في «ذو».',
+        'لو أي إجابة لأ، تُعرب بالعلامات الأصلية (الضمة والفتحة والكسرة)، ومفيش واو ولا ألف ولا ياء.',
+      ] },
+      { h: '٥) ملاحظات مهمة', lines: [
+        '• «أخو» و«أبو» ممكن يجوا بمعنى صاحب مش نسب: «أخوك أخو خلق» يعني صاحب خلق. وبرضه بيتعربوا إعراب الخمسة.',
+        '• لو «ذا» جت مش بمعنى صاحب، تبقى اسم إشارة أو موصول ومبنية، ومش من الخمسة:',
+        'إن ذا الرجلِ محبٌّ للأبناء (اسم إشارة، مبني في محل نصب اسم إن)',
+        'يا مصرُ، ذي يدي أهبها للدفاع عنك (اسم إشارة، مبني في محل رفع مبتدأ)',
+        'من ذا ينصر المظلوم؟ (اسم موصول بمعنى الذي، مبني في محل رفع مبتدأ)',
+        '• الشرط في «ذو» هو المعنى، مش الشكل.',
+      ] },
+      { h: '٦) خلي بالك', lines: [
+        '• أول حاجة تدور عليها الإضافة، مش الموقع الإعرابي.',
+        '• لو الكلمة مثناة أو مجموعة، مفيش واو ولا ألف ولا ياء.',
+        '• الشروط دي شرط للإعراب بالحروف، مش تعريف للكلمة.',
+      ] },
+    ],
   },
   /* ── عربي — النصوص ────────────────────────────────────────── */
   {
@@ -107,24 +150,27 @@ function ensureTricks(db, now) {
     items TEXT NOT NULL DEFAULT '',
     sort INTEGER NOT NULL DEFAULT 0,
     published INTEGER NOT NULL DEFAULT 1,
-    created_at TEXT NOT NULL
+    created_at TEXT NOT NULL,
+    sections TEXT NOT NULL DEFAULT ''
   )`);
+  try { db.exec("ALTER TABLE trick_pages ADD COLUMN sections TEXT NOT NULL DEFAULT ''"); } catch (e) { /* موجودة */ }
   const find = db.prepare('SELECT id FROM trick_pages WHERE slug = ? LIMIT 1');
-  const ins = db.prepare(`INSERT INTO trick_pages(subject_id, slug, group_name, title, intro, trick, body, items, sort, published, created_at)
-    VALUES(?,?,?,?,?,?,?,?,?,?,?)`);
-  const upd = db.prepare('UPDATE trick_pages SET subject_id = ?, group_name = ?, title = ?, intro = ?, trick = ?, body = ?, items = ?, sort = ?, published = 1 WHERE id = ?');
+  const ins = db.prepare(`INSERT INTO trick_pages(subject_id, slug, group_name, title, intro, trick, body, items, sections, sort, published, created_at)
+    VALUES(?,?,?,?,?,?,?,?,?,?,?,?)`);
+  const upd = db.prepare('UPDATE trick_pages SET subject_id = ?, group_name = ?, title = ?, intro = ?, trick = ?, body = ?, items = ?, sections = ?, sort = ?, published = 1 WHERE id = ?');
   const subj = db.prepare('SELECT id FROM subjects WHERE slug = ? LIMIT 1');
   let added = 0, updated = 0;
   PAGES.forEach((p) => {
     const s = subj.get(p.subject);
     const items = JSON.stringify(p.items || []);
+    const sections = JSON.stringify(p.sections || []);
     const row = find.get(p.slug);
     if (row) {
-      upd.run(s ? s.id : null, p.group_name, p.title, p.intro, p.trick, p.body, items, p.sort, row.id);
+      upd.run(s ? s.id : null, p.group_name, p.title, p.intro, p.trick, p.body, items, sections, p.sort, row.id);
       updated += 1;
       return;
     }
-    ins.run(s ? s.id : null, p.slug, p.group_name, p.title, p.intro, p.trick, p.body, items, p.sort, 1, now());
+    ins.run(s ? s.id : null, p.slug, p.group_name, p.title, p.intro, p.trick, p.body, items, sections, p.sort, 1, now());
     added += 1;
   });
   if (added) console.log('[seed] subject tricks: +' + added + ' page(s), updated ' + updated);
