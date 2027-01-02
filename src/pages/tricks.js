@@ -3,6 +3,17 @@
 const { esc, L, icon, layout, pageHead, subjectName } = require('../views');
 const { GROUP_ORDER } = require('../tricks-seed');
 
+/* سطر من نص أحمد: الفواصل بتظهر خط رمادي رفيع، والعناوين البولد تفضل بولد، والإيموجي زي ما هو. */
+function renderLine(line, cls) {
+  const raw = String(line == null ? '' : line);
+  const t = raw.trim();
+  if (/^[━─—–=_*\-]{5,}$/.test(t)) return '<hr class="trick-sep">';
+  const bold = /^\*\*(.+)\*\*$/.exec(t);
+  if (bold) return `<p class="trick-line is-title ${cls || ''}">${esc(bold[1])}</p>`;
+  const bullet = /^[-•]\s/.test(t);
+  return `<p class="trick-line${bullet ? ' is-bullet' : ''} ${cls || ''}">${esc(raw)}</p>`;
+}
+
 function groupLabel(lang, name) {
   if (lang !== 'en') return name;
   return name === 'النصوص' ? 'Texts' : 'Grammar';
@@ -44,6 +55,21 @@ function indexPage(ctx, { subjects, pages }) {
   return layout(ctx, { title: L(lang, 'تريكات المواد كلها', 'Tricks for every subject'), active: 'library', body });
 }
 
+/* نص أحمد المنسّق: الإيموجي زي ما هي، الفواصل خط رمادي رفيع، وعناوين «تركية N» والخلاصات بولد. */
+function renderRaw(text) {
+  const lines = String(text || '').split('\n');
+  return lines.map((line) => {
+    const t = line.trim();
+    if (!t) return '<div class="trick-gap"></div>';
+    if (/^[━─—–=_*\-]{5,}$/.test(t)) return '<hr class="trick-sep">';
+    if (/^🔥\s*تركية\s*\d+/.test(t)) return `<h3 class="trick-raw-title">${esc(t)}</h3>`;
+    if (/^(الخلاصة|أهم تركية)/.test(t)) return `<h3 class="trick-raw-title is-summary">${esc(t)}</h3>`;
+    if (/^📚/.test(t)) return `<p class="trick-raw-brand">${esc(t)}</p>`;
+    if (/^[•\-]\s/.test(t)) return `<p class="trick-line is-bullet">${esc(line)}</p>`;
+    return `<p class="trick-line">${esc(line)}</p>`;
+  }).join('');
+}
+
 function lessonPage(ctx, { subject, page }) {
   const { lang } = ctx;
   let items = [];
@@ -61,13 +87,11 @@ function lessonPage(ctx, { subject, page }) {
       <span class="trick-hero__label">${L(lang, 'التريكة', 'The trick')}</span>
       <p class="trick-hero__text">${esc(page.trick)}</p>
     </div>` : ''}
+    ${page.raw ? `<div class="trick-raw">${renderRaw(page.raw)}</div>` : ''}
     ${blocks.length ? `<div class="trick-blocks">
       ${blocks.map((b, i) => `<section class="trick-block${b.hi ? ' trick-block--hi' : ''}">
         <h2><span class="trick-block__no">${String(i + 1).padStart(2, '0')}</span>${esc(b.h || '')}</h2>
-        ${(b.lines || []).map((line) => {
-          const bullet = /^[-•]\s/.test(line);
-          return `<p class="trick-line${bullet ? ' is-bullet' : ''}">${esc(line)}</p>`;
-        }).join('')}
+        ${(b.lines || []).map((line) => renderLine(line)).join('')}
       </section>`).join('')}
     </div>` : ''}
     ${sections.length ? `<div class="trick-sections">
@@ -76,9 +100,8 @@ function lessonPage(ctx, { subject, page }) {
         ${(sec.lines || []).map((line) => {
           const ok = line.indexOf('✔') !== -1;
           const bad = line.indexOf('✘') !== -1;
-          const cls = ok ? ' is-ok' : (bad ? ' is-bad' : '');
           const head = /^(أ|ب|ج|د|هـ|و|ز)\)/.test(line);
-          return `<p class="trick-line${cls}${head ? ' is-head' : ''}">${esc(line)}</p>`;
+          return renderLine(line, (ok ? 'is-ok' : (bad ? 'is-bad' : '')) + (head ? ' is-head' : ''));
         }).join('')}
       </section>`).join('')}
     </div>` : ''}
