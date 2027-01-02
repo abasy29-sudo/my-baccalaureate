@@ -126,10 +126,32 @@ html,body{margin:0;background:#0b1020;color:#e8ecf8;font-family:system-ui,"Segoe
     if(Math.abs(dx) > 80 && Math.abs(dy) < 60) go(dx > 0 ? current - 1 : current + 1);
   }, {passive:true});
 
+  /* لو السيرفر اتأخر أو مش قادر يجهّز الصفحات، بنعرض رسالة + لينك يفتح الملف نفسه
+     بدل ما الطالب يقف على «بيحمّل الملف…» للأبد. */
+  function failText(t){
+    box.innerHTML = '<div class="rd-page"><span class="ph">' + t + '</span></div>';
+    count.textContent = '— / —';
+  }
+  var done = false;
+  var timer = setTimeout(function(){
+    if(done) return;
+    done = true;
+    failText('الملف بيتأخر في التجهيز. <a style="color:#9db8ff" href="/files/' + fileId + '/content" target="_blank" rel="noopener">افتح الملف نفسه</a>');
+  }, 9000);
   fetch('/files/' + fileId + '/pages', {credentials:'same-origin'})
     .then(function(r){ return r.json(); })
-    .then(function(j){ build(Number(j.pages) || 0); })
-    .catch(function(){ build(0); });
+    .then(function(j){
+      if(done) return;
+      done = true; clearTimeout(timer);
+      var n = Number(j && j.pages) || 0;
+      if(n) return build(n);
+      failText('مش قادر أجهّز صفحات الملف دلوقتي. <a style="color:#9db8ff" href="/files/' + fileId + '/content" target="_blank" rel="noopener">افتح الملف نفسه</a>');
+    })
+    .catch(function(){
+      if(done) return;
+      done = true; clearTimeout(timer);
+      failText('حصلت مشكلة في تحميل الملف. <a style="color:#9db8ff" href="/files/' + fileId + '/content" target="_blank" rel="noopener">افتح الملف نفسه</a>');
+    });
 })();
 </script>
 </body>
