@@ -49,6 +49,8 @@ function lessonPage(ctx, { subject, page }) {
   const { lang } = ctx;
   let items = [];
   try { items = JSON.parse(page.items || '[]'); } catch (e) { items = []; }
+  let sections = [];
+  try { sections = JSON.parse(page.sections || '[]'); } catch (e) { sections = []; }
   const body = `
   <nav class="crumbs"><a href="/library">${L(lang, 'المكتبة', 'Library')}</a>${icon('arrow')}<a href="/tricks">${L(lang, 'تريكات المواد كلها', 'Tricks for every subject')}</a>${icon('arrow')}<span>${esc(page.title)}</span></nav>
   <article class="trick-page">
@@ -57,6 +59,18 @@ function lessonPage(ctx, { subject, page }) {
     ${page.trick ? `<div class="trick-hero">
       <span class="trick-hero__label">${L(lang, 'التريكة', 'The trick')}</span>
       <p class="trick-hero__text">${esc(page.trick)}</p>
+    </div>` : ''}
+    ${sections.length ? `<div class="trick-sections">
+      ${sections.map((sec) => `<section class="trick-section">
+        <h2>${esc(sec.h || '')}</h2>
+        ${(sec.lines || []).map((line) => {
+          const ok = line.indexOf('✔') !== -1;
+          const bad = line.indexOf('✘') !== -1;
+          const cls = ok ? ' is-ok' : (bad ? ' is-bad' : '');
+          const head = /^(أ|ب|ج|د|هـ|و|ز)\)/.test(line);
+          return `<p class="trick-line${cls}${head ? ' is-head' : ''}">${esc(line)}</p>`;
+        }).join('')}
+      </section>`).join('')}
     </div>` : ''}
     ${items.length ? `<ol class="trick-list">
       ${items.map((t, i) => `<li class="trick-item"><span class="trick-item__no">${String(i + 1).padStart(2, '0')}</span><p>${esc(t)}</p></li>`).join('')}
