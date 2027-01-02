@@ -1,5 +1,6 @@
 'use strict';
 const { esc, L, n, icon, layout, pageHead, progressBar, subjectName, kindLabel, kindIcon, fmtSize, fmtDate, fmtDuration } = require('../views');
+const stTools = require('./subject-tools');
 
 function libraryIndex(ctx, subjects) {
   const { lang } = ctx;
@@ -91,6 +92,7 @@ function subjectPage(ctx, data) {
     </div>
     <div class="subject-hero__progress">${progressBar(data.stats.pct, s.color)}<small>${data.stats.pct}%</small></div>
   </section>
+  ${stTools.grid(ctx, s)}
   ${data.lectures.length ? `
   <section class="section">
     <div class="section__head"><h2>${L(lang, 'محاضرات المادة', 'Lectures in this subject')}</h2><a href="/lectures?subject=${s.slug}">${L(lang, 'الكل', 'All')}</a></div>
