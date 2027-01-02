@@ -42,22 +42,52 @@ function fail(ctx, ar, en) {
 /* المساحة الفاضية على الفوليوم. الفوليوم ٥٠٠ ميجا بس، فبنرفض الرفع قبل ما
    نكتب بدل ما الفورم يرجع فاضي من غير أي رسالة. */
 const SPACE_RESERVE = 8 * 1024 * 1024;
+/* سعة الفوليوم الحقيقية. الفوليوم ٥٠٠ ميجا، وstatfs جوه الحاوية بيقيس ديسك
+   الحاوية مش الفوليوم، فبنحسب المتاح من سعة الفوليوم ناقص اللي محجوز فعلاً. */
+const VOLUME_CAPACITY = Math.max(1, Number(process.env.VOLUME_CAPACITY_MB || 500)) * 1024 * 1024;
 
+function dirBytes(dir) {
+  let total = 0;
+  const walk = (d) => {
+    let ents = [];
+    try { ents = fs.readdirSync(d, { withFileTypes: true }); } catch (e) { return; }
+    ents.forEach((e) => {
+      const full = path.join(d, e.name);
+      if (e.isDirectory()) walk(full);
+      else { try { total += fs.statSync(full).size; } catch (err) {} }
+    });
+  };
+  walk(dir);
+  return total;
+}
+
+/* المتاح = الأصغر بين (سعة الفوليوم − المستخدم) و(اللي statfs شايفه لو كان
+   على نفس السعة). كده مبنرفضش رفع لملف بيدخل فعلاً، وبنحسب الاحتياطي في الرسالة. */
 function freeBytes(dir) {
+  let capFree = null;
+  try { capFree = VOLUME_CAPACITY - dirBytes(config.dataDir); } catch (e) { capFree = null; }
+  let stFree = null;
   try {
     const st = fs.statfsSync(dir);
-    return Number(st.bavail) * Number(st.bsize);
-  } catch (e) {
-    return null;
-  }
+    const total = Number(st.blocks) * Number(st.bsize);
+    const avail = Number(st.bavail) * Number(st.bsize);
+    /* لو statfs شايف ديسك أكبر بكتير من الفوليوم، ده ديسك الحاوية — مش بنعتمد عليه */
+    if (total <= VOLUME_CAPACITY * 1.5) stFree = avail;
+  } catch (e) { stFree = null; }
+  if (capFree === null) return stFree;
+  if (stFree === null) return capFree;
+  return Math.min(capFree, stFree);
 }
 
 function spaceMessage(ctx, needBytes, free) {
-  const need = Math.ceil(Number(needBytes) / 1048576);
-  const left = Math.max(0, Math.floor(Number(free) / 1048576));
+  const mb = (b) => Math.round(Number(b) / 1048576 * 10) / 10;
+  const need = mb(needBytes);
+  const left = Math.max(0, mb(free));
+  const reserve = mb(SPACE_RESERVE);
+  const cap = mb(VOLUME_CAPACITY);
   return {
-    ar: `المساحة على السيرفر خلصت: الملف محتاج ${need} ميجا ومفيش فاضي غير ${left} ميجا. امسح كام ملف قديم من صفحة الملفات وحاول تاني.`,
-    en: `The server is out of space: this file needs ${need} MB and only ${left} MB is free. Delete some old files from the files page and try again.`,
+    ar: `المساحة على السيرفر مش كفاية: الملف محتاج ${need} ميجا + ${reserve} ميجا احتياطي أمان، والفاضي ${left} ميجا من ${cap} ميجا. امسح كام ملف قديم من صفحة الملفات وحاول تاني.`,
+    en: `Not enough server space: this file needs ${need} MB plus ${reserve} MB safety reserve, and ${left} MB of ${cap} MB is free. Delete some old files from the files page and try again.`,
   };
 }
 
