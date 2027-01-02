@@ -839,3 +839,23 @@ body.gz-body .install-chip { right: auto !important; left: 16px !important; inse
 .stat-card { display: flex; flex-direction: column; align-items: center; gap: 2px; padding: 14px; }
 .stat-card strong { font-size: 1.5rem; font-variant-numeric: tabular-nums; }
 .stat-card small { opacity: .7; font-size: .78rem; }
+
+/* ── تريكات العربي ─────────────────────────────────────────────── */
+.trick-page { max-width: 780px; }
+.trick-page__title { font-size: 1.6rem; margin: 6px 0 4px; }
+.trick-page__intro { color: var(--muted, #8b93a7); margin: 0 0 14px; line-height: 1.9; }
+.trick-hero { position: relative; border-radius: 18px; padding: 20px 22px; margin: 14px 0 22px;
+  background: linear-gradient(135deg, rgba(255,209,102,.16), rgba(120,140,255,.12));
+  border: 1px solid rgba(255,209,102,.35); }
+.trick-hero__label { display: inline-block; font-size: .72rem; letter-spacing: .04em; font-weight: 700;
+  color: #ffd166; background: rgba(255,209,102,.14); border-radius: 999px; padding: 3px 10px; margin-bottom: 10px; }
+.trick-hero__text { margin: 0; font-size: 1.12rem; font-weight: 700; line-height: 1.9; }
+.trick-list { list-style: none; padding: 0; margin: 0 0 18px; display: flex; flex-direction: column; gap: 10px; }
+.trick-item { display: flex; gap: 12px; align-items: flex-start; padding: 14px 16px; border-radius: 14px;
+  background: rgba(255,255,255,.035); border: 1px solid var(--line, rgba(255,255,255,.08)); }
+.trick-item__no { flex: 0 0 auto; font-variant-numeric: tabular-nums; font-size: .78rem; font-weight: 700;
+  color: #ffd166; opacity: .9; padding-top: 3px; }
+.trick-item p { margin: 0; line-height: 1.95; font-size: .95rem; }
+.trick-details { margin-top: 8px; padding: 16px 18px; border-radius: 14px; background: rgba(255,255,255,.03); }
+.trick-details h2 { font-size: 1rem; margin: 0 0 8px; }
+.trick-details p { margin: 0; line-height: 2; font-size: .95rem; }
