@@ -112,4 +112,26 @@
     document.body.appendChild(chip);
   })();
 
+  /* ── أوفلاين: شريط صغير بيقول للطالب إنه بيشوف نسخة مخزّنة، وبيختفي أول ما النت يرجع ── */
+  (function () {
+    if (!('onLine' in navigator)) return;
+    var bar = null;
+    function show() {
+      if (bar) return;
+      bar = document.createElement('div');
+      bar.className = 'bz-offline';
+      bar.setAttribute('role', 'status');
+      bar.innerHTML = '<b>أنت أوفلاين</b> — بتشوف الصفحات اللي فتحتها قبل كده. أول ما النت يرجع كل حاجة تتحدّث لوحدها.';
+      document.body.appendChild(bar);
+    }
+    function hide() {
+      if (!bar) return;
+      bar.remove();
+      bar = null;
+    }
+    if (!navigator.onLine) setTimeout(show, 400);
+    window.addEventListener('offline', show);
+    window.addEventListener('online', hide);
+  })();
+
 })();
