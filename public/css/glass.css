@@ -880,3 +880,14 @@ body.gz-body .install-chip { right: auto !important; left: 16px !important; inse
 .trick-block--hi { background: linear-gradient(135deg, rgba(255,209,102,.16), rgba(120,140,255,.10)); border-color: rgba(255,209,102,.4); }
 .trick-block--hi h2 { color: #ffd166; }
 .trick-block--hi .trick-line { font-weight: 700; }
+
+/* فواصل وعناوين نصوص أحمد زي ما هي */
+.trick-sep { border: 0; border-top: 1px solid rgba(255,255,255,.16); margin: 14px 0; }
+.trick-line.is-title { font-weight: 800; font-size: 1rem; margin-top: 12px; color: #ffe6a8; }
+
+/* نص التريكات المنسّق */
+.trick-raw { display: flex; flex-direction: column; }
+.trick-raw-title { font-size: 1.02rem; font-weight: 800; margin: 16px 0 6px; color: #ffe6a8; }
+.trick-raw-title.is-summary { color: #ffd166; font-size: 1.08rem; }
+.trick-raw-brand { font-size: .82rem; opacity: .6; margin: 8px 0; }
+.trick-gap { height: 8px; }
