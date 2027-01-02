@@ -351,10 +351,21 @@ async function relayout(z, x, y){
 
 async function open(source, name){
   $("msg").textContent = "بيحمّل الملف...";
+  /* لو التحميل علّق (شبكة بطيئة أو متصفح مش قادر يشغّل pdf.js)، منسيبش الطالب واقف:
+     بعد ١٢ ثانية بنعرض رسالة ولينك يفتح الملف نفسه. */
+  clearTimeout(window.__openTimer);
+  window.__openTimer = setTimeout(function(){
+    if($("msg").textContent === "بيحمّل الملف...") {
+      $("msg").innerHTML = 'الملف بيتأخر في الفتح. <a style="color:#9db8ff" href="#" id="mbvDirect">افتح الملف نفسه</a>';
+      var a = document.getElementById("mbvDirect");
+      if(a) a.onclick = function(ev){ ev.preventDefault(); try { window.open(window.__mbvUrl || location.href.replace('/viewer/', '/files/') , '_blank'); } catch(e){} };
+    }
+  }, 12000);
   try{
     const next = await lib.getDocument({...source, isEvalSupported:false, disableRange:true, disableStream:true,
       cMapUrl: CDN + "cmaps/", cMapPacked:true, standardFontDataUrl: CDN + "standard_fonts/"}).promise;
     doc?.destroy();
+    clearTimeout(window.__openTimer);
     doc = next; zoom = 1; key = "marks:" + name; marks = load(); done = []; undone = []; history(); loadSheets();
     $("msg").textContent = "";
     await layout();
@@ -362,6 +373,7 @@ async function open(source, name){
     const lastPage = read("page:" + key, 1);
     $("pages").children[lastPage - 1]?.scrollIntoView();
   }catch(e){
+    clearTimeout(window.__openTimer);
     $("msg").textContent = e.name === "MissingPDFException"
       ? "الملف مش موجود على السيرفر (404)."
       : "معرفتش أفتح الملف. اتأكد إنه PDF سليم وإنك مسجل دخول.";
