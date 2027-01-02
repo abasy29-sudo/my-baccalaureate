@@ -4155,6 +4155,12 @@ server.listen(config.port, () => {
       console.log('[space] volume total=' + mb(total) + 'MB avail=' + mb(avail) + 'MB free=' + mb(free) + 'MB | dataDir=' + mb(sum) + 'MB | ' + parts.slice(0, 12).join(' '));
     } catch (e) { console.error('[space] report', e && e.message); }
   }, 3000);
+  /* مهمة صيانة مرة واحدة: تفريغ كاش pdfpages + تقليم الـWAL + فحص الفيديوهات (بدون حذف). */
+  setTimeout(() => {
+    try {
+      require('./src/space-reclaim').reclaim({ db, dataDir: config.dataDir, getSetting, setSetting, log: (m) => console.log(m) });
+    } catch (e) { console.error('[reclaim]', e && e.message); }
+  }, 6000);
   /* مهمة صيانة مرة واحدة: ضغط أكبر ملفات الـPDF على الفوليوم في مكانها (q75، ١٥٠ dpi).
      مفيش حذف: الضغط على نسخة مؤقتة والأصل بيفضل لو الناتج مش أصغر أو عدد الصفحات اتغير. */
   setTimeout(() => {
