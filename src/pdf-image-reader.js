@@ -80,6 +80,8 @@ html,body{margin:0;background:#0b1020;color:#e8ecf8;font-family:system-ui,"Segoe
       built.push(d);
     }
     setCount();
+    /* أول صفحة تتحمّل فورًا من غير ما نستنى السكرول أو الـIntersectionObserver */
+    if(built.length) { load(built[0], 1); current = 1; setCount(); preload(2); }
     if(io) io.disconnect();
     io = new IntersectionObserver(function(list){
       list.forEach(function(x){
