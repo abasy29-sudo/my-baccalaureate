@@ -868,3 +868,15 @@ body.gz-body .install-chip { right: auto !important; left: 16px !important; inse
 .trick-line.is-head { font-weight: 700; margin-top: 12px; }
 .trick-line.is-ok { color: #7ee2a8; }
 .trick-line.is-bad { color: #ff9b9b; }
+
+/* ── تريكات: بلوكات (١٢ تريكة وأمثالها) ───────────────────────── */
+.trick-blocks { display: flex; flex-direction: column; gap: 12px; margin-bottom: 18px; }
+.trick-block { border-radius: 16px; padding: 16px 18px; background: rgba(255,255,255,.035); border: 1px solid var(--line, rgba(255,255,255,.08)); }
+.trick-block h2 { display: flex; gap: 10px; align-items: baseline; font-size: 1rem; margin: 0 0 10px; color: #ffd166; }
+.trick-block__no { font-size: .75rem; opacity: .7; font-variant-numeric: tabular-nums; }
+.trick-block .trick-line { margin: 6px 0; line-height: 1.95; font-size: .95rem; }
+.trick-block .trick-line.is-bullet { padding-inline-start: 10px; color: var(--muted, #cfd5e4); }
+
+.trick-block--hi { background: linear-gradient(135deg, rgba(255,209,102,.16), rgba(120,140,255,.10)); border-color: rgba(255,209,102,.4); }
+.trick-block--hi h2 { color: #ffd166; }
+.trick-block--hi .trick-line { font-weight: 700; }
