@@ -1390,8 +1390,19 @@ function dropCheckAccounts() {
    بننقل المحاضرات والدروس من النسخ المكررة للنسخة الأقدم، وبعدين نمسح النسخة
    بس لو طلعت فاضية فعلاً (صفر دروس + صفر محاضرات). مفيش أي فيديو أو ملف بيتشال. */
 function ensureUnitDedup() {
-  const SLUGS = ['history'];
-  const done = new Set(String(getSetting('unit_dedup_v1') || '').split(',').map((x) => x.trim()).filter(Boolean));
+  const SLUGS = ['history', 'arabic', 'english', 'physics'];
+  /* توحيد إملاء أسماء الوحدات: «التانية/الثانية» و«التالتة/الثالثة» خانة واحدة */
+  const CANON = {
+    'الوحدة الاولى': 'الوحدة الأولى', 'الوحدة الاولي': 'الوحدة الأولى', 'الوحدة الأولى': 'الوحدة الأولى',
+    'الوحدة التانية': 'الوحدة الثانية', 'الوحدة الثانية': 'الوحدة الثانية',
+    'الوحدة التالتة': 'الوحدة الثالثة', 'الوحدة الثالثة': 'الوحدة الثالثة',
+    'الوحدة الرابعة': 'الوحدة الرابعة',
+  };
+  const canonUnit = (name) => {
+    const t = String(name || '').trim().replace(/\s+/g, ' ');
+    return CANON[t] || t;
+  };
+  const done = new Set(String(getSetting('unit_dedup_v2') || '').split(',').map((x) => x.trim()).filter(Boolean));
   let moved = 0, removed = 0;
   SLUGS.forEach((slug) => {
     if (done.has(slug)) return;
@@ -1400,13 +1411,15 @@ function ensureUnitDedup() {
     db.prepare('SELECT id FROM terms WHERE subject_id = ? ORDER BY sort, id').all(subject.id).forEach((t) => {
       const groups = new Map();
       db.prepare('SELECT id, name_ar FROM units WHERE term_id = ? ORDER BY id').all(t.id).forEach((u) => {
-        const key = String(u.name_ar || '').trim();
+        const key = canonUnit(u.name_ar);
         if (!groups.has(key)) groups.set(key, []);
         groups.get(key).push(u);
       });
       groups.forEach((list) => {
         if (list.length < 2) return;
         const keep = list[0];
+        const wantName = canonUnit(keep.name_ar);
+        if (wantName !== String(keep.name_ar || '').trim()) db.prepare('UPDATE units SET name_ar = ? WHERE id = ?').run(wantName, keep.id);
         list.slice(1).forEach((dup) => {
           const mv = db.prepare('UPDATE lectures SET chapter_id = ? WHERE chapter_id = ?').run(keep.id, dup.id);
           moved += Number(mv.changes) || 0;
@@ -1422,7 +1435,7 @@ function ensureUnitDedup() {
     });
     done.add(slug);
   });
-  setSetting('unit_dedup_v1', Array.from(done).join(','));
+  setSetting('unit_dedup_v2', Array.from(done).join(','));
   if (moved || removed) console.log('[cleanup] units deduped: moved ' + moved + ' lecture(s), removed ' + removed + ' empty unit(s)');
 }
 
