@@ -989,6 +989,7 @@ function seedLectures() {
   ensureTerm2BookletUnit();
   ensureFreshLectures();
   ensureUnitDedup();
+  try { require('./tricks-seed').ensureTricks(db, now); } catch (e) { console.error('[seed] subject tricks', e && e.message); }
   ensureBatchLectures();
   ensureTeacherExpansion();
   ensureEhabAnwar();
