@@ -453,12 +453,13 @@ const kb = (rows) => ({ inline_keyboard: rows });
 const btn = (text, data) => [{ text: text, callback_data: data }];
 
 function welcomeText() {
-  return '<b>أدوات الملفات 📄</b>\n\nابعتلي ملفاتك أو لينك فيديو وأنا أظبطها:\n• دمج أكتر من PDF في ملف واحد\n• تقسيم PDF (نطاق صفحات أو صفحة صفحة)\n• ضغط وتصغير الحجم\n• صور JPG/PNG ← PDF واحد\n• PDF ← صور\n• تدوير الصفحات\n• تغيير اسم الملف الناتج\n• تحميل فيديو من لينك (يوتيوب/فيسبوك/انستجرام/تيك توك/X وغيرهم)\n\nابعت ملف PDF أو صور (لحد ٢٠ ميجا للملف)، وبعدين اختار من الأزرار.\n\n📣 كل جديد وتحديثات البوت في القناة: <a href="https://t.me/FilesZoneUpdates">@FilesZoneUpdates</a>';
+  return '<b>أدوات الملفات 📄</b>\n\nابعتلي ملفاتك أو لينك فيديو وأنا أظبطها:\n• دمج أكتر من PDF في ملف واحد\n• تقسيم PDF (نطاق صفحات أو صفحة صفحة)\n• ضغط وتصغير الحجم\n• صور JPG/PNG ← PDF واحد\n• PDF ← صور\n• تدوير الصفحات\n• تغيير اسم الملف الناتج\n• تحميل فيديو من لينك (يوتيوب/فيسبوك/انستجرام/تيك توك/X وغيرهم)\n• تريكات المواد كلها (عربي/فيزياء/إنجليزي/تاريخ) — صفحة لكل درس\n\nابعت ملف PDF أو صور (لحد ٢٠ ميجا للملف)، وبعدين اختار من الأزرار.\n\n📣 كل جديد وتحديثات البوت في القناة: <a href="https://t.me/FilesZoneUpdates">@FilesZoneUpdates</a>';
 }
 
 function welcomeKb() {
   return kb([
     btn('🚀 يلا بينا', 'GO'),
+    btn('🧠 تريكات المواد كلها', 'T'),
     btn('🔗 دمج PDF', 'M'),
     btn('✂️ تقسيم PDF', 'S'),
     btn('🗜 ضغط PDF', 'C'),
@@ -469,6 +470,81 @@ function welcomeKb() {
     btn('🗑 تفريغ القائمة', 'X'),
     [{ text: '📣 قناة التحديثات', url: 'https://t.me/FilesZoneUpdates' }],
   ]);
+}
+
+/* ── تريكات المواد كلها ────────────────────────────────────────────── */
+const TRICKS = [
+  { id: 'ar', name: 'العربي', emoji: '📘', lessons: [
+      { id: 'badal', name: 'البدل', body: 'شيل الأول وخلي التاني مكانه؛ لو المعنى مشي يبقى بدل. النعت ميمشيش لوحده والبدل يمشي. الأنواع: مطابق (مفيش ضمير راجع)، بعض من كل (ضمير + جزء ملموس)، اشتمال (ضمير + صفة أو معنى). تابع بعد اسم + مفيش حرف عطف + شوف الضمير.' },
+      { id: 'naat', name: 'النعت', body: 'لازم يطابق الموصوف في أربع: التعريف والتنكير، التذكير والتأنيث، الإفراد والتثنية والجمع، الإعراب. حقيقي وسببي (فيه ضمير بيرجع للموصوف). ممكن ييجي جملة أو شبه جملة، فلو لقيت جملة بعد اسم نكرة شكّ فيها نعت.' },
+      { id: 'atf', name: 'العطف', body: 'فيه حرف عطف بين الاتنين يبقى التاني معطوف، وبياخد إعراب المعطوف عليه. الواو جمع مطلق، الفاء تعقيب، ثم تراخي، أو اختيار، أم للاستفهام، بل إضرارب، لكن استدراك، لا نفي، حتى غاية. ولو اللي بعد الواو جملة تبقى واو الحال.' },
+      { id: 'mamnoo', name: 'الممنوع من الصرف', body: 'بيتجر بالفتحة بدل الكسرة ومبياخدش تنوين. صيغة منتهى الجموع (مفاعل/مفاعيل) ممنوعة لوحدها. علم + سبب تاني (وزن الفعل، زيادة الألف والنون، عجمة، تأنيث). صفة + سبب (أفعل، فعلان). ولو دخلت أل أو بقى مضاف بيرجع للكسرة بس بيفضل من غير تنوين.' },
+      { id: 'asmaa', name: 'الأسماء الخمسة', body: 'أب، أخ، حم، فو، ذو. ترفع بالواو وتنصب بالألف وتجر بالياء، بشرط الإضافة والإفراد والتكبير. فو بمعنى الفم ومفيهاش ميم، وذو بمعنى صاحب.' },
+      { id: 'nosos', name: 'تريكات النصوص', body: 'اقرأ الأسئلة الأول. فيه أداة تشبيه يبقى تشبيه، والأداة اتشالت يبقى استعارة (تصريحية لو اللفظ للمشبه بيه، مكنية لو للمشبه). صفة وسكتت عن الموصوف يبقى كناية. جناس (لفظين شبه بعض ومعناهم مختلف)، طباق (متضادتين)، سجع (أواخر الجمل على حرف واحد). الأسلوب خبري أو إنشائي، وأغراض الخروج للإنشاء: تأكيد، تشويق، تحذير، تقرير، حسرة. الإجابة عن الصورة لازم: الصورة بالحرف + نوعها + أثرها. العاطفة تدعمها بكلمة من النص. أي سؤال «استخرج» انقل حرفيًا.' }
+  ] },
+  { id: 'phy', name: 'الفيزياء', emoji: '⚛️', lessons: [
+      { id: 'phy1', name: 'تريكات الفيزياء', body: 'القانون قبل الأرقام ثم تحويل الوحدات ثم التعويض. حوّل الوحدات على طول (سم لمتر، جم لكجم). ارسم الشكل وحدد المعطيات والمطلوب. اختار معادلة الحركة بالمعطى الغائب. ارسم القوى وخد اتجاه الحركة موجب والوزن = mg. لو فيه سرعة أو ارتفاع ومفيش زمن استخدم الطاقة. توالي تيار واحد، توازي جهد واحد. راجع الوحدة بعد الناتج.' },
+  ] },
+  { id: 'en', name: 'الإنجليزي', emoji: '🔤', lessons: [
+      { id: 'en1', name: 'تريكات الإنجليزي', body: 'اقرأ الجملة كاملة قبل الاختيار. الزمن من العلامة (yesterday, now, since, by the time). حروف الجر في جمل. Reading: الأسئلة الأول ودوّر على نفس الكلمة في النص. معنى الكلمة من السياق. Writing: مقدمة + فكرتين + خاتمة والربط أهم. لو اتنين شكلهم صح دور على الغلطة الصغيرة.' },
+  ] },
+  { id: 'hist', name: 'التاريخ', emoji: '🏛', lessons: [
+      { id: 'hist1', name: 'تريكات التاريخ', body: 'كل تاريخ بحدث واحد. كل حدث = سبب + نتيجة. اذكر / اشرح / حلّل مش نفس الحاجة. الترتيب الزمني ابدأ بالأقدم. كل شخصية بحدث واحد. جدول: التاريخ / الحدث / السبب / النتيجة.' },
+  ] },
+];
+
+function trickSubject(id) {
+  for (const s of TRICKS) if (s.id === id) return s;
+  return null;
+}
+
+function trickHomeText() {
+  return '<b>تريكات المواد كلها 🧠</b>\n\nاختار المادة، وجوّاها صفحة لكل درس:\n' +
+    TRICKS.map((s) => '• ' + s.emoji + ' ' + s.name + ' — ' + (s.lessons.length === 1 ? 'صفحة واحدة' : s.lessons.length + ' صفحات')).join('\n');
+}
+
+function trickHomeKb() {
+  const rows = TRICKS.map((s) => btn(s.emoji + ' ' + s.name, 'T:s:' + s.id));
+  rows.push(btn('🏠 القائمة الرئيسية', 'T:main'));
+  return kb(rows);
+}
+
+function trickSubjectKb(sub) {
+  const rows = sub.lessons.map((l, i) => btn((i + 1) + '. ' + l.name, 'T:l:' + sub.id + ':' + l.id));
+  rows.push(btn('⬅️ المواد', 'T'));
+  rows.push(btn('🏠 القائمة الرئيسية', 'T:main'));
+  return kb(rows);
+}
+
+function trickLessonKb(sid, idx) {
+  const sub = trickSubject(sid);
+  const rows = [];
+  const nav = [];
+  if (idx > 0) nav.push({ text: '⬅️ اللي قبله', callback_data: 'T:l:' + sid + ':' + sub.lessons[idx - 1].id });
+  if (idx < sub.lessons.length - 1) nav.push({ text: 'اللي بعده ➡️', callback_data: 'T:l:' + sid + ':' + sub.lessons[idx + 1].id });
+  if (nav.length) rows.push(nav);
+  rows.push(btn('📚 دروس ' + sub.name, 'T:s:' + sid));
+  rows.push(btn('🏠 القائمة الرئيسية', 'T:main'));
+  return kb(rows);
+}
+
+function trickRoute(chatId, data) {
+  if (data === 'T:main') return sendMessage(chatId, welcomeText(), welcomeKb());
+  const parts = String(data).split(':');
+  if (parts.length < 2) return sendMessage(chatId, trickHomeText(), trickHomeKb());
+  const sub = trickSubject(parts[2]);
+  if (!sub) return sendMessage(chatId, trickHomeText(), trickHomeKb());
+  if (parts[1] === 's') {
+    return sendMessage(chatId, '<b>' + sub.emoji + ' تريكات ' + sub.name + '</b>\n\nاختار الدرس:', trickSubjectKb(sub));
+  }
+  if (parts[1] === 'l') {
+    let idx = -1;
+    for (let i = 0; i < sub.lessons.length; i++) if (sub.lessons[i].id === parts[3]) idx = i;
+    if (idx < 0) return sendMessage(chatId, trickHomeText(), trickHomeKb());
+    const l = sub.lessons[idx];
+    return sendMessage(chatId, '<b>' + l.name + '</b>\n<i>' + sub.name + '</i>\n\n' + l.body, trickLessonKb(sub.id, idx));
+  }
+  return sendMessage(chatId, trickHomeText(), trickHomeKb());
 }
 
 function listLine(s) {
@@ -588,6 +664,7 @@ async function handleUpdate(u) {
   }
   if (text === '/reset' || text === '/cancel') { clearSession(chatId); return sendMessage(chatId, 'تم تفريغ القائمة 🗑\n\n' + welcomeText(), welcomeKb()); }
   if (text === '/files') { const s = sessionFor(chatId); return sendMessage(chatId, sessionText(s), welcomeKb()); }
+  if (text === '/tricks' || text === '/تركات') return sendMessage(chatId, trickHomeText(), trickHomeKb());
 
   const s = sessions.get(chatId);
   if (!s) return sendMessage(chatId, welcomeText(), welcomeKb());
@@ -622,6 +699,8 @@ async function handleCallback(q) {
   if (!(await isSubscribed(from.id))) {
     return sendMessage(chatId, gateText(), gateKb());
   }
+
+  if (data === 'T' || data.indexOf('T:') === 0) return trickRoute(chatId, data);
 
   const s = sessionFor(chatId);
   switch (data) {
@@ -661,6 +740,7 @@ async function loop() {
       commands: [
         { command: 'start', description: 'أدوات الملفات' },
         { command: 'files', description: 'الملفات اللي عندي' },
+        { command: 'tricks', description: 'تريكات المواد كلها' },
         { command: 'reset', description: 'تفريغ القائمة' },
         { command: 'id', description: 'رقم حسابي' },
       ],
@@ -721,7 +801,7 @@ function start() {
   return { stop() { running = false; } };
 }
 
-module.exports = { start, apiCall, sendDocument, sendVideo, sendMessage, imagesToPdf, parseRanges, handleLink, ytErrorText, fixMarkup };
+module.exports = { start, apiCall, sendDocument, sendVideo, sendMessage, imagesToPdf, parseRanges, handleLink, ytErrorText, fixMarkup, TRICKS, trickHomeText, trickHomeKb, trickSubjectKb, trickLessonKb };
 
 /* ── صور ← PDF (مكتوب بالإيد، بدون ImageMagick) ───────────────────── */
 function jpegInfo(buf) {
