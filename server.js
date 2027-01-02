@@ -13,6 +13,7 @@ const authPages = require('./src/pages/auth');
 const { homePage } = require('./src/pages/home');
 const lib = require('./src/pages/library');
 const stToolsPages = require('./src/pages/subject-tools');
+const trickPages = require('./src/pages/tricks');
 const lec = require('./src/pages/lectures');
 const media = require('./src/pages/media');
 const inquiryPages = require('./src/pages/inquiries');
@@ -2088,6 +2089,22 @@ get('/library/s/:slug', (ctx) => {
   if (term && termId) data.terms = data.terms.filter((t) => t.id === termId);
   data.term = term;
   H.html(ctx.res, 200, lib.subjectPage(ctx, data));
+});
+
+get('/tricks', (ctx) => {
+  if (!needUser(ctx)) return;
+  const subjects = db.prepare('SELECT * FROM subjects ORDER BY sort, id').all();
+  const pages = db.prepare(`SELECT p.* FROM trick_pages p LEFT JOIN subjects s ON s.id = p.subject_id
+    WHERE p.published = 1 ORDER BY s.sort, s.id, CASE p.group_name WHEN 'النحو' THEN 0 ELSE 1 END, p.sort, p.id`).all();
+  H.html(ctx.res, 200, trickPages.indexPage(ctx, { subjects, pages }));
+});
+
+get('/tricks/:slug', (ctx) => {
+  if (!needUser(ctx)) return;
+  const page = db.prepare('SELECT * FROM trick_pages WHERE slug = ? AND published = 1').get(String(ctx.params.slug));
+  if (!page) return H.html(ctx.res, 404, authPages.errorPage(ctx, 404, ctx.lang === 'en' ? 'Page not found.' : 'الصفحة مش موجودة.'));
+  const subject = page.subject_id ? db.prepare('SELECT * FROM subjects WHERE id = ?').get(page.subject_id) : null;
+  H.html(ctx.res, 200, trickPages.lessonPage(ctx, { subject, page }));
 });
 
 get('/library/s/:slug/tools/:kind', (ctx) => {
