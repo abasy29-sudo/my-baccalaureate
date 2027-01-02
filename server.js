@@ -1585,6 +1585,16 @@ get('/exams', (ctx) => {
     lessons: db.prepare(`
       SELECT l.id, l.name_ar, l.name_en FROM lessons l
       JOIN units u ON u.id = l.unit_id JOIN terms t ON t.id = u.term_id ORDER BY t.subject_id, l.id`).all(),
+    models: (() => {
+      /* النماذج الثابتة بتتبني أول مرة بس (بعد ما بنك الأسئلة يكون جاهز) */
+      try {
+        if (!db.prepare('SELECT 1 FROM exam_models LIMIT 1').get()) require('./src/exam-models').ensureExamModels(db, now);
+      } catch (e) { console.error('[exams] models', e && e.message); }
+      try {
+        return db.prepare(`SELECT m.*, s.name_ar, s.name_en, s.color FROM exam_models m
+          JOIN subjects s ON s.id = m.subject_id ORDER BY s.sort, m.model_no`).all();
+      } catch (e) { return []; }
+    })(),
     counts: { total: db.prepare('SELECT COUNT(*) AS c FROM questions WHERE hidden = 0').get().c },
     redoCount: (() => {
       const last = db.prepare("SELECT id FROM exam_attempts WHERE user_id = ? AND status = 'done' ORDER BY id DESC LIMIT 1").get(ctx.user.id);
@@ -1638,6 +1648,25 @@ post('/exams/start', (ctx) => {
   const attemptRes = db.prepare('INSERT INTO exam_attempts(exam_id, user_id, started_at, total, status) VALUES(?,?,?,?,?)')
     .run(examId, ctx.user.id, now(), questions.length, 'open');
   H.redirect(ctx.res, `/exam/${Number(attemptRes.lastInsertRowid)}`);
+});
+
+post('/exams/model', (ctx) => {
+  if (!needUser(ctx)) return;
+  const spec = require('./src/exam-models').modelQuestions(db, ctx.body.model_id);
+  if (!spec || !spec.questions.length) {
+    return H.redirect(ctx.res, '/exams?err=' + encodeURIComponent(ctx.lang === 'en'
+      ? 'This model is not ready yet.'
+      : 'النموذج ده لسه مش جاهز.'));
+  }
+  const attemptId = startExamAttempt(ctx, {
+    questions: spec.questions,
+    minutes: Number(spec.model.minutes) || 20,
+    title: spec.model.title,
+    source: 'fixed-model',
+    subjectId: spec.model.subject_id,
+  });
+  if (!attemptId) return H.redirect(ctx.res, '/exams?err=' + encodeURIComponent('مفيش أسئلة.'));
+  H.redirect(ctx.res, `/exam/${attemptId}`);
 });
 
 post('/exams/quick', (ctx) => {
@@ -4155,6 +4184,9 @@ server.listen(config.port, () => {
       console.log('[space] volume total=' + mb(total) + 'MB avail=' + mb(avail) + 'MB free=' + mb(free) + 'MB | dataDir=' + mb(sum) + 'MB | ' + parts.slice(0, 12).join(' '));
     } catch (e) { console.error('[space] report', e && e.message); }
   }, 3000);
+  /* مراقبة المساحة: تحذير في اللوج لو الفاضي نزل تحت ٨ ميجا (كل ٣٠ دقيقة). */
+  try { require('./src/space-watch').start({ dataDir: config.dataDir, log: (m) => console.log(m) }); }
+  catch (e) { console.error('[space-alert]', e && e.message); }
   /* ضغط فيديوهات المحاضرات (H.264 720p crf24، الصوت copy): واحد ورا التاني في الخلفية،
      والتقدّم محفوظ في الإعدادات فلو السيرفر قام بيكمّل. الأصل بيرجع لو أي خطوة فشلت. */
   setTimeout(() => {
