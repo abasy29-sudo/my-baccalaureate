@@ -4116,6 +4116,14 @@ server.listen(config.port, () => {
       try { setSetting('repo_copies_cleanup', JSON.stringify({ at: now(), deleted: rep.deleted, bytes: rep.bytes })); } catch (e) {}
     } catch (e) { console.error('[space]', e && e.message); }
   }, 4000);
+  /* مهمة صيانة مرة واحدة: ضغط أكبر ملفات الـPDF على الفوليوم في مكانها (q75، ١٥٠ dpi).
+     مفيش حذف: الضغط على نسخة مؤقتة والأصل بيفضل لو الناتج مش أصغر أو عدد الصفحات اتغير. */
+  setTimeout(() => {
+    try {
+      require('./src/pdf-slim').slimPdfs({ dataDir: config.dataDir, getSetting, setSetting, log: (m) => console.log(m) })
+        .catch((e) => console.error('[pdf-slim]', e && e.message));
+    } catch (e) { console.error('[pdf-slim]', e && e.message); }
+  }, 25000);
   /* متابعة قنوات المدرسين مرة كل ١٢ ساعة: أي فيديو جديد عن تانية بكالوريا
      ينزل لوحده على صفحة المحاضرات تحت مدرسه. أي خطأ بيتكتب في اللوج ومش بيوقف الموقع. */
   /* عامل النظافة: يمسح نسخ الاحتياطي القديمة ويضغط ملفات الـPDF الكبيرة على
