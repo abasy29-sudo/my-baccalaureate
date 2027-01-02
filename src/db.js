@@ -1455,8 +1455,8 @@ function ensureFreshLectures() {
     { teacher: 'حسن رضوان', term: 0, unit: 'المراجعات', unitSort: 3, items: [
       ['المحاضرة الثالثة — الفصل الثالث: مراجعة نص المنهج | تاريخ وطني بكالوريا', 'k6jut-QDTYI'],
     ] },
-    /* عربي — رضا الفاروق */
-    { teacher: 'رضا الفاروق', term: 0, unit: 'تأسيس', unitSort: 6, items: [
+    /* عربي — رضا الفاروق (force: المحاضرة كانت متسجلة قبل كده في خانة تانية) */
+    { teacher: 'رضا الفاروق', term: 0, unit: 'تأسيس', unitSort: 6, force: true, items: [
       ['أساسيات النحو كاملة في محاضرة واحدة | تأسيس نحو للبكالوريا والثانوية 2027', 'vcENgInooHU'],
     ] },
   ];
@@ -1479,7 +1479,7 @@ function ensureFreshLectures() {
         FROM lectures le LEFT JOIN units u ON u.id = le.chapter_id WHERE le.youtube_id = ? LIMIT 1`).get(yt);
       if (row) {
         /* موجود بالفعل: ننقله لخانته الصح بس لو كان في خانة عامة */
-        if (Number(row.chapter_id) !== Number(unit.id) && (!row.chapter_id || GENERIC.has(String(row.chapter || '').trim()))) {
+        if (Number(row.chapter_id) !== Number(unit.id) && (spec.force || !row.chapter_id || GENERIC.has(String(row.chapter || '').trim()))) {
           db.prepare('UPDATE lectures SET chapter_id = ?, published = 1 WHERE id = ?').run(unit.id, row.id);
           moved += 1;
         }
