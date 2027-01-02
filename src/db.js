@@ -988,6 +988,7 @@ function seedLectures() {
   db.prepare("UPDATE units SET name_ar = 'روائع الأدب', name_en = 'Literary classics' WHERE TRIM(name_ar) IN ('النصوص', 'الأدب والنصوص')").run();
   ensureTerm2BookletUnit();
   ensureFreshLectures();
+  ensureUnitDedup();
   ensureBatchLectures();
   ensureTeacherExpansion();
   ensureEhabAnwar();
@@ -1385,6 +1386,46 @@ function dropCheckAccounts() {
    بتشتغل كل مرة الموقع يقوم: لو الفيديو مش موجود بتضيفه، ولو موجود في خانة عامة
    («دروس جديدة» / «المراجعات» / «تقييمات الوزارة») بتنقله لخانته الصح.
    مفيش أي مسح لأي محاضرة. */
+/* دمج الخانات المكررة: نفس الاسم في نفس الترم بيبقى خانة واحدة.
+   بننقل المحاضرات والدروس من النسخ المكررة للنسخة الأقدم، وبعدين نمسح النسخة
+   بس لو طلعت فاضية فعلاً (صفر دروس + صفر محاضرات). مفيش أي فيديو أو ملف بيتشال. */
+function ensureUnitDedup() {
+  const SLUGS = ['history'];
+  const done = new Set(String(getSetting('unit_dedup_v1') || '').split(',').map((x) => x.trim()).filter(Boolean));
+  let moved = 0, removed = 0;
+  SLUGS.forEach((slug) => {
+    if (done.has(slug)) return;
+    const subject = db.prepare('SELECT id FROM subjects WHERE slug = ?').get(slug);
+    if (!subject) return;
+    db.prepare('SELECT id FROM terms WHERE subject_id = ? ORDER BY sort, id').all(subject.id).forEach((t) => {
+      const groups = new Map();
+      db.prepare('SELECT id, name_ar FROM units WHERE term_id = ? ORDER BY id').all(t.id).forEach((u) => {
+        const key = String(u.name_ar || '').trim();
+        if (!groups.has(key)) groups.set(key, []);
+        groups.get(key).push(u);
+      });
+      groups.forEach((list) => {
+        if (list.length < 2) return;
+        const keep = list[0];
+        list.slice(1).forEach((dup) => {
+          const mv = db.prepare('UPDATE lectures SET chapter_id = ? WHERE chapter_id = ?').run(keep.id, dup.id);
+          moved += Number(mv.changes) || 0;
+          db.prepare('UPDATE lessons SET unit_id = ? WHERE unit_id = ?').run(keep.id, dup.id);
+          const left = db.prepare(`SELECT (SELECT COUNT(*) FROM lessons WHERE unit_id = ?) AS l,
+            (SELECT COUNT(*) FROM lectures WHERE chapter_id = ?) AS lec`).get(dup.id, dup.id);
+          if (Number(left.l) === 0 && Number(left.lec) === 0) {
+            db.prepare('DELETE FROM units WHERE id = ?').run(dup.id);
+            removed += 1;
+          }
+        });
+      });
+    });
+    done.add(slug);
+  });
+  setSetting('unit_dedup_v1', Array.from(done).join(','));
+  if (moved || removed) console.log('[cleanup] units deduped: moved ' + moved + ' lecture(s), removed ' + removed + ' empty unit(s)');
+}
+
 function ensureFreshLectures() {
   const FRESH = [
     /* فيزياء — محمد عبد المعبود */
