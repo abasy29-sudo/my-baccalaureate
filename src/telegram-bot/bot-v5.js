@@ -325,8 +325,15 @@ function examsSubjects() {
 }
 
 function examsMenu() {
-  const rows = examsSubjects().map((s) => wide(`${s.name} · ${s.count} امتحان`, `EXS:${s.slug}`));
-  if (!rows.length) rows.push(wide('📭 مفيش امتحانات متاحة دلوقتي', 'home'));
+  const subs = examsSubjects();
+  const rows = [];
+  let bankPlaced = false;
+  subs.forEach((s) => {
+    rows.push(wide(`${s.name} · ${s.count} امتحان`, `EXS:${s.slug}`));
+    if (!bankPlaced && isArabicSubject(s.name)) { rows.push(wide(QB_LABEL, 'QB')); bankPlaced = true; }
+  });
+  if (!bankPlaced) rows.unshift(wide(QB_LABEL, 'QB'));
+  if (!subs.length) rows.push(wide('📭 مفيش امتحانات متاحة دلوقتي', 'home'));
   rows.push(back('home', '⬅️ رجوع للبداية'));
   return { text: '📝 <b>الامتحانات الإلكترونية</b>\n\n<blockquote>امتحانات المنصة نفسها — MCQ بأزرار، مؤقت، وتصحيح فوري.</blockquote>\nاختار المادة:', markup: kb(rows) };
 }
@@ -335,9 +342,12 @@ function examsOfSubject(subjectSlug) {
   const list = [];
   examsMap().forEach((ex) => { if (ex && (ex.subjectSlug || 'other') === subjectSlug) list.push(ex); });
   list.sort((a, b) => String(a.title).localeCompare(String(b.title), 'ar'));
-  const rows = list.slice(0, 40).map((ex) => {
+  const subjName = (examsSubjects().find((s) => s.slug === subjectSlug) || {}).name || '';
+  const rows = [];
+  if (isArabicSubject(subjName)) rows.push(wide(QB_LABEL, 'QB'));
+  list.slice(0, 40).forEach((ex) => {
     const n = mcqOf(ex).length;
-    return wide(`📝 ${trim(ex.title, 46)} · ${n} سؤال`, `EXV:${ex.slug}`);
+    rows.push(wide(`📝 ${trim(ex.title, 46)} · ${n} سؤال`, `EXV:${ex.slug}`));
   });
   rows.push(back('EXAMS', '⬅️ المواد'));
   return { text: `📝 <b>${list.length}</b> امتحان — اختار واحد:`, markup: kb(rows) };
@@ -487,6 +497,36 @@ function duaScreen(key) {
     text: `🤲 <b>${d.title}</b>\n\n<blockquote>${d.text}</blockquote>\n<i>${d.hint}</i>`,
     markup: kb(rows),
   };
+}
+
+/* ── 📚 بنك الأسئلة الشامل — عربي (ترم أول) ───────────────────────── */
+const QB_PDF = path.join(__dirname, '..', 'files', 'bank-arabic-t1.pdf');
+const QB_TITLE = 'بنك الأسئلة الشامل — عربي';
+const QB_LABEL = '📚 بنك الأسئلة الشامل — عربي';
+const isArabicSubject = (name) => /عرب/.test(String(name || ''));
+
+function qbScreen() {
+  const rows = [wide('📥 ابعت الملف PDF', 'QB:send')];
+  rows.push(back('EXAMS', '⬅️ الامتحانات'));
+  rows.push(back('home', '⬅️ رجوع للبداية'));
+  const text = '<b>📚 ' + QB_TITLE + '</b>\n\n'
+    + '<blockquote>الترم الأول كله: <b>٤٢٠ سؤال</b> — ٢٨٠ اختياري و١٤٠ مقالي، وكل الإجابات مشروحة في آخر الملف.</blockquote>\n'
+    + '<blockquote>📄 ٩٥ صفحة — نزّله وذاكر منه، وسيب الإجابات تتأكد بيها بعد ما تحل.</blockquote>';
+  return { text, markup: kb(rows) };
+}
+
+async function deliverQb(chatId) {
+  const caption = '<b>📚 ' + QB_TITLE + '</b>\nالترم الأول · ٤٢٠ سؤال بإجاباتهم المشروحة · ٩٥ صفحة';
+  try {
+    await sendDocument(chatId, QB_PDF, caption);
+    console.log('[qb] sent to ' + chatId);
+  } catch (e) {
+    if (e && e.code === 'TOO_BIG') {
+      return apiCall('sendMessage', { chat_id: chatId, text: 'الملف أكبر من حد تيليجرام — هتلاقيه في مكتبة المنصة: ' + SITE });
+    }
+    console.error('[qb] send failed', e && e.message);
+    return apiCall('sendMessage', { chat_id: chatId, text: 'مش قادر أبعت الملف دلوقتي، جرّب تاني بعد شوية.' });
+  }
 }
 
 /* ── ⏱ جلسات المذاكرة (بومودورو) ──────────────────────────────────── */
@@ -1379,6 +1419,7 @@ async function onMessage(msg) {
   if (/^\/game(@\w+)?$/i.test(text) || text === 'العب') return show(chatId, null, gameMenu(), true);
   if (/^\/study(@\w+)?$/i.test(text) || text === 'مذاكرة') return show(chatId, null, studyMenu(chatId), true);
   if (/^\/dua(@\w+)?$/i.test(text) || text === 'أدعية' || text === 'ادعية') return show(chatId, null, duasMenu(), true);
+  if (/^\/bank(@\w+)?$/i.test(text) || text === 'بنك' || text === 'بنك الأسئلة') return show(chatId, null, qbScreen(), true);
   if (/^\/audio(@\w+)?$/i.test(text)) return show(chatId, null, audioMenu(), true);
   if (/^\/site(@\w+)?$/i.test(text)) {
     return apiCall('sendMessage', { chat_id: chatId, text: `🌐 موقع المنصة:\n${SITE}` });
@@ -1392,6 +1433,7 @@ async function onMessage(msg) {
         + '/game — ذاكر والعب: ١٠ أسئلة · ٢٠ ثانية للسؤال\n'
         + '/study — جلسة مذاكرة بمؤقت (٢٥ أو ٥٠ دقيقة)\n'
         + '/dua — أدعية الدراسة (قبل/بعد المذاكرة ولتسهيل الحفظ)\n'
+        + '/bank — بنك الأسئلة الشامل — عربي (ترم أول) 📚\n'
         + '/audio — المكتبة الصوتية (قرآن · أناشيد · أصوات تركيز)\n'
         + '/site — رابط منصة Bac Zone 2027\n\n'
         + 'دوس على أي ملف يتبعتلك PDF على طول، و«رجوع» بترجعك خطوة.',
@@ -1436,6 +1478,10 @@ async function onCallback(cq) {
   if (kind === 'DUA') {
     if (rest === 'menu' || !rest) return show(chatId, messageId, duasMenu());
     return show(chatId, messageId, duaScreen(rest));
+  }
+  if (kind === 'QB') {
+    if (rest === 'send') return deliverQb(chatId);
+    return show(chatId, messageId, qbScreen());
   }
   if (kind === 'ST') {
     if (args[0] === 's') return startStudy(chatId, Number(args[1]));
@@ -1618,6 +1664,7 @@ async function loop() {
         { command: 'game', description: 'ذاكر والعب 🎮' },
         { command: 'study', description: 'جلسة مذاكرة بمؤقت ⏱' },
         { command: 'dua', description: 'أدعية الدراسة 🤲' },
+        { command: 'bank', description: 'بنك الأسئلة الشامل — عربي 📚' },
         { command: 'audio', description: 'المكتبة الصوتية' },
         { command: 'updates', description: 'الجديد في المنصة' },
         { command: 'search', description: 'بحث في الإنترنت 🔎' },
@@ -1682,6 +1729,8 @@ function start() {
       console.log('[tg] users: ' + uTotal + ' total, ' + uWeek + ' in last 7d');
     } catch (e) { console.error('[tg] users count', e && e.message); }
   } catch (e) { console.error('[tg] content count', e && e.message); }
+  try { console.log('[tg] qb pdf: ' + fs.statSync(QB_PDF).size + ' bytes'); }
+  catch (e) { console.error('[tg] qb pdf missing', e && e.message); }
   setTimeout(() => { loop().catch((e) => console.error('[tg] fatal', e && e.message)); }, 3000);
   /* فحص الجديد كل ٦ ساعات: بيبعت مرة واحدة في اليوم كحد أقصى */
   setTimeout(() => { resumeStudy().catch(() => {}); }, 8000);
