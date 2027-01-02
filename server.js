@@ -1529,6 +1529,46 @@ function examTitle(source, subjectId, lessonId, lang) {
   return name ? `${bits} — ${name}` : bits;
 }
 
+/* بدء امتحان من مجموعة أسئلة جاهزة — بيستخدمه الفورم العادي والأزرار السريعة. */
+function startExamAttempt(ctx, spec) {
+  const questions = spec.questions || [];
+  if (!questions.length) return false;
+  const minutes = Math.max(3, Math.min(180, Number(spec.minutes) || 20));
+  const examRes = db.prepare('INSERT INTO exams(user_id, subject_id, lesson_id, source, title, duration_min, created_at) VALUES(?,?,?,?,?,?,?)')
+    .run(ctx.user.id, spec.subjectId || null, spec.lessonId || null, spec.source || 'subject', spec.title, minutes, now());
+  const examId = Number(examRes.lastInsertRowid);
+  const insQ = db.prepare('INSERT INTO exam_questions(exam_id, question_id, position) VALUES(?,?,?)');
+  questions.forEach((q, i) => insQ.run(examId, q.id, i));
+  const attemptRes = db.prepare('INSERT INTO exam_attempts(exam_id, user_id, started_at, total, status) VALUES(?,?,?,?,?)')
+    .run(examId, ctx.user.id, now(), questions.length, 'open');
+  return Number(attemptRes.lastInsertRowid);
+}
+
+/* الأزرار السريعة في صفحة الامتحانات: عشوائي / نموذج / إعادة الغلط */
+function quickExamQuestions(ctx, mode, subjectId) {
+  if (mode === 'random') {
+    return { questions: db.prepare('SELECT * FROM questions WHERE hidden = 0 ORDER BY RANDOM() LIMIT 10').all(), minutes: 15, title: ctx.lang === 'en' ? 'Quick random exam' : 'امتحان عشوائي سريع', source: 'random' };
+  }
+  if (mode === 'model') {
+    const subject = subjectId ? db.prepare('SELECT * FROM subjects WHERE id = ?').get(subjectId) : null;
+    const count = subject ? 12 : 20;
+    const minutes = subject ? 20 : 30;
+    const questions = subject
+      ? db.prepare('SELECT * FROM questions WHERE hidden = 0 AND subject_id = ? ORDER BY RANDOM() LIMIT ?').all(subject.id, count)
+      : db.prepare('SELECT * FROM questions WHERE hidden = 0 ORDER BY RANDOM() LIMIT ?').all(count);
+    const name = subject ? (ctx.lang === 'en' ? (subject.name_en || subject.name_ar) : subject.name_ar) : (ctx.lang === 'en' ? 'all subjects' : 'كل المواد');
+    return { questions, minutes, title: (ctx.lang === 'en' ? 'Model exam — ' : 'نموذج امتحان — ') + name, source: 'model', subjectId: subject ? subject.id : null };
+  }
+  if (mode === 'redo') {
+    const last = db.prepare("SELECT id FROM exam_attempts WHERE user_id = ? AND status = 'done' ORDER BY id DESC LIMIT 1").get(ctx.user.id);
+    if (!last) return { questions: [] };
+    const questions = db.prepare(`SELECT q.* FROM exam_answers a JOIN questions q ON q.id = a.question_id
+      WHERE a.attempt_id = ? AND a.is_correct = 0 AND q.hidden = 0 ORDER BY a.question_id LIMIT 30`).all(last.id);
+    return { questions, minutes: 20, title: ctx.lang === 'en' ? 'Retry my mistakes' : 'إعادة الغلط', source: 'redo' };
+  }
+  return { questions: [] };
+}
+
 get('/exams', (ctx) => {
   if (!needUser(ctx)) return;
   const attempts = db.prepare(`
@@ -1541,6 +1581,11 @@ get('/exams', (ctx) => {
       SELECT l.id, l.name_ar, l.name_en FROM lessons l
       JOIN units u ON u.id = l.unit_id JOIN terms t ON t.id = u.term_id ORDER BY t.subject_id, l.id`).all(),
     counts: { total: db.prepare('SELECT COUNT(*) AS c FROM questions WHERE hidden = 0').get().c },
+    redoCount: (() => {
+      const last = db.prepare("SELECT id FROM exam_attempts WHERE user_id = ? AND status = 'done' ORDER BY id DESC LIMIT 1").get(ctx.user.id);
+      if (!last) return 0;
+      return db.prepare('SELECT COUNT(*) AS c FROM exam_answers WHERE attempt_id = ? AND is_correct = 0').get(last.id).c;
+    })(),
   }));
 });
 
@@ -1588,6 +1633,21 @@ post('/exams/start', (ctx) => {
   const attemptRes = db.prepare('INSERT INTO exam_attempts(exam_id, user_id, started_at, total, status) VALUES(?,?,?,?,?)')
     .run(examId, ctx.user.id, now(), questions.length, 'open');
   H.redirect(ctx.res, `/exam/${Number(attemptRes.lastInsertRowid)}`);
+});
+
+post('/exams/quick', (ctx) => {
+  if (!needUser(ctx)) return;
+  const mode = String(ctx.body.mode || '');
+  const subjectId = Number(ctx.body.subject_id) || null;
+  const spec = quickExamQuestions(ctx, mode, subjectId);
+  if (!spec.questions || !spec.questions.length) {
+    const msg = mode === 'redo'
+      ? (ctx.lang === 'en' ? 'You have no wrong answers to retry yet.' : 'مفيش أسئلة غلطت فيها لسه عشان تعيدها.')
+      : (ctx.lang === 'en' ? 'Not enough questions for this exam yet.' : 'مفيش أسئلة كفاية للامتحان ده لسه.');
+    return H.redirect(ctx.res, '/exams?err=' + encodeURIComponent(msg));
+  }
+  const attemptId = startExamAttempt(ctx, spec);
+  H.redirect(ctx.res, `/exam/${attemptId}`);
 });
 
 get('/exam/:id', (ctx) => {
