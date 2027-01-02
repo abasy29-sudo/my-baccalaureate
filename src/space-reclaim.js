@@ -115,7 +115,7 @@ function reclaim({ db, dataDir, getSetting, setSetting, log }) {
   }
   if (getSetting('video_transcode_test_v1') !== '1') {
     setSetting('video_transcode_test_v1', '1');
-    say('[tctest] starting');
+    say0('[tctest] starting');
     transcodeTest({ db, dataDir, say: say0 }).catch((e) => say0('[tctest] ' + (e && e.message)));
   }
   if (getSetting('space_reclaim_v1') === '1') return { skipped: true };
