@@ -12,6 +12,7 @@ const V = require('./src/views');
 const authPages = require('./src/pages/auth');
 const { homePage } = require('./src/pages/home');
 const lib = require('./src/pages/library');
+const stToolsPages = require('./src/pages/subject-tools');
 const lec = require('./src/pages/lectures');
 const media = require('./src/pages/media');
 const inquiryPages = require('./src/pages/inquiries');
@@ -2087,6 +2088,13 @@ get('/library/s/:slug', (ctx) => {
   if (term && termId) data.terms = data.terms.filter((t) => t.id === termId);
   data.term = term;
   H.html(ctx.res, 200, lib.subjectPage(ctx, data));
+});
+
+get('/library/s/:slug/tools/:kind', (ctx) => {
+  if (!needUser(ctx)) return;
+  const data = subjectDetail(ctx.params.slug, ctx.user);
+  if (!data) return H.html(ctx.res, 404, authPages.errorPage(ctx, 404, ctx.lang === 'en' ? 'Subject not found.' : 'المادة مش موجودة.'));
+  H.html(ctx.res, 200, stToolsPages.toolPage(ctx, data.subject, String(ctx.params.kind || '')));
 });
 
 get('/library/l/:id', (ctx) => {
