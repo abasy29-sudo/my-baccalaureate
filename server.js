@@ -2256,7 +2256,7 @@ get('/library/f/:id', (ctx) => {
   const data = fileDetail(ctx.params.id, ctx.user);
   if (!data) return H.html(ctx.res, 404, authPages.errorPage(ctx, 404, ctx.lang === 'en' ? 'File not found.' : 'الملف مش موجود.'));
   db.prepare('INSERT INTO file_opens(user_id, file_id, opened_at) VALUES(?,?,?)').run(ctx.user.id, data.file.id, now());
-  if (/^application\/pdf\b/i.test(String(data.file.mime || ''))) {
+  if (isPdfFile(data.file)) {
     /* الموبايل والتابلت: قارئ صفحات الصور هو الافتراضي (مضمون على أي جهاز).
        الديسكتوب: pdf.js زي ما هو. والاتنين فيهم لينك للتاني. */
     const ua = String(ctx.req.headers['user-agent'] || '');
@@ -2294,11 +2294,19 @@ const { execFile } = require('child_process');
 function pdfTools() {
   return { pdftoppm: process.env.PDFTOPPM_PATH || 'pdftoppm', pdfinfo: process.env.PDFINFO_PATH || 'pdfinfo' };
 }
+/* ملف PDF: بنقبل اللي الـmime بتاعه pdf، وكمان اللي اسمه أو مساره بينتهي بـ.pdf
+   (بعض الرفعات بتوصل بـmime عام زي application/octet-stream). */
+function isPdfFile(file) {
+  if (!file) return false;
+  if (/^application\/pdf\b/i.test(String(file.mime || ''))) return true;
+  const name = String(file.original_name || '') + ' ' + String(file.stored_path || '');
+  return /\.pdf\b/i.test(name);
+}
 function pdfFileFor(ctx) {
   const file = db.prepare('SELECT * FROM files WHERE id = ?').get(Number(ctx.params.id));
   if (!file) return null;
   if (!file.published && ctx.user.role !== 'admin') return null;
-  if (!/^application\/pdf\b/i.test(String(file.mime || ''))) return null;
+  if (!isPdfFile(file)) return null;
   return { file, full: dataPath(file.stored_path) };
 }
 function pdfPagesDir(file) {
@@ -2349,7 +2357,10 @@ get('/files/:id/pages', (ctx) => {
     try { return H.json(ctx.res, 200, JSON.parse(fs.readFileSync(cacheFile, 'utf8'))); } catch (e) {}
   }
   return runTool(pdfTools().pdfinfo, [found.full]).then((r) => {
-    if (r.err) return H.json(ctx.res, 501, { error: 'pdf renderer unavailable' });
+    if (r.err) {
+      return H.json(ctx.res, 200, { id: found.file.id, pages: 0, stamp,
+        reason: 'pdfinfo-failed', detail: String((r.err && r.err.message) || r.err).slice(0, 120) });
+    }
     const m = /Pages:\s+(\d+)/i.exec(r.stdout);
     const pages = m ? Number(m[1]) : 0;
     const meta = { id: found.file.id, pages, stamp };
@@ -2372,7 +2383,7 @@ get('/files/:id/pages/:n', (ctx) => {
   };
   if (fs.existsSync(out)) return deliver();
   return runTool(pdfTools().pdftoppm, ['-f', String(n), '-l', String(n), '-singlefile', '-scale-to-x', String(width), '-scale-to-y', '-1', '-jpeg', '-jpegopt', 'quality=72', '-r', '110', found.full, path.join(dir, `p${n}-w${width}`)]).then((r) => {
-    if (r.err) return H.send(ctx.res, 501, 'pdf renderer unavailable');
+    if (r.err) return H.send(ctx.res, 503, 'pdf renderer unavailable');
     if (!fs.existsSync(out)) return H.send(ctx.res, 404, 'page not found');
     trimPageCache(found.file.id);
     return deliver();
@@ -4184,6 +4195,22 @@ server.listen(config.port, () => {
       console.log('[space] volume total=' + mb(total) + 'MB avail=' + mb(avail) + 'MB free=' + mb(free) + 'MB | dataDir=' + mb(sum) + 'MB | ' + parts.slice(0, 12).join(' '));
     } catch (e) { console.error('[space] report', e && e.message); }
   }, 3000);
+  /* تشخيص عارض الـPDF: هل أدوات poppler موجودة، وآخر الملفات وحالتها */
+  setTimeout(() => {
+    try {
+      const { execFileSync } = require('child_process');
+      let poppler = 'missing';
+      try { poppler = String(execFileSync(process.env.PDFINFO_PATH || 'pdfinfo', ['-v'], { encoding: 'utf8', timeout: 8000 })).split('\n')[0]; }
+      catch (e) { poppler = 'missing'; }
+      const rows = db.prepare(`SELECT id, original_name, mime, size, stored_path, published FROM files ORDER BY id DESC LIMIT 8`).all();
+      const list = rows.map((f) => {
+        let exists = 'no';
+        try { exists = fs.existsSync(dataPath(f.stored_path)) ? 'yes' : 'no'; } catch (e) { exists = 'err'; }
+        return '#' + f.id + ' ' + String(f.mime || '-') + ' ' + Math.round(Number(f.size || 0) / 1024) + 'KB file=' + exists;
+      }).join(' | ');
+      console.log('[pdf] poppler=' + poppler + ' | recent: ' + list);
+    } catch (e) { console.error('[pdf] diag', e && e.message); }
+  }, 9000);
   /* مراقبة المساحة: تحذير في اللوج لو الفاضي نزل تحت ٨ ميجا (كل ٣٠ دقيقة). */
   try { require('./src/space-watch').start({ dataDir: config.dataDir, log: (m) => console.log(m) }); }
   catch (e) { console.error('[space-alert]', e && e.message); }
