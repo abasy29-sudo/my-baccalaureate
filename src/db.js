@@ -1009,6 +1009,8 @@ function seedLectures() {
   dropResurrectedEnglishBooklets();
   dropBrokenFullmarkLecture();
   spaceCleanup();
+  /* النماذج الثابتة بعد ما بنك الأسئلة يتحمّل بالكامل */
+  try { require('./exam-models').ensureExamModels(db, now); } catch (e) { console.error('[seed] exam models', e && e.message); }
 }
 
 /* في وحدة «مراجعة عبد المعبود — الفصل الثاني» فيه درس «درس 1» مكرر مرتين (58 و59).
