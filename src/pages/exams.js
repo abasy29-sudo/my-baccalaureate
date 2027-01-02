@@ -8,7 +8,7 @@ const SOURCES = [
   { id: 'weak', ar: 'من نقاط ضعفي', en: 'My weak points' },
 ];
 
-function examsPage(ctx, { attempts, subjects, lessons, counts, redoCount }) {
+function examsPage(ctx, { attempts, subjects, lessons, counts, redoCount, models }) {
   const { lang } = ctx;
   const rows = attempts.map((a) => `<a class="list__item" href="/exam/${a.id}/result">
     <span class="list__ic">${icon('exam')}</span>
@@ -47,9 +47,30 @@ function examsPage(ctx, { attempts, subjects, lessons, counts, redoCount }) {
       </form>`).join('')}
     </div>
   </section>`;
+  const fixedModels = (models || []).length ? `
+  <section class="card" style="margin-top:14px">
+    <div class="card__head"><h3>${L(lang, 'النماذج الثابتة', 'Fixed models')}</h3></div>
+    <p class="hint">${L(lang, 'نفس الأسئلة لكل الطلبة في نفس النموذج — عشان تناقشوها مع بعض.', 'The same questions for every student in a model, so you can discuss them together.')}</p>
+    <div class="grid grid--3">
+      ${subjects.map((s) => {
+        const mine = (models || []).filter((m) => Number(m.subject_id) === Number(s.id));
+        if (!mine.length) return '';
+        return `<div class="card" style="padding:14px">
+          <strong>${esc(lang === 'en' ? (s.name_en || s.name_ar) : s.name_ar)}</strong>
+          <div style="display:flex;gap:6px;margin-top:10px;flex-wrap:wrap">
+            ${mine.map((m) => `<form method="post" action="/exams/model" style="margin:0">
+              <input type="hidden" name="model_id" value="${m.id}">
+              <button class="btn btn--ghost btn--sm" type="submit">${L(lang, 'نموذج', 'Model')} ${m.model_no}</button>
+            </form>`).join('')}
+          </div>
+        </div>`;
+      }).join('')}
+    </div>
+  </section>` : '';
   const body = `
   ${pageHead(ctx, L(lang, 'الامتحانات', 'Exams'), L(lang, 'امتحانات مؤقتة من بنك الأسئلة: اختيار وصح/غلط وأكمل بيتصححوا لوحدهم، والمقالي بيتقيّم على معايير بكلمات مفتاحية.', 'Timed exams from the question bank: choice, true/false and fill are marked automatically; essays are scored on keyword criteria.'))}
   ${quick}
+  ${fixedModels}
   <div class="grid grid--2 grid--wide">
     <section class="card">
       <div class="card__head"><h3>${L(lang, 'امتحان مخصص', 'Custom exam')}</h3></div>
