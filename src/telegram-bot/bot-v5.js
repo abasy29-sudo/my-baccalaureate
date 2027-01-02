@@ -1562,6 +1562,26 @@ async function runSearch(chatId, query) {
   return true;
 }
 
+/* ── إعلان لمرة واحدة لكل اللي عملوا /start ────────────────────────── */
+async function sendAnnouncements() {
+  let data;
+  try { data = JSON.parse(fs.readFileSync(path.join(__dirname, 'announce.json'), 'utf8')); } catch (e) { return; }
+  if (!data || !data.id || !Array.isArray(data.messages) || !data.messages.length) return;
+  const key = 'announce_' + data.id;
+  if (getState(key)) return;
+  const subs = allSubscribers();
+  if (!subs.length) { setState(key, new Date().toISOString()); return; }
+  let sent = 0;
+  for (const u of subs) {
+    for (const text of data.messages) {
+      try { await apiCall('sendMessage', { chat_id: u.chat_id, text: text, disable_web_page_preview: false }); sent++; }
+      catch (e) { console.error('[announce] fail ' + u.chat_id + ' ' + (e && e.message)); }
+    }
+  }
+  setState(key, new Date().toISOString());
+  console.log('[announce] id=' + data.id + ' messages=' + data.messages.length + ' users=' + subs.length + ' sent=' + sent);
+}
+
 async function handleUpdate(update) {
   if (update.message) {
     const chatId = update.message.chat && update.message.chat.id;
@@ -1667,6 +1687,7 @@ function start() {
   setTimeout(() => { resumeStudy().catch(() => {}); }, 8000);
   /* صفحات شرح الدروس: بتتولّد في الخلفية وتتحفظ في public/explain */
   try { require('../explain-pages').start(SITE); } catch (e) { console.error('[tg] explain', e && e.message); }
+  setTimeout(() => { sendAnnouncements().catch((e) => console.error('[announce] ', e && e.message)); }, 12000);
   setTimeout(() => { maybeBroadcast(); }, 60000);
   /* فحص ذاتي لمزوّدي البحث بعد التشغيل (سطر لوج بس، مش بيبعت حاجة) */
   setTimeout(() => {
