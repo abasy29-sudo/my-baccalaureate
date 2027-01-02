@@ -13,6 +13,13 @@ const META = {
 
 function href(slug, kind) { return `/library/s/${esc(slug)}/tools/${kind}`; }
 
+/* سطر عدد الوحدة: مفيش دروس في المنصة دلوقتي، فبنكتب المحاضرات بدل «٠ درس» */
+function unitLine(lang, lessons, lectures) {
+  const lec = lang === 'en' ? `${lectures} lecture${lectures === 1 ? '' : 's'}` : `${lectures} محاضرة`;
+  if (!lessons) return lec;
+  return (lang === 'en' ? `${lessons} lesson${lessons === 1 ? '' : 's'}` : `${lessons} درس`) + ' · ' + lec;
+}
+
 /* الكروت اللي بتظهر جوه صفحة المادة */
 function grid(ctx, subject) {
   const { lang } = ctx;
@@ -20,7 +27,7 @@ function grid(ctx, subject) {
   const disabled = { cards: c.questions < 1, practice: c.questions < 3, quiz: c.questions < 5 };
   return `<section class="section" id="subject-tools">
     <div class="section__head"><h2>${L(lang, 'أدوات المادة', 'Subject tools')}</h2>
-      <span class="muted">${L(lang, `${c.lessons} درس · ${c.lectures} محاضرة · ${c.questions} سؤال`, `${c.lessons} lessons · ${c.lectures} lectures · ${c.questions} questions`)}</span></div>
+      <span class="muted">${esc(unitLine(lang, c.lessons, c.lectures))} · ${L(lang, `${c.questions} سؤال`, `${c.questions} questions`)}</span></div>
     <div class="grid grid--3">
       ${st.KINDS.map((kind) => {
         const m = META[kind];
@@ -61,7 +68,7 @@ function summaryBody(ctx, subject) {
   }
   return `
   <div class="grid grid--4" style="margin-bottom:16px">
-    ${[['units', L(lang, 'وحدة', 'Units'), c.units], ['lessons', L(lang, 'درس', 'Lessons'), c.lessons],
+    ${[['units', L(lang, 'وحدة', 'Units'), c.units], ...(c.lessons ? [['lessons', L(lang, 'درس', 'Lessons'), c.lessons]] : []),
        ['lectures', L(lang, 'محاضرة', 'Lectures'), c.lectures], ['questions', L(lang, 'سؤال', 'Questions'), c.questions]]
       .map(([k, label, v]) => `<div class="card stat-card"><strong>${v}</strong><small>${esc(label)}</small></div>`).join('')}
   </div>
@@ -71,7 +78,7 @@ function summaryBody(ctx, subject) {
       ${t.units.length ? t.units.map((u) => `
         <div style="margin:10px 0 14px">
           <strong>${esc(lang === 'en' ? (u.name_en || u.name_ar) : u.name_ar)}</strong>
-          <span class="muted"> · ${L(lang, `${u.lessons.length} درس · ${u.lectures} محاضرة`, `${u.lessons.length} lessons · ${u.lectures} lectures`)}${o.qmap.get(Number(u.id)) ? ` · ${o.qmap.get(Number(u.id))} ${L(lang, 'سؤال', 'questions')}` : ''}</span>
+          <span class="muted"> · ${esc(unitLine(lang, u.lessons.length, u.lectures))}${o.qmap.get(Number(u.id)) ? ` · ${o.qmap.get(Number(u.id))} ${L(lang, 'سؤال', 'questions')}` : ''}</span>
           ${u.lessons.length ? `<ul class="muted" style="margin:6px 0 0;padding-inline-start:20px">
             ${u.lessons.slice(0, 8).map((l) => `<li>${esc(lang === 'en' ? (l.name_en || l.name_ar) : l.name_ar)}</li>`).join('')}
             ${u.lessons.length > 8 ? `<li>${L(lang, `و${u.lessons.length - 8} درس كمان`, `and ${u.lessons.length - 8} more`)}</li>` : ''}
@@ -145,7 +152,7 @@ function mapBody(ctx, subject) {
       ${t.units.map((u) => `
         <div class="unit">
           <h3 class="unit__title">${esc(lang === 'en' ? (u.name_en || u.name_ar) : u.name_ar)}
-            <small class="muted">${L(lang, `${u.lessons.length} درس · ${u.lectures} محاضرة`, `${u.lessons.length} lessons · ${u.lectures} lectures`)}</small></h3>
+            <small class="muted">${esc(unitLine(lang, u.lessons.length, u.lectures))}</small></h3>
           ${u.lessons.length ? `<div class="lessons">${u.lessons.map((l, i) => `
             <a class="lesson-row" href="/library/l/${l.id}">
               <span class="lesson-row__no">${esc(String(i + 1).padStart(2, '0'))}</span>
