@@ -78,7 +78,7 @@ function runFfmpeg(args, timeoutMs) {
 async function transcodeTest({ db, dataDir, say }) {
   const mb = (n) => Math.round(Number(n) / 1048576 * 10) / 10;
   const v = await runFfmpeg(['-version'], 15000);
-  if (v.err) { say('[tctest] ffmpeg not available: ' + String(v.err.message || v.err).slice(0, 80)); return; }
+  if (v.err) { say('[tctest] ffmpeg not available: ' + String((v.err && v.err.message) || v.err).slice(0, 80)); return; }
   const dir = path.join(dataDir, 'videos');
   let name = null, size = 0;
   try {
@@ -90,7 +90,9 @@ async function transcodeTest({ db, dataDir, say }) {
   } catch (e) { say('[tctest] read videos: ' + (e && e.message)); return; }
   if (!name) { say('[tctest] no video found'); return; }
   const src = path.join(dir, name);
-  const out = path.join(os.tmpdir(), 'tctest-' + Date.now().toString(36) + '.mp4');
+  const work = path.join(os.tmpdir(), 'tctest-' + Date.now().toString(36));
+  fs.mkdirSync(work, { recursive: true });
+  const out = path.join(work, 'out.mp4');
   say('[tctest] source ' + name + ' ' + mb(size) + 'MB');
   const r = await runFfmpeg(['-y', '-i', src, '-vf', 'scale=-2:720', '-c:v', 'libx265', '-crf', '28',
     '-preset', 'medium', '-tag:v', 'hvc1', '-c:a', 'copy', out], 900000);
@@ -99,12 +101,40 @@ async function transcodeTest({ db, dataDir, say }) {
   try { after = fs.statSync(out).size; } catch (e) { after = 0; }
   const pct = size ? Math.round((1 - after / size) * 1000) / 10 : 0;
   say('[tctest] encoded ' + mb(after) + 'MB (' + pct + '% smaller)');
-  const q = await runFfmpeg(['-i', out, '-i', src, '-lavfi', '[0:v][1:v]ssim', '-f', 'null', '-'], 600000);
-  const ssimLine = (q.errText.split('\n').filter((l) => l.indexOf('SSIM') !== -1).pop() || '').trim();
-  const p = await runFfmpeg(['-i', out, '-i', src, '-lavfi', '[0:v][1:v]psnr', '-f', 'null', '-'], 600000);
-  const psnrLine = (p.errText.split('\n').filter((l) => l.indexOf('PSNR') !== -1).pop() || '').trim();
-  say('[tctest] quality ' + (ssimLine || 'ssim n/a') + ' | ' + (psnrLine || 'psnr n/a'));
-  try { fs.unlinkSync(out); } catch (e) {}
+
+  /* المقاييس: SSIM وPSNR بين النسختين، والنتيجة تتكتب في ملف نصي */
+  const metricLines = [];
+  for (const kind of ['ssim', 'psnr']) {
+    const q = await runFfmpeg(['-i', out, '-i', src, '-lavfi', '[0:v][1:v]' + kind, '-f', 'null', '-'], 900000);
+    const line = (q.errText.split('\n').filter((l) => l.indexOf(kind.toUpperCase()) !== -1 && l.indexOf('All:') !== -1).pop()
+      || q.errText.split('\n').filter((l) => l.indexOf(kind.toUpperCase()) !== -1).pop() || kind + ' n/a').trim();
+    metricLines.push(line);
+    say('[tctest] ' + line.slice(0, 160));
+  }
+
+  /* فريمين من الأصل وفريمين من النسخة: فريم عادي + فريم نص/سلايد، جنب بعض */
+  const pub = path.join(process.cwd(), 'public', 'tcframes');
+  try { fs.mkdirSync(pub, { recursive: true }); } catch (e) {}
+  const durRes = await runFfmpeg(['-i', src], 20000);
+  const dm = /Duration:\s+(\d+):(\d+):(\d+(?:\.\d+)?)/.exec(durRes.errText || '');
+  const dur = dm ? (Number(dm[1]) * 3600 + Number(dm[2]) * 60 + Number(dm[3])) : 0;
+  const times = [Math.max(2, Math.round(dur * 0.08)), Math.max(4, Math.round(dur * 0.55))];
+  const made = [];
+  for (let i = 0; i < times.length; i += 1) {
+    const t = times[i];
+    const a = path.join(work, 'a' + i + '.png');
+    const b = path.join(work, 'b' + i + '.png');
+    const c = path.join(pub, 'compare-' + (i + 1) + '.png');
+    await runFfmpeg(['-y', '-ss', String(t), '-i', src, '-frames:v', '1', a], 60000);
+    await runFfmpeg(['-y', '-ss', String(t), '-i', out, '-frames:v', '1', b], 60000);
+    const h = await runFfmpeg(['-y', '-i', a, '-i', b, '-filter_complex', 'hstack=inputs=2', c], 60000);
+    if (!h.err) made.push('compare-' + (i + 1) + '.png@' + t + 's');
+  }
+  const metrics = ['source: ' + name + ' ' + mb(size) + 'MB', 'encoded: ' + mb(after) + 'MB (' + pct + '% smaller)',
+    'frames: ' + times.join('s, ') + 's (left = original, right = compressed)'].concat(metricLines).join('\n') + '\n';
+  try { fs.writeFileSync(path.join(pub, 'metrics.txt'), metrics); } catch (e) {}
+  say('[tctest] frames written: ' + made.join(' ') + ' | metrics.txt');
+  try { fs.rmSync(work, { recursive: true, force: true }); } catch (e) {}
   say('[tctest] temp removed, original untouched');
 }
 
@@ -113,8 +143,8 @@ function reclaim({ db, dataDir, getSetting, setSetting, log }) {
   if (getSetting('video_audit_v1') !== '1') {
     try { auditVideos({ db, dataDir, say: say0 }); setSetting('video_audit_v1', '1'); } catch (e) { say0('[audit] ' + (e && e.message)); }
   }
-  if (getSetting('video_transcode_test_v2') !== '1') {
-    setSetting('video_transcode_test_v2', '1');
+  if (getSetting('video_transcode_test_v3') !== '1') {
+    setSetting('video_transcode_test_v3', '1');
     say0('[tctest] starting');
     transcodeTest({ db, dataDir, say: say0 }).catch((e) => say0('[tctest] ' + (e && e.message)));
   }
