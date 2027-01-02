@@ -499,6 +499,69 @@ function duaScreen(key) {
   };
 }
 
+/* ── 🧠 تريكات المواد ─────────────────────────────────────────────── */
+const TRICKS = [
+  { id: 'ar', name: 'العربي', emoji: '📘', lessons: [
+      { id: 'badal', name: 'البدل', body: 'شيل الأول وخلي التاني مكانه؛ لو المعنى مشي يبقى بدل. النعت ميمشيش لوحده والبدل يمشي. الأنواع: مطابق (مفيش ضمير راجع)، بعض من كل (ضمير + جزء ملموس)، اشتمال (ضمير + صفة أو معنى). تابع بعد اسم + مفيش حرف عطف + شوف الضمير.' },
+      { id: 'naat', name: 'النعت', body: 'لازم يطابق الموصوف في أربع: التعريف والتنكير، التذكير والتأنيث، الإفراد والتثنية والجمع، الإعراب. حقيقي وسببي (فيه ضمير بيرجع للموصوف). ممكن ييجي جملة أو شبه جملة، فلو لقيت جملة بعد اسم نكرة شكّ فيها نعت.' },
+      { id: 'atf', name: 'العطف', body: 'فيه حرف عطف بين الاتنين يبقى التاني معطوف، وبياخد إعراب المعطوف عليه. الواو جمع مطلق، الفاء تعقيب، ثم تراخي، أو اختيار، أم للاستفهام، بل الإضراب، لكن استدراك، لا نفي، حتى غاية. ولو اللي بعد الواو جملة تبقى واو الحال.' },
+      { id: 'mamnoo', name: 'الممنوع من الصرف', body: 'بيتجر بالفتحة بدل الكسرة ومبياخدش تنوين. صيغة منتهى الجموع (مفاعل/مفاعيل) ممنوعة لوحدها. علم + سبب تاني (وزن الفعل، زيادة الألف والنون، عجمة، تأنيث). صفة + سبب (أفعل، فعلان). ولو دخلت أل أو بقى مضاف بيرجع للكسرة بس بيفضل من غير تنوين.' },
+      { id: 'asmaa', name: 'الأسماء الخمسة', body: 'أب، أخ، حم، فو، ذو. ترفع بالواو وتنصب بالألف وتجر بالياء، بشرط الإضافة والإفراد والتكبير. فو بمعنى الفم ومفيهاش ميم، وذو بمعنى صاحب.' },
+      { id: 'nosos', name: 'تريكات النصوص', body: 'اقرأ الأسئلة الأول. فيه أداة تشبيه يبقى تشبيه، والأداة اتشالت يبقى استعارة (تصريحية لو اللفظ للمشبه بيه، مكنية لو للمشبه). صفة وسكتت عن الموصوف يبقى كناية. جناس (لفظين شبه بعض ومعناهم مختلف)، طباق (متضادتين)، سجع (أواخر الجمل على حرف واحد). الأسلوب خبري أو إنشائي، وأغراض الخروج للإنشاء: تأكيد، تشويق، تحذير، تقرير، حسرة. الإجابة عن الصورة لازم: الصورة بالحرف + نوعها + أثرها. العاطفة تدعمها بكلمة من النص. أي سؤال «استخرج» انقل حرفيًا.' }
+  ] },
+  { id: 'phy', name: 'الفيزياء', emoji: '⚛️', lessons: [
+      { id: 'phy1', name: 'تريكات الفيزياء', body: 'القانون قبل الأرقام ثم تحويل الوحدات ثم التعويض. حوّل الوحدات على طول (سم لمتر، جم لكجم). ارسم الشكل وحدد المعطيات والمطلوب. اختار معادلة الحركة بالمعطى الغائب. ارسم القوى وخد اتجاه الحركة موجب والوزن = mg. لو فيه سرعة أو ارتفاع ومفيش زمن استخدم الطاقة. توالي تيار واحد، توازي جهد واحد. راجع الوحدة بعد الناتج.' },
+  ] },
+  { id: 'en', name: 'الإنجليزي', emoji: '🔤', lessons: [
+      { id: 'en1', name: 'تريكات الإنجليزي', body: 'اقرأ الجملة كاملة قبل الاختيار. الزمن من العلامة (yesterday, now, since, by the time). حروف الجر في جمل. Reading: الأسئلة الأول ودوّر على نفس الكلمة في النص. معنى الكلمة من السياق. Writing: مقدمة + فكرتين + خاتمة والربط أهم. لو اتنين شكلهم صح دور على الغلطة الصغيرة.' },
+  ] },
+  { id: 'hist', name: 'التاريخ', emoji: '🏛', lessons: [
+      { id: 'hist1', name: 'تريكات التاريخ', body: 'كل تاريخ بحدث واحد. كل حدث = سبب + نتيجة. اذكر / اشرح / حلّل مش نفس الحاجة. الترتيب الزمني ابدأ بالأقدم. كل شخصية بحدث واحد. جدول: التاريخ / الحدث / السبب / النتيجة.' },
+  ] },
+];
+
+const trickSubject = (id) => TRICKS.find((s) => s.id === id) || null;
+
+function tricksMenu() {
+  const rows = TRICKS.map((s) => wide(s.emoji + ' ' + s.name, 'TRK:s:' + s.id));
+  rows.push(back('home', '⬅️ رجوع للبداية'));
+  const list = TRICKS.map((s) => '• ' + s.emoji + ' ' + s.name + ' — ' + (s.lessons.length === 1 ? 'صفحة واحدة' : s.lessons.length + ' صفحات')).join('\n');
+  return { text: '<b>🧠 تريكات المواد</b>\n\n<blockquote>اختار المادة، وجوّاها صفحة لكل درس.</blockquote>\n' + list, markup: kb(rows) };
+}
+
+function tricksSubjectScreen(id) {
+  const sub = trickSubject(id);
+  if (!sub) return tricksMenu();
+  const rows = sub.lessons.map((l, i) => wide((i + 1) + '. ' + l.name, 'TRK:l:' + sub.id + ':' + l.id));
+  rows.push(back('TRK', '⬅️ المواد'));
+  rows.push(back('home', '⬅️ رجوع للبداية'));
+  return { text: '<b>' + sub.emoji + ' تريكات ' + sub.name + '</b>\n\nاختار الدرس:', markup: kb(rows) };
+}
+
+function tricksLessonScreen(sid, lid) {
+  const sub = trickSubject(sid);
+  if (!sub) return tricksMenu();
+  const idx = sub.lessons.findIndex((l) => l.id === lid);
+  if (idx < 0) return tricksMenu();
+  const l = sub.lessons[idx];
+  const rows = [];
+  const nav = [];
+  if (idx > 0) nav.push({ text: '⬅️ اللي قبله', callback_data: 'TRK:l:' + sid + ':' + sub.lessons[idx - 1].id });
+  if (idx < sub.lessons.length - 1) nav.push({ text: 'اللي بعده ➡️', callback_data: 'TRK:l:' + sid + ':' + sub.lessons[idx + 1].id });
+  if (nav.length) rows.push(nav);
+  rows.push(back('TRK:s:' + sid, '📚 دروس ' + sub.name));
+  rows.push(back('home', '⬅️ رجوع للبداية'));
+  return { text: '<b>' + l.name + '</b>\n<i>' + sub.name + '</i>\n\n' + l.body, markup: kb(rows) };
+}
+
+/* ── 📖 ازاي تذاكر ─────────────────────────────────────────────────── */
+function howScreen() {
+  return {
+    text: '<b>📖 ازاي تذاكر</b>\n\nالمحتوى هيجي قريب',
+    markup: kb([back('home', '⬅️ رجوع للبداية')]),
+  };
+}
+
 /* ── 📚 بنك الأسئلة الشامل — عربي (ترم أول) ───────────────────────── */
 const QB_PDF = path.join(__dirname, '..', 'files', 'bank-arabic-t1.pdf');
 const QB_TITLE = 'بنك الأسئلة الشامل — عربي';
@@ -1246,6 +1309,8 @@ function welcomeScreen() {
   rows.push(wide('🎮 ذاكر والعب', 'GAME:menu'));
   rows.push(wide('⏱ جلسة مذاكرة', 'ST:menu'));
   rows.push(wide('🤲 أدعية الدراسة', 'DUA:menu'));
+  rows.push(wide('🧠 تريكات المواد', 'TRK'));
+  rows.push(wide('📖 ازاي تذاكر', 'HOW'));
   rows.push(wide('📝 الامتحانات الإلكترونية', 'EXAMS'));
   rows.push(wide('🎬 محاضرات المدرسين', 'LEC'));
   rows.push(wide('🎧 المكتبة الصوتية', 'A:q0'));
@@ -1483,6 +1548,12 @@ async function onCallback(cq) {
     if (rest === 'send') return deliverQb(chatId);
     return show(chatId, messageId, qbScreen());
   }
+  if (kind === 'TRK') {
+    if (args[0] === 's') return show(chatId, messageId, tricksSubjectScreen(args[1]));
+    if (args[0] === 'l') return show(chatId, messageId, tricksLessonScreen(args[1], args[2]));
+    return show(chatId, messageId, tricksMenu());
+  }
+  if (kind === 'HOW') return show(chatId, messageId, howScreen());
   if (kind === 'ST') {
     if (args[0] === 's') return startStudy(chatId, Number(args[1]));
     if (args[0] === 'c') return finishStudy(chatId, Number(args[1]), 0, true);
