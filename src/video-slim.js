@@ -119,7 +119,10 @@ async function runQueue({ dataDir, getSetting, setSetting, log }) {
   state.done = Array.isArray(state.done) ? state.done : [];
   state.failed = Array.isArray(state.failed) ? state.failed : [];
   state.saved = Number(state.saved) || 0;
+  /* الفلاج ده بيقفل الطابور لحد ما نحدد الإعدادات النهائية (crf/الدقة).
+     video_h264_v1 = خلص كله، وvideo_h264_run = إذن التشغيل. */
   if (getSetting('video_h264_v1') === '1') return { skipped: true };
+  if (getSetting('video_h264_run') !== '1') { say('[vslim] queue is gated off (waiting for crf decision)'); return { skipped: 'gated' }; }
 
   const dir = path.join(dataDir, 'videos');
   let names = [];
