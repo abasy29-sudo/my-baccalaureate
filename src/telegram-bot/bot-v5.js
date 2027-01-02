@@ -574,45 +574,98 @@ function tricksSectionScreen(sid, secId) {
   return { text: head + 'اختار الدرس:', markup: kb(rows) };
 }
 
+function trickBlocks(body) {
+  const blocks = [];
+  let cur = [];
+  let started = false;
+  String(body).split('\n').forEach((ln) => {
+    const t = ln.trim();
+    const isTrick = /^(<b>)?\s*🔥?\s*تركية\s*\d/.test(t);
+    if (isTrick && started) { blocks.push(cur.join('\n')); cur = [ln]; }
+    else { cur.push(ln); if (isTrick) started = true; }
+  });
+  if (cur.length) blocks.push(cur.join('\n'));
+  return blocks;
+}
+
 function splitLongText(text, limit) {
   const parts = [];
   let cur = '';
-  const flush = () => { if (cur) { parts.push(cur); cur = ''; } };
   text.split('\n').forEach((line) => {
-    const isSep = line.indexOf('━') >= 0 && line.replace(/[━\s]/g, '') === '';
-    if (cur && (cur + '\n' + line).length > limit) flush();
-    cur = cur ? cur + '\n' + line : line;
-    if (isSep && cur.length > limit * 0.6) flush();
+    if (cur && (cur + '\n' + line).length > limit) { parts.push(cur); cur = line; }
+    else { cur = cur ? cur + '\n' + line : line; }
   });
-  flush();
+  if (cur) parts.push(cur);
   return parts;
 }
 
-async function openTrickLesson(chatId, messageId, sid, secId, lid) {
-  const scr = tricksLessonScreen(sid, secId, lid);
-  if (!scr || scr.text.length <= 4070) return show(chatId, messageId, scr);
-  const parts = splitLongText(scr.text, 3800);
-  await show(chatId, messageId, { text: parts[0], markup: scr.markup });
-  for (let i = 1; i < parts.length; i++) {
-    await apiCall('sendMessage', { chat_id: chatId, text: parts[i], parse_mode: 'HTML', disable_web_page_preview: true });
-  }
+function isTrickBlock(b) {
+  return /^(<b>)?\s*🔥?\s*تركية\s*\d/.test(String(b).trim());
 }
 
-function tricksLessonScreen(sid, secId, lid) {
+function trickPages(body) {
+  if (body.length <= 4070) return [body];
+  const blocks = trickBlocks(body);
+  const total = body.length;
+  const n = Math.max(2, Math.ceil(total / 3800));
+  /* أولوية: تقسيم بعدد التركيات بالتساوي لو كل صفحة بتفضل جوه الحد */
+  const tricks = blocks.filter(isTrickBlock).length;
+  if (tricks >= n) {
+    const per = Math.ceil(tricks / n);
+    const byCount = [];
+    let cur = '';
+    let seen = 0;
+    blocks.forEach((b) => {
+      if (isTrickBlock(b) && seen >= per && cur) { byCount.push(cur); cur = b; seen = 0; }
+      else { cur = cur ? cur + '\n' + b : b; }
+      if (isTrickBlock(b)) seen += 1;
+    });
+    if (cur) byCount.push(cur);
+    if (byCount.every((pg) => pg.length <= 4070)) return byCount;
+  }
+  /* وإلا: تقسيم متوازن بالحروف عند حدود التركيات */
+  const pages = [];
+  let cur = '';
+  let used = 0;
+  let left = n;
+  blocks.forEach((b) => {
+    const share = (total - used) / Math.max(left, 1);
+    if (cur && left > 1 && (cur.length + 1 + b.length) > share) {
+      pages.push(cur);
+      used += cur.length + 1;
+      left -= 1;
+      cur = b;
+    } else {
+      cur = cur ? cur + '\n' + b : b;
+    }
+  });
+  if (cur) pages.push(cur);
+  const out = [];
+  pages.forEach((pg) => {
+    if (pg.length <= 4070) out.push(pg);
+    else splitLongText(pg, 3800).forEach((x) => out.push(x));
+  });
+  return out;
+}
+
+function tricksLessonScreen(sid, secId, lid, page) {
   const sub = trickSubject(sid);
   if (!sub) return tricksMenu();
   const list = lessonsOf(sub, secId);
   const idx = list.findIndex((l) => l.id === lid);
   if (idx < 0) return sub.sections ? tricksSectionScreen(sid, secId) : tricksSubjectScreen(sid);
   const l = list[idx];
+  const pages = trickPages(l.body);
+  const pi = Math.min(Math.max(Number(page) || 0, 0), pages.length - 1);
+  const base = 'TRK:l:' + sid + ':' + secId + ':' + lid;
   const rows = [];
   const nav = [];
-  if (idx > 0) nav.push({ text: '⬅️ اللي قبله', callback_data: 'TRK:l:' + sid + ':' + secId + ':' + list[idx - 1].id });
-  if (idx < list.length - 1) nav.push({ text: 'اللي بعده ➡️', callback_data: 'TRK:l:' + sid + ':' + secId + ':' + list[idx + 1].id });
+  if (pi > 0) nav.push({ text: '⬅️ اللي قبله (' + pi + '/' + pages.length + ')', callback_data: base + ':' + (pi - 1) });
+  if (pi < pages.length - 1) nav.push({ text: 'اللي بعده (' + (pi + 2) + '/' + pages.length + ') ➡️', callback_data: base + ':' + (pi + 1) });
   if (nav.length) rows.push(nav);
-  rows.push(back(sub.sections ? 'TRK:x:' + sid + ':' + secId : 'TRK:s:' + sid, '⬅️ رجوع'));
+  rows.push(back(sub.sections ? 'TRK:x:' + sid + ':' + secId : 'TRK:s:' + sid, '⬅️ دروس ' + (sub.sections ? (trickSection(sub, secId) || {}).name : sub.name)));
   rows.push(back('home', '⬅️ رجوع للبداية'));
-  return { text: l.body, markup: kb(rows) };
+  return { text: pages[pi], markup: kb(rows) };
 }
 
 /* ── 📖 ازاي تذاكر ─────────────────────────────────────────────────── */
@@ -1636,7 +1689,7 @@ async function onCallback(cq) {
   if (kind === 'TRK') {
     if (args[0] === 's') return show(chatId, messageId, tricksSubjectScreen(args[1]));
     if (args[0] === 'x') return show(chatId, messageId, tricksSectionScreen(args[1], args[2]));
-    if (args[0] === 'l') return openTrickLesson(chatId, messageId, args[1], args[2], args[3]);
+    if (args[0] === 'l') return show(chatId, messageId, tricksLessonScreen(args[1], args[2], args[3], args[4]));
     return show(chatId, messageId, tricksMenu());
   }
   if (kind === 'HOW') {
