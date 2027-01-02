@@ -113,8 +113,8 @@ function reclaim({ db, dataDir, getSetting, setSetting, log }) {
   if (getSetting('video_audit_v1') !== '1') {
     try { auditVideos({ db, dataDir, say: say0 }); setSetting('video_audit_v1', '1'); } catch (e) { say0('[audit] ' + (e && e.message)); }
   }
-  if (getSetting('video_transcode_test_v1') !== '1') {
-    setSetting('video_transcode_test_v1', '1');
+  if (getSetting('video_transcode_test_v2') !== '1') {
+    setSetting('video_transcode_test_v2', '1');
     say0('[tctest] starting');
     transcodeTest({ db, dataDir, say: say0 }).catch((e) => say0('[tctest] ' + (e && e.message)));
   }
