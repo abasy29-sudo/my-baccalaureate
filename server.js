@@ -4195,20 +4195,35 @@ server.listen(config.port, () => {
       console.log('[space] volume total=' + mb(total) + 'MB avail=' + mb(avail) + 'MB free=' + mb(free) + 'MB | dataDir=' + mb(sum) + 'MB | ' + parts.slice(0, 12).join(' '));
     } catch (e) { console.error('[space] report', e && e.message); }
   }, 3000);
-  /* تشخيص عارض الـPDF: هل أدوات poppler موجودة، وآخر الملفات وحالتها */
+  /* تشخيص عارض الـPDF: poppler موجود؟ وآخر الملفات بتترسم فعلاً ولا لأ (بالوقت) */
   setTimeout(() => {
     try {
       const { execFileSync } = require('child_process');
-      let poppler = 'missing';
-      try { poppler = String(execFileSync(process.env.PDFINFO_PATH || 'pdfinfo', ['-v'], { encoding: 'utf8', timeout: 8000 })).split('\n')[0]; }
-      catch (e) { poppler = 'missing'; }
-      const rows = db.prepare(`SELECT id, original_name, mime, size, stored_path, published FROM files ORDER BY id DESC LIMIT 8`).all();
-      const list = rows.map((f) => {
-        let exists = 'no';
-        try { exists = fs.existsSync(dataPath(f.stored_path)) ? 'yes' : 'no'; } catch (e) { exists = 'err'; }
-        return '#' + f.id + ' ' + String(f.mime || '-') + ' ' + Math.round(Number(f.size || 0) / 1024) + 'KB file=' + exists;
-      }).join(' | ');
-      console.log('[pdf] poppler=' + poppler + ' | recent: ' + list);
+      const os = require('os');
+      const tool = (bin, args) => {
+        const t0 = Date.now();
+        try {
+          const out = execFileSync(bin, args, { encoding: 'utf8', timeout: 60000, stdio: ['ignore', 'pipe', 'pipe'] });
+          return { ok: true, ms: Date.now() - t0, out: String(out || '') };
+        } catch (e) {
+          return { ok: false, ms: Date.now() - t0, out: String((e && e.stderr) || (e && e.message) || e).slice(0, 120) };
+        }
+      };
+      const ver = tool(process.env.PDFINFO_PATH || 'pdfinfo', ['-v']);
+      const rows = db.prepare(`SELECT id, original_name, mime, size, stored_path FROM files ORDER BY id DESC LIMIT 3`).all();
+      const parts = rows.map((f) => {
+        const full = dataPath(f.stored_path);
+        if (!fs.existsSync(full)) return '#' + f.id + ' missing';
+        const info = tool(process.env.PDFINFO_PATH || 'pdfinfo', [full]);
+        const pm = /Pages:\s+(\d+)/i.exec(info.out || '');
+        const tmpOut = path.join(os.tmpdir(), 'diag-' + f.id);
+        const render = tool(process.env.PDFTOPPM_PATH || 'pdftoppm', ['-f', '1', '-l', '1', '-singlefile', '-scale-to-x', '1100', '-scale-to-y', '-1', '-jpeg', '-r', '110', full, tmpOut]);
+        let bytes = 0;
+        try { bytes = fs.statSync(tmpOut + '.jpg').size; fs.unlinkSync(tmpOut + '.jpg'); } catch (e) { bytes = 0; }
+        return '#' + f.id + ' pages=' + (pm ? pm[1] : '?') + ' info=' + info.ms + 'ms render=' + render.ms + 'ms '
+          + (render.ok ? 'ok ' + Math.round(bytes / 1024) + 'KB' : 'FAIL ' + render.out.slice(0, 60));
+      });
+      console.log('[pdf] poppler=' + (ver.ok ? 'ok' : 'missing') + ' | ' + parts.join(' | '));
     } catch (e) { console.error('[pdf] diag', e && e.message); }
   }, 9000);
   /* مراقبة المساحة: تحذير في اللوج لو الفاضي نزل تحت ٨ ميجا (كل ٣٠ دقيقة). */
