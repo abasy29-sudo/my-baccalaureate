@@ -2,7 +2,7 @@
 const { config } = require('../config');
 const { esc, L, icon, layout, pageHead, badge } = require('../views');
 
-function nexoraPage(ctx, { messages, ready, models = [], chosen = '', credits = null, keyMasked = '', keyFromEnv = false }) {
+function nexoraPage(ctx, { messages, ready, models = [], chosen = '', credits = null, keyMasked = '', keyFromEnv = false, chatLeft = null, chatLimit = null, providers = [] }) {
   const { lang } = ctx;
 
   const bubbles = messages.map((m) => {
@@ -18,6 +18,23 @@ function nexoraPage(ctx, { messages, ready, models = [], chosen = '', credits = 
     L(lang, 'اسأل في أي حاجة في المنهج، اطلب شرح درس، أو خلّيه يصحّح إجابتك. أي سؤال تغلط فيه بيتحفظ لوحده في «أخطائي».',
       'Ask anything in the curriculum, ask for a lesson explained, or have it mark your answer. Anything you get wrong is saved to “My mistakes”.'),
     ready ? badge(L(lang, 'متصل', 'online'), 'ok') : badge(L(lang, 'محتاج مفتاح', 'needs a key'), 'warn'))}
+
+  ${(chatLeft !== null && chatLimit) || providers.length ? `<section class="card" style="margin-bottom:14px">
+    ${chatLeft !== null && chatLimit ? `<div style="display:flex;align-items:center;gap:12px;flex-wrap:wrap;margin-bottom:12px">
+      <b>${L(lang, 'أسئلتك المتبقية النهاردة', 'Questions left today')}</b>
+      <span style="font-size:22px;font-weight:800;color:var(--gz-brand, #387BFF)">${chatLeft}</span>
+      <span class="muted">${L(lang, `من ${chatLimit}`, `of ${chatLimit}`)}</span>
+      <span style="flex:1;min-width:120px;height:8px;border-radius:999px;background:rgba(255,255,255,.12);overflow:hidden">
+        <span style="display:block;height:100%;width:${Math.round((chatLeft / Math.max(1, chatLimit)) * 100)}%;background:linear-gradient(90deg,#387BFF,#885BFF)"></span>
+      </span>
+      <span class="muted" style="font-size:12px">${L(lang, 'بيتجدد كل ٢٤ ساعة', 'resets every 24 hours')}</span>
+    </div>` : ''}
+    ${providers.length ? `<div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center">
+      <b style="font-size:13px">${L(lang, 'المزودون', 'Providers')}</b>
+      ${providers.map((pv) => `<span class="badge ${pv.ready ? 'badge--ok' : 'badge--muted'}" style="font-size:12px" title="${esc(pv.model || '')}">${pv.ready ? '✓' : '•'} ${esc(pv.name)}</span>`).join('')}
+      <span class="muted" style="font-size:12px">${L(lang, `${providers.filter((x) => x.ready).length} من ${providers.length} جاهزين — لو واحد خلص دوره بياخد التالي`, `${providers.filter((x) => x.ready).length} of ${providers.length} ready — the next one takes over when one runs out`)}</span>
+    </div>` : ''}
+  </section>` : ''}
 
   <section class="card" style="margin-bottom:14px">
     <form method="post" action="/nexora/model" style="display:flex;gap:10px;align-items:center;flex-wrap:wrap">
