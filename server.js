@@ -4155,6 +4155,14 @@ server.listen(config.port, () => {
       console.log('[space] volume total=' + mb(total) + 'MB avail=' + mb(avail) + 'MB free=' + mb(free) + 'MB | dataDir=' + mb(sum) + 'MB | ' + parts.slice(0, 12).join(' '));
     } catch (e) { console.error('[space] report', e && e.message); }
   }, 3000);
+  /* ضغط فيديوهات المحاضرات (H.264 720p crf24، الصوت copy): واحد ورا التاني في الخلفية،
+     والتقدّم محفوظ في الإعدادات فلو السيرفر قام بيكمّل. الأصل بيرجع لو أي خطوة فشلت. */
+  setTimeout(() => {
+    try {
+      require('./src/video-slim').runQueue({ dataDir: config.dataDir, getSetting, setSetting, log: (m) => console.log(m) })
+        .catch((e) => console.error('[vslim]', e && e.message));
+    } catch (e) { console.error('[vslim]', e && e.message); }
+  }, 20000);
   /* مهمة صيانة مرة واحدة: تفريغ كاش pdfpages + تقليم الـWAL + فحص الفيديوهات (بدون حذف). */
   setTimeout(() => {
     try {
