@@ -75,11 +75,15 @@ function subjectPage(ctx, data) {
     <a class="term-tab ${data.term === 'term1' ? 'is-active' : ''}" href="${tLink('term1')}">${L(lang, 'الترم الأول', 'Term 1')}</a>
     <a class="term-tab ${data.term === 'term2' ? 'is-active' : ''}" href="${tLink('term2')}">${L(lang, 'الترم الثاني', 'Term 2')}</a>
   </div>`;
+  const tricksLink = s.slug === 'arabic'
+    ? `<a class="btn btn--primary" href="/tricks" style="margin:0 0 12px">${L(lang, 'تريكات المواد كلها', 'Tricks for every subject')} ${icon('arrow')}</a>`
+    : '';
   const interactiveLink = s.slug === 'english'
     ? `<a class="btn btn--sm" href="/interactive/english-unit-1" style="margin:0 0 12px">${L(lang, 'مراجعة تفاعلية — Unit 1', 'Interactive review — Unit 1')}</a>`
     : '';
   const body = `
   <nav class="crumbs"><a href="/library">${L(lang, 'المكتبة', 'Library')}</a>${icon('arrow')}<span>${esc(subjectName(s, lang))}</span></nav>
+  ${tricksLink}
   ${interactiveLink}
   ${termTabs}
   <section class="subject-hero" style="--sub:${esc(s.color)}">
